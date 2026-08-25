@@ -1,0 +1,53 @@
+import { createApiClient } from '@fastkesh/shared/api.js';
+
+const api = createApiClient('fk_merchant_token');
+
+export const login = (email, password, mfaCode = null) => 
+  api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password, mfaCode, requiredRole: 'MERCHANT' }) });
+
+export const getMe = () => api('/api/auth/me');
+
+export const getDashboard = () => api('/api/merchant/dashboard');
+export const getAnalytics = () => api('/api/merchant/analytics');
+export const getForecast  = () => api('/api/merchant/analytics/forecast');
+
+// Finance — Withdrawals (Merchant)
+export const getWithdrawals    = () => api('/api/merchant/withdrawals');
+export const requestWithdrawal = (data) => api('/api/merchant/withdrawals', { method: 'POST', body: JSON.stringify(data) });
+
+// Finance — Settlements (Merchant Payouts from Admin)
+export const getMerchantSettlements = () => api('/api/merchant/settlements');
+
+export const getDisputes = () => api('/api/merchant/disputes');
+export const getWebhookLogs = () => api('/api/merchant/webhooks/logs');
+export const createDispute = (data) => api('/api/merchant/disputes', { method: 'POST', body: JSON.stringify(data) });
+
+export const getTransactions = () => api('/api/merchant/transactions');
+
+// API Config APIs (Merchant)
+export const getMerchantApiConfig = () => api('/api/merchant/api-config');
+export const regenerateMerchantApiKey = () => api('/api/merchant/api-key/regenerate', { method: 'POST' });
+export const updateMerchantWebhook = (data) => api('/api/merchant/webhook', { method: 'POST', body: JSON.stringify(data) });
+export const updateMerchantSecurityIps = (data) => api('/api/merchant/security/ips', { method: 'POST', body: JSON.stringify(data) });
+export const toggleSandboxMode = () => api('/api/merchant/sandbox/toggle', { method: 'POST' });
+export const fireTestWebhook = () => api('/api/merchant/fire-test-webhook', { method: 'POST' });
+
+// Profile & Security (Unified)
+export const getProfile = () => api('/api/user/profile');
+export const updateProfile = (data) => api('/api/user/profile', { method: 'PUT', body: JSON.stringify(data) });
+export const changePassword = (data) => api('/api/user/security/change-password', { method: 'POST', body: JSON.stringify(data) });
+
+// Unified Security & Auth APIs
+export const getSessions = () => api('/api/user/sessions');
+export const getActiveSessions = getSessions;
+export const revokeSession = (id) => api(`/api/user/sessions/${id}/revoke`, { method: 'POST' });
+export const setupMfa = () => api('/api/user/mfa/setup', { method: 'POST' });
+export const verifyMfa = (code) => api('/api/user/mfa/verify', { method: 'POST', body: JSON.stringify({ code }) });
+export const disableMfa = () => api('/api/user/mfa/disable', { method: 'POST' });
+export const toggle2FA = () => api('/api/merchant/2fa/toggle', { method: 'POST' });
+
+// Notifications
+export const getNotifications = () => api('/api/notifications');
+export const getUnreadCount = () => api('/api/notifications/unread-count');
+export const markAsRead = (id) => api(`/api/notifications/${id}/read`, { method: 'POST' });
+export const markAllAsRead = () => api('/api/notifications/read-all', { method: 'POST' });

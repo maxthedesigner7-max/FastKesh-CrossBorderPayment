@@ -1,0 +1,14 @@
+{
+  "name": "@fastkesh/shared",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    "./theme": "./src/theme.js",
+    "./components": "./src/FKComponents.jsx",
+    "./api": "./src/api.js",
+    "./auth": "./src/AuthContext.jsx",
+    "./utils": "./src/utils.js",
+    "./utils.js": "./src/utils.js",
+    "./ErrorBoundary.jsx": "./src/ErrorBoundary.jsx"
+  }
+}

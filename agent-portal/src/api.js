@@ -1,0 +1,47 @@
+import { createApiClient } from '@fastkesh/shared/api.js';
+
+const api = createApiClient('fk_agent_token');
+
+export const login = (email, password, mfaCode = null) => 
+  api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password, mfaCode, requiredRole: 'AGENT' }) });
+
+export const getMe = () => api('/api/auth/me');
+
+export const getAgentDashboard = () => api('/api/agent/dashboard');
+export const getCommissionHistory = () => api('/api/agent/commissions');
+export const getCommissions = getCommissionHistory;
+export const getTransactions = () => api('/api/agent/transactions');
+export const getEarnings = () => api('/api/agent/earnings');
+export const getForecast = () => api('/api/agent/analytics/forecast');
+
+export const verifyTransaction = (id, data = {}) => api(`/api/agent/transactions/${id}/verify`, { method: 'POST', body: JSON.stringify(data) });
+
+// Finance — Deposits (Agent Top-ups)
+export const getDeposits = () => api('/api/agent/finance/deposits');
+export const submitDepositRequest = (data) => api('/api/agent/finance/deposits', { method: 'POST', body: JSON.stringify(data) });
+
+// Finance — Withdrawals (Agent Withdrawals)
+export const getWithdrawals = () => api('/api/agent/finance/withdrawals');
+export const submitWithdrawalRequest = (data) => api('/api/agent/finance/withdrawals', { method: 'POST', body: JSON.stringify(data) });
+export const getMerchantWithdrawals = () => api('/api/agent/merchant-withdrawals');
+
+// Settings — Profile (Note: Assuming agents update their own profile via agent endpoint, else admin profile might conflict. Let's use /api/agent/settings/profile if it exists, but the user is authenticated via role. Let's leave it as /api/agent/settings/profile for now, or auth/me)
+// Since there's no dedicated agent profile update endpoint mentioned in the previous list, we'll keep getMe for profile data and potentially a PUT if needed.
+export const getProfile = () => api('/api/user/profile');
+export const updateProfile = (data) => api('/api/user/profile', { method: 'PUT', body: JSON.stringify(data) });
+
+// Settings — Security
+export const changePassword  = (data) => api('/api/user/security/change-password', { method: 'POST', body: JSON.stringify(data) });
+// Unified Security & Auth APIs
+export const getSessions = () => api('/api/user/sessions');
+export const revokeSession = (id) => api(`/api/user/sessions/${id}/revoke`, { method: 'POST' });
+export const setupMfa = () => api('/api/user/mfa/setup', { method: 'POST' });
+export const verifyMfa = (code) => api('/api/user/mfa/verify', { method: 'POST', body: JSON.stringify({ code }) });
+export const disableMfa = () => api('/api/user/mfa/disable', { method: 'POST' });
+export const toggle2FA = () => api('/api/agent/security/2fa/toggle', { method: 'POST' });
+
+// Notifications
+export const getNotifications = () => api('/api/notifications');
+export const getUnreadCount = () => api('/api/notifications/unread-count');
+export const markAsRead = (id) => api(`/api/notifications/${id}/read`, { method: 'POST' });
+export const markAllAsRead = () => api('/api/notifications/read-all', { method: 'POST' });

@@ -1,0 +1,62 @@
+# Environment variables — never commit actual secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.docker
+
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+target/
+dist/
+build/
+*.log
+
+# Database
+*.db
+*.sqlite
+
+# Claude Code local settings (contains dev credentials / captured tokens)
+.claude/
+
+# Has its own independent git repo, out of scope for this deployment
+agent-mobile/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+*.iml
+
+# Spring Boot
+application-*.properties
+application-*.yml
+
+# Logs
+logs/
+*.log.*
+
+# Temporary files
+*.tmp
+*.temp
+
+# Backup files
+*.bak
+*.backup

@@ -1,0 +1,27 @@
+{
+  "name": "fastkesh-root",
+  "version": "1.0.0",
+  "workspaces": [
+    "shared",
+    "admin-portal",
+    "merchant-portal",
+    "agent-portal",
+    "fastkesh-public"
+  ],
+  "scripts": {
+    "start:admin": "cd admin-portal && npm run dev -- --port 5173",
+    "start:merchant": "cd merchant-portal && npm run dev -- --port 5174",
+    "start:agent": "cd agent-portal && npm run dev -- --port 5175",
+    "start:public": "cd fastkesh-public && npm run dev",
+    "start:backend": "bash start-backend.sh",
+    "start:webhook": "node demos/webhook-listener.js",
+    "start:portals": "concurrently --names \"ADMIN,MERCHANT,AGENT\" --prefix-colors \"cyan,green,yellow\" \"npm run start:admin\" \"npm run start:merchant\" \"npm run start:agent\"",
+    "dev": "concurrently \"npm run start:backend\" \"npm run start:admin\" \"npm run start:agent\" \"npm run start:merchant\" \"npm run start:public\""
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

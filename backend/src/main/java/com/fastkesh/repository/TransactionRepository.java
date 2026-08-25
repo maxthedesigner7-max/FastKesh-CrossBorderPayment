@@ -1,0 +1,43 @@
+package com.fastkesh.repository;
+
+import com.fastkesh.entity.Transaction;
+import com.fastkesh.entity.TransactionState;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Repository
+public interface TransactionRepository extends JpaRepository<Transaction, UUID> {
+
+    Optional<Transaction> findByExternalId(String externalId);
+
+    Optional<Transaction> findByPaymentPageToken(String token);
+
+    List<Transaction> findByMerchantIdOrderByCreatedAtDesc(UUID merchantId);
+
+    List<Transaction> findByAssignedAgentIdAndState(UUID agentId, TransactionState state);
+
+    List<Transaction> findTop5ByOrderByCreatedAtDesc();
+
+    List<Transaction> findByStateAndExpiresAtBefore(TransactionState state, LocalDateTime now);
+
+    Optional<Transaction> findByCustomerTrxId(String customerTrxId);
+
+    List<Transaction> findByAssignedAgentIdAndCustomerTrxId(UUID agentId, String customerTrxId);
+
+    long countByMerchantId(UUID merchantId);
+
+    List<Transaction> findByExternalIdContainingIgnoreCase(String externalId);
+
+    // ── Efficient queries for RiskService (avoids findAll() full scans) ──────
+    long countByMerchantIdAndCreatedAtAfter(UUID merchantId, LocalDateTime after);
+
+    long countByTargetCurrencyAndCreatedAtAfter(String targetCurrency, LocalDateTime after);
+
+    // ── Efficient queries for AgentPortalController ───────────────────────────
+    List<Transaction> findByAssignedAgentIdOrderByCreatedAtDesc(UUID agentId);
+}

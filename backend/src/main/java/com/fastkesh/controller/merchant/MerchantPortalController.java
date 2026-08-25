@@ -1,0 +1,279 @@
+package com.fastkesh.controller.merchant;
+
+import com.fastkesh.entity.*;
+import com.fastkesh.repository.*;
+import com.fastkesh.service.*;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Slf4j
+@RestController
+@RequestMapping("/api/merchant")
+@RequiredArgsConstructor
+public class MerchantPortalController {
+
+        private final SystemUserRepository userRepo;
+        private final MerchantRepository merchantRepo;
+        private final TransactionRepository txnRepo;
+        private final LedgerService ledgerService;
+        private final DisputeService disputeService;
+        private final DisputeRepository disputeRepo;
+        private final AuditService auditService;
+        private final SettlementRepository settlementRepo;
+        private final TransactionOrchestrator orchestrator;
+        private final MerchantService merchantService;
+        private final MerchantWithdrawalRepository withdrawalRepo;
+        private final WebhookDeliveryRepository webhookDeliveryRepo;
+        private final AnalyticsService analyticsService;
+
+        @GetMapping("/api-config")
+        public ResponseEntity<?> getConfig() {
+                try {
+                        Merchant merchant = getAuthenticatedMerchant();
+                        log.info("📡 [MerchantPortal] getConfig() success for: {}", merchant.getBusinessName());
+
+                        Map<String, Object> config = new HashMap<>();
+                        config.put("apiKey", merchant.getApiKey() != null ? merchant.getApiKey() : "");
+                        config.put("webhookUrl", merchant.getWebhookUrl() != null ? merchant.getWebhookUrl() : "");
+                        config.put("webhookSecret",
+                                        merchant.getWebhookSecret() != null ? merchant.getWebhookSecret() : "");
+                        config.put("sandboxMode", merchant.isSandboxMode());
+                        config.put("allowedIps", merchant.getAllowedIps() != null ? merchant.getAllowedIps() : "");
+
+                        return ResponseEntity.ok(config);
+                } catch (Exception e) {
+                        log.error("💥 [MerchantPortal] getConfig error: {}", e.getMessage());
+                        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                        .body(Map.of("message", "Internal error in config engine"));
+                }
+        }
+
+        @PostMapping("/api-key/regenerate")
+        public ResponseEntity<?> regenerateApiKey() {
+                Merchant merchant = getAuthenticatedMerchant();
+                String newKey = merchantService.regenerateApiKey(merchant.getId());
+                auditService.log(AuditAction.API_KEY_REGENERATED, "MERCHANT", merchant.getId().toString(),
+                                "Manual regeneration");
+                return ResponseEntity.ok(Map.of("apiKey", newKey));
+        }
+
+        @PostMapping("/webhook")
+        public ResponseEntity<?> updateWebhook(@RequestBody Map<String, String> body) {
+                Merchant merchant = getAuthenticatedMerchant();
+                merchant.setWebhookUrl(body.get("webhookUrl"));
+                merchantRepo.save(merchant);
+                auditService.log(AuditAction.WEBHOOK_UPDATED, "MERCHANT", merchant.getId().toString(),
+                                "URL: " + merchant.getWebhookUrl());
+                return ResponseEntity.ok(Map.of("message", "Webhook updated"));
+        }
+
+        @PostMapping("/security/ips")
+        public ResponseEntity<?> updateIps(@RequestBody Map<String, String> body) {
+                Merchant merchant = getAuthenticatedMerchant();
+                merchant.setAllowedIps(body.get("allowedIps"));
+                merchantRepo.save(merchant);
+                auditService.log(AuditAction.SECURITY_IPS_UPDATED, "MERCHANT", merchant.getId().toString(),
+                                "IPs: " + merchant.getAllowedIps());
+                return ResponseEntity.ok(Map.of("message", "IP Whitelist updated"));
+        }
+
+        @PostMapping("/sandbox/toggle")
+        public ResponseEntity<?> toggleSandbox() {
+                Merchant merchant = getAuthenticatedMerchant();
+                merchant.setSandboxMode(!merchant.isSandboxMode());
+                String newKey = merchantService.regenerateApiKey(merchant.getId());
+                merchantRepo.save(merchant);
+                return ResponseEntity.ok(Map.of("sandboxMode", merchant.isSandboxMode(), "apiKey", newKey));
+        }
+
+        @PostMapping("/fire-test-webhook")
+        public ResponseEntity<?> fireTestWebhook() {
+                Merchant merchant = getAuthenticatedMerchant();
+                if (merchant.getWebhookUrl() == null || merchant.getWebhookUrl().isBlank()) {
+                        return ResponseEntity.badRequest().body(Map.of("message", "Configure a Webhook URL first"));
+                }
+
+                Transaction testTxn = new Transaction();
+                testTxn.setId(UUID.randomUUID());
+                testTxn.setMerchantId(merchant.getId());
+                testTxn.setExternalId("TEST-" + UUID.randomUUID().toString().substring(0, 8));
+                testTxn.setUsdAmount(new BigDecimal("100.00"));
+                testTxn.setMetadata("{\"type\":\"test_event\"}");
+                testTxn.setState(TransactionState.COMPLETED);
+
+                merchantService.notifyMerchant(testTxn);
+                
+                return ResponseEntity.ok(Map.of("message", "Test webhook queued for delivery", "id", testTxn.getId()));
+        }
+
+        @GetMapping("/dashboard")
+        public ResponseEntity<?> getDashboard() {
+                Merchant merchant = getAuthenticatedMerchant();
+                java.time.LocalDateTime twentyFourHoursAgo = java.time.LocalDateTime.now().minusHours(24);
+                Map<String, Object> metrics = analyticsService.getBasicMetrics(merchant.getId(), false, twentyFourHoursAgo);
+                Map<String, BigDecimal> corridors = analyticsService.getCorridorDistribution(merchant.getId(), false);
+                
+                BigDecimal balance = ledgerService.getCurrentBalance(merchant.getId().toString(), "USD");
+
+                List<LedgerEntry> entries = ledgerService.getEntriesForAccount(merchant.getId().toString(), "USD");
+                BigDecimal totalEarnings = entries.stream()
+                                .filter(e -> e.getDescription() != null
+                                                && e.getDescription().contains("Merchant commission earned"))
+                                .map(LedgerEntry::getAmount)
+                                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+                // Additional KPIs for modern dashboard
+                BigDecimal totalWithdrawals = withdrawalRepo.findByMerchantId(merchant.getId()).stream()
+                                .filter(w -> w.getStatus() == WithdrawalStatus.COMPLETED)
+                                .map(MerchantWithdrawal::getAmount)
+                                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+                long successfulTxns = txnRepo.findByMerchantIdOrderByCreatedAtDesc(merchant.getId()).stream()
+                                .filter(t -> t.getState() == TransactionState.COMPLETED)
+                                .count();
+
+                return ResponseEntity.ok(Map.of(
+                                "availableBalance", balance,
+                                "totalVolume24h_bdt", metrics.get("totalVolume"),
+                                "totalEarnings", totalEarnings,
+                                "totalWithdrawals", totalWithdrawals,
+                                "successfulTransactions", successfulTxns,
+                                "successRate", metrics.get("successRate"),
+                                "corridorVolumes", corridors,
+                                "businessName", merchant.getBusinessName(),
+                                "kycStatus", merchant.isKycVerified() ? "VERIFIED" : "PENDING"));
+        }
+
+        @GetMapping("/transactions")
+        public ResponseEntity<?> getTransactions() {
+                Merchant merchant = getAuthenticatedMerchant();
+                return ResponseEntity.ok(txnRepo.findByMerchantIdOrderByCreatedAtDesc(merchant.getId()));
+        }
+
+        @PostMapping("/transactions/initiate")
+        public ResponseEntity<?> initiateTransaction(@RequestBody Map<String, Object> body) {
+                Merchant merchant = getAuthenticatedMerchant();
+                BigDecimal usdAmount = new BigDecimal(body.get("usdAmount").toString());
+                String targetCurrency = body.getOrDefault("targetCurrency", "BDT").toString();
+                String externalId = body.getOrDefault("externalId", UUID.randomUUID().toString()).toString();
+
+                Transaction txn = orchestrator.initiateTransaction(
+                                externalId,
+                                merchant.getId(),
+                                usdAmount,
+                                targetCurrency,
+                                body.getOrDefault("metadata", "").toString(),
+                                body.getOrDefault("redirectUrl", "").toString(),
+                                body.getOrDefault("callbackUrl", "").toString());
+
+                auditService.log("TRANSACTION_INITIATED", "TRANSACTION", txn.getId().toString(),
+                                "Amount: " + usdAmount + " USD for " + targetCurrency);
+
+                return ResponseEntity.ok(txn);
+        }
+
+        @GetMapping("/settlements")
+        public ResponseEntity<?> getSettlements() {
+                Merchant merchant = getAuthenticatedMerchant();
+                return ResponseEntity.ok(settlementRepo.findByMerchantIdOrderByCreatedAtDesc(merchant.getId()));
+        }
+
+        @GetMapping("/disputes")
+        public ResponseEntity<?> getDisputes() {
+                Merchant merchant = getAuthenticatedMerchant();
+                return ResponseEntity.ok(disputeRepo.findByMerchantId(merchant.getId()));
+        }
+
+        @PostMapping("/disputes")
+        public ResponseEntity<?> createDispute(@RequestBody Map<String, String> body) {
+                Merchant merchant = getAuthenticatedMerchant();
+                UUID transactionId = UUID.fromString(body.get("transactionId"));
+                String reason = body.get("reason");
+
+                Dispute dispute = disputeService.createDispute(transactionId, reason, merchant);
+
+                Transaction txn = txnRepo.findById(transactionId).orElseThrow();
+                txn.setState(TransactionState.DISPUTED);
+                txnRepo.save(txn);
+
+                return ResponseEntity.ok(dispute);
+        }
+
+        @GetMapping("/analytics")
+        public ResponseEntity<?> getAnalytics() {
+                Merchant merchant = getAuthenticatedMerchant();
+                List<Map<String, Object>> volumeTrends = analyticsService.getVolumeTrends(merchant.getId(), 30, false);
+                Map<String, BigDecimal> corridorDist = analyticsService.getCorridorDistribution(merchant.getId(), false);
+
+                Map<String, Object> response = new HashMap<>();
+                response.put("volumeTrends", volumeTrends);
+                response.put("corridorDist", corridorDist);
+                response.put("totalVolume", analyticsService.getBasicMetrics(merchant.getId(), false, null).get("totalVolume"));
+
+                return ResponseEntity.ok(response);
+        }
+
+        @GetMapping("/analytics/forecast")
+        public ResponseEntity<?> getForecast() {
+                Merchant merchant = getAuthenticatedMerchant();
+                return ResponseEntity.ok(analyticsService.getForecast(merchant.getId(), false));
+        }
+
+    @GetMapping("/webhooks/logs")
+    public ResponseEntity<?> getWebhookLogs() {
+        Merchant merchant = getAuthenticatedMerchant();
+        String merchantIdStr = merchant.getId().toString().toLowerCase();
+        return ResponseEntity.ok(webhookDeliveryRepo.findTop20ByMerchantIdOrderByCreatedAtDesc(merchantIdStr));
+    }
+
+    @GetMapping("/finance/balance")
+    public ResponseEntity<?> getBalance() {
+        Merchant merchant = getAuthenticatedMerchant();
+        BigDecimal balance = ledgerService.getCurrentBalance(merchant.getId().toString(), "USD");
+        return ResponseEntity.ok(Map.of("balance", balance, "currency", "USD"));
+    }
+
+    @GetMapping("/withdrawals")
+    public ResponseEntity<?> getWithdrawals() {
+        Merchant merchant = getAuthenticatedMerchant();
+        return ResponseEntity.ok(withdrawalRepo.findByMerchantId(merchant.getId()));
+    }
+
+    @PostMapping("/withdrawals")
+    public ResponseEntity<?> requestWithdrawal(@RequestBody Map<String, Object> body) {
+        Merchant merchant = getAuthenticatedMerchant();
+        BigDecimal amount = new BigDecimal(body.get("amount").toString());
+
+        MerchantWithdrawal withdrawal = new MerchantWithdrawal();
+        withdrawal.setMerchantId(merchant.getId());
+        withdrawal.setMerchantName(merchant.getBusinessName());
+        withdrawal.setAmount(amount);
+        withdrawal.setCurrency("BDT");
+        withdrawal.setBankName(body.getOrDefault("bankName", "").toString());
+        withdrawal.setAccountNumber(body.getOrDefault("accountNumber", "").toString());
+        withdrawal.setAccountName(body.getOrDefault("accountName", "").toString());
+        withdrawal.setStatus(WithdrawalStatus.PENDING);
+        withdrawalRepo.save(withdrawal);
+
+        auditService.log(AuditAction.WITHDRAWAL_REQUESTED, "MERCHANT_WITHDRAWAL", withdrawal.getId().toString(), 
+                "Amount: " + amount + " USD");
+
+        return ResponseEntity.ok(Map.of("message", "Withdrawal requested", "withdrawal", withdrawal));
+    }
+
+
+    private Merchant getAuthenticatedMerchant() {
+                String email = SecurityContextHolder.getContext().getAuthentication().getName();
+                return merchantRepo.findByContactEmailIgnoreCase(email)
+                                .orElseThrow(() -> new RuntimeException("Merchant profile not found for: " + email));
+        }
+}
