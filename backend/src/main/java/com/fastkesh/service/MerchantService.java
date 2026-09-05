@@ -417,6 +417,36 @@ public class MerchantService {
                         hmacSha256(timestamp + "." + json, pw.getSecret()), timestamp));
     }
 
+    /**
+     * Fire a settlement webhook — {@code payout.completed} or {@code payout.failed}.
+     */
+    @Async
+    public void notifyPayout(com.fastkesh.entity.PayoutRequest pr, String event) {
+        Merchant merchant = merchantRepo.findById(pr.getMerchantId()).orElse(null);
+        if (merchant == null || merchant.getWebhookUrl() == null) return;
+
+        long timestamp = System.currentTimeMillis() / 1000;
+        String json;
+        try {
+            json = objectMapper.writeValueAsString(
+                    com.fastkesh.dto.webhook.PayoutEventPayload.from(pr, event, timestamp));
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            log.error("[Webhook] Failed to serialise {} payload for payout {}", event, pr.getId(), e);
+            return;
+        }
+
+        String signature = hmacSha256(timestamp + "." + json, merchant.getWebhookSecret());
+        webhookRetryService.queueWebhook(
+                merchant.getId().toString(), pr.getId().toString(), event, merchant.getWebhookUrl(),
+                json, signature, timestamp);
+
+        platformWebhookRepo.findAll().stream()
+                .filter(com.fastkesh.entity.PlatformWebhook::isActive)
+                .forEach(pw -> webhookRetryService.queueWebhook(
+                        "PLATFORM", pr.getId().toString(), event, pw.getUrl(), json,
+                        hmacSha256(timestamp + "." + json, pw.getSecret()), timestamp));
+    }
+
     // ─────────────────────────────────────────────────────────────────────────
     // Helpers
     // ─────────────────────────────────────────────────────────────────────────

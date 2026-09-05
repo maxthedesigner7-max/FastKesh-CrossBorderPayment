@@ -71,6 +71,20 @@ app:
     # payment but is ranked below live agents by the matcher.
     heartbeat-stale-minutes: ${AGENT_HEARTBEAT_STALE_MINUTES:10}
 
+  crypto:
+    tron:
+      # mock  = fabricate tx hashes, confirm after a few seconds (local / test)
+      # live  = real reads via TronGrid; broadcasting needs TRON_HOT_KEY + a signer (follow-up)
+      mode: ${TRON_MODE:mock}
+      grid-url: ${TRON_GRID_URL:https://api.shasta.trongrid.io}
+      usdt-contract: ${TRON_USDT_CONTRACT:}
+      hot-address: ${TRON_HOT_ADDRESS:}
+      hot-key: ${TRON_HOT_KEY:}                 # ENV ONLY — never commit, never store in the DB
+      confirmations-required: ${TRON_CONFIRMATIONS:19}
+    settlement:
+      min-usd: ${SETTLEMENT_MIN_USD:10}
+      auto-approve-below-usd: ${SETTLEMENT_AUTO_APPROVE_BELOW_USD:200}
+
   internal:
     sms-gateway-secret: ${SMS_GATEWAY_SECRET}   # REQUIRED — set via environment variable, no default
 
