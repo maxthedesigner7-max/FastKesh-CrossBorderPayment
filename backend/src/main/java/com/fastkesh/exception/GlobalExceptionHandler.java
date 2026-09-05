@@ -87,7 +87,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex, HttpServletRequest req) {
-        return body(HttpStatus.FORBIDDEN, "You do not have permission to perform this action.", req);
+        // Surface a message we set on purpose (e.g. "account suspended", portal
+        // mismatch); fall back to the generic text for Spring's own "Access Denied".
+        String msg = ex.getMessage();
+        if (msg == null || msg.isBlank() || msg.equalsIgnoreCase("Access Denied")) {
+            msg = "You do not have permission to perform this action.";
+        }
+        return body(HttpStatus.FORBIDDEN, msg, req);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)

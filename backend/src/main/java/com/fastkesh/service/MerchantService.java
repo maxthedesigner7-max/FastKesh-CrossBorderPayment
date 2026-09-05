@@ -43,6 +43,7 @@ public class MerchantService {
     private final WebhookRetryService webhookRetryService;
     private final com.fastkesh.repository.MerchantWithdrawalRepository withdrawalRepo;
     private final com.fastkesh.repository.PlatformWebhookRepository platformWebhookRepo;
+    private final com.fastkesh.repository.UserSessionRepository sessionRepo;
     private final com.fasterxml.jackson.databind.ObjectMapper objectMapper;
 
     public MerchantService(MerchantRepository merchantRepo,
@@ -56,6 +57,7 @@ public class MerchantService {
                            WebhookRetryService webhookRetryService,
                            com.fastkesh.repository.MerchantWithdrawalRepository withdrawalRepo,
                            com.fastkesh.repository.PlatformWebhookRepository platformWebhookRepo,
+                           com.fastkesh.repository.UserSessionRepository sessionRepo,
                            com.fasterxml.jackson.databind.ObjectMapper objectMapper) {
         this.merchantRepo = merchantRepo;
         this.ledgerService = ledgerService;
@@ -68,6 +70,7 @@ public class MerchantService {
         this.webhookRetryService = webhookRetryService;
         this.withdrawalRepo = withdrawalRepo;
         this.platformWebhookRepo = platformWebhookRepo;
+        this.sessionRepo = sessionRepo;
         this.objectMapper = objectMapper;
     }
 
@@ -220,6 +223,10 @@ public class MerchantService {
         m.setStatus(status);
         if (status == MerchantStatus.ACTIVE) {
             ensureMerchantUserAccount(m);
+        } else if (status == MerchantStatus.SUSPENDED) {
+            // Kick any live portal session so suspension takes effect immediately.
+            sessionRepo.findByUserEmailAndRevokedFalseOrderByLastActiveAtDesc(m.getContactEmail())
+                    .forEach(s -> { s.setRevoked(true); sessionRepo.save(s); });
         }
         Merchant saved = merchantRepo.save(m);
         auditService.log("MERCHANT_STATUS_CHANGE", "MERCHANT", merchantId.toString(),

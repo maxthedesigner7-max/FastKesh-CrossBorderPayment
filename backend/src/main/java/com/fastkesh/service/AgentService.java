@@ -32,13 +32,16 @@ public class AgentService {
     private final LedgerService ledgerService;
     private final SystemUserRepository adminRepo;
     private final PasswordEncoder passwordEncoder;
+    private final com.fastkesh.repository.UserSessionRepository sessionRepo;
 
     public AgentService(AgentProfileRepository agentRepo, LedgerService ledgerService,
-                        SystemUserRepository adminRepo, PasswordEncoder passwordEncoder) {
+                        SystemUserRepository adminRepo, PasswordEncoder passwordEncoder,
+                        com.fastkesh.repository.UserSessionRepository sessionRepo) {
         this.agentRepo = agentRepo;
         this.ledgerService = ledgerService;
         this.adminRepo = adminRepo;
         this.passwordEncoder = passwordEncoder;
+        this.sessionRepo = sessionRepo;
     }
 
     /**
@@ -95,6 +98,16 @@ public class AgentService {
     public AgentProfile activateAgent(UUID agentId) {
         AgentProfile agent = findById(agentId);
         agent.setStatus(AgentStatus.ACTIVE);
+        return agentRepo.save(agent);
+    }
+
+    @Transactional
+    public AgentProfile suspendAgent(UUID agentId) {
+        AgentProfile agent = findById(agentId);
+        agent.setStatus(AgentStatus.SUSPENDED);
+        // Kick any live portal session so suspension takes effect immediately.
+        sessionRepo.findByUserEmailAndRevokedFalseOrderByLastActiveAtDesc(agent.getEmail())
+                .forEach(s -> { s.setRevoked(true); sessionRepo.save(s); });
         return agentRepo.save(agent);
     }
 

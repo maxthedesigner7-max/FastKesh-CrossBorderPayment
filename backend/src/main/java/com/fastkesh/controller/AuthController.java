@@ -5,8 +5,12 @@ import com.fastkesh.dto.response.AccountResponse;
 import com.fastkesh.dto.response.LoginResponse;
 import com.fastkesh.dto.response.MessageResponse;
 import com.fastkesh.dto.response.MfaChallengeResponse;
+import com.fastkesh.entity.AgentStatus;
+import com.fastkesh.entity.MerchantStatus;
 import com.fastkesh.entity.SystemUser;
 import com.fastkesh.entity.UserSession;
+import com.fastkesh.repository.AgentProfileRepository;
+import com.fastkesh.repository.MerchantRepository;
 import com.fastkesh.repository.SystemUserRepository;
 import com.fastkesh.repository.UserSessionRepository;
 import com.fastkesh.service.DeviceParser;
@@ -51,6 +55,8 @@ public class AuthController {
     private final UserSessionRepository sessionRepo;
     private final DeviceParser deviceParser;
     private final UserDetailsService userDetailsService;
+    private final MerchantRepository merchantRepo;
+    private final AgentProfileRepository agentRepo;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> req, HttpServletRequest request) {
@@ -70,6 +76,30 @@ public class AuthController {
             log.warn("[Auth] Portal role mismatch: {} has role {} but requested {}",
                     email, user.getRole(), requestedRole);
             throw new AccessDeniedException("Your account does not have permission to access this portal.");
+        }
+
+        // The login row can be disabled by an admin.
+        if (!user.isActive()) {
+            log.warn("[Auth] Disabled account attempted login: {}", email);
+            throw new AccessDeniedException("This account has been disabled. Contact your administrator.");
+        }
+
+        // A suspended merchant / agent PROFILE blocks portal access even though the
+        // login credentials are still valid.
+        if ("MERCHANT".equals(user.getRole())) {
+            merchantRepo.findByContactEmailIgnoreCase(email)
+                    .filter(m -> m.getStatus() == MerchantStatus.SUSPENDED)
+                    .ifPresent(m -> {
+                        log.warn("[Auth] Suspended merchant attempted login: {}", email);
+                        throw new AccessDeniedException("This merchant account has been suspended. Contact support.");
+                    });
+        } else if ("AGENT".equals(user.getRole())) {
+            agentRepo.findByEmailIgnoreCase(email)
+                    .filter(a -> a.getStatus() == AgentStatus.SUSPENDED || a.getStatus() == AgentStatus.REJECTED)
+                    .ifPresent(a -> {
+                        log.warn("[Auth] Suspended agent attempted login: {}", email);
+                        throw new AccessDeniedException("This agent account has been suspended. Contact support.");
+                    });
         }
 
         if (user.isTwoFactorEnabled()) {

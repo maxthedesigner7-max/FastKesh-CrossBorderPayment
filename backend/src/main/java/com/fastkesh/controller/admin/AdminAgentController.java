@@ -91,9 +91,7 @@ public class AdminAgentController {
 
     @PostMapping("/{id}/suspend")
     public ResponseEntity<?> suspendAgent(@PathVariable UUID id) {
-        AgentProfile agent = agentService.findById(id);
-        agent.setStatus(AgentStatus.SUSPENDED);
-        return ResponseEntity.ok(agentService.updateAgent(id, agent));
+        return ResponseEntity.ok(agentService.suspendAgent(id));
     }
 
     @GetMapping("/{id}/ledger")
