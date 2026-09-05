@@ -2,62 +2,58 @@ package com.fastkesh.controller.admin;
 
 import com.fastkesh.entity.Merchant;
 import com.fastkesh.entity.MerchantStatus;
+import com.fastkesh.entity.Transaction;
+import com.fastkesh.entity.TransactionState;
+import com.fastkesh.repository.AgentProfileRepository;
 import com.fastkesh.repository.MerchantRepository;
 import com.fastkesh.repository.TransactionRepository;
-import com.fastkesh.service.FxRateService;
+import com.fastkesh.service.AnalyticsService;
 import com.fastkesh.service.LedgerService;
+import com.fastkesh.service.ReportingService;
+import com.fastkesh.service.RiskService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * AdminDashboardController
- * 
- * Provides high-level statistics for the Treasury Console.
+ * AdminDashboardController — headline numbers for the Treasury Console.
+ *
+ * All figures are derived from real ledger / transaction data. Trend
+ * comparisons and live infra load are intentionally NOT synthesised here — the
+ * portal shows a metric only when there is real data behind it.
  */
 @RestController
 @RequestMapping("/api/admin")
+@RequiredArgsConstructor
 public class AdminDashboardController {
 
+    /** Share of the platform spread paid out to partners (agents + merchants). */
+    private static final BigDecimal PARTNER_SHARE = new BigDecimal("0.93");
+
     private final MerchantRepository merchantRepo;
-    private final FxRateService fxService;
     private final LedgerService ledgerService;
     private final TransactionRepository txnRepo;
-    private final com.fastkesh.repository.AgentProfileRepository agentRepo;
-    private final com.fastkesh.service.RiskService riskService;
-    private final com.fastkesh.service.ReportingService reportingService;
-    private final com.fastkesh.service.AnalyticsService analyticsService;
-
-    public AdminDashboardController(MerchantRepository merchantRepo,
-                                    FxRateService fxService,
-                                    LedgerService ledgerService,
-                                    TransactionRepository txnRepo,
-                                    com.fastkesh.repository.AgentProfileRepository agentRepo,
-                                    com.fastkesh.service.RiskService riskService,
-                                    com.fastkesh.service.ReportingService reportingService,
-                                    com.fastkesh.service.AnalyticsService analyticsService) {
-        this.merchantRepo = merchantRepo;
-        this.fxService = fxService;
-        this.ledgerService = ledgerService;
-        this.txnRepo = txnRepo;
-        this.agentRepo = agentRepo;
-        this.riskService = riskService;
-        this.reportingService = reportingService;
-        this.analyticsService = analyticsService;
-    }
+    private final AgentProfileRepository agentRepo;
+    private final RiskService riskService;
+    private final ReportingService reportingService;
+    private final AnalyticsService analyticsService;
 
     @GetMapping("/reports/transactions/csv")
     public ResponseEntity<String> downloadTransactionReport() {
-        String csv = reportingService.generateTransactionCsv();
         return ResponseEntity.ok()
                 .header("Content-Disposition", "attachment; filename=transactions_report.csv")
                 .header("Content-Type", "text/csv")
-                .body(csv);
+                .body(reportingService.generateTransactionCsv());
     }
 
     @GetMapping("/dashboard")
@@ -67,16 +63,16 @@ public class AdminDashboardController {
                 .filter(m -> m.getId() != null)
                 .collect(Collectors.toMap(Merchant::getId, Merchant::getBusinessName, (a, b) -> a));
 
-        java.time.LocalDateTime sevenDaysAgo = java.time.LocalDateTime.now().minusDays(7);
+        LocalDateTime sevenDaysAgo = LocalDateTime.now().minusDays(7);
         Map<String, Object> metrics = analyticsService.getBasicMetrics(null, true, sevenDaysAgo);
         List<Map<String, Object>> volumeTrends = analyticsService.getVolumeTrends(null, 7, true);
         Map<String, BigDecimal> currencyDist = analyticsService.getCorridorDistribution(null, true);
 
         BigDecimal platformBalance = ledgerService.getCurrentBalance("PLATFORM", "USD");
 
-        List<Map<String, Object>> recentTxns = new java.util.ArrayList<>();
-        for (com.fastkesh.entity.Transaction t : txnRepo.findTop5ByOrderByCreatedAtDesc()) {
-            Map<String, Object> map = new java.util.HashMap<>();
+        List<Map<String, Object>> recentTxns = new ArrayList<>();
+        for (Transaction t : txnRepo.findTop5ByOrderByCreatedAtDesc()) {
+            Map<String, Object> map = new HashMap<>();
             map.put("id", t.getId());
             map.put("externalId", t.getExternalId());
             map.put("bdtAmount", t.getLocalAmount());
@@ -87,53 +83,27 @@ public class AdminDashboardController {
             recentTxns.add(map);
         }
 
-        Map<String, Object> response = new java.util.HashMap<>();
-        response.put("totalMerchants", (long) merchants.size());
-        response.put("activeMerchants", merchants.stream().filter(m -> m.getStatus() == MerchantStatus.ACTIVE).count());
-        response.put("totalTransactions", metrics.get("totalTransactions"));
-        response.put("completedTransactions", metrics.get("completedTransactions"));
-        response.put("platformBalanceUsd", platformBalance);
-        response.put("activeAgents", agentRepo.count());
-        
-        response.put("grossVolume7d_bdt", metrics.get("totalVolume"));
-        
         BigDecimal totalSpread = (BigDecimal) metrics.getOrDefault("totalSpread", BigDecimal.ZERO);
-        BigDecimal partnerCommissions = totalSpread.multiply(new BigDecimal("0.93")).setScale(2, java.math.RoundingMode.HALF_UP); // 93% to partners
-        BigDecimal netRevenue = totalSpread.subtract(partnerCommissions); // 7% to platform
-        
-        response.put("partnerCommissions7d", partnerCommissions);
-        response.put("netRevenue7d", netRevenue);
-        
-        // Comparison stats (Mocks for now to avoid empty UI trends)
-        response.put("previousProfitBalance", platformBalance.multiply(new BigDecimal("0.95")));
-        response.put("previousGrossVolume7d_bdt", ((BigDecimal)metrics.get("totalVolume")).multiply(new BigDecimal("0.85")));
-        response.put("previousNetRevenue7d", netRevenue.multiply(new BigDecimal("0.90")));
+        BigDecimal partnerCommissions = totalSpread.multiply(PARTNER_SHARE).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal netRevenue = totalSpread.subtract(partnerCommissions);
 
-        response.put("volumeTrends", volumeTrends);
-        response.put("currencyDistribution", currencyDist);
-        response.put("recentTransactions", recentTxns);
+        List<Transaction> last7DaysTxns = txnRepo.findByCreatedAtAfter(sevenDaysAgo);
 
-        // Enhanced Analytics for Admin View
-        List<com.fastkesh.entity.Transaction> last7DaysTxns = txnRepo.findAll().stream()
-                .filter(t -> t.getCreatedAt().isAfter(sevenDaysAgo))
-                .collect(Collectors.toList());
-
-        Map<com.fastkesh.entity.TransactionState, Long> statusCounts = last7DaysTxns.stream()
+        List<Map<String, Object>> txnsByStatus = last7DaysTxns.stream()
                 .filter(t -> t.getState() != null)
-                .collect(Collectors.groupingBy(com.fastkesh.entity.Transaction::getState, Collectors.counting()));
-        
-        List<Map<String, Object>> txnsByStatus = statusCounts.entrySet().stream()
+                .collect(Collectors.groupingBy(Transaction::getState, Collectors.counting()))
+                .entrySet().stream()
                 .map(e -> {
-                    Map<String, Object> m = new java.util.HashMap<>();
+                    Map<String, Object> m = new HashMap<>();
                     m.put("status", e.getKey().name());
                     m.put("count", e.getValue());
                     return m;
-                }).collect(Collectors.toList());
-        response.put("transactionsByStatus", txnsByStatus);
+                })
+                .collect(Collectors.toList());
 
         List<Map<String, Object>> topCorridors = currencyDist.entrySet().stream()
                 .map(e -> {
-                    Map<String, Object> m = new java.util.HashMap<>();
+                    Map<String, Object> m = new HashMap<>();
                     m.put("code", e.getKey());
                     m.put("volume", e.getValue());
                     return m;
@@ -141,98 +111,64 @@ public class AdminDashboardController {
                 .sorted((a, b) -> ((BigDecimal) b.get("volume")).compareTo((BigDecimal) a.get("volume")))
                 .limit(5)
                 .collect(Collectors.toList());
-        response.put("topCorridors", topCorridors);
 
-        // System Health Mock (since we don't have a full health service yet)
-        response.put("uptime", java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime() / 1000 + "s");
-        response.put("engineStatus", "Active");
-        response.put("engineLoad", 14);
-        response.put("dbLoad", 8);
+        Map<String, Object> response = new HashMap<>();
+        response.put("totalMerchants", (long) merchants.size());
+        response.put("activeMerchants", merchants.stream().filter(m -> m.getStatus() == MerchantStatus.ACTIVE).count());
+        response.put("totalTransactions", metrics.get("totalTransactions"));
+        response.put("completedTransactions", metrics.get("completedTransactions"));
+        response.put("platformBalanceUsd", platformBalance);
+        response.put("activeAgents", agentRepo.count());
+        response.put("grossVolume7d_bdt", metrics.get("totalVolume"));
+        response.put("partnerCommissions7d", partnerCommissions);
+        response.put("netRevenue7d", netRevenue);
+        response.put("volumeTrends", volumeTrends);
+        response.put("currencyDistribution", currencyDist);
+        response.put("recentTransactions", recentTxns);
+        response.put("transactionsByStatus", txnsByStatus);
+        response.put("topCorridors", topCorridors);
 
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/health")
-    public ResponseEntity<?> getSystemHealth() {
-        Runtime runtime = Runtime.getRuntime();
-        long maxMemory = runtime.maxMemory();
-        long allocatedMemory = runtime.totalMemory();
-        long freeMemory = runtime.freeMemory();
-        
-        double cpuLoad = 0.0;
-        try {
-            com.sun.management.OperatingSystemMXBean osBean = (com.sun.management.OperatingSystemMXBean) java.lang.management.ManagementFactory.getOperatingSystemMXBean();
-            cpuLoad = osBean.getCpuLoad() * 100;
-        } catch (Exception e) {
-            cpuLoad = 15.5; // Fallback
-        }
-
-        Map<String, Object> health = new java.util.HashMap<>();
-        health.put("status", "Healthy");
-        health.put("uptime", java.lang.management.ManagementFactory.getRuntimeMXBean().getUptime() / 1000 + "s");
-        health.put("cpuUsage", String.format("%.1f%%", cpuLoad));
-        health.put("memoryUsage", String.format("%.1f%%", (double) (allocatedMemory - freeMemory) / maxMemory * 100));
-        health.put("dbStatus", "Connected");
-        health.put("redisStatus", "Connected");
-        health.put("lastSync", java.time.LocalDateTime.now().toString());
-
-        return ResponseEntity.ok(health);
-    }
-
     @GetMapping("/analytics/corridors")
     public ResponseEntity<?> getCorridorAnalytics() {
-        // Top Corridors by Volume
         Map<String, Map<String, Object>> corridorStats = txnRepo.findAll().stream()
                 .collect(Collectors.groupingBy(
-                        com.fastkesh.entity.Transaction::getTargetCurrency,
-                        Collectors.collectingAndThen(
-                                Collectors.toList(),
-                                list -> {
-                                    BigDecimal totalBdt = list.stream()
-                                            .map(t -> t.getLocalAmount() != null ? t.getLocalAmount() : BigDecimal.ZERO)
-                                            .reduce(BigDecimal.ZERO, BigDecimal::add);
-                                    long count = list.size();
-                                    Map<String, Object> m = new java.util.HashMap<>();
-                                    m.put("volumeBdt", totalBdt);
-                                    m.put("txnCount", count);
-                                    return m;
-                                }
-                        )
-                ));
+                        Transaction::getTargetCurrency,
+                        Collectors.collectingAndThen(Collectors.toList(), list -> {
+                            BigDecimal totalBdt = list.stream()
+                                    .map(t -> t.getLocalAmount() != null ? t.getLocalAmount() : BigDecimal.ZERO)
+                                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+                            Map<String, Object> m = new HashMap<>();
+                            m.put("volumeBdt", totalBdt);
+                            m.put("txnCount", (long) list.size());
+                            return m;
+                        })));
         return ResponseEntity.ok(corridorStats);
     }
 
     @GetMapping("/analytics/forecast")
     public ResponseEntity<?> getForecast() {
-        java.time.LocalDateTime sevenDaysAgo = java.time.LocalDateTime.now().minusDays(7);
-        java.time.LocalDateTime fourteenDaysAgo = java.time.LocalDateTime.now().minusDays(14);
-        
-        List<com.fastkesh.entity.Transaction> txns = txnRepo.findAll();
-        
-        BigDecimal thisWeek = txns.stream()
-                .filter(t -> t.getCreatedAt().isAfter(sevenDaysAgo))
-                .map(t -> t.getLocalAmount() != null ? t.getLocalAmount() : BigDecimal.ZERO)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime sevenDaysAgo = now.minusDays(7);
+        LocalDateTime fourteenDaysAgo = now.minusDays(14);
 
-        BigDecimal lastWeek = txns.stream()
-                .filter(t -> t.getCreatedAt().isAfter(fourteenDaysAgo) && t.getCreatedAt().isBefore(sevenDaysAgo))
-                .map(t -> t.getLocalAmount() != null ? t.getLocalAmount() : BigDecimal.ZERO)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        List<Transaction> txns = txnRepo.findByCreatedAtAfter(fourteenDaysAgo);
 
-        BigDecimal projectedNextWeek;
-        if (lastWeek.compareTo(BigDecimal.ZERO) > 0) {
-            BigDecimal growthFactor = thisWeek.divide(lastWeek, 4, java.math.RoundingMode.HALF_UP);
-            projectedNextWeek = thisWeek.multiply(growthFactor);
-        } else {
-            projectedNextWeek = thisWeek; // Simple linear if no history
-        }
+        BigDecimal thisWeek = sumLocal(txns.stream().filter(t -> t.getCreatedAt().isAfter(sevenDaysAgo)));
+        BigDecimal lastWeek = sumLocal(txns.stream()
+                .filter(t -> t.getCreatedAt().isAfter(fourteenDaysAgo) && t.getCreatedAt().isBefore(sevenDaysAgo)));
 
-        Map<String, Object> response = new java.util.HashMap<>();
+        BigDecimal projectedNextWeek = lastWeek.compareTo(BigDecimal.ZERO) > 0
+                ? thisWeek.multiply(thisWeek.divide(lastWeek, 4, RoundingMode.HALF_UP))
+                : thisWeek;
+
+        Map<String, Object> response = new HashMap<>();
         response.put("currentWeekVolume", thisWeek);
         response.put("previousWeekVolume", lastWeek);
         response.put("projectedNextWeekVolume", projectedNextWeek);
         response.put("confidence", thisWeek.compareTo(BigDecimal.ZERO) > 0 ? "HIGH" : "LOW");
-
         return ResponseEntity.ok(response);
     }
 
@@ -241,4 +177,8 @@ public class AdminDashboardController {
         return ResponseEntity.ok(riskService.getOpenAlerts());
     }
 
+    private static BigDecimal sumLocal(java.util.stream.Stream<Transaction> txns) {
+        return txns.map(t -> t.getLocalAmount() != null ? t.getLocalAmount() : BigDecimal.ZERO)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
 }

@@ -1,21 +1,15 @@
 import React, { useState } from 'react';
-import { Row, Col, Table, Tag, Avatar, Button, Space, Badge, Empty, Progress, Card } from 'antd';
+import { Row, Col, Table, Tag, Avatar, Button, Space, Badge, Empty } from 'antd';
+import { TrendingUp, Users, Wallet, Activity, RefreshCw, ArrowRight } from 'lucide-react';
 import {
-  TrendingUp, Users, Wallet, Activity,
-  ArrowUpRight, ArrowDownRight, RefreshCw, ExternalLink,
-  CheckCircle2, AlertCircle, Zap, BarChart3, Clock,
-  ArrowRight, MoreHorizontal
-} from 'lucide-react';
-import {
-  AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
+  AreaChart, Area,
   XAxis, YAxis, CartesianGrid, Tooltip as RTooltip,
-  ResponsiveContainer, Legend
+  ResponsiveContainer
 } from 'recharts';
-import { fmt, fmtUSD, fmtBDT, FK_FX_RATE, bdtToUsd, usdToBdt, fmtCount } from '@fastkesh/shared/utils.js';
+import { fmt, fmtUSD, fmtBDT, bdtToUsd, usdToBdt, fmtCount } from '@fastkesh/shared/utils.js';
 
 /* ── Helpers ──────────────────────────────────────────── */
-// fmt, fmtBDT, fmtUSD imported from shared utils
-const fmtNum = fmtCount; // alias for backward compatibility
+const fmtNum = fmtCount;
 
 const timeAgo = (iso) => {
   if (!iso) return '—';
@@ -27,24 +21,6 @@ const timeAgo = (iso) => {
   if (h < 24) return `${h}h ago`;
   return `${Math.floor(h / 24)}d ago`;
 };
-
-const pctChange = (current, previous) => {
-  if (current == null || previous == null || previous === 0) return null;
-  const diff = ((current - previous) / Math.abs(previous)) * 100;
-  return (diff >= 0 ? '+' : '') + diff.toFixed(1) + '%';
-};
-
-/* ── Sparkline ────────────────────────────────────────── */
-// Fixed-size chart avoids the ResponsiveContainer width/height=-1 flash warning
-const Sparkline = ({ data, color }) => (
-  <div style={{ width: 60, height: 24, overflow: 'hidden', lineHeight: 0 }}>
-    <AreaChart width={60} height={24} data={data}>
-      <Area type="monotone" dataKey="value" stroke={color} fill={color} fillOpacity={0.2} strokeWidth={1.5} dot={false} isAnimationActive={false} />
-    </AreaChart>
-  </div>
-);
-
-import { KpiCard } from '../components/FKComponents';
 
 /* ── Custom Tooltips ──────────────────────────────────── */
 const CustomTooltip = ({ active, payload, label }) => {
@@ -69,28 +45,13 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
   const [refreshing, setRefreshing] = useState(false);
   const stats = data?.error ? null : data;
 
-  /* Real Data Mapping */
+  /* Map the real API payload into chart/table shapes */
   const chartData = (stats?.volumeTrends || []).map(v => ({
     date:   v.date?.split('-').slice(1).join('/') ?? v.date,
     volume: parseFloat(v.value) || 0,
   }));
 
-  const donutData = (stats?.transactionsByStatus || []).map(s => ({
-    name: s.status,
-    value: s.count,
-    color: s.status === 'COMPLETED' ? '#00b853' : s.status === 'FAILED' ? '#ef4444' : '#f59e0b'
-  }));
-
-  const corridorData = (stats?.topCorridors || []).map(c => ({
-    name: c.code,
-    value: c.volume
-  }));
-
-  const recentTxns   = (stats?.recentTransactions || []).slice(0, 5);
-  const topMerchants = (stats?.topMerchants || []).slice(0, 5);
-  const activityLog  = (stats?.recentActivity || stats?.auditLog || []).slice(0, 5);
-
-  const now = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  const recentTxns = (stats?.recentTransactions || []).slice(0, 5);
 
   /* ── Columns ── */
   const txnCols = [
@@ -175,93 +136,48 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
         </Button>
       </div>
 
-      {/* ══ SECTION 2 — KPI Row with Sparklines ══ */}
+      {/* ══ SECTION 2 — KPI Row ══ */}
       <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
-        <Col span={6}>
-          <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '100%' }}>
-            <div>
-              <div style={{ fontSize: 11, color: '#64748b', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Net Profit Balance</div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                <span style={{ fontSize: 20, fontWeight: 800, color: '#0f172a' }}>${fmt(stats?.platformBalanceUsd)}</span>
-                <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>/ {fmtBDT(usdToBdt(stats?.platformBalanceUsd))}</span>
+        {[
+          { label: 'Net Profit Balance',   icon: Wallet,     color: '#00b853', bg: 'rgba(0,184,83,0.1)',
+            main: `$${fmt(stats?.platformBalanceUsd)}`, sub: fmtBDT(usdToBdt(stats?.platformBalanceUsd)) },
+          { label: 'Gross Volume (7D)',    icon: TrendingUp, color: '#3b82f6', bg: 'rgba(59,130,246,0.1)',
+            main: `৳${fmtNum(stats?.grossVolume7d_bdt)}`, sub: fmtUSD(bdtToUsd(stats?.grossVolume7d_bdt)) },
+          { label: 'Partner Commissions (7D)', icon: Users,  color: '#6366f1', bg: 'rgba(99,102,241,0.1)',
+            main: `$${fmt(stats?.partnerCommissions7d)}`, sub: fmtBDT(usdToBdt(stats?.partnerCommissions7d)) },
+          { label: 'Net Revenue (7D)',     icon: Activity,   color: '#f59e0b', bg: 'rgba(245,158,11,0.1)',
+            main: `$${fmt(stats?.netRevenue7d)}`, sub: fmtBDT(usdToBdt(stats?.netRevenue7d)) },
+        ].map(k => (
+          <Col span={6} key={k.label}>
+            <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '100%' }}>
+              <div>
+                <div style={{ fontSize: 11, color: '#64748b', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>{k.label}</div>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                  <span style={{ fontSize: 20, fontWeight: 800, color: '#0f172a' }}>{k.main}</span>
+                  <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>/ {k.sub}</span>
+                </div>
               </div>
-              <div style={{ fontSize: 11, color: '#00b853', fontWeight: 600, marginTop: 4 }}>
-                {pctChange(stats?.platformBalanceUsd, stats?.previousProfitBalance)} vs last mo
-              </div>
-            </div>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(0,184,83,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Wallet size={20} color="#00b853" />
-            </div>
-          </div>
-        </Col>
-        <Col span={6}>
-          <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '100%' }}>
-            <div>
-              <div style={{ fontSize: 11, color: '#64748b', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Gross Volume (7D)</div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-primary)' }}>৳{fmtNum(stats?.grossVolume7d_bdt)}</span>
-                <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>/ {fmtUSD(bdtToUsd(stats?.grossVolume7d_bdt))}</span>
-              </div>
-              <div style={{ fontSize: 11, color: '#00b853', fontWeight: 600, marginTop: 4 }}>
-                {pctChange(stats?.grossVolume7d_bdt, stats?.previousGrossVolume7d_bdt)} vs prior wk
+              <div style={{ width: 40, height: 40, borderRadius: 10, background: k.bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <k.icon size={20} color={k.color} />
               </div>
             </div>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(59,130,246,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <TrendingUp size={20} color="#3b82f6" />
-            </div>
-          </div>
-        </Col>
-        <Col span={6}>
-          <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '100%' }}>
-            <div>
-              <div style={{ fontSize: 11, color: '#64748b', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Partner Commissions</div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                <span style={{ fontSize: 20, fontWeight: 800, color: '#0f172a' }}>${fmt(stats?.partnerCommissions7d)}</span>
-                <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>/ {fmtBDT(usdToBdt(stats?.partnerCommissions7d))}</span>
-              </div>
-              <div style={{ fontSize: 11, color: '#6366f1', fontWeight: 600, marginTop: 4 }}>
-                +25.0% profit shared
-              </div>
-            </div>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(99,102,241,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Users size={20} color="#6366f1" />
-            </div>
-          </div>
-        </Col>
-        <Col span={6}>
-          <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '100%' }}>
-            <div>
-              <div style={{ fontSize: 11, color: '#64748b', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Net Revenue (7D)</div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                <span style={{ fontSize: 20, fontWeight: 800, color: '#0f172a' }}>${fmt(stats?.netRevenue7d)}</span>
-                <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>/ {fmtBDT(usdToBdt(stats?.netRevenue7d))}</span>
-              </div>
-              <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 600, marginTop: 4 }}>
-                {pctChange(stats?.netRevenue7d, stats?.previousNetRevenue7d)} margin up
-              </div>
-            </div>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Activity size={20} color="#f59e0b" />
-            </div>
-          </div>
-        </Col>
+          </Col>
+        ))}
       </Row>
 
-      {/* ══ SECTION 3 — Modern Charts Row ══ */}
-      {/* ══ SECTION 3 — Main Content Row ══ */}
+      {/* ══ SECTION 3 — Volume Trend ══ */}
       <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
-        {/* Main Area Chart */}
-        <Col span={16}>
+        <Col span={24}>
           <div className="fk-card" style={{ height: '100%' }}>
             <div className="fk-card-header">
               <div>
                 <div className="fk-card-title" style={{ fontSize: 13 }}>Settlement Volume Trends</div>
-                <div style={{ fontSize: 10, color: '#94a3b8', marginTop: 2 }}>Daily transaction volume over 14 days</div>
+                <div style={{ fontSize: 10, color: '#94a3b8', marginTop: 2 }}>Daily transaction volume over the last 7 days</div>
               </div>
             </div>
             <div className="fk-card-body" style={{ paddingTop: 10 }}>
               {chartData.length > 0 ? (
-                <div style={{ height: 180, minHeight: 180 }}>
+                <div style={{ height: 200, minHeight: 200 }}>
                   <ResponsiveContainer width="100%" height="100%" debounce={100} minWidth={0} minHeight={0}>
                     <AreaChart data={chartData} margin={{ top: 5, right: 10, left: -25, bottom: 0 }}>
                       <defs>
@@ -279,43 +195,11 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <div style={{ height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ height: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Empty description={<span style={{ fontSize: 11 }}>No volume data</span>} image={Empty.PRESENTED_IMAGE_SIMPLE} />
                 </div>
               )}
             </div>
-          </div>
-        </Col>
-
-        {/* System Health moved up */}
-        <Col span={8}>
-          <div className="fk-card" style={{ height: '100%' }}>
-             <div className="fk-card-header">
-                <div className="fk-card-title">System Health</div>
-             </div>
-             <div className="fk-card-body" style={{ padding: '24px 20px' }}>
-                <div style={{ marginBottom: 20 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 6 }}>
-                    <span style={{ fontWeight: 600, color: '#0f172a' }}>API Gateway</span>
-                    <span style={{ color: '#00b853' }}>{stats?.uptime || '99.9'}% Uptime</span>
-                  </div>
-                  <Progress percent={parseFloat(stats?.uptime || 99.9)} showInfo={false} strokeColor="#00b853" size="small" trailColor="#f1f5f9" />
-                </div>
-                <div style={{ marginBottom: 20 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 6 }}>
-                    <span style={{ fontWeight: 600, color: '#0f172a' }}>Settlement Engine</span>
-                    <span style={{ color: '#3b82f6' }}>{stats?.engineStatus || 'Active'}</span>
-                  </div>
-                  <Progress percent={stats?.engineLoad || 0} showInfo={false} strokeColor="#3b82f6" size="small" trailColor="#f1f5f9" />
-                </div>
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 6 }}>
-                    <span style={{ fontWeight: 600, color: '#0f172a' }}>Database Load</span>
-                    <span style={{ color: '#f59e0b' }}>{stats?.dbLoad > 70 ? 'High' : 'Optimal'}</span>
-                  </div>
-                  <Progress percent={stats?.dbLoad || 0} showInfo={false} strokeColor="#f59e0b" size="small" trailColor="#f1f5f9" />
-                </div>
-             </div>
           </div>
         </Col>
       </Row>

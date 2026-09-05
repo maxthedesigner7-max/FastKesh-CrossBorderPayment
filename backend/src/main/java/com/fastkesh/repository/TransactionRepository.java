@@ -38,6 +38,11 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
 
     long countByTargetCurrencyAndCreatedAtAfter(String targetCurrency, LocalDateTime after);
 
+    // ── Time-windowed reads for dashboards / analytics (bounds the scan) ────
+    List<Transaction> findByCreatedAtAfter(LocalDateTime after);
+
+    List<Transaction> findByMerchantIdAndCreatedAtAfter(UUID merchantId, LocalDateTime after);
+
     // ── Efficient queries for AgentPortalController ───────────────────────────
     List<Transaction> findByAssignedAgentIdOrderByCreatedAtDesc(UUID agentId);
 }

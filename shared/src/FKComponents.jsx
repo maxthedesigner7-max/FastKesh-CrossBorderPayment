@@ -8,9 +8,6 @@ export const KpiCard = ({ title, value, icon: Icon, iconBg, iconColor, subValue,
   const themeColor = iconColor || (isPositive ? '#10b981' : '#ef4444');
   const themeBg    = iconBg    || (isPositive ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)');
 
-  const charSum   = title.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
-  const sparklineD = `M0,30 L15,${15 + (charSum % 10)} L35,${10 + (charSum % 15)} L60,${20 + (charSum % 5)} L85,${5 + (charSum % 8)} L100,0`;
-
   return (
     <div className="fk-kpi-card" style={{
       padding: '20px', background: '#fff', borderRadius: '16px',
@@ -36,11 +33,6 @@ export const KpiCard = ({ title, value, icon: Icon, iconBg, iconColor, subValue,
           )}
           <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>{subValue}</span>
         </div>
-      )}
-      {trend && (
-        <svg style={{ position: 'absolute', bottom: 0, right: 0, width: '45%', height: '45%', opacity: 0.15 }} viewBox="0 0 100 30" preserveAspectRatio="none">
-          <path d={sparklineD} fill="none" stroke={themeColor} strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
       )}
     </div>
   );
