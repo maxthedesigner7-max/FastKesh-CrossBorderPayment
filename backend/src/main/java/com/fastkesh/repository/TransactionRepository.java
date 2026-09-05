@@ -48,6 +48,9 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
 
     List<Transaction> findByMerchantIdAndCreatedAtAfter(UUID merchantId, LocalDateTime after);
 
+    /** Merchant event-pull feed: state changes since a cursor, oldest first, capped. */
+    List<Transaction> findTop100ByMerchantIdAndUpdatedAtAfterOrderByUpdatedAtAsc(UUID merchantId, LocalDateTime after);
+
     // ── Efficient queries for AgentPortalController ───────────────────────────
     List<Transaction> findByAssignedAgentIdOrderByCreatedAtDesc(UUID agentId);
 }

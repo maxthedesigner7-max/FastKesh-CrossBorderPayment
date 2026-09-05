@@ -90,6 +90,19 @@ public class AgentPortalController {
                 withdrawalRepo.findByAssignedAgentId(agent.getId()));
     }
 
+    /**
+     * The agent's SMS-forwarder app pings this every few minutes so the matcher
+     * knows the forwarder is alive and can prefer this agent for new payments.
+     */
+    @PostMapping("/heartbeat")
+    public ResponseEntity<?> heartbeat() {
+        AgentProfile agent = resolveAgent();
+        if (agent == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        agent.setLastHeartbeat(LocalDateTime.now());
+        agentRepo.save(agent);
+        return ResponseEntity.ok(Map.of("ok", true, "at", agent.getLastHeartbeat().toString()));
+    }
+
     private AgentProfile resolveAgent() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepo.findByEmailIgnoreCase(email)

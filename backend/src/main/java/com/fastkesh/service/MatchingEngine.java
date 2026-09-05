@@ -73,7 +73,11 @@ public class MatchingEngine {
         if (agentPhone != null) {
             Optional<AgentProfile> agent = agentRepo.findByPhone(agentPhone);
             if (agent.isPresent()) {
-                s.setAgentId(agent.get().getId());
+                AgentProfile a = agent.get();
+                s.setAgentId(a.getId());
+                // A forwarded SMS proves the forwarder is alive — keep the heartbeat warm.
+                a.setLastHeartbeat(LocalDateTime.now());
+                agentRepo.save(a);
             } else {
                 s.setStatus(SightingStatus.IGNORED);
                 log.warn("[Matching] Sighting from unrecognised agent phone={} trxId={} — recorded as IGNORED",

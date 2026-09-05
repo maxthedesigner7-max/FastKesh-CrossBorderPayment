@@ -373,56 +373,48 @@ public class MerchantService {
     // Webhook — fire async, signed with HMAC-SHA256
     // ─────────────────────────────────────────────────────────────────────────
 
+    /** Backwards-compatible entry point: the terminal success event. */
     @Async
     public void notifyMerchant(Transaction txn) {
+        notifyMerchant(txn, "payment.succeeded");
+    }
+
+    /**
+     * Fire a payment webhook for {@code event} — one of {@code payment.succeeded},
+     * {@code payment.failed}, {@code payment.pending}. Body is JSON-serialised, so
+     * metadata with quotes / newlines is safe. Runs off the request thread.
+     */
+    @Async
+    public void notifyMerchant(Transaction txn, String event) {
         Merchant merchant = merchantRepo.findById(txn.getMerchantId()).orElse(null);
         if (merchant == null) return;
-        
+
         String targetUrl = txn.getCallbackUrl() != null ? txn.getCallbackUrl() : merchant.getWebhookUrl();
         if (targetUrl == null) {
-            log.warn("[Merchant] No webhook URL for merchant={}. Skipping.", merchant.getBusinessName());
+            log.warn("[Merchant] No webhook URL for merchant={}. Skipping {}.", merchant.getBusinessName(), event);
             return;
         }
 
         long timestamp = System.currentTimeMillis() / 1000;
-        String json = String.format(
-            "{\"event\":\"%s\",\"status\":\"succeeded\",\"paymentId\":\"%s\",\"externalId\":\"%s\",\"amount\":%s,\"currency\":\"USD\",\"metadata\":\"%s\",\"timestamp\":%d}",
-            "payment.succeeded", txn.getId(), txn.getExternalId(), txn.getUsdAmount(), 
-            txn.getMetadata() != null ? txn.getMetadata().replace("\"", "\\\"") : "", 
-            timestamp
-        );
-        
-        log.info("[MerchantService] Generated Payload: {}", json);
-        
-        // Include timestamp in the signed string to prevent tampering with time
+        String json;
+        try {
+            json = objectMapper.writeValueAsString(
+                    com.fastkesh.dto.webhook.PaymentEventPayload.from(txn, event, timestamp));
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            log.error("[Webhook] Failed to serialise {} payload for txn {}", event, txn.getId(), e);
+            return;
+        }
+
         String signature = hmacSha256(timestamp + "." + json, merchant.getWebhookSecret());
-
-        // Use the new Reliability Engine for delivery
         webhookRetryService.queueWebhook(
-                merchant.getId().toString(),
-                txn.getId().toString(),
-                "payment.succeeded",
-                targetUrl,
-                json,
-                signature,
-                timestamp
-        );
+                merchant.getId().toString(), txn.getId().toString(), event, targetUrl, json, signature, timestamp);
 
-        // 2. Fire Global Platform Webhooks
+        // Global platform webhooks get the same body.
         platformWebhookRepo.findAll().stream()
                 .filter(com.fastkesh.entity.PlatformWebhook::isActive)
-                .forEach(pw -> {
-                    String globalSignature = hmacSha256(timestamp + "." + json, pw.getSecret());
-                    webhookRetryService.queueWebhook(
-                            "PLATFORM",
-                            txn.getId().toString(),
-                            "payment.succeeded",
-                            pw.getUrl(),
-                            json,
-                            globalSignature,
-                            timestamp
-                    );
-                });
+                .forEach(pw -> webhookRetryService.queueWebhook(
+                        "PLATFORM", txn.getId().toString(), event, pw.getUrl(), json,
+                        hmacSha256(timestamp + "." + json, pw.getSecret()), timestamp));
     }
 
     // ─────────────────────────────────────────────────────────────────────────

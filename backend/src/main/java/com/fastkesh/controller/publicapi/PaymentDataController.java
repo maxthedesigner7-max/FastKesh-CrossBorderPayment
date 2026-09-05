@@ -6,6 +6,7 @@ import com.fastkesh.entity.TransactionState;
 import com.fastkesh.repository.AgentProfileRepository;
 import com.fastkesh.repository.TransactionRepository;
 import com.fastkesh.service.MatchingEngine;
+import com.fastkesh.service.MerchantService;
 import com.fastkesh.service.TransactionOrchestrator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,6 +32,7 @@ public class PaymentDataController {
     private final com.fastkesh.repository.MerchantRepository merchantRepo;
     private final TransactionOrchestrator orchestrator;
     private final MatchingEngine matchingEngine;
+    private final MerchantService merchantService;
 
     /**
      * Sandbox escape hatch: when true, a customer's unverified claim completes the
@@ -127,10 +129,20 @@ public class PaymentDataController {
         if (trxId != null && !trxId.isBlank()) {
             txn.setCustomerTrxId(trxId.trim());
         }
-        if (txn.getState() == TransactionState.ASSIGNED) {
+        boolean firstTransition = txn.getState() == TransactionState.ASSIGNED;
+        if (firstTransition) {
             txn.setState(TransactionState.PENDING_MATCH);
         }
         txnRepo.save(txn);
+
+        if (firstTransition) {
+            try {
+                merchantService.notifyMerchant(txn, "payment.pending");
+            } catch (RuntimeException e) {
+                org.slf4j.LoggerFactory.getLogger(getClass())
+                        .warn("[PaymentDataController] payment.pending webhook failed for {}: {}", txn.getId(), e.getMessage());
+            }
+        }
 
         boolean matched = matchingEngine.tryMatchTransaction(txn.getId());
 

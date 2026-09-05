@@ -66,6 +66,11 @@ app:
     # if no real payment sighting matches. Sandbox only — keep false in production.
     trust-customer-confirm: ${PAYMENTS_TRUST_CUSTOMER_CONFIRM:false}
 
+  agents:
+    # An agent whose forwarder hasn't pinged within this window can still take a
+    # payment but is ranked below live agents by the matcher.
+    heartbeat-stale-minutes: ${AGENT_HEARTBEAT_STALE_MINUTES:10}
+
   internal:
     sms-gateway-secret: ${SMS_GATEWAY_SECRET}   # REQUIRED — set via environment variable, no default
 

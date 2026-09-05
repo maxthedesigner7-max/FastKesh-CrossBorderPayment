@@ -173,54 +173,44 @@ public class TransactionOrchestrator {
     @Scheduled(fixedDelay = 60_000)
     @Transactional
     public void expireStaleTransactions() {
-        List<Transaction> staleAssigned = txnRepo.findByStateAndExpiresAtBefore(
-                TransactionState.ASSIGNED, LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
 
-        if (!staleAssigned.isEmpty()) {
-            log.info("[Orchestrator] expiring {} stale ASSIGNED transactions", staleAssigned.size());
-            staleAssigned.forEach(txn -> {
-                txn.setState(TransactionState.EXPIRED);
-                txn.setFailureReason("Agent did not confirm within time window");
-                txnRepo.save(txn);
+        // ASSIGNED past its window — the agent never confirmed. Penalise the agent.
+        expireBatch(txnRepo.findByStateAndExpiresAtBefore(TransactionState.ASSIGNED, now),
+                "Agent did not confirm within time window", true);
 
-                if (txn.getAssignedAgentId() != null) {
-                    agentRepo.findById(txn.getAssignedAgentId()).ifPresent(agent -> {
-                        BigDecimal newScore = agent.getSuccessScore().subtract(BigDecimal.valueOf(0.05));
-                        agent.setSuccessScore(newScore.max(BigDecimal.ZERO));
-                        agentRepo.save(agent);
-                        log.info("[Orchestrator] penalized agent={} score={}", agent.getFullName(), agent.getSuccessScore());
-                    });
-                }
-                log.info("[Orchestrator] expired ASSIGNED txn={}", txn.getId());
-            });
-        }
+        // PENDING_MATCH past its window — the customer said they paid but no sighting
+        // confirmed it. No agent penalty.
+        expireBatch(txnRepo.findByStateAndExpiresAtBefore(TransactionState.PENDING_MATCH, now),
+                "No matching payment was received within the time window", false);
 
-        // PENDING_MATCH past its window: the customer said they paid but no sighting
-        // ever confirmed it. Expire without penalising the agent.
-        List<Transaction> stalePending = txnRepo.findByStateAndExpiresAtBefore(
-                TransactionState.PENDING_MATCH, LocalDateTime.now());
+        // INIT past its window — customer never proceeded, or no agent was found.
+        expireBatch(txnRepo.findByStateAndExpiresAtBefore(TransactionState.INIT, now),
+                "Customer did not proceed or no agent was found in time", false);
+    }
 
-        if (!stalePending.isEmpty()) {
-            log.info("[Orchestrator] expiring {} stale PENDING_MATCH transactions", stalePending.size());
-            stalePending.forEach(txn -> {
-                txn.setState(TransactionState.EXPIRED);
-                txn.setFailureReason("No matching payment was received within the time window");
-                txnRepo.save(txn);
-                log.info("[Orchestrator] expired PENDING_MATCH txn={}", txn.getId());
-            });
-        }
+    private void expireBatch(List<Transaction> stale, String reason, boolean penaliseAgent) {
+        if (stale.isEmpty()) return;
+        log.info("[Orchestrator] expiring {} stale transactions ({})", stale.size(), reason);
+        for (Transaction txn : stale) {
+            txn.setState(TransactionState.EXPIRED);
+            txn.setFailureReason(reason);
+            txnRepo.save(txn);
 
-        List<Transaction> staleInit = txnRepo.findByStateAndExpiresAtBefore(
-                TransactionState.INIT, LocalDateTime.now());
+            if (penaliseAgent && txn.getAssignedAgentId() != null) {
+                agentRepo.findById(txn.getAssignedAgentId()).ifPresent(agent -> {
+                    agent.setSuccessScore(agent.getSuccessScore().subtract(BigDecimal.valueOf(0.05)).max(BigDecimal.ZERO));
+                    agentRepo.save(agent);
+                    log.info("[Orchestrator] penalized agent={} score={}", agent.getFullName(), agent.getSuccessScore());
+                });
+            }
 
-        if (!staleInit.isEmpty()) {
-            log.info("[Orchestrator] expiring {} stale INIT transactions", staleInit.size());
-            staleInit.forEach(txn -> {
-                txn.setState(TransactionState.EXPIRED);
-                txn.setFailureReason("Customer did not proceed or no agent was found in time");
-                txnRepo.save(txn);
-                log.info("[Orchestrator] expired INIT txn={}", txn.getId());
-            });
+            log.info("[Orchestrator] expired txn={}", txn.getId());
+            try {
+                merchantService.notifyMerchant(txn, "payment.failed");
+            } catch (RuntimeException e) {
+                log.warn("[Orchestrator] payment.failed webhook for txn {} failed: {}", txn.getId(), e.getMessage());
+            }
         }
     }
 
