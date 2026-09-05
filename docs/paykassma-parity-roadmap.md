@@ -129,9 +129,18 @@ The checkout shows this exact figure. The matcher then matches on `amount == loc
   `TRON_HOT_ADDRESS` + `TRON_USDT_CONTRACT` + `TRON_MODE=live`, and implement
   `TronGridClient.submitUsdtTransfer` (add `org.tron:trident` or a secp256k1
   signer — no crypto lib is on the classpath today). ~½ day once the wallet exists.
+- **W7–8 checkout v2 + merchant KYB gate — DONE** (`6e9f2fd`). Hosted checkout
+  rewritten: exact local amount with the paisa marker highlighted, real state
+  handling (INIT/ASSIGNED/PENDING_MATCH/COMPLETED/EXPIRED/FAILED), en+bn toggle,
+  system fonts. `V29__merchant_kyb.sql` + `ComplianceService` (config prohibited
+  categories) + `PublicMerchantController.apply` refuses prohibited categories
+  with 422 before any account is created; clean applications land
+  `kybStatus=SUBMITTED`. New `GET /api/public/merchants/prohibited-categories`.
 - **W3–5 official MFS APIs — BLOCKED** on the founder obtaining bKash PGW / Nagad PG /
   Rocket merchant accounts (applying now). Each becomes a `wallet_sightings.source`.
-- **W7–8 checkout v2 + merchant KYB gate — next, unblocked.**
+  **This is the only remaining phase.** When the accounts land: implement a
+  `ProviderWebhookController` per method that verifies the provider signature and
+  calls `matchingEngine.recordSighting(..., "BKASH_API"/"NAGAD_API"/"ROCKET_API", ...)`.
 
 ## Acceptance for Week 1–3
 
