@@ -105,6 +105,22 @@ The checkout shows this exact figure. The matcher then matches on `amount == loc
 - **Ongoing** — monitoring (match-latency p95, wallet health, hot-wallet balance alerts),
   P1 items from the analysis doc.
 
+## Progress
+
+- **W1–3 confirmation engine — DONE** (`f1ddcce`). `wallet_sightings` + `MatchingEngine`
+  + `MatchingSweepJob` + `PENDING_MATCH` state + per-intent unique `localAmount`.
+  Customer's trx-id claim no longer completes the swap. First `src/test/` in the repo.
+- **P1 hardening — DONE** (`8d16836`). Heartbeat-aware agent matching
+  (`POST /api/agent/heartbeat`, `app.agents.heartbeat-stale-minutes`); Jackson-serialised
+  webhook (`dto/webhook/PaymentEventPayload`) with `payment.succeeded` / `payment.failed`
+  / `payment.pending` and a richer body; `V27` fixes the `webhook_deliveries.status`
+  CHECK so deliveries actually queue (they never did — every insert failed the constraint);
+  merchant pull endpoints `GET /api/v1/payments/by-external/{externalId}` and
+  `GET /api/v1/payments/events?since=`.
+- **W3–5 official MFS APIs — BLOCKED** on the founder obtaining bKash PGW / Nagad PG /
+  Rocket merchant accounts (applying now).
+- **W5–7 crypto payout (USDT TRC20, self-custody) — next, unblocked** (Tron Shasta testnet).
+
 ## Acceptance for Week 1–3
 
 - An SMS for an `ASSIGNED` txn whose `customerTrxId` is not yet set -> `wallet_sightings`
