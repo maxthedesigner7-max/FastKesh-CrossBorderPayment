@@ -30,7 +30,7 @@ export default defineConfig({
     },
     // The shared library is consumed as source via the alias above, so its
     // `import ... from 'react'` (etc.) must resolve to this portal's own copy.
-    dedupe: ['react', 'react-dom', 'antd', 'react-router-dom', 'dayjs'],
+    dedupe: ['react', 'react-dom', 'antd', 'react-router-dom', 'dayjs', 'lucide-react', 'sockjs-client', '@stomp/stompjs', 'recharts'],
   },
   server: {
     port: 5174,
