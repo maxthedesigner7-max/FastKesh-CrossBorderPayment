@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Table, Button, Space, Tag, Avatar, Input, App, Modal, Drawer, Form, Dropdown, Row, Col, Descriptions, Badge } from 'antd';
 import { Plus, Search, MoreHorizontal, Store, Globe, CheckCircle, XCircle, Mail, Phone, Activity, RefreshCw, AlertCircle, Key, ShieldCheck, Link2, Eye } from 'lucide-react';
 import { getMerchants, createMerchant, approveKyc, suspendMerchant, regenApiKey, getMerchant, updateWebhookUrl, getMerchantWebhookLogs } from '../api';
+import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 
 /* ── KPI Card Component ── */
 function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
@@ -154,7 +155,7 @@ export default function Merchants() {
       dataIndex: 'businessName',
       render: (t, r) => (
         <Space size={12}>
-          <Avatar size={40} src={`https://api.dicebear.com/7.x/initials/svg?seed=${t}&backgroundColor=f1f5f9`} style={{ borderRadius: 8 }} />
+          <Avatar size={40} src={avatarDataUri(t)} style={{ borderRadius: 8 }} />
           <div>
             <div style={{ fontWeight: 600, color: '#0f172a', fontSize: 13 }}>{t || 'Unnamed'}</div>
             <div style={{ fontSize: 12, color: '#64748b' }}>{r.contactEmail}</div>
@@ -285,7 +286,7 @@ export default function Merchants() {
         {selectedMerchant && (
           <div>
             <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 24, padding: 16, background: '#f8fafc', borderRadius: 12, border: '1px solid #f1f5f9' }}>
-              <Avatar size={56} src={`https://api.dicebear.com/7.x/initials/svg?seed=${selectedMerchant.businessName}&backgroundColor=00b853&color=fff`} style={{ borderRadius: 12 }} />
+              <Avatar size={56} src={avatarDataUri(selectedMerchant.businessName)} style={{ borderRadius: 12 }} />
               <div>
                 <div style={{ fontSize: 16, fontWeight: 700, color: '#0f172a' }}>{selectedMerchant.businessName}</div>
                 <div style={{ fontSize: 13, color: '#64748b' }}>{selectedMerchant.contactEmail}</div>

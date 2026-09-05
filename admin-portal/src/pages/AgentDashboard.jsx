@@ -12,6 +12,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { StatisticCard } from '@ant-design/pro-components';
+import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 
 const { Title, Text } = Typography;
 
@@ -103,7 +104,7 @@ export default function AgentDashboard({ user }) {
               renderItem={(item) => (
                 <List.Item>
                   <List.Item.Meta
-                    avatar={<Avatar src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${item.name}`} />}
+                    avatar={<Avatar src={avatarDataUri(item.name)} />}
                     title={<Text strong>{item.name}</Text>}
                     description={item.time}
                   />

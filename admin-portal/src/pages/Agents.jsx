@@ -3,6 +3,7 @@ import { Table, Button, Space, Tag, Avatar, Input, App, Modal, Drawer, Form, Dro
 import { Plus, Search, MoreHorizontal, Users, MapPin, Activity, CheckCircle, XCircle, Mail, Phone, Wallet, RefreshCw, AlertCircle, Edit3 } from 'lucide-react';
 import { getAgents, createAgent, updateAgent, activateAgent, suspendAgent, getAgentLedger } from '../api';
 import { fmtUSD, fmtBDT, usdToBdt, bdtToUsd, fmt } from '@fastkesh/shared/utils.js';
+import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 
 /* ── KPI Card Component ── */
 function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
@@ -149,7 +150,7 @@ export default function Agents() {
       dataIndex: 'fullName',
       render: (t, r) => (
         <Space size={12}>
-          <Avatar size={40} src={`https://api.dicebear.com/7.x/initials/svg?seed=${t}&backgroundColor=f1f5f9`} style={{ borderRadius: 8 }} />
+          <Avatar size={40} src={avatarDataUri(t)} style={{ borderRadius: 8 }} />
           <div>
             <div style={{ fontWeight: 600, color: '#0f172a', fontSize: 13 }}>{t || 'Unnamed'}</div>
             <div style={{ fontSize: 12, color: '#64748b' }}>{r.email}</div>
@@ -324,7 +325,7 @@ export default function Agents() {
         {selectedAgent && (
           <div>
             <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 24, padding: 16, background: '#f8fafc', borderRadius: 12, border: '1px solid #f1f5f9' }}>
-              <Avatar size={56} src={`https://api.dicebear.com/7.x/initials/svg?seed=${selectedAgent.fullName}&backgroundColor=00b853&color=fff`} style={{ borderRadius: 12 }} />
+              <Avatar size={56} src={avatarDataUri(selectedAgent.fullName)} style={{ borderRadius: 12 }} />
               <div>
                 <div style={{ fontSize: 16, fontWeight: 700, color: '#0f172a' }}>{selectedAgent.fullName}</div>
                 <div style={{ fontSize: 13, color: '#64748b' }}>{selectedAgent.email}</div>

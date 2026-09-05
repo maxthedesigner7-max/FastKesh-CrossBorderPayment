@@ -238,10 +238,10 @@ export default function AgentDashboard({ user }) {
            <Row gutter={[16, 16]}>
               <Col span={12}>
                  <KpiCard
-                   title="7D EARNINGS FORECAST"
-                   value={fmtUSD(forecast?.projectedNextWeekEarnings)}
+                   title="7D VOLUME FORECAST"
+                   value={fmtBDT(forecast?.projectedNextWeek)}
                    icon={Coins}
-                   trend={`≈ ${fmtBDT(usdToBdt(forecast?.projectedNextWeekEarnings))}`}
+                   trend={`≈ ${fmtUSD(bdtToUsd(forecast?.projectedNextWeek))}`}
                  />
               </Col>
               <Col span={12}>

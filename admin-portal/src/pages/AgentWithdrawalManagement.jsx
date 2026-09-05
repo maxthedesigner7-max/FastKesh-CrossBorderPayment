@@ -4,6 +4,7 @@ import { ArrowUpToLine, CheckCircle2, XCircle, Clock, Search, FileText, Send, Wa
 import { getAllAgentWithdrawals, approveAgentWithdrawal, completeAgentWithdrawal, rejectAgentWithdrawal } from '../api';
 import { fmtUSD, fmtBDT, usdToBdt } from '@fastkesh/shared/utils.js';
 import dayjs from 'dayjs';
+import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 
 const { Title, Text } = Typography;
 
@@ -120,7 +121,7 @@ export default function AgentWithdrawalManagement() {
       key: 'agentName',
       render: (text, record) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Avatar size={36} src={`https://api.dicebear.com/7.x/initials/svg?seed=${text}&backgroundColor=f1f5f9`} style={{ borderRadius: 8 }} />
+          <Avatar size={36} src={avatarDataUri(text)} style={{ borderRadius: 8 }} />
           <div>
              <div style={{ fontWeight: 700, color: '#0f172a' }}>{text || 'Unknown Agent'}</div>
              <div style={{ fontSize: 12, color: '#64748b' }}>ID: {record.agentId.substring(0, 8)}...</div>

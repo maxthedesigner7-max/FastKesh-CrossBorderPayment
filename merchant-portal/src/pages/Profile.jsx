@@ -12,6 +12,7 @@ import {
   setupMfa, verifyMfa, disableMfa 
 } from '../api';
 import { QRCodeSVG } from 'qrcode.react';
+import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 
 const { Title, Text } = Typography;
 
@@ -330,7 +331,7 @@ export default function Profile() {
               <div className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
                 <div style={{ padding: '32px 32px 0', borderBottom: '1px solid #f1f5f9' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 24 }}>
-                    <Avatar size={80} src={`https://api.dicebear.com/7.x/initials/svg?seed=${profile?.fullName}&backgroundColor=00b853`} style={{ border: '4px solid #fff', boxShadow: '0 8px 16px rgba(0,0,0,0.1)' }} />
+                    <Avatar size={80} src={avatarDataUri(profile?.fullName)} style={{ border: '4px solid #fff', boxShadow: '0 8px 16px rgba(0,0,0,0.1)' }} />
                     <div>
                       <Title level={3} style={{ margin: 0, fontWeight: 900 }}>{profile?.fullName}</Title>
                       <Text type="secondary" style={{ fontWeight: 600 }}>{profile?.role} • Account #{profile?.id?.slice(0,8)}</Text>

@@ -7,6 +7,7 @@ import {
   ResponsiveContainer
 } from 'recharts';
 import { fmt, fmtUSD, fmtBDT, bdtToUsd, usdToBdt, fmtCount } from '@fastkesh/shared/utils.js';
+import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 
 /* ── Helpers ──────────────────────────────────────────── */
 const fmtNum = fmtCount;
@@ -60,7 +61,7 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
       dataIndex: 'merchantName',
       render: (m) => (
         <Space size={8}>
-          <Avatar size={24} src={`https://api.dicebear.com/7.x/initials/svg?seed=${m}&backgroundColor=f1f5f9&color=64748b`} style={{ borderRadius: 6 }} />
+          <Avatar size={24} src={avatarDataUri(m)} style={{ borderRadius: 6 }} />
           <span style={{ fontSize: 12.5, fontWeight: 500 }}>{m || '—'}</span>
         </Space>
       ),

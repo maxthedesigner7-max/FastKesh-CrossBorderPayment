@@ -5,6 +5,7 @@ import {
 } from 'antd';
 import { User, Mail, ShieldCheck, Smartphone, Globe, Clock, Calendar, Edit3 } from 'lucide-react';
 import { getProfile, updateProfile } from '../api';
+import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 
 const { Title, Text } = Typography;
 
@@ -107,7 +108,7 @@ export default function Profile() {
                 <div style={{ position: 'relative', display: 'inline-block', marginBottom: 24 }}>
                   <Avatar
                     size={120}
-                    src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${profile?.fullName || 'Agent'}&backgroundColor=f1f5f9`}
+                    src={avatarDataUri(profile?.fullName || 'Agent')}
                     style={{ border: '4px solid #fff', boxShadow: '0 8px 30px rgba(0,0,0,0.08)' }}
                   />
                   <div style={{

@@ -8,10 +8,11 @@ import {
   Activity, Shield, Lock, Laptop, LogOut, Key, CheckCircle2, AlertTriangle, Fingerprint
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import { 
-  getProfile, updateProfile, getAdminLogs, 
-  getActiveSessions, revokeSession, setupMfa, verifyMfa, disableMfa 
+import {
+  getProfile, updateProfile, getAdminLogs,
+  getActiveSessions, revokeSession, setupMfa, verifyMfa, disableMfa
 } from '../api';
+import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 
 const { Title, Text } = Typography;
 
@@ -341,7 +342,7 @@ export default function Profile() {
               <div className="fk-card" style={{ padding: '32px 24px', textAlign: 'center' }}>
                 <Avatar
                   size={100}
-                  src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${profile?.fullName || 'Admin'}&backgroundColor=f1f5f9`}
+                  src={avatarDataUri(profile?.fullName || 'Admin')}
                   style={{ border: '4px solid #f0fdf4', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: 16 }}
                 />
                 <Title level={4} style={{ margin: '0 0 4px', fontWeight: 800 }}>{profile?.fullName}</Title>

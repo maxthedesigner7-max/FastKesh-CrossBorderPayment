@@ -11,6 +11,7 @@ import {
 import FastKeshLogo from './FastKeshLogo';
 import NotificationCenter from './NotificationCenter';
 import { globalSearch } from '../api';
+import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 
 const { Text } = Typography;
 
@@ -326,7 +327,7 @@ export default function AdminLayout({ user, onLogout, children }) {
         <div className="fk-sidebar-user">
           <Avatar
             size={32}
-            src={`https://api.dicebear.com/7.x/initials/svg?seed=${user?.fullName || 'SA'}&backgroundColor=00b853&color=ffffff`}
+            src={avatarDataUri(user?.fullName || 'SA')}
             style={{ borderRadius: 8, flexShrink: 0 }}
           />
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -411,7 +412,7 @@ export default function AdminLayout({ user, onLogout, children }) {
               <div className="fk-header-user">
                 <Avatar
                   size={28}
-                  src={`https://api.dicebear.com/7.x/initials/svg?seed=${user?.fullName || 'SA'}&backgroundColor=00b853&color=ffffff`}
+                  src={avatarDataUri(user?.fullName || 'SA')}
                   style={{ borderRadius: 6 }}
                 />
                 <span className="fk-header-user-name">

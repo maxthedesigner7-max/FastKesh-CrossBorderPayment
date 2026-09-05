@@ -9,6 +9,10 @@
     "./auth": "./src/AuthContext.jsx",
     "./utils": "./src/utils.js",
     "./utils.js": "./src/utils.js",
-    "./ErrorBoundary.jsx": "./src/ErrorBoundary.jsx"
+    "./ErrorBoundary.jsx": "./src/ErrorBoundary.jsx",
+    "./InitialsAvatar.jsx": "./src/InitialsAvatar.jsx",
+    "./NotificationCenter.jsx": "./src/NotificationCenter.jsx",
+    "./Topbar.jsx": "./src/Topbar.jsx",
+    "./FastKeshLogo.jsx": "./src/FastKeshLogo.jsx"
   }
 }

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { getTickets, getTicket, replyTicket, updateTicketStatus } from '../api';
 import dayjs from 'dayjs';
+import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -101,7 +102,7 @@ export default function Support() {
       key: 'customer',
       render: (text, record) => (
         <Space>
-          <Avatar src={`https://api.dicebear.com/7.x/initials/svg?seed=${record.customerEmail}&backgroundColor=6366f1&color=ffffff`} />
+          <Avatar src={avatarDataUri(record.customerEmail)} />
           <div>
             <div style={{ fontWeight: 600 }}>{text || 'Anonymous'}</div>
             <div style={{ fontSize: 11, color: '#64748b' }}>{record.customerEmail}</div>
@@ -214,7 +215,7 @@ export default function Support() {
                 </Space>
               </div>
               <div style={{ display: 'flex', gap: 16 }}>
-                 <Avatar size={48} src={`https://api.dicebear.com/7.x/initials/svg?seed=${selectedTicket.customerEmail}&backgroundColor=6366f1&color=ffffff`} />
+                 <Avatar size={48} src={avatarDataUri(selectedTicket.customerEmail)} />
                  <div style={{ flex: 1 }}>
                     <Title level={5} style={{ margin: 0 }}>{selectedTicket.subject.replace('_', ' ')}</Title>
                     <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>

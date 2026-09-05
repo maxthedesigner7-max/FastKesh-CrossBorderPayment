@@ -33,12 +33,13 @@ import {
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import { 
-  ResponsiveContainer, 
-  AreaChart, 
-  Area 
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area
 } from 'recharts';
 import { getDashboard, getTransactions, getWithdrawals, getForecast } from '../api';
+import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 import { fmtUSD, fmtBDT, usdToBdt, fmt } from '@fastkesh/shared/utils.js';
 
 dayjs.extend(relativeTime);
@@ -100,7 +101,7 @@ export default function MerchantDashboard({ user }) {
       dataIndex: 'recipientName',
       render: (t) => (
         <Space>
-          <Avatar size={32} shape="square" src={`https://api.dicebear.com/7.x/initials/svg?seed=${t || 'X'}&backgroundColor=f1f5f9&textColor=0f172a`} style={{ borderRadius: 8 }} />
+          <Avatar size={32} shape="square" src={avatarDataUri(t || 'X')} style={{ borderRadius: 8 }} />
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-main)' }}>{t || 'External Node'}</div>
             <div style={{ fontSize: 11, color: 'var(--fk-text-sub)' }}>Local Settlement</div>
