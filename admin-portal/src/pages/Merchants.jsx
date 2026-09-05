@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Space, Tag, Avatar, Input, App, Modal, Drawer, Form, Dropdown, Row, Col, Descriptions, Badge } from 'antd';
-import { Plus, Search, MoreHorizontal, Store, Globe, CheckCircle, XCircle, Mail, Phone, Activity, RefreshCw, AlertCircle, Key, ShieldCheck, Link2, Eye } from 'lucide-react';
-import { getMerchants, createMerchant, approveKyc, suspendMerchant, regenApiKey, getMerchant, updateWebhookUrl, getMerchantWebhookLogs } from '../api';
+import { Table, Button, Space, Tag, Avatar, Input, InputNumber, Select, Switch, App, Modal, Drawer, Form, Dropdown, Row, Col, Descriptions, Badge } from 'antd';
+import { Plus, Search, MoreHorizontal, Store, Globe, CheckCircle, XCircle, Mail, Phone, Activity, RefreshCw, AlertCircle, Key, KeyRound, ShieldCheck, Link2, Eye, Pencil } from 'lucide-react';
+import { getMerchants, createMerchant, updateMerchant, activateMerchant, resetMerchantPassword, approveKyc, suspendMerchant, regenApiKey, getMerchant, updateWebhookUrl, getMerchantWebhookLogs } from '../api';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 
 /* ── KPI Card Component ── */
@@ -33,6 +33,12 @@ export default function Merchants() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [addForm] = Form.useForm();
   const [adding, setAdding] = useState(false);
+
+  // Edit State
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [editForm] = Form.useForm();
+  const [editing, setEditing] = useState(false);
+  const [editTarget, setEditTarget] = useState(null);
 
   // Drawer State
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -91,6 +97,18 @@ export default function Merchants() {
     try {
       if (actionType === 'approveKyc') await approveKyc(id);
       if (actionType === 'suspend') await suspendMerchant(id);
+      if (actionType === 'activate') await activateMerchant(id);
+      if (actionType === 'resetPassword') {
+        const res = await resetMerchantPassword(id);
+        Modal.success({
+          title: 'Temporary Password Issued',
+          content: <div style={{ marginTop: 16 }}>
+            <div style={{ color: '#64748b', fontSize: 13, marginBottom: 8 }}>Relay this to the merchant securely. They must change it on first sign-in.</div>
+            <code style={{ background: '#f1f5f9', padding: '8px 12px', borderRadius: 6, fontSize: 14, wordBreak: 'break-all' }}>{res.tempPassword}</code>
+          </div>,
+          width: 500
+        });
+      }
       if (actionType === 'regenKey') {
         const res = await regenApiKey(id);
         Modal.success({
@@ -108,7 +126,42 @@ export default function Merchants() {
       }
       load();
     } catch (e) {
-      message.error(`Action failed`);
+      message.error(e.message || `Action failed`);
+    }
+  };
+
+  const openEdit = (record) => {
+    setEditTarget(record);
+    editForm.setFieldsValue({
+      businessName: record.businessName,
+      contactEmail: record.contactEmail,
+      contactPhone: record.contactPhone,
+      website: record.website,
+      countryCode: record.countryCode,
+      currency: record.currency || 'USD',
+      commissionRate: record.commissionRate ?? 90,
+      payoutFeeRate: record.payoutFeeRate ?? 0,
+      status: record.status || 'PENDING',
+      sandboxMode: !!record.sandboxMode,
+      kycVerified: !!record.kycVerified,
+      allowedIps: record.allowedIps,
+    });
+    setIsEditOpen(true);
+  };
+
+  const handleEditSubmit = async (values) => {
+    setEditing(true);
+    try {
+      await updateMerchant(editTarget.id, values);
+      message.success('Merchant updated');
+      setIsEditOpen(false);
+      editForm.resetFields();
+      if (isDrawerOpen && selectedMerchant?.id === editTarget.id) openDrawer(editTarget);
+      load();
+    } catch (e) {
+      message.error(e.message || 'Failed to update merchant');
+    } finally {
+      setEditing(false);
     }
   };
 
@@ -187,9 +240,12 @@ export default function Merchants() {
         <Dropdown menu={{
           items: [
             { key: 'view', label: 'View Profile', icon: <Store size={14} />, onClick: () => openDrawer(record) },
+            { key: 'edit', label: 'Edit Details', icon: <Pencil size={14} />, onClick: () => openEdit(record) },
             { type: 'divider' },
             !record.kycVerified && { key: 'approveKyc', label: 'Approve KYC', icon: <ShieldCheck size={14} />, onClick: () => handleAction(record.id, 'approveKyc') },
+            record.status !== 'ACTIVE' && { key: 'activate', label: 'Activate Merchant', icon: <CheckCircle size={14} />, onClick: () => handleAction(record.id, 'activate') },
             { key: 'regenKey', label: 'Regenerate API Key', icon: <Key size={14} />, onClick: () => handleAction(record.id, 'regenKey') },
+            { key: 'resetPassword', label: 'Reset Portal Password', icon: <KeyRound size={14} />, onClick: () => handleAction(record.id, 'resetPassword') },
             { type: 'divider' },
             (record.isActive || record.status === 'ACTIVE') && { key: 'suspend', label: 'Suspend Merchant', icon: <XCircle size={14} />, danger: true, onClick: () => handleAction(record.id, 'suspend') },
           ].filter(Boolean)
@@ -275,6 +331,85 @@ export default function Merchants() {
         </Form>
       </Modal>
 
+      {/* ── Edit Merchant Modal ── */}
+      <Modal
+        title={`Edit Merchant${editTarget ? ` — ${editTarget.businessName}` : ''}`}
+        open={isEditOpen}
+        onCancel={() => { setIsEditOpen(false); editForm.resetFields(); }}
+        onOk={() => editForm.submit()}
+        confirmLoading={editing}
+        okText="Save Changes"
+        width={560}
+        forceRender
+      >
+        <Form layout="vertical" form={editForm} onFinish={handleEditSubmit} style={{ marginTop: 16 }}>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="businessName" label="Business Name" rules={[{ required: true }]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="contactEmail" label="Contact Email (portal login)" rules={[{ required: true, type: 'email' }]}>
+                <Input prefix={<Mail size={14} color="#94a3b8" />} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="contactPhone" label="Contact Phone">
+                <Input prefix={<Phone size={14} color="#94a3b8" />} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="website" label="Website">
+                <Input prefix={<Link2 size={14} color="#94a3b8" />} placeholder="https://" />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={8}>
+              <Form.Item name="countryCode" label="Country">
+                <Input maxLength={2} style={{ textTransform: 'uppercase' }} placeholder="BD" />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="currency" label="Settlement Currency">
+                <Select options={['USD', 'EUR', 'GBP'].map(v => ({ value: v, label: v }))} />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="status" label="Status">
+                <Select options={['PENDING', 'ACTIVE', 'SUSPENDED'].map(v => ({ value: v, label: v }))} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="commissionRate" label="Merchant Commission Share (%)">
+                <InputNumber min={0} max={100} step={0.5} style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="payoutFeeRate" label="Payout Fee Rate (%)">
+                <InputNumber min={0} max={100} step={0.1} style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Form.Item name="allowedIps" label="Allowed IPs (comma-separated, blank = any)">
+            <Input.TextArea rows={2} placeholder="203.0.113.4, 198.51.100.0/24" />
+          </Form.Item>
+          <Space size={32}>
+            <Form.Item name="kycVerified" label="KYC Verified" valuePropName="checked" style={{ marginBottom: 0 }}>
+              <Switch />
+            </Form.Item>
+            <Form.Item name="sandboxMode" label="Sandbox Mode" valuePropName="checked" style={{ marginBottom: 0 }}>
+              <Switch />
+            </Form.Item>
+          </Space>
+        </Form>
+      </Modal>
+
       {/* ── Activity & Detail Drawer ── */}
       <Drawer
         title={<span style={{ fontWeight: 700 }}>Merchant Profile</span>}
@@ -282,6 +417,9 @@ export default function Merchants() {
         width={550}
         onClose={() => setIsDrawerOpen(false)}
         open={isDrawerOpen}
+        extra={selectedMerchant && (
+          <Button icon={<Pencil size={14} />} size="small" onClick={() => openEdit(selectedMerchant)}>Edit Details</Button>
+        )}
       >
         {selectedMerchant && (
           <div>

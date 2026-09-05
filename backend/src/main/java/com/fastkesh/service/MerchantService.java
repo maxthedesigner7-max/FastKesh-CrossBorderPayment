@@ -165,9 +165,84 @@ public class MerchantService {
             login.setMustChangePassword(true);
             login.setRole("MERCHANT");
             adminUserRepo.save(login);
-            System.out.printf("[MERCHANT] Portal credentials — email: %s  temp-password: %s  (change on first login)%n",
-                    merchant.getContactEmail(), tempPassword);
+            log.warn("[Merchant] Portal login provisioned for {} — a temporary password was set; " +
+                    "reset it from the admin panel and relay it out-of-band.", merchant.getContactEmail());
         }
+    }
+
+    /**
+     * Patch-update editable merchant fields from the admin panel. Non-null fields
+     * on {@code updates} overwrite; identity/secret fields (api key, webhook
+     * secret, timestamps) are never touched here. When the contact email changes,
+     * the linked portal login row is kept in sync.
+     */
+    @Transactional
+    public Merchant updateMerchant(UUID merchantId, Merchant updates) {
+        Merchant m = findById(merchantId);
+        String oldEmail = m.getContactEmail();
+
+        if (updates.getBusinessName() != null)   m.setBusinessName(updates.getBusinessName());
+        if (updates.getContactEmail() != null)   m.setContactEmail(updates.getContactEmail().trim().toLowerCase());
+        if (updates.getContactPhone() != null)   m.setContactPhone(updates.getContactPhone());
+        if (updates.getWebsite() != null)        m.setWebsite(updates.getWebsite());
+        if (updates.getCountryCode() != null)    m.setCountryCode(updates.getCountryCode());
+        if (updates.getCurrency() != null)       m.setCurrency(updates.getCurrency());
+        if (updates.getCommissionRate() != null) m.setCommissionRate(updates.getCommissionRate());
+        if (updates.getPayoutFeeRate() != null)  m.setPayoutFeeRate(updates.getPayoutFeeRate());
+        if (updates.getAllowedIps() != null)     m.setAllowedIps(updates.getAllowedIps());
+        if (updates.getStatus() != null)         m.setStatus(updates.getStatus());
+        // primitive booleans: always applied
+        m.setSandboxMode(updates.isSandboxMode());
+        m.setKycVerified(updates.isKycVerified());
+
+        if (!m.getContactEmail().equalsIgnoreCase(oldEmail)) {
+            adminUserRepo.findByEmail(oldEmail).ifPresent(login -> {
+                login.setEmail(m.getContactEmail());
+                login.setFullName(m.getBusinessName());
+                adminUserRepo.save(login);
+            });
+        } else if (updates.getBusinessName() != null) {
+            adminUserRepo.findByEmail(oldEmail).ifPresent(login -> {
+                login.setFullName(m.getBusinessName());
+                adminUserRepo.save(login);
+            });
+        }
+
+        Merchant saved = merchantRepo.save(m);
+        auditService.log("UPDATE_MERCHANT", "MERCHANT", merchantId.toString(),
+                "Admin updated merchant profile: " + saved.getBusinessName());
+        return saved;
+    }
+
+    @Transactional
+    public Merchant setStatus(UUID merchantId, MerchantStatus status) {
+        Merchant m = findById(merchantId);
+        m.setStatus(status);
+        if (status == MerchantStatus.ACTIVE) {
+            ensureMerchantUserAccount(m);
+        }
+        Merchant saved = merchantRepo.save(m);
+        auditService.log("MERCHANT_STATUS_CHANGE", "MERCHANT", merchantId.toString(),
+                "Status set to " + status);
+        return saved;
+    }
+
+    /**
+     * Issue a fresh temporary portal password for the merchant's login and force
+     * a change on next sign-in. Returns the plaintext once for the admin to relay.
+     */
+    @Transactional
+    public String resetPortalPassword(UUID merchantId) {
+        Merchant m = findById(merchantId);
+        SystemUser login = adminUserRepo.findByEmail(m.getContactEmail())
+                .orElseThrow(() -> new IllegalStateException("No portal login exists for " + m.getContactEmail()));
+        String tempPassword = generateSecurePassword();
+        login.setPasswordHash(passwordEncoder.encode(tempPassword));
+        login.setMustChangePassword(true);
+        adminUserRepo.save(login);
+        auditService.log("MERCHANT_PASSWORD_RESET", "MERCHANT", merchantId.toString(),
+                "Admin reset portal password for " + m.getContactEmail());
+        return tempPassword;
     }
 
     private static String generateSecurePassword() {

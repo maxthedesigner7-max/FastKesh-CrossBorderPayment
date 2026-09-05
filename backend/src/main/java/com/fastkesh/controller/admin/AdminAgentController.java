@@ -80,6 +80,15 @@ public class AdminAgentController {
         return ResponseEntity.ok(agentService.activateAgent(id));
     }
 
+    @PostMapping("/{id}/reset-password")
+    public ResponseEntity<?> resetPassword(@PathVariable UUID id) {
+        String tempPassword = agentService.resetPortalPassword(id);
+        return ResponseEntity.ok(Map.of(
+                "message", "Temporary password issued — relay it to the agent securely.",
+                "tempPassword", tempPassword
+        ));
+    }
+
     @PostMapping("/{id}/suspend")
     public ResponseEntity<?> suspendAgent(@PathVariable UUID id) {
         AgentProfile agent = agentService.findById(id);

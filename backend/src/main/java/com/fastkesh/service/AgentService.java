@@ -101,14 +101,48 @@ public class AgentService {
     @Transactional
     public AgentProfile updateAgent(UUID agentId, AgentProfile updates) {
         AgentProfile agent = findById(agentId);
+        String oldEmail = agent.getEmail();
+
         if (updates.getFullName() != null) agent.setFullName(updates.getFullName());
+        if (updates.getEmail() != null) agent.setEmail(updates.getEmail().trim().toLowerCase());
         if (updates.getPhone() != null) agent.setPhone(updates.getPhone());
+        if (updates.getCountryCode() != null) agent.setCountryCode(updates.getCountryCode());
+        if (updates.getSupportedCurrency() != null) agent.setSupportedCurrency(updates.getSupportedCurrency());
         if (updates.getUpiId() != null) agent.setUpiId(updates.getUpiId());
         if (updates.getBkashNumber() != null) agent.setBkashNumber(updates.getBkashNumber());
         if (updates.getEsewaId() != null) agent.setEsewaId(updates.getEsewaId());
         if (updates.getFloatLimitUsd() != null) agent.setFloatLimitUsd(updates.getFloatLimitUsd());
+        if (updates.getCommissionRate() != null) agent.setCommissionRate(updates.getCommissionRate());
         if (updates.getStatus() != null) agent.setStatus(updates.getStatus());
-        return agentRepo.save(agent);
+
+        AgentProfile saved = agentRepo.save(agent);
+
+        // Keep the agent's portal login in sync.
+        adminRepo.findByEmail(oldEmail).ifPresent(login -> {
+            login.setEmail(saved.getEmail());
+            login.setFullName(saved.getFullName());
+            login.setPhone(saved.getPhone());
+            adminRepo.save(login);
+        });
+        return saved;
+    }
+
+    /**
+     * Issue a fresh temporary portal password for the agent's login and force a
+     * change on next sign-in. Returns the plaintext once for the admin to relay.
+     */
+    @Transactional
+    public String resetPortalPassword(UUID agentId) {
+        AgentProfile agent = findById(agentId);
+        SystemUser login = adminRepo.findByEmail(agent.getEmail())
+                .orElseThrow(() -> new IllegalStateException("No portal login exists for " + agent.getEmail()));
+        byte[] bytes = new byte[24];
+        new java.security.SecureRandom().nextBytes(bytes);
+        String tempPassword = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        login.setPasswordHash(passwordEncoder.encode(tempPassword));
+        login.setMustChangePassword(true);
+        adminRepo.save(login);
+        return tempPassword;
     }
 
     /**

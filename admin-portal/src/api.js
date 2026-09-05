@@ -14,11 +14,15 @@ export const createAgent     = (data) => api('/api/admin/agents', { method: 'POS
 export const updateAgent     = (id, data) => api(`/api/admin/agents/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 export const activateAgent   = (id) => api(`/api/admin/agents/${id}/activate`, { method: 'POST' });
 export const suspendAgent    = (id) => api(`/api/admin/agents/${id}/suspend`, { method: 'POST' });
+export const resetAgentPassword = (id) => api(`/api/admin/agents/${id}/reset-password`, { method: 'POST' });
 export const getAgentLedger  = (id) => api(`/api/admin/agents/${id}/ledger`);
 
 export const getMerchants    = () => api('/api/admin/merchants');
 export const getMerchant     = (id) => api(`/api/admin/merchants/${id}`);
 export const createMerchant  = (data) => api('/api/admin/merchants', { method: 'POST', body: JSON.stringify(data) });
+export const updateMerchant  = (id, data) => api(`/api/admin/merchants/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+export const activateMerchant = (id) => api(`/api/admin/merchants/${id}/activate`, { method: 'POST' });
+export const resetMerchantPassword = (id) => api(`/api/admin/merchants/${id}/reset-password`, { method: 'POST' });
 export const approveKyc      = (id) => api(`/api/admin/merchants/${id}/approve-kyc`, { method: 'POST' });
 export const suspendMerchant = (id) => api(`/api/admin/merchants/${id}/suspend`, { method: 'POST' });
 export const getPlatformWebhooks = () => api('/api/admin/platform-webhooks');

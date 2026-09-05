@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Space, Tag, Avatar, Input, App, Modal, Drawer, Form, Dropdown, Row, Col, Badge, Descriptions } from 'antd';
-import { Plus, Search, MoreHorizontal, Users, MapPin, Activity, CheckCircle, XCircle, Mail, Phone, Wallet, RefreshCw, AlertCircle, Edit3 } from 'lucide-react';
-import { getAgents, createAgent, updateAgent, activateAgent, suspendAgent, getAgentLedger } from '../api';
+import { Table, Button, Space, Tag, Avatar, Input, InputNumber, Select, App, Modal, Drawer, Form, Dropdown, Row, Col, Badge, Descriptions } from 'antd';
+import { Plus, Search, MoreHorizontal, Users, MapPin, Activity, CheckCircle, XCircle, Mail, Phone, Wallet, RefreshCw, AlertCircle, Edit3, KeyRound, Pencil } from 'lucide-react';
+import { getAgents, createAgent, updateAgent, activateAgent, suspendAgent, resetAgentPassword, getAgentLedger } from '../api';
 import { fmtUSD, fmtBDT, usdToBdt, bdtToUsd, fmt } from '@fastkesh/shared/utils.js';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 
@@ -96,12 +96,12 @@ export default function Agents() {
     setEditing(true);
     try {
       const updated = await updateAgent(selectedAgent.id, values);
-      message.success('Agent configuration updated');
+      message.success('Agent updated');
       setIsEditModalOpen(false);
       setSelectedAgent(updated);
       load();
     } catch (e) {
-      message.error('Failed to update agent configuration');
+      message.error(e.message || 'Failed to update agent');
     } finally {
       setEditing(false);
     }
@@ -111,10 +111,22 @@ export default function Agents() {
     try {
       if (action === 'activate') await activateAgent(id);
       if (action === 'suspend') await suspendAgent(id);
+      if (action === 'resetPassword') {
+        const res = await resetAgentPassword(id);
+        Modal.success({
+          title: 'Temporary Password Issued',
+          content: <div style={{ marginTop: 16 }}>
+            <div style={{ color: '#64748b', fontSize: 13, marginBottom: 8 }}>Relay this to the agent securely. They must change it on first sign-in.</div>
+            <code style={{ background: '#f1f5f9', padding: '8px 12px', borderRadius: 6, fontSize: 14, wordBreak: 'break-all' }}>{res.tempPassword}</code>
+          </div>,
+          width: 500
+        });
+        return;
+      }
       message.success(`Agent ${action}d successfully`);
       load();
     } catch (e) {
-      message.error(`Failed to ${action} agent`);
+      message.error(e.message || `Failed to ${action} agent`);
     }
   };
 
@@ -133,14 +145,23 @@ export default function Agents() {
     }
   };
 
-  const openEditModal = () => {
-    if (selectedAgent) {
-      editForm.setFieldsValue({
-        floatLimitUsd: selectedAgent.floatLimitUsd,
-        bkashNumber: selectedAgent.bkashNumber,
-      });
-      setIsEditModalOpen(true);
-    }
+  const openEditModal = (agent) => {
+    const a = agent || selectedAgent;
+    if (!a) return;
+    setSelectedAgent(a);
+    editForm.setFieldsValue({
+      fullName: a.fullName,
+      email: a.email,
+      phone: a.phone,
+      countryCode: a.countryCode,
+      supportedCurrency: a.supportedCurrency,
+      floatLimitUsd: a.floatLimitUsd,
+      commissionRate: a.commissionRate ?? 3,
+      bkashNumber: a.bkashNumber,
+      upiId: a.upiId,
+      status: a.status || 'PENDING',
+    });
+    setIsEditModalOpen(true);
   };
 
   /* ── Columns ── */
@@ -191,6 +212,8 @@ export default function Agents() {
         <Dropdown menu={{
           items: [
             { key: 'ledger', label: 'View Ledger', icon: <Activity size={14} />, onClick: () => openDrawer(record) },
+            { key: 'edit', label: 'Edit Details', icon: <Pencil size={14} />, onClick: () => openEditModal(record) },
+            { key: 'resetPassword', label: 'Reset Portal Password', icon: <KeyRound size={14} />, onClick: () => handleStatusChange(record.id, 'resetPassword') },
             { type: 'divider' },
             record.status !== 'ACTIVE' && { key: 'activate', label: 'Activate Agent', icon: <CheckCircle size={14} />, onClick: () => handleStatusChange(record.id, 'activate') },
             record.status === 'ACTIVE' && { key: 'suspend', label: 'Suspend Agent', icon: <XCircle size={14} />, danger: true, onClick: () => handleStatusChange(record.id, 'suspend') },
@@ -289,23 +312,76 @@ export default function Agents() {
         </Form>
       </Modal>
 
-      {/* ── Edit Agent Config Modal ── */}
+      {/* ── Edit Agent Modal ── */}
       <Modal
-        title="Update Agent Configuration"
+        title={`Edit Agent${selectedAgent ? ` — ${selectedAgent.fullName}` : ''}`}
         open={isEditModalOpen}
         onCancel={() => { setIsEditModalOpen(false); editForm.resetFields(); }}
         onOk={() => editForm.submit()}
         confirmLoading={editing}
         okText="Save Changes"
+        width={560}
         forceRender
       >
-        <Form layout="vertical" form={editForm} onFinish={handleEditSubmit} style={{ marginTop: 20 }}>
-          <Form.Item name="floatLimitUsd" label="Float Limit (USD)" rules={[{ required: true }]}>
-             <Input type="number" prefix="$" />
-          </Form.Item>
-          <Form.Item name="bkashNumber" label="bKash Number (Bangladesh)">
-             <Input placeholder="E.g. +880 1711 223344" />
-          </Form.Item>
+        <Form layout="vertical" form={editForm} onFinish={handleEditSubmit} style={{ marginTop: 16 }}>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="fullName" label="Full Name" rules={[{ required: true }]}>
+                <Input />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="email" label="Email (portal login)" rules={[{ required: true, type: 'email' }]}>
+                <Input prefix={<Mail size={14} color="#94a3b8" />} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="phone" label="Phone">
+                <Input prefix={<Phone size={14} color="#94a3b8" />} />
+              </Form.Item>
+            </Col>
+            <Col span={6}>
+              <Form.Item name="countryCode" label="Country">
+                <Input maxLength={2} style={{ textTransform: 'uppercase' }} placeholder="BD" />
+              </Form.Item>
+            </Col>
+            <Col span={6}>
+              <Form.Item name="supportedCurrency" label="Currency">
+                <Input maxLength={3} style={{ textTransform: 'uppercase' }} placeholder="BDT" />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={8}>
+              <Form.Item name="floatLimitUsd" label="Float Limit (USD)" rules={[{ required: true }]}>
+                <InputNumber min={0} step={100} style={{ width: '100%' }} prefix="$" />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="commissionRate" label="Commission Rate (%)">
+                <InputNumber min={0} max={100} step={0.5} style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item name="status" label="Status">
+                <Select options={['PENDING', 'ACTIVE', 'SUSPENDED'].map(v => ({ value: v, label: v }))} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="bkashNumber" label="bKash Number">
+                <Input placeholder="E.g. +880 1711 223344" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="upiId" label="UPI ID">
+                <Input placeholder="name@bank" />
+              </Form.Item>
+            </Col>
+          </Row>
         </Form>
       </Modal>
 
@@ -317,8 +393,8 @@ export default function Agents() {
         onClose={() => setIsDrawerOpen(false)}
         open={isDrawerOpen}
         extra={
-          <Button icon={<Edit3 size={14} />} onClick={openEditModal} size="small">
-            Edit Config
+          <Button icon={<Edit3 size={14} />} onClick={() => openEditModal(selectedAgent)} size="small">
+            Edit Details
           </Button>
         }
       >
