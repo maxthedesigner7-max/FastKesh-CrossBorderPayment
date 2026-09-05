@@ -59,18 +59,28 @@ public class AgentService {
 
         AgentProfile saved = agentRepo.save(agent);
 
-        // Auto-provision login credentials for the agent portal
+        // Auto-provision the portal login with a secure random temporary password.
+        String tempPassword = generateTempPassword();
         SystemUser loginUser = new SystemUser();
         loginUser.setEmail(agent.getEmail());
         loginUser.setFullName(agent.getFullName());
         loginUser.setPhone(agent.getPhone());
         loginUser.setRole("AGENT");
-        // Default password for testing
-        loginUser.setPasswordHash(passwordEncoder.encode("admin123"));
+        loginUser.setPasswordHash(passwordEncoder.encode(tempPassword));
+        loginUser.setMustChangePassword(true);
         adminRepo.save(loginUser);
+
+        // Surfaced once in the create response for the admin to relay out-of-band.
+        saved.setTempPassword(tempPassword);
 
         log.info("[Agent] Created: {} (ref={}) with login provisioned.", saved.getFullName(), ref);
         return saved;
+    }
+
+    private static String generateTempPassword() {
+        byte[] bytes = new byte[24];
+        new java.security.SecureRandom().nextBytes(bytes);
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     public AgentProfile findById(UUID id) {
@@ -148,9 +158,7 @@ public class AgentService {
         AgentProfile agent = findById(agentId);
         SystemUser login = adminRepo.findByEmail(agent.getEmail())
                 .orElseThrow(() -> new IllegalStateException("No portal login exists for " + agent.getEmail()));
-        byte[] bytes = new byte[24];
-        new java.security.SecureRandom().nextBytes(bytes);
-        String tempPassword = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        String tempPassword = generateTempPassword();
         login.setPasswordHash(passwordEncoder.encode(tempPassword));
         login.setMustChangePassword(true);
         adminRepo.save(login);

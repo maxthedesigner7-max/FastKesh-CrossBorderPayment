@@ -80,11 +80,23 @@ export default function Agents() {
   const handleAddSubmit = async (values) => {
     setAdding(true);
     try {
-      await createAgent(values);
-      message.success('Agent created successfully');
+      const res = await createAgent(values);
       setIsAddOpen(false);
       addForm.resetFields();
       load();
+      Modal.success({
+        title: 'Agent created',
+        width: 500,
+        content: (
+          <div style={{ marginTop: 16 }}>
+            <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 8 }}>
+              Relay this temporary portal password to the agent securely. It is shown only once
+              and must be changed on first sign-in.
+            </div>
+            <code style={{ display: 'block', background: 'var(--fk-surface-2)', padding: '8px 12px', borderRadius: 6, fontSize: 13, wordBreak: 'break-all' }}>{res?.tempPassword || '—'}</code>
+          </div>
+        ),
+      });
     } catch (e) {
       message.error(e.message || 'Failed to create agent. Check required fields.');
     } finally {

@@ -1,5 +1,5 @@
-import React from 'react';
-import { ConfigProvider, App as AntApp } from 'antd';
+import React, { lazy, Suspense } from 'react';
+import { ConfigProvider, App as AntApp, Spin } from 'antd';
 import { ErrorBoundary } from '@fastkesh/shared/ErrorBoundary.jsx';
 import { FKThemeProvider, useFKTheme } from '@fastkesh/shared/ThemeProvider.jsx';
 import enUS from 'antd/locale/en_US';
@@ -12,23 +12,30 @@ import { useAuth } from './context/AuthContext';
 import MerchantLayout from './components/MerchantLayout';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
-import Transactions from './pages/Transactions';
-import Withdrawals from './pages/Withdrawals';
-import Deposits from './pages/Deposits';
-import Settlements from './pages/Settlements';
-import Profile from './pages/Profile';
-import Security from './pages/Security';
-import Disputes from './pages/Disputes';
 import Checkout from './pages/Checkout';
-import ApiConfig from './pages/ApiConfig';
-import WebhookLogs from './pages/WebhookLogs';
-import Documentation from './pages/Documentation';
-import Balances from './pages/Balances';
-import Reports from './pages/Reports';
-import Customers from './pages/Customers';
+
+// Route-level code-splitting: everything past the landing view loads on demand.
+const Withdrawals = lazy(() => import('./pages/Withdrawals'));
+const Deposits = lazy(() => import('./pages/Deposits'));
+const Settlements = lazy(() => import('./pages/Settlements'));
+const Profile = lazy(() => import('./pages/Profile'));
+const Security = lazy(() => import('./pages/Security'));
+const Disputes = lazy(() => import('./pages/Disputes'));
+const ApiConfig = lazy(() => import('./pages/ApiConfig'));
+const WebhookLogs = lazy(() => import('./pages/WebhookLogs'));
+const Documentation = lazy(() => import('./pages/Documentation'));
+const Balances = lazy(() => import('./pages/Balances'));
+const Reports = lazy(() => import('./pages/Reports'));
+const Customers = lazy(() => import('./pages/Customers'));
 import { makeAntTheme } from './theme';
 
 dayjs.locale('en');
+
+const RouteFallback = () => (
+  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 240 }}>
+    <Spin size="large" />
+  </div>
+);
 
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem('fk_merchant_token');
@@ -58,6 +65,7 @@ function AppShell() {
         <ErrorBoundary>
           <ProtectedRoute>
             <MerchantLayout user={user} onLogout={handleLogout}>
+              <Suspense fallback={<RouteFallback />}>
               <Routes>
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/deposits" element={<Deposits />} />
@@ -74,6 +82,7 @@ function AppShell() {
                 <Route path="/documentation" element={<Documentation />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
+              </Suspense>
             </MerchantLayout>
           </ProtectedRoute>
         </ErrorBoundary>

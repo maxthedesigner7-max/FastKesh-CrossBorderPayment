@@ -1,5 +1,5 @@
-import React from 'react';
-import { ConfigProvider, App as AntApp, Empty } from 'antd';
+import React, { lazy, Suspense } from 'react';
+import { ConfigProvider, App as AntApp, Empty, Spin } from 'antd';
 import { ErrorBoundary } from '@fastkesh/shared/ErrorBoundary.jsx';
 import { FKThemeProvider, useFKTheme } from '@fastkesh/shared/ThemeProvider.jsx';
 import enUS from 'antd/locale/en_US';
@@ -12,32 +12,39 @@ import { useAuth } from './context/AuthContext';
 import AdminLayout from './components/AdminLayout';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
-import Agents from './pages/Agents';
-import Merchants from './pages/Merchants';
-import FxControl from './pages/FxControl';
-import Disputes from './pages/Disputes';
-import Transactions from './pages/Transactions';
-import UserDeposits from './pages/UserDeposits';
-import Profile from './pages/Profile';
-import Security from './pages/Security';
-import ApiConfig from './pages/ApiConfig';
-import Withdrawals from './pages/Withdrawals';
-import AgentDeposits from './pages/AgentDeposits';
-import AgentWithdrawalManagement from './pages/AgentWithdrawalManagement';
-import AuditLogs from './pages/AuditLogs';
-import WebhookLogs from './pages/WebhookLogs';
-import Support from './pages/Support';
-import RiskRadar from './pages/RiskRadar';
-import Documentation from './pages/Documentation';
-import AdminInterestSettings from './pages/AdminInterestSettings';
-import Balances from './pages/Balances';
-import Reports from './pages/Reports';
-import Customers from './pages/Customers';
-import Team from './pages/Team';
+
+// Route-level code-splitting: everything past the landing view loads on demand.
+const Agents = lazy(() => import('./pages/Agents'));
+const Merchants = lazy(() => import('./pages/Merchants'));
+const FxControl = lazy(() => import('./pages/FxControl'));
+const Disputes = lazy(() => import('./pages/Disputes'));
+const Transactions = lazy(() => import('./pages/Transactions'));
+const Profile = lazy(() => import('./pages/Profile'));
+const Security = lazy(() => import('./pages/Security'));
+const ApiConfig = lazy(() => import('./pages/ApiConfig'));
+const Withdrawals = lazy(() => import('./pages/Withdrawals'));
+const AgentDeposits = lazy(() => import('./pages/AgentDeposits'));
+const AgentWithdrawalManagement = lazy(() => import('./pages/AgentWithdrawalManagement'));
+const AuditLogs = lazy(() => import('./pages/AuditLogs'));
+const WebhookLogs = lazy(() => import('./pages/WebhookLogs'));
+const Support = lazy(() => import('./pages/Support'));
+const RiskRadar = lazy(() => import('./pages/RiskRadar'));
+const Documentation = lazy(() => import('./pages/Documentation'));
+const AdminInterestSettings = lazy(() => import('./pages/AdminInterestSettings'));
+const Balances = lazy(() => import('./pages/Balances'));
+const Reports = lazy(() => import('./pages/Reports'));
+const Customers = lazy(() => import('./pages/Customers'));
+const Team = lazy(() => import('./pages/Team'));
 
 import { makeAntTheme } from './theme';
 
 dayjs.locale('en');
+
+const RouteFallback = () => (
+  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 240 }}>
+    <Spin size="large" />
+  </div>
+);
 
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem('fk_admin_token');
@@ -71,6 +78,7 @@ function AppShell() {
     <ErrorBoundary>
       <ProtectedRoute>
         <AdminLayout user={user} onLogout={handleLogout}>
+          <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/"                          element={<Dashboard />} />
             <Route path="/agents"                    element={<Agents />} />
@@ -97,6 +105,7 @@ function AppShell() {
             <Route path="/settings/audit"            element={<AuditLogs />} />
             <Route path="/documentation"             element={<Documentation />} />
           </Routes>
+          </Suspense>
         </AdminLayout>
       </ProtectedRoute>
     </ErrorBoundary>
