@@ -19,7 +19,6 @@ import java.util.UUID;
  * Effective Rate = base_rate + spread
  * Local Amount   = USD Amount × Effective Rate
  */
-@SuppressWarnings("all")
 @Service
 public class FxRateService {
 
@@ -41,7 +40,7 @@ public class FxRateService {
         FxRate rate = getActiveRate(currency);
         BigDecimal localAmount = usdAmount.multiply(rate.getEffectiveRate())
                 .setScale(2, RoundingMode.HALF_UP);
-        log.debug("💱 [FX] {} USD × {} = {} {}", usdAmount, rate.getEffectiveRate(), localAmount, currency);
+        log.debug("[FX] {} USD × {} = {} {}", usdAmount, rate.getEffectiveRate(), localAmount, currency);
         return localAmount;
     }
 
@@ -89,7 +88,7 @@ public class FxRateService {
         rate.setUpdatedBy(updatedBy);
 
         FxRate saved = fxRateRepo.save(rate);
-        log.info("✅ [FX] Rate updated: {} base={} spread={} by={}", currency, baseRate, spread, updatedBy);
+        log.info("[FX] Rate updated: {} base={} spread={} by={}", currency, baseRate, spread, updatedBy);
 
         auditService.log(AuditAction.FX_RATE_UPDATE, "FX", saved.getId().toString(), 
                 String.format("Updated %s rate: base=%s, spread=%s", currency, baseRate, spread));
@@ -102,7 +101,7 @@ public class FxRateService {
         fxRateRepo.findById(rateId).ifPresent(rate -> {
             rate.setActive(false);
             fxRateRepo.save(rate);
-            log.info("🔕 [FX] Rate deactivated: {}", rate.getCurrency());
+            log.info("[FX] Rate deactivated: {}", rate.getCurrency());
         });
     }
 }

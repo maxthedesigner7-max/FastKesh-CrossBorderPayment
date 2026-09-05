@@ -11,7 +11,7 @@ export default function Balances() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => { getBalances().then(setData).catch(() => setData({ balances: [] })).finally(() => setLoading(false)); }, []);
-  const sym = (c) => (c === 'USD' ? '$' : c === 'BDT' ? '৳' : '');
+  const sym = (c) => (c === 'USD' ? '$' : c === 'BDT' ? '৳' : `${c} `);
 
   return (
     <div className="fade-in">

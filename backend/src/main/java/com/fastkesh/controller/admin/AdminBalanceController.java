@@ -15,7 +15,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AdminBalanceController {
 
-    private static final List<String> CURRENCIES = List.of("USD", "BDT", "PHP");
+    // Bangladesh corridor: USD settlement currency + BDT local currency.
+    private static final List<String> CURRENCIES = List.of("USD", "BDT");
 
     private final LedgerService ledgerService;
 

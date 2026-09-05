@@ -43,7 +43,7 @@ public class WebhookRetryService {
 
         repository.save(delivery);
         
-        log.info("🚀 [Webhook] Queued {} signal for merchant {}", event, merchantId);
+        log.info("[Webhook] Queued {} signal for merchant {}", event, merchantId);
     }
 
     @Scheduled(fixedDelay = 60000)
@@ -74,10 +74,10 @@ public class WebhookRetryService {
             
             delivery.setStatus("DELIVERED");
             delivery.setResponseCode(200);
-            log.info("✅ [Webhook] Successfully delivered {} to {}", delivery.getEventType(), delivery.getUrl());
+            log.info("[Webhook] Successfully delivered {} to {}", delivery.getEventType(), delivery.getUrl());
             
         } catch (Exception e) {
-            log.warn("❌ [Webhook] Delivery attempt {} failed for {}: {}", delivery.getAttempts(), delivery.getUrl(), e.getMessage());
+            log.warn("[Webhook] Delivery attempt {} failed for {}: {}", delivery.getAttempts(), delivery.getUrl(), e.getMessage());
             
             if (delivery.getAttempts() >= 5) {
                 delivery.setStatus("FAILED");
@@ -93,12 +93,7 @@ public class WebhookRetryService {
     }
         
     public void retryManual(String deliveryId) {
-        if (deliveryId == null) return;
-        try {
-            java.util.UUID uuid = java.util.UUID.fromString(deliveryId);
-            repository.findById(java.util.Objects.requireNonNull(uuid.toString())).ifPresent(this::attemptDelivery);
-        } catch (Exception e) {
-            repository.findById(deliveryId).ifPresent(this::attemptDelivery);
-        }
+        if (deliveryId == null || deliveryId.isBlank()) return;
+        repository.findById(deliveryId).ifPresent(this::attemptDelivery);
     }
 }

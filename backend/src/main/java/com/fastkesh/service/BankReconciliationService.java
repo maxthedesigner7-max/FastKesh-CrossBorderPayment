@@ -47,12 +47,12 @@ public class BankReconciliationService {
     @Transactional
     public boolean processDeposit(String agentReference, BigDecimal amount,
                                    String currency, String bankTxnId) {
-        log.info("🏦 [Reconcile] Processing deposit: ref={} amount={} {} txnId={}",
+        log.info("[Reconcile] Processing deposit: ref={} amount={} {} txnId={}",
                 agentReference, amount, currency, bankTxnId);
 
         // Idempotency: skip if already processed
         if (depositRepo.findByBankTxnId(bankTxnId).isPresent()) {
-            log.warn("⚠️  [Reconcile] Duplicate bank txn ID: {}", bankTxnId);
+            log.warn("[Reconcile] Duplicate bank txn ID: {}", bankTxnId);
             return false;
         }
 
@@ -66,7 +66,7 @@ public class BankReconciliationService {
 
         // Try to match by unique reference
         agentRepo.findByUniqueReference(agentReference).ifPresentOrElse(agent -> {
-            // ✅ MATCHED — credit the agent's float
+            // MATCHED — credit the agent's float
             deposit.setMatchedAgentId(agent.getId());
             deposit.setStatus(DepositStatus.MATCHED);
             deposit.setProcessedAt(LocalDateTime.now());
@@ -81,13 +81,13 @@ public class BankReconciliationService {
                     "Float top-up via bank deposit — ref=" + agentReference + " bankTxnId=" + bankTxnId
             );
 
-            log.info("✅ [Reconcile] MATCHED — agent={} credited {} USD", agent.getFullName(), amount);
+            log.info("[Reconcile] MATCHED — agent={} credited {} USD", agent.getFullName(), amount);
 
         }, () -> {
-            // ❌ UNMATCHED — goes to admin review queue
+            // UNMATCHED — goes to admin review queue
             deposit.setStatus(DepositStatus.REJECTED);
             deposit.setRejectionReason("No agent found with reference: " + agentReference);
-            log.warn("❌ [Reconcile] UNMATCHED — ref={} amount={} USD sent to review queue",
+            log.warn("[Reconcile] UNMATCHED — ref={} amount={} USD sent to review queue",
                     agentReference, amount);
         });
 
@@ -107,7 +107,7 @@ public class BankReconciliationService {
             if (success) matched++; else unmatched++;
         }
 
-        log.info("📊 [Reconcile] Batch complete: matched={} unmatched={}", matched, unmatched);
+        log.info("[Reconcile] Batch complete: matched={} unmatched={}", matched, unmatched);
         return new ReconciliationResult(matched, unmatched);
     }
 

@@ -81,11 +81,26 @@ export default function Merchants() {
   const handleAddSubmit = async (values) => {
     setAdding(true);
     try {
-      await createMerchant(values);
-      message.success('Merchant created successfully');
+      const res = await createMerchant(values);
       setIsAddOpen(false);
       addForm.resetFields();
       load();
+      Modal.success({
+        title: 'Merchant created',
+        width: 520,
+        content: (
+          <div style={{ marginTop: 16 }}>
+            <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 12 }}>
+              Relay these to the merchant securely. Neither is shown again — the portal password
+              must be changed on first sign-in.
+            </div>
+            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>API key</div>
+            <code style={{ display: 'block', background: 'var(--fk-surface-2)', padding: '8px 12px', borderRadius: 6, fontSize: 13, wordBreak: 'break-all', marginBottom: 12 }}>{res?.apiKey || '—'}</code>
+            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Temporary portal password</div>
+            <code style={{ display: 'block', background: 'var(--fk-surface-2)', padding: '8px 12px', borderRadius: 6, fontSize: 13, wordBreak: 'break-all' }}>{res?.tempPassword || '—'}</code>
+          </div>
+        ),
+      });
     } catch (e) {
       message.error(e.message || 'Failed to create merchant. Check required fields.');
     } finally {
@@ -474,7 +489,7 @@ export default function Merchants() {
                <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', marginBottom: 8, fontWeight: 600 }}>API Credentials</div>
                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                  <code style={{ fontSize: 13, background: '#fff', padding: '4px 8px', borderRadius: 4, border: '1px solid var(--fk-border)', flex: 1 }}>
-                   {merchantDetails?.apiKeyHash ? `${merchantDetails.apiKeyPrefix}••••••••` : 'Not generated yet'}
+                   {merchantDetails?.apiKeyPrefix ? `${merchantDetails.apiKeyPrefix}••••••••` : 'Not generated yet'}
                  </code>
                  <Space>
                    {merchantDetails?.apiKey && (

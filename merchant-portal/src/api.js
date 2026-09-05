@@ -47,7 +47,6 @@ export const revokeSession = (id) => api(`/api/user/sessions/${id}/revoke`, { me
 export const setupMfa = () => api('/api/user/mfa/setup', { method: 'POST' });
 export const verifyMfa = (code) => api('/api/user/mfa/verify', { method: 'POST', body: JSON.stringify({ code }) });
 export const disableMfa = () => api('/api/user/mfa/disable', { method: 'POST' });
-export const toggle2FA = () => api('/api/merchant/2fa/toggle', { method: 'POST' });
 
 // Notifications
 export const getNotifications = () => api('/api/notifications');

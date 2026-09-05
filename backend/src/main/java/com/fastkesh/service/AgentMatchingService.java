@@ -43,13 +43,13 @@ public class AgentMatchingService {
      * @return Optional<AgentProfile> — empty if no agent has sufficient float
      */
     public Optional<AgentProfile> findBestAgent(String targetCurrency, BigDecimal usdAmount) {
-        log.info("🎯 [Matching] Finding agent for {} USD in {}", usdAmount, targetCurrency);
+        log.info("[Matching] Finding agent for {} USD in {}", usdAmount, targetCurrency);
 
         List<AgentProfile> candidates = agentRepo
                 .findByStatusAndSupportedCurrency(AgentStatus.ACTIVE, targetCurrency);
 
         if (candidates.isEmpty()) {
-            log.warn("⚠️  [Matching] No ACTIVE agents for currency: {}", targetCurrency);
+            log.warn("[Matching] No ACTIVE agents for currency: {}", targetCurrency);
             return Optional.empty();
         }
 
@@ -68,10 +68,10 @@ public class AgentMatchingService {
                 .findFirst();
 
         if (best.isPresent()) {
-            log.info("✅ [Matching] Selected agent: {} (float={})",
+            log.info("[Matching] Selected agent: {} (float={})",
                     best.get().getFullName(), getFloatBalance(best.get()));
         } else {
-            log.warn("❌ [Matching] No agent has sufficient float for {} USD", usdAmount);
+            log.warn("[Matching] No agent has sufficient float for {} USD", usdAmount);
         }
 
         return best;
@@ -80,7 +80,7 @@ public class AgentMatchingService {
     private boolean hasEnoughFloat(AgentProfile agent, BigDecimal required) {
         BigDecimal float_ = getFloatBalance(agent);
         boolean sufficient = float_.compareTo(required) >= 0;
-        log.debug("   💰 Agent {} float={} required={} → {}",
+        log.debug("   Agent {} float={} required={} {}",
                 agent.getFullName(), float_, required, sufficient ? "OK" : "INSUFFICIENT");
         return sufficient;
     }

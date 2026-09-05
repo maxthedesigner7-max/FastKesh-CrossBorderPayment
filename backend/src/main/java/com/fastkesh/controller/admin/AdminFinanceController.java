@@ -25,7 +25,6 @@ import java.util.UUID;
  *
  * Centralized controller for managing Agent Deposits and Merchant Withdrawals.
  */
-@SuppressWarnings("all")
 @RestController
 @RequestMapping("/api/admin/finance")
 public class AdminFinanceController {
@@ -141,7 +140,7 @@ public class AdminFinanceController {
             var fxOpt = fxRateRepo.findByCurrencyAndIsActiveTrue("BDT");
             if (fxOpt.isEmpty()) {
                 return ResponseEntity.status(503).body(Map.of(
-                    "error", "No active BDT/USD FX rate configured. Please set a rate in Admin → FX Rates before approving payouts."));
+                    "error", "No active BDT/USD FX rate configured. Please set a rate in Admin FX Rates before approving payouts."));
             }
             bdtPerUsd = fxOpt.get().getBaseRate().add(fxOpt.get().getSpread());
         } catch (Exception e) {

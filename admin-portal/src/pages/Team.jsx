@@ -4,7 +4,7 @@ import { MoreHorizontal, KeyRound, UserX, ShieldCheck } from 'lucide-react';
 import PageHeader from '@fastkesh/shared/PageHeader.jsx';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 import { Avatar } from 'antd';
-import { getUsers, updateUser, resetUserPassword, deactivateUser } from '../api';
+import { getUsers, updateUser, resetUserPassword } from '../api';
 
 const ROLES = ['SUPER_ADMIN', 'ADMIN', 'MERCHANT', 'AGENT'];
 

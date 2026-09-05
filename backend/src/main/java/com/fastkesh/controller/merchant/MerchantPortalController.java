@@ -39,7 +39,7 @@ public class MerchantPortalController {
         public ResponseEntity<?> getConfig() {
                 try {
                         Merchant merchant = getAuthenticatedMerchant();
-                        log.info("📡 [MerchantPortal] getConfig() success for: {}", merchant.getBusinessName());
+                        log.info("[MerchantPortal] getConfig() success for: {}", merchant.getBusinessName());
 
                         Map<String, Object> config = new HashMap<>();
                         config.put("apiKey", merchant.getApiKey() != null ? merchant.getApiKey() : "");
@@ -51,7 +51,7 @@ public class MerchantPortalController {
 
                         return ResponseEntity.ok(config);
                 } catch (Exception e) {
-                        log.error("💥 [MerchantPortal] getConfig error: {}", e.getMessage());
+                        log.error("[MerchantPortal] getConfig error: {}", e.getMessage());
                         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                                         .body(Map.of("message", "Internal error in config engine"));
                 }

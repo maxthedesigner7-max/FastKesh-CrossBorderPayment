@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Avatar, Breadcrumb, Button, Dropdown, Popover, List, Tooltip } from 'antd';
 import {
   ChevronDown, LogOut, User, Settings, HelpCircle, Sun, Moon,
-  PanelLeftClose, PanelLeftOpen, Activity, Globe, ExternalLink,
+  PanelLeftClose, PanelLeftOpen, Activity, Globe,
 } from 'lucide-react';
 import { avatarDataUri } from './InitialsAvatar.jsx';
 import { useFKTheme } from './ThemeProvider.jsx';
@@ -12,8 +12,16 @@ import CommandPalette from './CommandPalette.jsx';
 /* ── nav rendering ─────────────────────────────────────── */
 function NavItem({ item, pathname, navigate, collapsed }) {
   const active = pathname === item.path;
+  const go = () => navigate(item.path);
   const node = (
-    <div onClick={() => navigate(item.path)} className={`fk-nav-item ${active ? 'active' : ''}`}>
+    <div
+      role="link"
+      tabIndex={0}
+      aria-current={active ? 'page' : undefined}
+      onClick={go}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }}
+      className={`fk-nav-item ${active ? 'active' : ''}`}
+    >
       <span className="nav-icon">{item.icon ? <item.icon size={15} /> : null}</span>
       <span className="fk-nav-text">{item.label}</span>
     </div>
@@ -22,8 +30,8 @@ function NavItem({ item, pathname, navigate, collapsed }) {
 }
 
 function NavGroup({ item, pathname, navigate, collapsed }) {
-  const childActive = item.children?.some((c) => pathname === c.path);
-  const [open, setOpen] = useState(childActive ?? true);
+  // Groups render expanded by default; clicking the section header collapses them.
+  const [open, setOpen] = useState(true);
   return (
     <div>
       {!collapsed ? (
@@ -94,7 +102,7 @@ export default function PortalLayout({
 
   const meta = routeMeta[location.pathname] || { label: 'Page', section: null };
   const crumbs = [
-    { title: appName.replace(/^FastKesh\s*/, 'FastKesh') },
+    { title: appName },
     ...(meta.section ? [{ title: meta.section }] : []),
     { title: meta.label },
   ];
@@ -196,8 +204,16 @@ export default function PortalLayout({
               </div>
             </div>
 
-            <div className="fk-header-search" onClick={() => setCmdkOpen(true)}>
-              <span style={{ display: 'flex' }}><HelpCircle size={0} /></span>
+            <div
+              className="fk-header-search"
+              role="button"
+              tabIndex={0}
+              onClick={() => setCmdkOpen(true)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setCmdkOpen(true); } }}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.6, flexShrink: 0 }}>
+                <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+              </svg>
               <span>Search & jump…</span>
               <span className="kbd">⌘K</span>
             </div>

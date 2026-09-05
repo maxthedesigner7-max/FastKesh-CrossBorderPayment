@@ -12,7 +12,7 @@ import java.util.UUID;
 /**
  * Transaction — An atomic swap record.
  *
- * Lifecycle: INIT → ASSIGNED → VERIFIED → COMPLETED
+ * Lifecycle: INIT ASSIGNED VERIFIED COMPLETED
  *
  * A transaction represents one cross-border payment.
  * The "swap" occurs when the agent confirms local receipt,

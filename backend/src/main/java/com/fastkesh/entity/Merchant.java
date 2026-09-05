@@ -1,5 +1,7 @@
 package com.fastkesh.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -45,24 +47,34 @@ public class Merchant {
     @Column(name = "currency", nullable = false, length = 3)
     private String currency = "USD";
 
+    /** Plaintext API key — surfaced to the caller only on create / regenerate, never accepted as input. */
     @Column(name = "api_key", unique = true, length = 255)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String apiKey;
 
     @Column(name = "api_key_hash", unique = true, length = 64)
+    @JsonIgnore
     private String apiKeyHash;
 
     @Column(name = "api_key_prefix", length = 32)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String apiKeyPrefix;
 
     @Column(name = "webhook_url", length = 500)
     private String webhookUrl;
 
     /**
-     * Used to sign outbound webhook payloads via HMAC-SHA256.
-     * Never returned in API responses.
+     * Used to sign outbound webhook payloads via HMAC-SHA256. Never serialized on
+     * the entity; the merchant reads it via the dedicated /api/merchant/api-config.
      */
     @Column(name = "webhook_secret", length = 255)
+    @JsonIgnore
     private String webhookSecret;
+
+    /** Transient — a one-time temporary portal password, returned only in the create response. */
+    @Transient
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String tempPassword;
 
     @Column(name = "kyc_verified", nullable = false)
     private boolean kycVerified = false;

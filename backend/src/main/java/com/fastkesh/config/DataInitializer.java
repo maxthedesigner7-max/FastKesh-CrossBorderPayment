@@ -94,7 +94,7 @@ public class DataInitializer implements CommandLineRunner {
                 .findFirst();
         
         if (existing.isEmpty()) {
-            log.info("🏢 [Security] Creating Merchant Profile for: {}", email);
+            log.info("[Security] Creating Merchant Profile for: {}", email);
             Merchant m = new Merchant();
             m.setBusinessName(name + " Business");
             m.setContactEmail(email);
@@ -115,7 +115,7 @@ public class DataInitializer implements CommandLineRunner {
         Optional<AgentProfile> existing = agentRepo.findByEmail(email);
         
         if (existing.isEmpty()) {
-            log.info("🏦 [Security] Creating Agent Profile for: {}", email);
+            log.info("[Security] Creating Agent Profile for: {}", email);
             AgentProfile a = new AgentProfile();
             a.setFullName(name);
             a.setEmail(email);

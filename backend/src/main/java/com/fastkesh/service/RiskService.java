@@ -79,7 +79,7 @@ public class RiskService {
             alert.setReasons(String.join(", ", reasons));
             alert.setStatus(score >= 80 ? RiskAlert.RiskStatus.OPEN : RiskAlert.RiskStatus.DISMISSED); // Automatically dismiss low risk
             riskRepo.save(alert);
-            log.warn("🚨 [RiskService] ALERT GENERATED: score={} reasons={}", score, alert.getReasons());
+            log.warn("[RiskService] ALERT GENERATED: score={} reasons={}", score, alert.getReasons());
 
             if (score >= 80) {
                 notificationService.broadcast(

@@ -38,7 +38,7 @@ public class SmsParserService {
                 String trxId = matcher.group(2);
                 return new ParsedSms(new BigDecimal(amountStr), trxId, provider);
             } catch (Exception e) {
-                log.error("❌ [SMS] Error parsing matched groups: {}", e.getMessage());
+                log.error("[SMS] Error parsing matched groups: {}", e.getMessage());
             }
         }
         return null;

@@ -17,7 +17,6 @@ import java.util.Optional;
  * All endpoints are public (no auth). The payment token acts as the
  * bearer of access — it's a UUID that only the merchant and customer know.
  */
-@SuppressWarnings("all")
 @RestController
 @RequestMapping("/api/pay")
 public class PaymentDataController {
@@ -121,7 +120,7 @@ public class PaymentDataController {
         txn.setCustomerTrxId(trxId);
         txnRepo.save(txn);
 
-        // Trigger the full state machine: ASSIGNED → VERIFIED → COMPLETED
+        // Trigger the full state machine: ASSIGNED VERIFIED COMPLETED
         // This performs the atomic swap (agent BDT debited, merchant USD credited) and fires the webhook
         try {
             orchestrator.verifyPayment(txn.getId(), trxId, "CUSTOMER_CONFIRM");
@@ -136,7 +135,7 @@ public class PaymentDataController {
     }
 
     /**
-     * Mask phone: +8801234567890 → +880 1234 ****890
+     * Mask phone: +8801234567890 +880 1234 ****890
      */
     private String maskPhone(String phone) {
         if (phone == null || phone.length() < 6) return "—";

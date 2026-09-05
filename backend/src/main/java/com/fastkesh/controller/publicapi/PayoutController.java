@@ -29,7 +29,7 @@ import java.util.UUID;
  * PayoutController — Merchant-facing API for customer cash-out (withdrawal/payout).
  *
  * This is the other side of the FastKesh payment gateway:
- *   Merchant → FastKesh → Agent → BDT cash to end-customer's mobile wallet
+ *   Merchant FastKesh Agent BDT cash to end-customer's mobile wallet
  *
  * Auth: API key in X-Api-Key header (processed by ApiKeyAuthFilter)
  */
@@ -71,7 +71,7 @@ public class PayoutController {
      * PENDING withdrawal, and notifies the agent to send BDT to the customer.
      *
      * The actual ledger debit (reverse atomic swap) happens when admin approves
-     * the withdrawal via Admin → Finance → Merchant Withdrawals.
+     * the withdrawal via Admin Finance Merchant Withdrawals.
      *
      * Request body:
      * {
@@ -186,7 +186,7 @@ public class PayoutController {
             "Merchant " + merchant.getBusinessName() + " initiated payout of " + bdtAmount + " " + currency
                 + " to " + customerName + " (" + customerPhone + ") via agent " + assignedAgent.getFullName());
 
-        log.info("✅ [Payout] Initiated payout {} for merchant {} → agent {} → customer {} ({})",
+        log.info("[Payout] Initiated payout {} for merchant {} agent {} customer {} ({})",
                 saved.getId(), merchant.getBusinessName(), assignedAgent.getFullName(), customerName, customerPhone);
 
         return ResponseEntity.status(201).body(Map.of(

@@ -25,7 +25,7 @@ public class ApprovalService {
 
     @Transactional
     public ApprovalRequest propose(String requesterEmail, String actionType, UUID entityId, Map<String, Object> newData) {
-        log.info("📝 [Approval] New request proposed by {}: {} for {}", requesterEmail, actionType, entityId);
+        log.info("[Approval] New request proposed by {}: {} for {}", requesterEmail, actionType, entityId);
         
         ApprovalRequest request = ApprovalRequest.builder()
                 .requestedBy(requesterEmail)
@@ -51,7 +51,7 @@ public class ApprovalService {
             throw new IllegalStateException("Maker cannot be the Checker! (Same-user approval forbidden)");
         }
 
-        log.info("✅ [Approval] Approved by {}: {} for {}", approverEmail, request.getActionType(), request.getEntityId());
+        log.info("[Approval] Approved by {}: {} for {}", approverEmail, request.getActionType(), request.getEntityId());
 
         applyChange(request, approverEmail);
 
@@ -73,7 +73,7 @@ public class ApprovalService {
         request.setRejectionReason(reason);
         approvalRepo.save(request);
 
-        log.warn("❌ [Approval] Rejected by {}: {}", rejecterEmail, reason);
+        log.warn("[Approval] Rejected by {}: {}", rejecterEmail, reason);
         auditService.log("REJECT_CHANGE", "ADMIN", request.getId().toString(), "Reason: " + reason);
     }
 

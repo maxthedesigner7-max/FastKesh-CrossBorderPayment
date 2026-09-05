@@ -80,7 +80,7 @@ public class AuditService {
         auditLog.setIpAddress(ip);
         
         auditLogRepo.save(auditLog);
-        log.info("📊 [Audit] {} | By: {} | Target: {}/{}", action, email, targetType, targetId);
+        log.info("[Audit] {} | By: {} | Target: {}/{}", action, email, targetType, targetId);
     }
 
     /**

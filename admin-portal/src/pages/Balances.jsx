@@ -16,7 +16,7 @@ export default function Balances() {
   useEffect(() => { getBalances().then(setData).catch(() => setData({ balances: [] })).finally(() => setLoading(false)); }, []);
   useEffect(() => { getBalanceLedger(ccy).then(setLedger).catch(() => setLedger([])); }, [ccy]);
 
-  const symbol = (c) => (c === 'USD' ? '$' : c === 'BDT' ? '৳' : '');
+  const symbol = (c) => (c === 'USD' ? '$' : c === 'BDT' ? '৳' : `${c} `);
   const cols = [
     { title: 'Type', dataIndex: 'entryType', render: (t) => <Tag color={t === 'CREDIT' ? 'success' : 'error'}>{t}</Tag> },
     { title: 'Description', dataIndex: 'description' },

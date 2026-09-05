@@ -1,9 +1,11 @@
 package com.fastkesh.controller.admin;
 
+import com.fastkesh.dto.response.CredentialResetResponse;
 import com.fastkesh.entity.AgentProfile;
 import com.fastkesh.entity.AgentStatus;
 import com.fastkesh.service.AgentService;
 import com.fastkesh.service.LedgerService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,19 +18,15 @@ import java.util.stream.Collectors;
 
 /**
  * Admin Agent Controller — full CRUD for managing agents and float accounts.
+ * Not-found / validation errors propagate to {@code GlobalExceptionHandler}.
  */
-@SuppressWarnings("all")
 @RestController
 @RequestMapping("/api/admin/agents")
+@RequiredArgsConstructor
 public class AdminAgentController {
 
     private final AgentService agentService;
     private final LedgerService ledgerService;
-
-    public AdminAgentController(AgentService agentService, LedgerService ledgerService) {
-        this.agentService = agentService;
-        this.ledgerService = ledgerService;
-    }
 
     @GetMapping
     public ResponseEntity<?> listAgents() {
@@ -45,34 +43,22 @@ public class AdminAgentController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getAgent(@PathVariable UUID id) {
-        try {
-            AgentProfile agent = agentService.findById(id);
-            BigDecimal floatBalance = agentService.getFloatBalance(id);
-            return ResponseEntity.ok(Map.of(
-                    "agent", agent,
-                    "floatBalanceUsd", floatBalance
-            ));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
-        }
+        AgentProfile agent = agentService.findById(id);
+        BigDecimal floatBalance = agentService.getFloatBalance(id);
+        return ResponseEntity.ok(Map.of(
+                "agent", agent,
+                "floatBalanceUsd", floatBalance
+        ));
     }
 
     @PostMapping
     public ResponseEntity<?> createAgent(@RequestBody AgentProfile agent) {
-        try {
-            return ResponseEntity.status(HttpStatus.CREATED).body(agentService.createAgent(agent));
-        } catch (IllegalStateException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(agentService.createAgent(agent));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<?> updateAgent(@PathVariable UUID id, @RequestBody AgentProfile updates) {
-        try {
-            return ResponseEntity.ok(agentService.updateAgent(id, updates));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
-        }
+        return ResponseEntity.ok(agentService.updateAgent(id, updates));
     }
 
     @PostMapping("/{id}/activate")
@@ -81,12 +67,8 @@ public class AdminAgentController {
     }
 
     @PostMapping("/{id}/reset-password")
-    public ResponseEntity<?> resetPassword(@PathVariable UUID id) {
-        String tempPassword = agentService.resetPortalPassword(id);
-        return ResponseEntity.ok(Map.of(
-                "message", "Temporary password issued — relay it to the agent securely.",
-                "tempPassword", tempPassword
-        ));
+    public ResponseEntity<CredentialResetResponse> resetPassword(@PathVariable UUID id) {
+        return ResponseEntity.ok(CredentialResetResponse.of(agentService.resetPortalPassword(id)));
     }
 
     @PostMapping("/{id}/suspend")

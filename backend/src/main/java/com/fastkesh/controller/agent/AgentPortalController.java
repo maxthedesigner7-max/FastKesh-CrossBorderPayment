@@ -255,10 +255,10 @@ public class AgentPortalController {
         String provider = body.getOrDefault("provider", "Agent App");
 
         try {
-            // This will throw if the transaction doesn't exist or isn't in ASSIGNED state
+            // Throws a domain exception if the transaction doesn't exist or isn't in ASSIGNED state.
             Transaction verified = orchestrator.verifyPayment(id, providerReference, provider);
             return ResponseEntity.ok(Map.of("message", "Transaction verified and atomic swap complete", "transactionId", verified.getId()));
-        } catch (Exception e) {
+        } catch (IllegalStateException | IllegalArgumentException | java.util.NoSuchElementException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
@@ -438,8 +438,8 @@ public class AgentPortalController {
             Transaction completed = orchestrator.verifyPayment(id, body.get("providerReference"), body.get("provider"));
             auditService.log("AGENT_CONFIRM_PAYMENT", "TRANSACTION", completed.getId().toString(), "Agent confirmed receipt via token");
             return ResponseEntity.ok(Map.of("status", "COMPLETED", "message", "Payment confirmed"));
-        } catch (Exception e) {
-            return ResponseEntity.status(500).body(Map.of("error", e.getMessage()));
+        } catch (IllegalStateException | IllegalArgumentException | java.util.NoSuchElementException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
 }

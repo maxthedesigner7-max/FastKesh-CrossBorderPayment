@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { 
-  Table, Tag, Space, Typography, Badge, Drawer, Descriptions, Button, 
-  Row, Col, Input, InputNumber, Divider, Modal, Form, message
+  Table, Tag, Space, Typography, Badge, Drawer, Descriptions, Button,
+  Row, Col, Input, InputNumber, Divider, Modal, Form
 } from 'antd';
 import { 
   ArrowUpRight, 
@@ -47,10 +47,14 @@ export default function Withdrawals() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    try { 
-      const res = await getWithdrawals(); 
-      setData(res); 
-    } catch { } finally { setLoading(false); }
+    try {
+      const res = await getWithdrawals();
+      setData(res);
+    } catch {
+      setData([]);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => { load(); }, [load]);

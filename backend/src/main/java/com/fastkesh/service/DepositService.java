@@ -32,7 +32,7 @@ public class DepositService {
     public Deposit initiateDeposit(String externalId, UUID merchantId, String merchantName, 
                                    BigDecimal amount, String currency, String customerNumber, String paymentMethod) {
         
-        log.info("📥 [DepositService] Initiating collection — extId={} merchant={} amount={} {}", 
+        log.info("[DepositService] Initiating collection — extId={} merchant={} amount={} {}", 
                 externalId, merchantName, amount, currency);
 
         return depositRepo.findByExternalId(externalId).orElseGet(() -> {
@@ -65,13 +65,13 @@ public class DepositService {
             return deposit;
         }
 
-        log.info("✅ [DepositService] Confirming collection — depositId={} bankRef={}", depositId, bankTransactionId);
+        log.info("[DepositService] Confirming collection — depositId={} bankRef={}", depositId, bankTransactionId);
 
         deposit.setBankTransactionId(bankTransactionId);
         deposit.setStatus(TransactionState.COMPLETED);
         Deposit saved = depositRepo.save(deposit);
 
-        // 🏦 [Settlement Logic] 
+        // [Settlement Logic] 
         // 1. Calculate net local amount after fees
         BigDecimal netLocal = saved.getAmount().subtract(saved.getFeeAmount() != null ? saved.getFeeAmount() : BigDecimal.ZERO);
         
@@ -88,7 +88,7 @@ public class DepositService {
             "Collection Settlement: " + saved.getExternalId()
         );
 
-        log.info("🏦 [Settlement] Credited Merchant Ledger: +{} USD (converted from {} {})", 
+        log.info("[Settlement] Credited Merchant Ledger: +{} USD (converted from {} {})", 
                 usdCredit, netLocal, saved.getCurrency());
         
         return saved;

@@ -14,7 +14,6 @@ export const getCustomers       = () => api('/api/admin/customers');
 export const getUsers           = () => api('/api/admin/users');
 export const updateUser         = (id, data) => api(`/api/admin/users/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 export const resetUserPassword  = (id) => api(`/api/admin/users/${id}/reset-password`, { method: 'POST' });
-export const deactivateUser     = (id) => api(`/api/admin/users/${id}/deactivate`, { method: 'POST' });
 
 export async function downloadTxnReport() {
   const token = localStorage.getItem('fk_admin_token');
@@ -97,7 +96,6 @@ export const revokeSession    = (id) => api(`/api/user/sessions/${id}/revoke`, {
 export const setupMfa = () => api('/api/user/mfa/setup', { method: 'POST' });
 export const verifyMfa = (code) => api('/api/user/mfa/verify', { method: 'POST', body: JSON.stringify({ code }) });
 export const disableMfa = () => api('/api/user/mfa/disable', { method: 'POST' });
-export const toggle2FA = () => api('/api/admin/security/2fa/toggle', { method: 'POST' });
 
 // API Config APIs
 export const getApiKeys = () => api('/api/admin/api-keys');

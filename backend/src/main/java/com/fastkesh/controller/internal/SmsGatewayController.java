@@ -43,7 +43,7 @@ public class SmsGatewayController {
         String message = payload.get("message");   // e.g. "You have received Tk 500.00..."
         String agentPhone = payload.get("agentPhone"); // The phone number of the agent's device
 
-        log.info("📡 [SMS Gateway] Received SMS from sender={} for agent={}", sender, agentPhone);
+        log.info("[SMS Gateway] Received SMS from sender={} for agent={}", sender, agentPhone);
 
         if (sender == null || message == null || agentPhone == null) {
             return ResponseEntity.badRequest().body("Missing required fields: sender, message, agentPhone");
@@ -51,14 +51,14 @@ public class SmsGatewayController {
 
         SmsParserService.ParsedSms parsed = smsParser.parse(sender, message);
         if (parsed != null) {
-            log.info("🔍 [SMS Gateway] Parsed: provider={} trxId={} amount={}", 
+            log.info("[SMS Gateway] Parsed: provider={} trxId={} amount={}", 
                     parsed.provider(), parsed.trxId(), parsed.amount());
             
             try {
                 orchestrator.verifyViaSms(agentPhone, parsed.trxId(), parsed.amount());
                 return ResponseEntity.ok(Map.of("status", "processed", "trxId", parsed.trxId()));
             } catch (Exception e) {
-                log.error("❌ [SMS Gateway] Matching failed: {}", e.getMessage());
+                log.error("[SMS Gateway] Matching failed: {}", e.getMessage());
                 return ResponseEntity.internalServerError().body(e.getMessage());
             }
         }

@@ -19,10 +19,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 /**
  * AgentService — Manages agent profiles and float accounts.
  *
- * Balance reads always go through LedgerService (cache → ledger → 0).
+ * Balance reads always go through LedgerService (cache ledger 0).
  * This service never directly stores a "balance" number on the entity.
  */
-@SuppressWarnings("all")
 @Service
 public class AgentService {
 
@@ -70,13 +69,13 @@ public class AgentService {
         loginUser.setPasswordHash(passwordEncoder.encode("admin123"));
         adminRepo.save(loginUser);
 
-        log.info("✅ [Agent] Created: {} (ref={}) with login provisioned.", saved.getFullName(), ref);
+        log.info("[Agent] Created: {} (ref={}) with login provisioned.", saved.getFullName(), ref);
         return saved;
     }
 
     public AgentProfile findById(UUID id) {
         return agentRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Agent not found: " + id));
+                .orElseThrow(() -> new java.util.NoSuchElementException("Agent not found: " + id));
     }
 
     public List<AgentProfile> findAll() {

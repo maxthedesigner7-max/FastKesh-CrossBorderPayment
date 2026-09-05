@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 /**
  * PaymentPageController — Serves the customer payment page HTML.
  *
- * Routes /pay/{token} → static HTML file at /pay/index.html.
+ * Routes /pay/{token} static HTML file at /pay/index.html.
  * The page JS reads the token from window.location.pathname and
  * fetches transaction details from /api/pay/{token}.
  */

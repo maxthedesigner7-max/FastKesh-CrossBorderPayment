@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import {
   Typography, Space, Row, Col, Form, Input, Button,
-  Switch, Tag, Table, Popconfirm, Divider, message, Progress, Alert, Tooltip, App
+  Tag, Table, Popconfirm, message, Progress, Alert, App
 } from 'antd';
 import {
   Lock, ShieldCheck, Smartphone, Monitor, AlertTriangle,
   CheckCircle2, XCircle, Clock, LogOut, Eye, EyeOff, ShieldAlert, Key, Fingerprint
 } from 'lucide-react';
-import { changePassword, toggle2FA, getActiveSessions } from '../api';
+import { useNavigate } from 'react-router-dom';
+import { changePassword, getActiveSessions } from '../api';
 import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
@@ -29,11 +30,11 @@ function getPasswordStrength(password) {
 }
 
 export default function Security() {
+  const navigate = useNavigate();
   const [pwForm]  = Form.useForm();
   const [newPw,   setNewPw]   = useState('');
   const [saving,  setSaving]  = useState(false);
   const [twoFA,   setTwoFA]   = useState(false);
-  const [togglingFA, setTogglingFA] = useState(false);
   const [sessions, setSessions]    = useState([]);
   const [sessLoading, setSessLoading] = useState(true);
   const { message: antMessage } = App.useApp();
@@ -75,24 +76,6 @@ export default function Security() {
       antMessage.error(msg);
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handle2FAToggle = async (checked) => {
-    setTogglingFA(true);
-    try {
-      const res = await toggle2FA();
-      setTwoFA(res.twoFactorEnabled);
-      const saved = localStorage.getItem('fk_merchant_user');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        localStorage.setItem('fk_merchant_user', JSON.stringify({ ...parsed, twoFactorEnabled: res.twoFactorEnabled }));
-      }
-      antMessage.success(`Multifactor authentication ${res.twoFactorEnabled ? 'initialized' : 'terminated'}`);
-    } catch {
-      antMessage.error('MFA protocol synchronization failed');
-    } finally {
-      setTogglingFA(false);
     }
   };
 
@@ -276,9 +259,13 @@ export default function Security() {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', background: 'var(--fk-bg)', borderRadius: 12, border: '1px solid var(--fk-border)' }}>
                 <div>
                   <div style={{ fontWeight: 800, color: 'var(--fk-text-main)', fontSize: 13 }}>Authenticator App</div>
-                  <div style={{ color: 'var(--fk-text-sub)', fontSize: 11, fontWeight: 600 }}>Standard TOTP Protocol</div>
+                  <div style={{ color: 'var(--fk-text-sub)', fontSize: 11, fontWeight: 600 }}>
+                    Standard TOTP Protocol · {twoFA ? 'Active' : 'Not set up'}
+                  </div>
                 </div>
-                <Switch checked={twoFA} onChange={handle2FAToggle} loading={togglingFA} style={{ background: twoFA ? 'var(--fk-primary)' : undefined }} />
+                <Button type={twoFA ? 'default' : 'primary'} onClick={() => navigate('/settings/profile')} style={{ borderRadius: 8, fontWeight: 700 }}>
+                  {twoFA ? 'Manage' : 'Set up'}
+                </Button>
               </div>
               
               <Alert 

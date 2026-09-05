@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import {
   Typography, Space, Row, Col, Form, Input, Button,
-  Switch, Tag, Table, Popconfirm, Divider, message, Progress, Alert
+  Tag, Table, Popconfirm, Divider, message, Progress, Alert
 } from 'antd';
 import {
   Lock, ShieldCheck, Smartphone, Monitor, AlertTriangle,
   CheckCircle2, XCircle, Clock, LogOut
 } from 'lucide-react';
-import { changePassword, toggle2FA, getActiveSessions, revokeSession } from '../api';
+import { useNavigate } from 'react-router-dom';
+import { changePassword, getActiveSessions, revokeSession } from '../api';
 
 const { Title, Text } = Typography;
 
@@ -34,11 +35,11 @@ const formatDate = (dateVal) => {
 };
 
 export default function Security() {
+  const navigate = useNavigate();
   const [pwForm]  = Form.useForm();
   const [newPw,   setNewPw]   = useState('');
   const [saving,  setSaving]  = useState(false);
   const [twoFA,   setTwoFA]   = useState(false);
-  const [togglingFA, setTogglingFA] = useState(false);
   const [sessions, setSessions]    = useState([]);
   const [sessLoading, setSessLoading] = useState(true);
 
@@ -80,25 +81,6 @@ export default function Security() {
       message.error(msg);
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handle2FAToggle = async (checked) => {
-    setTogglingFA(true);
-    try {
-      const res = await toggle2FA();
-      setTwoFA(res.twoFactorEnabled);
-      // Update localStorage
-      const saved = localStorage.getItem('fk_admin_user');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        localStorage.setItem('fk_admin_user', JSON.stringify({ ...parsed, twoFactorEnabled: res.twoFactorEnabled }));
-      }
-      message.success(`Two-factor authentication ${res.twoFactorEnabled ? 'enabled' : 'disabled'}`);
-    } catch {
-      message.error('Failed to toggle 2FA. Is the backend running?');
-    } finally {
-      setTogglingFA(false);
     }
   };
 
@@ -288,9 +270,11 @@ export default function Security() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', background: 'var(--fk-surface-2)', borderRadius: 8, border: '1px solid var(--fk-border-light)', marginBottom: 20 }}>
               <div>
                 <Text strong style={{ color: 'var(--fk-text-primary)', display: 'block' }}>Authenticator App</Text>
-                <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>Google Authenticator, Authy, etc.</Text>
+                <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>Google Authenticator, Authy, etc. — set up via your profile.</Text>
               </div>
-              <Switch checked={twoFA} onChange={handle2FAToggle} loading={togglingFA} />
+              <Button type={twoFA ? 'default' : 'primary'} onClick={() => navigate('/settings/profile')} style={{ borderRadius: 8, fontWeight: 600 }}>
+                {twoFA ? 'Manage' : 'Set up'}
+              </Button>
             </div>
 
             {twoFA && (
