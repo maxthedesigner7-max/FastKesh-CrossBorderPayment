@@ -24,7 +24,10 @@
   --fk-text-primary:   #1a1f26;
   --fk-text-secondary: #55606d;
   --fk-text-muted:     #8a94a1;
-  --fk-text-main:      var(--fk-text-primary);   /* legacy alias */
+  /* legacy aliases used by page components */
+  --fk-text-main:      var(--fk-text-primary);
+  --fk-text-sub:       var(--fk-text-secondary);
+  --fk-primary-bg:     var(--fk-primary-soft);
 
   /* Hairlines */
   --fk-border:         #e5e7eb;

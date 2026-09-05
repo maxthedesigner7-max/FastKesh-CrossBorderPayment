@@ -170,12 +170,12 @@ export default function Profile() {
       dataIndex: 'device',
       render: (device, record) => (
         <Space size={12}>
-          <div style={{ padding: 10, background: '#f8fafc', borderRadius: 8 }}>
+          <div style={{ padding: 10, background: 'var(--fk-surface-2)', borderRadius: 8 }}>
             <Monitor size={16} color="#64748b" />
           </div>
           <div>
-            <div style={{ fontWeight: 700, fontSize: 13, color: '#0f172a' }}>{device || 'Unknown Device'}</div>
-            <div style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'monospace' }}>{record.ipAddress}</div>
+            <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--fk-text-primary)' }}>{device || 'Unknown Device'}</div>
+            <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontFamily: 'monospace' }}>{record.ipAddress}</div>
           </div>
         </Space>
       )
@@ -183,7 +183,7 @@ export default function Profile() {
     {
       title: 'Last Active',
       dataIndex: 'lastActiveAt',
-      render: (val) => <span style={{ fontSize: 12, color: '#64748b' }}>{formatDate(val)}</span>
+      render: (val) => <span style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{formatDate(val)}</span>
     },
     {
       title: 'Status',
@@ -279,7 +279,7 @@ export default function Profile() {
               )}
 
               <div style={{ marginTop: 32 }}>
-                <div style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>Active Terminal Sessions</div>
+                <div style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>Active Terminal Sessions</div>
                 <Table
                   rowKey="id"
                   dataSource={sessions}
@@ -291,7 +291,7 @@ export default function Profile() {
               </div>
             </Col>
             <Col span={12}>
-              <div style={{ padding: 32, background: '#f8fafc', borderRadius: 20, border: '1px solid #e2e8f0' }}>
+              <div style={{ padding: 32, background: 'var(--fk-surface-2)', borderRadius: 20, border: '1px solid var(--fk-border)' }}>
                 <Title level={5} style={{ marginBottom: 20 }}>Security Best Practices</Title>
                 <Space direction="vertical" size={16}>
                   <div style={{ display: 'flex', gap: 12 }}>
@@ -329,7 +329,7 @@ export default function Profile() {
           <Row gutter={24}>
             <Col span={24}>
               <div className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
-                <div style={{ padding: '32px 32px 0', borderBottom: '1px solid #f1f5f9' }}>
+                <div style={{ padding: '32px 32px 0', borderBottom: '1px solid var(--fk-border-light)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 24 }}>
                     <Avatar size={80} src={avatarDataUri(profile?.fullName)} style={{ border: '4px solid #fff', boxShadow: '0 8px 16px rgba(0,0,0,0.1)' }} />
                     <div>
@@ -356,13 +356,13 @@ export default function Profile() {
         styles={{ body: { padding: 32, textAlign: 'center' } }}
       >
         <div style={{ marginBottom: 24 }}>
-          <Text style={{ fontWeight: 600, color: '#64748b' }}>Scan this code with Google Authenticator or Authy</Text>
+          <Text style={{ fontWeight: 600, color: 'var(--fk-text-muted)' }}>Scan this code with Google Authenticator or Authy</Text>
         </div>
-        <div style={{ display: 'inline-block', padding: 16, background: '#fff', borderRadius: 16, border: '1px solid #e2e8f0', marginBottom: 24 }}>
+        <div style={{ display: 'inline-block', padding: 16, background: '#fff', borderRadius: 16, border: '1px solid var(--fk-border)', marginBottom: 24 }}>
           {mfaData && <QRCodeSVG value={mfaData.qrUri} size={200} />}
         </div>
         <div style={{ textAlign: 'left', marginBottom: 24 }}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', marginBottom: 8 }}>ENTER 6-DIGIT CODE</div>
+          <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 8 }}>ENTER 6-DIGIT CODE</div>
           <Input 
             size="large" 
             placeholder="000000" 

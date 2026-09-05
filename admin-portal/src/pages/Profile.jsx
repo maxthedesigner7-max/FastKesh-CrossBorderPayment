@@ -186,7 +186,7 @@ export default function Profile() {
               </Col>
               <Col span={12}>
                 <Form.Item label="Email Address">
-                  <Input prefix={<Mail size={15} color="#94a3b8" />} value={profile?.email} disabled size="large" className="fk-input-modern" style={{ background: '#f8fafc' }} />
+                  <Input prefix={<Mail size={15} color="#94a3b8" />} value={profile?.email} disabled size="large" className="fk-input-modern" style={{ background: 'var(--fk-surface-2)' }} />
                 </Form.Item>
               </Col>
               <Col span={12}>
@@ -217,14 +217,14 @@ export default function Profile() {
       label: <Space><Shield size={16}/>Security & 2FA</Space>,
       children: (
         <div style={{ padding: '20px 0' }}>
-          <div className="security-card" style={{ padding: 24, borderRadius: 12, border: '1px solid #e2e8f0', background: '#f8fafc', marginBottom: 24 }}>
+          <div className="security-card" style={{ padding: 24, borderRadius: 12, border: '1px solid var(--fk-border)', background: 'var(--fk-surface-2)', marginBottom: 24 }}>
             <Row align="middle" gutter={24}>
               <Col span={18}>
                 <Title level={5} style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Lock size={18} color="#00b853" />
                   Two-Factor Authentication (2FA)
                 </Title>
-                <Text style={{ color: '#64748b', fontSize: 13 }}>
+                <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>
                   Protect your account with an extra layer of security. We'll ask for a code from your authenticator app when you log in.
                 </Text>
               </Col>
@@ -239,7 +239,7 @@ export default function Profile() {
           </div>
 
           <Title level={5}>Password Management</Title>
-          <Text style={{ color: '#64748b', fontSize: 13, display: 'block', marginBottom: 16 }}>
+          <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13, display: 'block', marginBottom: 16 }}>
             Change your password regularly to keep your account safe.
           </Text>
           <Button icon={<Key size={14}/>} style={{ borderRadius: 8 }}>Change Password</Button>
@@ -251,7 +251,7 @@ export default function Profile() {
       label: <Space><Laptop size={16}/>Active Sessions</Space>,
       children: (
         <div style={{ padding: '20px 0' }}>
-          <Text style={{ color: '#64748b', fontSize: 13, display: 'block', marginBottom: 16 }}>
+          <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13, display: 'block', marginBottom: 16 }}>
             These are the devices that are currently logged into your account. You can revoke any session if you see suspicious activity.
           </Text>
           <Table
@@ -269,7 +269,7 @@ export default function Profile() {
                     </div>
                     <div>
                       <div style={{ fontWeight: 600 }}>{r.device || 'Unknown Device'}</div>
-                      <div style={{ fontSize: 12, color: '#94a3b8' }}>{r.ipAddress}</div>
+                      <div style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{r.ipAddress}</div>
                     </div>
                   </Space>
                 )
@@ -278,7 +278,7 @@ export default function Profile() {
                 title: 'User Agent',
                 dataIndex: 'userAgent',
                 ellipsis: true,
-                render: (ua) => <Text style={{ fontSize: 12, color: '#64748b' }}>{ua}</Text>
+                render: (ua) => <Text style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{ua}</Text>
               },
               {
                 title: 'Last Activity',
@@ -315,7 +315,7 @@ export default function Profile() {
               children: (
                 <div style={{ paddingBottom: 8 }}>
                   <Text strong style={{ fontSize: 13 }}>{log.action}</Text>
-                  <div style={{ color: '#64748b', fontSize: 12 }}>{log.details}</div>
+                  <div style={{ color: 'var(--fk-text-muted)', fontSize: 12 }}>{log.details}</div>
                   <div style={{ color: '#cbd5e1', fontSize: 11 }}>{formatDate(log.createdAt)} • IP: {log.ipAddress}</div>
                 </div>
               )
@@ -334,7 +334,7 @@ export default function Profile() {
         <>
           <div style={{ marginBottom: 24 }}>
             <Title level={2} style={{ margin: 0, fontWeight: 800, fontSize: 24, letterSpacing: '-0.02em' }}>Profile Settings</Title>
-            <Text style={{ color: '#64748b' }}>Manage your account security and preferences.</Text>
+            <Text style={{ color: 'var(--fk-text-muted)' }}>Manage your account security and preferences.</Text>
           </div>
 
           <Row gutter={[24, 24]}>
@@ -373,7 +373,7 @@ export default function Profile() {
           >
             <div style={{ textAlign: 'center', padding: '10px 0' }}>
               <div style={{ marginBottom: 24 }}>
-                <Text style={{ color: '#64748b', fontSize: 13 }}>
+                <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>
                   Scan the QR code below with your authenticator app (Google Authenticator, Authy, etc.)
                 </Text>
               </div>
@@ -383,17 +383,17 @@ export default function Profile() {
                 padding: 16, 
                 borderRadius: 12, 
                 display: 'inline-block', 
-                border: '1px solid #e2e8f0',
+                border: '1px solid var(--fk-border)',
                 marginBottom: 24
               }}>
                 {mfaData?.qrUri && <QRCodeSVG value={mfaData.qrUri} size={200} level="H" />}
               </div>
 
               <div style={{ marginBottom: 24, textAlign: 'left' }}>
-                <Text strong style={{ fontSize: 12, color: '#94a3b8', display: 'block', marginBottom: 8 }}>CAN'T SCAN? USE THIS KEY:</Text>
+                <Text strong style={{ fontSize: 12, color: 'var(--fk-text-muted)', display: 'block', marginBottom: 8 }}>CAN'T SCAN? USE THIS KEY:</Text>
                 <div style={{ 
                   padding: '12px', 
-                  background: '#f8fafc', 
+                  background: 'var(--fk-surface-2)', 
                   borderRadius: 8, 
                   fontFamily: 'monospace', 
                   fontSize: 16, 
@@ -439,9 +439,9 @@ export default function Profile() {
 function InfoRow({ icon, label, value }) {
   return (
     <div style={{ display: 'flex', gap: 12 }}>
-      <div style={{ color: '#94a3b8', marginTop: 2 }}>{icon}</div>
+      <div style={{ color: 'var(--fk-text-muted)', marginTop: 2 }}>{icon}</div>
       <div>
-        <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>{label}</div>
+        <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>{label}</div>
         <div style={{ fontWeight: 600, fontSize: 13 }}>{value}</div>
       </div>
     </div>

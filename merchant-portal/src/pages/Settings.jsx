@@ -72,11 +72,11 @@ export default function Settings() {
       <div style={{ marginBottom: 40 }}>
         <Title
           level={2}
-          style={{ margin: 0, fontWeight: 700, color: '#111827', letterSpacing: '-0.5px' }}
+          style={{ margin: 0, fontWeight: 700, color: 'var(--fk-text-primary)', letterSpacing: '-0.5px' }}
         >
           Settings
         </Title>
-        <Text style={{ color: '#6b7280', fontSize: 15 }}>
+        <Text style={{ color: 'var(--fk-text-muted)', fontSize: 15 }}>
           Manage your account, security, integrations, and platform configuration.
         </Text>
       </div>
@@ -90,8 +90,8 @@ export default function Settings() {
               <div
                 onClick={() => navigate(card.path)}
                 style={{
-                  background: '#ffffff',
-                  border: '1px solid #e5e7eb',
+                  background: 'var(--fk-surface)',
+                  border: '1px solid var(--fk-border)',
                   borderRadius: 20,
                   padding: '28px 28px 24px',
                   cursor: 'pointer',
@@ -153,10 +153,10 @@ export default function Settings() {
                     </div>
                   </div>
 
-                  <Title level={4} style={{ margin: '0 0 8px', color: '#111827', fontWeight: 600 }}>
+                  <Title level={4} style={{ margin: '0 0 8px', color: 'var(--fk-text-primary)', fontWeight: 600 }}>
                     {card.title}
                   </Title>
-                  <Text style={{ color: '#6b7280', fontSize: 14, lineHeight: 1.6 }}>
+                  <Text style={{ color: 'var(--fk-text-muted)', fontSize: 14, lineHeight: 1.6 }}>
                     {card.description}
                   </Text>
                 </div>
@@ -171,7 +171,7 @@ export default function Settings() {
 
       {/* Quick Links Section */}
       <div style={{ marginBottom: 8 }}>
-        <Text style={{ fontSize: 13, fontWeight: 600, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: 1 }}>
+        <Text style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-muted)', textTransform: 'uppercase', letterSpacing: 1 }}>
           Coming Soon
         </Text>
       </div>
@@ -182,7 +182,7 @@ export default function Settings() {
             <Col key={link.label} xs={24} sm={8}>
               <div
                 style={{
-                  background: '#f9fafb',
+                  background: 'var(--fk-surface-2)',
                   border: '1px dashed #d1d5db',
                   borderRadius: 14,
                   padding: '18px 20px',
@@ -198,11 +198,11 @@ export default function Settings() {
                   borderRadius: 10,
                   background: '#fff',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  border: '1px solid #e5e7eb',
+                  border: '1px solid var(--fk-border)',
                 }}>
                   <Icon size={18} color={link.color} />
                 </div>
-                <Text style={{ color: '#6b7280', fontWeight: 500 }}>{link.label}</Text>
+                <Text style={{ color: 'var(--fk-text-muted)', fontWeight: 500 }}>{link.label}</Text>
               </div>
             </Col>
           );

@@ -48,7 +48,7 @@ export default function Login() {
       display: 'flex', 
       alignItems: 'center', 
       justifyContent: 'center', 
-      background: '#f8fafc',
+      background: 'var(--fk-surface-2)',
       backgroundImage: 'linear-gradient(#f1f5f9 1px, transparent 1px), linear-gradient(90deg, #f1f5f9 1px, transparent 1px)',
       backgroundSize: '40px 40px',
       position: 'relative',
@@ -68,15 +68,15 @@ export default function Login() {
 
         {/* The Ultra-Compact Card */}
         <div style={{ 
-          background: '#ffffff', 
+          background: 'var(--fk-surface)', 
           padding: '32px 24px', 
           borderRadius: 20,
-          border: '1px solid #e2e8f0',
+          border: '1px solid var(--fk-border)',
           boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02)'
         }}>
           
           <div style={{ marginBottom: 24, textAlign: 'center' }}>
-            <Title level={4} style={{ margin: 0, fontWeight: 800, color: '#0f172a', fontSize: 20, letterSpacing: '-0.5px' }}>
+            <Title level={4} style={{ margin: 0, fontWeight: 800, color: 'var(--fk-text-primary)', fontSize: 20, letterSpacing: '-0.5px' }}>
               Welcome back
             </Title>
             <Text type="secondary" style={{ fontSize: 13 }}>Enter credentials to proceed</Text>
@@ -87,33 +87,33 @@ export default function Login() {
               <>
                 <Form.Item 
                   name="email" 
-                  label={<span style={{ fontWeight: 600, fontSize: 12, color: '#64748b' }}>Username</span>}
+                  label={<span style={{ fontWeight: 600, fontSize: 12, color: 'var(--fk-text-muted)' }}>Username</span>}
                   rules={[{ required: true, type: 'email', message: 'Please enter a valid email' }]}
                   style={{ marginBottom: 16 }}
                 >
                   <Input 
                     prefix={<Mail size={14} color="#94a3b8" style={{ marginRight: 4 }} />} 
                     placeholder="merchant@fastkesh.com"
-                    style={{ height: 44, borderRadius: 10, border: '1px solid #e2e8f0', background: '#fcfdfe' }}
+                    style={{ height: 44, borderRadius: 10, border: '1px solid var(--fk-border)', background: '#fcfdfe' }}
                   />
                 </Form.Item>
     
                 <Form.Item 
                   name="password" 
-                  label={<span style={{ fontWeight: 600, fontSize: 12, color: '#64748b' }}>Password</span>}
+                  label={<span style={{ fontWeight: 600, fontSize: 12, color: 'var(--fk-text-muted)' }}>Password</span>}
                   rules={[{ required: true, message: 'Password is required' }]}
                   style={{ marginBottom: 20 }}
                 >
                   <Input.Password 
                     prefix={<Lock size={14} color="#94a3b8" style={{ marginRight: 4 }} />} 
                     placeholder="••••••••"
-                    style={{ height: 44, borderRadius: 10, border: '1px solid #e2e8f0', background: '#fcfdfe' }}
+                    style={{ height: 44, borderRadius: 10, border: '1px solid var(--fk-border)', background: '#fcfdfe' }}
                   />
                 </Form.Item>
     
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
                   <Form.Item name="remember" valuePropName="checked" noStyle>
-                    <Checkbox style={{ fontSize: 12, color: '#64748b' }}>Maintain session</Checkbox>
+                    <Checkbox style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>Maintain session</Checkbox>
                   </Form.Item>
                   <Tag color="success" style={{ borderRadius: 4, border: 'none', background: '#f0fdf4', color: '#16a34a', fontSize: 10, fontWeight: 700 }}>
                     SECURED
@@ -167,7 +167,7 @@ export default function Login() {
       </div>
 
       <div style={{ position: 'absolute', bottom: 24, textAlign: 'center', width: '100%' }}>
-        <Text style={{ fontSize: 11, color: '#94a3b8' }}>&copy; {new Date().getFullYear()} FastKesh Merchant Services.</Text>
+        <Text style={{ fontSize: 11, color: 'var(--fk-text-muted)' }}>&copy; {new Date().getFullYear()} FastKesh Merchant Services.</Text>
       </div>
     </div>
   );

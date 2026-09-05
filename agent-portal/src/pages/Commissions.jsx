@@ -105,7 +105,7 @@ export default function AgentCommissions() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
         <div>
           <h2 className="fk-page-title" style={{ margin: 0 }}>Earnings Ledger</h2>
-          <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 500 }}>Immutable record of all commissions earned via the FastKesh Network</div>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Immutable record of all commissions earned via the FastKesh Network</div>
         </div>
         <Space size={12}>
            <Button icon={<Search size={14} />} style={{ borderRadius: 10, height: 40, fontWeight: 600 }}>Audit Lookup</Button>

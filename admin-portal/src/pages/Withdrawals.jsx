@@ -57,7 +57,7 @@ export default function Withdrawals() {
       title: 'Merchant',
       dataIndex: 'merchantName',
       render: (name) => (
-        <Text style={{ fontSize: 12, color: '#0f172a', fontWeight: 600 }}>{name || '—'}</Text>
+        <Text style={{ fontSize: 12, color: 'var(--fk-text-primary)', fontWeight: 600 }}>{name || '—'}</Text>
       ),
     },
     {
@@ -65,10 +65,10 @@ export default function Withdrawals() {
       dataIndex: 'amount',
       render: (amt) => (
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontWeight: 800, fontSize: 14, color: '#0f172a' }}>
+          <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--fk-text-primary)' }}>
             {fmtBDT(amt)}
           </div>
-          <div style={{ fontSize: 10, color: '#94a3b8', fontWeight: 600 }}>
+          <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 600 }}>
             ≈ {fmtUSD(bdtToUsd(amt))}
           </div>
         </div>
@@ -78,7 +78,7 @@ export default function Withdrawals() {
       title: 'Recipient Name',
       dataIndex: 'accountName',
       render: (name) => (
-        <Text style={{ fontSize: 13, color: '#0f172a', fontWeight: 500 }}>{name || '—'}</Text>
+        <Text style={{ fontSize: 13, color: 'var(--fk-text-primary)', fontWeight: 500 }}>{name || '—'}</Text>
       ),
     },
     {
@@ -108,7 +108,7 @@ export default function Withdrawals() {
       title: 'Account Number',
       dataIndex: 'accountNumber',
       render: (num) => (
-        <Text style={{ fontFamily: 'var(--fk-font-mono)', fontSize: 12, fontWeight: 600, color: '#64748b' }}>
+        <Text style={{ fontFamily: 'var(--fk-font-mono)', fontSize: 12, fontWeight: 600, color: 'var(--fk-text-muted)' }}>
           {num || '—'}
         </Text>
       ),
@@ -131,7 +131,7 @@ export default function Withdrawals() {
       title: 'Requested',
       dataIndex: 'createdAt',
       render: (t) => (
-        <Text style={{ fontSize: 12, color: '#64748b' }}>{dayjs(t).format('DD/MM/YYYY HH:mm')}</Text>
+        <Text style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{dayjs(t).format('DD/MM/YYYY HH:mm')}</Text>
       ),
     },
     {
@@ -204,13 +204,13 @@ export default function Withdrawals() {
       {/* ── Header ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
             Dashboard <span style={{ opacity: 0.5 }}>/</span> Withdrawals
           </div>
-          <Title level={2} style={{ margin: 0, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em', fontSize: 20 }}>
+          <Title level={2} style={{ margin: 0, fontWeight: 800, color: 'var(--fk-text-primary)', letterSpacing: '-0.02em', fontSize: 20 }}>
             Withdrawal Ledger
           </Title>
-          <Text style={{ color: '#64748b', fontSize: 13 }}>
+          <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>
             Complete audit trail of all merchant payouts to end-customers.
           </Text>
         </div>
@@ -229,10 +229,10 @@ export default function Withdrawals() {
         <Col span={6}>
           <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <div style={{ fontSize: 11, color: '#64748b', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Total Dispatched</div>
+              <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Total Dispatched</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                <span style={{ fontSize: 20, fontWeight: 800, color: '#0f172a' }}>{fmtBDT(totalDispatched)}</span>
-                <span style={{ fontSize: 12, color: '#94a3b8', fontWeight: 600 }}>/ {fmtUSD(bdtToUsd(totalDispatched))}</span>
+                <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{fmtBDT(totalDispatched)}</span>
+                <span style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {fmtUSD(bdtToUsd(totalDispatched))}</span>
               </div>
             </div>
             <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(99,102,241,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -243,10 +243,10 @@ export default function Withdrawals() {
         <Col span={6}>
           <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <div style={{ fontSize: 11, color: '#64748b', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Pending Review</div>
+              <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Pending Review</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                <span style={{ fontSize: 18, fontWeight: 800, color: '#0f172a' }}>{fmtBDT(pendingAmount)}</span>
-                <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>/ {fmtUSD(bdtToUsd(pendingAmount))}</span>
+                <span style={{ fontSize: 18, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{fmtBDT(pendingAmount)}</span>
+                <span style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {fmtUSD(bdtToUsd(pendingAmount))}</span>
               </div>
             </div>
             <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -276,7 +276,7 @@ export default function Withdrawals() {
 
       {/* ── Table ── */}
       <div className="fk-card" style={{ padding: 0 }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Space size="middle">
             <Input
               placeholder="Recipient name or account"
@@ -292,7 +292,7 @@ export default function Withdrawals() {
             <Button type="text" style={{ fontWeight: 600 }}>Reset</Button>
           </Space>
         </div>
-        <div style={{ padding: '12px 20px', borderBottom: '1px solid #f1f5f9' }}>
+        <div style={{ padding: '12px 20px', borderBottom: '1px solid var(--fk-border-light)' }}>
           <Space>
             <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px' }} icon={<Filter size={10} />}>Payment Method</Button>
             <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px' }}>Status</Button>

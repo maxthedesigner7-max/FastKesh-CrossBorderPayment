@@ -36,7 +36,7 @@ export default function Documentation() {
           <Book size={32} color="var(--fk-primary)" />
         </div>
         <Title level={1} style={{ fontWeight: 800, margin: 0, letterSpacing: '-0.03em' }}>Documentation Hub</Title>
-        <Paragraph style={{ fontSize: 16, color: '#64748b', marginTop: 8 }}>
+        <Paragraph style={{ fontSize: 16, color: 'var(--fk-text-muted)', marginTop: 8 }}>
           The complete guide to administering the FastKesh Cross-Border Settlement Engine.
         </Paragraph>
       </div>
@@ -46,7 +46,7 @@ export default function Documentation() {
         {/* ── Sidebar Navigation (Conceptual) ── */}
         <Col xs={24} lg={6}>
           <Card className="fk-card" style={{ position: 'sticky', top: 20 }}>
-            <div style={{ fontWeight: 800, fontSize: 12, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: 16 }}>Table of Contents</div>
+            <div style={{ fontWeight: 800, fontSize: 12, color: 'var(--fk-text-muted)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: 16 }}>Table of Contents</div>
             <List
               size="small"
               dataSource={[
@@ -66,7 +66,7 @@ export default function Documentation() {
                     cursor: 'pointer', 
                     fontSize: 14, 
                     fontWeight: 600, 
-                    color: '#475569',
+                    color: 'var(--fk-text-secondary)',
                     transition: 'all 0.2s'
                   }}
                   className="doc-nav-item"
@@ -147,7 +147,7 @@ export default function Documentation() {
               <Paragraph>
                 Agents act as the local fulfillment nodes. They maintain a USD float in our system to "purchase" local currency from customers.
               </Paragraph>
-              <div style={{ background: '#f8fafc', padding: 24, borderRadius: 12 }}>
+              <div style={{ background: 'var(--fk-surface-2)', padding: 24, borderRadius: 12 }}>
                 <Row gutter={24}>
                   <Col span={8} textAlign="center">
                     <Title level={4} style={{ margin: 0 }}>Float Pool</Title>
@@ -211,7 +211,7 @@ export default function Documentation() {
               <Paragraph>
                 The Platform follows an immutable Ledger system. No "balance" columns are updated directly.
               </Paragraph>
-              <Card size="small" styles={{ body: { background: '#0f172a', color: '#94a3b8', fontFamily: 'monospace', fontSize: 12 } }}>
+              <Card size="small" styles={{ body: { background: '#0f172a', color: 'var(--fk-text-muted)', fontFamily: 'monospace', fontSize: 12 } }}>
                 <div>-- Entry 1: CREDIT Agent BDT (Customer Cash)</div>
                 <div>-- Entry 2: DEBIT Agent USD Float (Principal)</div>
                 <div>-- Entry 3: CREDIT Merchant USD (Payout)</div>
@@ -257,7 +257,7 @@ export default function Documentation() {
         </Col>
       </Row>
 
-      <footer style={{ marginTop: 80, padding: '40px 0', borderTop: '1px solid #e2e8f0', textAlign: 'center' }}>
+      <footer style={{ marginTop: 80, padding: '40px 0', borderTop: '1px solid var(--fk-border)', textAlign: 'center' }}>
         <Paragraph type="secondary">
           Need further assistance? Contact the FastKesh Engineering Team at support@fastkesh.com
         </Paragraph>

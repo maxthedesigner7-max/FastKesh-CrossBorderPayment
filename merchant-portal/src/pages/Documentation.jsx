@@ -36,7 +36,7 @@ export default function Documentation() {
           <Book size={32} color="#6366f1" />
         </div>
         <Title level={1} style={{ fontWeight: 800, margin: 0, letterSpacing: '-0.03em' }}>Merchant Documentation</Title>
-        <Paragraph style={{ fontSize: 16, color: '#64748b', marginTop: 8 }}>
+        <Paragraph style={{ fontSize: 16, color: 'var(--fk-text-muted)', marginTop: 8 }}>
           Everything you need to integrate and scale your cross-border payments.
         </Paragraph>
       </div>
@@ -45,7 +45,7 @@ export default function Documentation() {
         
         <Col xs={24} lg={6}>
           <Card className="fk-card" style={{ position: 'sticky', top: 20 }}>
-            <div style={{ fontWeight: 800, fontSize: 12, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: 16 }}>Documentation Sections</div>
+            <div style={{ fontWeight: 800, fontSize: 12, color: 'var(--fk-text-muted)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: 16 }}>Documentation Sections</div>
             <List
               size="small"
               dataSource={[
@@ -64,7 +64,7 @@ export default function Documentation() {
                     cursor: 'pointer', 
                     fontSize: 14, 
                     fontWeight: 600, 
-                    color: '#475569',
+                    color: 'var(--fk-text-secondary)',
                     transition: 'all 0.2s'
                   }}
                   className="doc-nav-item"
@@ -179,7 +179,7 @@ export default function Documentation() {
         </Col>
       </Row>
 
-      <footer style={{ marginTop: 80, padding: '40px 0', borderTop: '1px solid #e2e8f0', textAlign: 'center' }}>
+      <footer style={{ marginTop: 80, padding: '40px 0', borderTop: '1px solid var(--fk-border)', textAlign: 'center' }}>
         <Paragraph type="secondary">
           Need API support? Join our Slack community or email dev@fastkesh.com
         </Paragraph>

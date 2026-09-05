@@ -13,10 +13,10 @@ function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
     <div className="fk-card" style={{ padding: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
             {title}
           </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: '#0f172a' }}>{value}</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{value}</div>
         </div>
         <div style={{ width: 44, height: 44, borderRadius: 12, background: iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon size={22} color={iconColor} />
@@ -106,12 +106,12 @@ export default function AgentDeposits() {
       key: 'agentReference',
       render: (text) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ padding: 8, background: '#f8fafc', borderRadius: 8, border: '1px solid #f1f5f9' }}>
+          <div style={{ padding: 8, background: 'var(--fk-surface-2)', borderRadius: 8, border: '1px solid var(--fk-border-light)' }}>
             <Banknote size={16} color="#0f172a" />
           </div>
           <div>
-             <div style={{ fontWeight: 700, color: '#0f172a' }}>{text || 'Unknown'}</div>
-             <div style={{ fontSize: 12, color: '#64748b' }}>Bank Txn: {selectedTx?.bankTxnId || 'Pending'}</div>
+             <div style={{ fontWeight: 700, color: 'var(--fk-text-primary)' }}>{text || 'Unknown'}</div>
+             <div style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>Bank Txn: {selectedTx?.bankTxnId || 'Pending'}</div>
           </div>
         </div>
       )
@@ -125,10 +125,10 @@ export default function AgentDeposits() {
         const isBdt = record.currency === 'BDT';
         return (
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontWeight: 800, fontSize: 14, color: '#0f172a' }}>
+            <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--fk-text-primary)' }}>
               {isBdt ? fmtBDT(amount) : fmtUSD(amount)}
             </div>
-            <div style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>
+            <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 700 }}>
               ≈ {isBdt ? fmtUSD(bdtToUsd(amount)) : fmtBDT(usdToBdt(amount))}
             </div>
           </div>
@@ -139,7 +139,7 @@ export default function AgentDeposits() {
       title: 'Date Submitted',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      render: (date) => <div style={{ fontSize: 13, color: '#64748b' }}>{dayjs(date).format('MMM DD, YYYY · HH:mm')}</div>
+      render: (date) => <div style={{ fontSize: 13, color: 'var(--fk-text-muted)' }}>{dayjs(date).format('MMM DD, YYYY · HH:mm')}</div>
     },
     {
       title: 'Status',
@@ -172,8 +172,8 @@ export default function AgentDeposits() {
       {/* ── Header ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <Title level={2} style={{ margin: 0, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em', fontSize: 20 }}>Agent Deposits</Title>
-          <Text style={{ color: '#64748b', fontSize: 13 }}>Verify bank statements and approve agent float collateral.</Text>
+          <Title level={2} style={{ margin: 0, fontWeight: 800, color: 'var(--fk-text-primary)', letterSpacing: '-0.02em', fontSize: 20 }}>Agent Deposits</Title>
+          <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>Verify bank statements and approve agent float collateral.</Text>
         </div>
         <Space>
           <Button icon={<RefreshCw size={14} />} onClick={loadData} loading={loading}>Refresh Queue</Button>
@@ -202,10 +202,10 @@ export default function AgentDeposits() {
         <Col span={8}>
           <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <div style={{ fontSize: 11, color: '#64748b', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Total Approved Inflow</div>
+              <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Total Approved Inflow</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                 <span style={{ fontSize: 20, fontWeight: 800, color: '#00b853' }}>{fmtBDT(data.reduce((acc, curr) => acc + (curr.status === 'APPROVED' ? (curr.currency === 'BDT' ? parseFloat(curr.amount) : usdToBdt(curr.amount)) : 0), 0))}</span>
-                <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>/ {fmtUSD(data.reduce((acc, curr) => acc + (curr.status === 'APPROVED' ? (curr.currency === 'BDT' ? bdtToUsd(curr.amount) : parseFloat(curr.amount)) : 0), 0))}</span>
+                <span style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {fmtUSD(data.reduce((acc, curr) => acc + (curr.status === 'APPROVED' ? (curr.currency === 'BDT' ? bdtToUsd(curr.amount) : parseFloat(curr.amount)) : 0), 0))}</span>
               </div>
             </div>
             <div style={{ width: 40, height: 40, borderRadius: 10, background: '#f0fdf4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -219,7 +219,7 @@ export default function AgentDeposits() {
 
       {/* ── Data Table ── */}
       <div className="fk-card" style={{ padding: 0 }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #f1f5f9' }}>
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--fk-border-light)' }}>
            <Input 
              placeholder="Search by Reference or Bank ID..." 
              prefix={<Search size={14} color="#94a3b8" />} 
@@ -249,8 +249,8 @@ export default function AgentDeposits() {
       >
         {selectedTx && (
           <div>
-            <div style={{ padding: 16, background: '#f8fafc', borderRadius: 12, border: '1px solid #e2e8f0', marginBottom: 24 }}>
-               <Descriptions size="small" column={1} labelStyle={{ fontWeight: 600, color: '#64748b' }}>
+            <div style={{ padding: 16, background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px solid var(--fk-border)', marginBottom: 24 }}>
+               <Descriptions size="small" column={1} labelStyle={{ fontWeight: 600, color: 'var(--fk-text-muted)' }}>
                  <Descriptions.Item label="Agent Reference"><span style={{ fontWeight: 700 }}>{selectedTx.agentReference}</span></Descriptions.Item>
                  <Descriptions.Item label="Bank Txn ID"><span style={{ fontFamily: 'var(--fk-font-mono)' }}>{selectedTx.bankTxnId || 'N/A'}</span></Descriptions.Item>
                  <Descriptions.Item label="Amount">
@@ -285,8 +285,8 @@ export default function AgentDeposits() {
                   </Button>
                 </div>
 
-                <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: 24 }}>
-                  <h3 style={{ fontSize: 13, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: 12 }}>Reject Deposit</h3>
+                <div style={{ borderTop: '1px solid var(--fk-border-light)', paddingTop: 24 }}>
+                  <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Reject Deposit</h3>
                   <Input.TextArea 
                     rows={3} 
                     placeholder="Provide a reason for rejecting this deposit (e.g. Reference mismatch)..." 

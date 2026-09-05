@@ -143,7 +143,7 @@ export default function AgentDashboard({ user }) {
       {isInitialLoading ? (
         <div style={{ padding: '60px 0', textAlign: 'center' }}>
           <Spin size="large" />
-          <div style={{ marginTop: 16, color: '#94a3b8', fontWeight: 600 }}>Syncing Terminal Node...</div>
+          <div style={{ marginTop: 16, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Syncing Terminal Node...</div>
         </div>
       ) : (
         <>
@@ -151,12 +151,12 @@ export default function AgentDashboard({ user }) {
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 24 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 3 }}>
-            <h1 style={{ fontSize: 20, fontWeight: 800, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>
+            <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
               Command Console
             </h1>
             <Badge status="success" text={<span style={{ fontSize: 11, color: '#00b853', fontWeight: 600 }}>TERMINAL ONLINE</span>} />
           </div>
-          <p style={{ fontSize: 12.5, color: '#94a3b8', margin: 0 }}>
+          <p style={{ fontSize: 12.5, color: 'var(--fk-text-muted)', margin: 0 }}>
             Global liquidity provisioning & transaction fulfillment
           </p>
         </div>
@@ -165,7 +165,7 @@ export default function AgentDashboard({ user }) {
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={12}>
            <div className="fk-card" style={{ 
-             background: '#ffffff', 
+             background: 'var(--fk-surface)', 
              padding: '24px', 
              border: '1px solid var(--fk-border)',
              borderRadius: '16px',
@@ -182,7 +182,7 @@ export default function AgentDashboard({ user }) {
                       <div style={{ width: 32, height: 32, borderRadius: 10, background: 'rgba(16, 185, 129, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                          <Wallet size={14} color="#10b981" />
                       </div>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: '#64748b', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Available Operating Float</span>
+                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Available Operating Float</span>
                    </div>
                    <Button 
                     type="primary" 
@@ -196,7 +196,7 @@ export default function AgentDashboard({ user }) {
                 </div>
                 
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 4 }}>
-                  <span style={{ fontSize: 36, fontWeight: 900, color: '#0f172a', letterSpacing: '-1px', lineHeight: 1 }}>
+                  <span style={{ fontSize: 36, fontWeight: 900, color: 'var(--fk-text-primary)', letterSpacing: '-1px', lineHeight: 1 }}>
                     ${fmt(data?.currentBalance)}
                   </span>
                   <span style={{ fontSize: 14, fontWeight: 800, color: '#10b981', letterSpacing: '1px' }}>USD</span>
@@ -204,20 +204,20 @@ export default function AgentDashboard({ user }) {
                 <div style={{ fontSize: 12, color: '#10b981', fontWeight: 700, marginBottom: 8 }}>
                   ≈ {fmtBDT(usdToBdt(data?.currentBalance))}
                 </div>
-                <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Active liquidity pool for payouts</div>
+                <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Active liquidity pool for payouts</div>
              </div>
 
-             <div style={{ position: 'relative', zIndex: 1, marginTop: 24, padding: '16px', background: '#f8fafc', borderRadius: 12, border: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between' }}>
+             <div style={{ position: 'relative', zIndex: 1, marginTop: 24, padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between' }}>
                 <div>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 4, letterSpacing: '0.5px' }}>In Flight (Pending)</div>
-                    <div style={{ color: '#0f172a', fontSize: 14, fontWeight: 800 }}>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 4, letterSpacing: '0.5px' }}>In Flight (Pending)</div>
+                    <div style={{ color: 'var(--fk-text-primary)', fontSize: 14, fontWeight: 800 }}>
                       ${fmt(inFlightAmount)}
-                      <span style={{ fontSize: 10, color: '#94a3b8', marginLeft: 4 }}>/ {fmtBDT(usdToBdt(inFlightAmount))}</span>
+                      <span style={{ fontSize: 10, color: 'var(--fk-text-muted)', marginLeft: 4 }}>/ {fmtBDT(usdToBdt(inFlightAmount))}</span>
                     </div>
                 </div>
-                <Divider type="vertical" style={{ height: 30, borderColor: '#e2e8f0', margin: '0 20px' }} />
+                <Divider type="vertical" style={{ height: 30, borderColor: 'var(--fk-border)', margin: '0 20px' }} />
                 <div style={{ flex: 1 }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 4, letterSpacing: '0.5px' }}>Daily Limit Usage</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 4, letterSpacing: '0.5px' }}>Daily Limit Usage</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       <div style={{ color: (data?.floatLimit > 0 && (data?.currentBalance / data.floatLimit) < 0.15) ? '#ef4444' : '#0f172a', fontSize: 14, fontWeight: 800 }}>${fmt(data?.floatLimit || 0)}</div>
                       <Progress 
@@ -334,7 +334,7 @@ export default function AgentDashboard({ user }) {
                       </Space>
                       <div style={{ textAlign: 'right' }}>
                          <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--fk-text-main)' }}>{fmtBDT(item.amount)}</div>
-                         <div style={{ fontSize: 9, color: '#94a3b8', fontWeight: 700 }}>≈ {fmtUSD(bdtToUsd(item.amount))}</div>
+                         <div style={{ fontSize: 9, color: 'var(--fk-text-muted)', fontWeight: 700 }}>≈ {fmtUSD(bdtToUsd(item.amount))}</div>
                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end', marginTop: 4 }}>
                            {item.commission > 0 && (
                              <Tooltip title="Your Commission Cut">
@@ -445,7 +445,7 @@ export default function AgentDashboard({ user }) {
                       </Space>
                       <div style={{ textAlign: 'right' }}>
                          <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--fk-text-main)' }}>{fmtBDT(item.amount)}</div>
-                         <div style={{ fontSize: 9, color: '#94a3b8', fontWeight: 700 }}>≈ {fmtUSD(bdtToUsd(item.amount))}</div>
+                         <div style={{ fontSize: 9, color: 'var(--fk-text-muted)', fontWeight: 700 }}>≈ {fmtUSD(bdtToUsd(item.amount))}</div>
                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end', marginTop: 4 }}>
                            <Tag color={['COMPLETED', 'APPROVED'].includes(item.status) ? 'success' : (item.status === 'PENDING' ? 'warning' : 'default')} style={{ margin: 0, borderRadius: 4, fontSize: 9, fontWeight: 800, border: 'none', padding: '2px 6px' }}>
                              {item.status?.toUpperCase()}
@@ -603,25 +603,25 @@ export default function AgentDashboard({ user }) {
           <div style={{ marginTop: 24 }}>
             <Row gutter={[24, 24]}>
               <Col span={24}>
-                <div style={{ background: '#f8fafc', borderRadius: 16, padding: 20, border: '1px solid #f1f5f9' }}>
+                <div style={{ background: 'var(--fk-surface-2)', borderRadius: 16, padding: 20, border: '1px solid var(--fk-border-light)' }}>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>Fulfillment Status</span>
+                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>Fulfillment Status</span>
                       <Tag color={(selectedTxn.status === 'COMPLETED' || selectedTxn.state === 'COMPLETED') ? 'success' : (['ASSIGNED', 'PENDING', 'VERIFIED'].includes(selectedTxn.status || selectedTxn.state) ? 'warning' : 'default')} style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 800, padding: '4px 10px', border: 'none' }}>
                         {(selectedTxn.status || selectedTxn.state || 'UNKNOWN').toUpperCase()}
                       </Tag>
                    </div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                       <div>
-                         <div style={{ fontSize: 28, fontWeight: 900, color: '#0f172a', letterSpacing: '-1px' }}>
+                         <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--fk-text-primary)', letterSpacing: '-1px' }}>
                             {fmtBDT(selectedTxn.amount)}
                          </div>
-                         <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Local Payout Amount (BDT)</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Local Payout Amount (BDT)</div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                         <div style={{ fontSize: 16, fontWeight: 800, color: '#64748b' }}>
+                         <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--fk-text-muted)' }}>
                             {fmtUSD(selectedTxn.usdAmount)}
                          </div>
-                         <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>Principal (USD)</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Principal (USD)</div>
                       </div>
                    </div>
                 </div>
@@ -629,17 +629,17 @@ export default function AgentDashboard({ user }) {
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>Merchant Partner</div>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>{selectedTxn.merchantName || 'External Partner'}</div>
-                   <div style={{ fontSize: 10, color: '#64748b', fontWeight: 500, fontFamily: 'var(--fk-font-mono)' }}>M-ID: {selectedTxn.merchantId?.substring(0, 8) || 'N/A'}</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Merchant Partner</div>
+                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedTxn.merchantName || 'External Partner'}</div>
+                   <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 500, fontFamily: 'var(--fk-font-mono)' }}>M-ID: {selectedTxn.merchantId?.substring(0, 8) || 'N/A'}</div>
                 </div>
               </Col>
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>Customer Account</div>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>{selectedTxn.customer || 'Direct User'}</div>
-                   <div style={{ fontSize: 10, color: '#64748b', fontWeight: 500 }}>Corridor: {selectedTxn.currency}</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Customer Account</div>
+                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedTxn.customer || 'Direct User'}</div>
+                   <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Corridor: {selectedTxn.currency}</div>
                 </div>
               </Col>
 
@@ -649,17 +649,17 @@ export default function AgentDashboard({ user }) {
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>Exchange Logistics</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Exchange Logistics</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Zap size={14} color="#f59e0b" />
-                      <span style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>1 USD = {selectedTxn.fxRate || (selectedTxn.usdAmount > 0 ? (selectedTxn.amount / selectedTxn.usdAmount).toFixed(4) : 'N/A')} {selectedTxn.currency}</span>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>1 USD = {selectedTxn.fxRate || (selectedTxn.usdAmount > 0 ? (selectedTxn.amount / selectedTxn.usdAmount).toFixed(4) : 'N/A')} {selectedTxn.currency}</span>
                    </div>
                 </div>
               </Col>
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>Earning Yield</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Earning Yield</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Coins size={14} color="#10b981" />
                       <span style={{ fontSize: 13, fontWeight: 700, color: '#10b981' }}>+{fmtUSD(selectedTxn.commission)}</span>
@@ -668,10 +668,10 @@ export default function AgentDashboard({ user }) {
               </Col>
 
               <Col span={24}>
-                <div style={{ padding: '16px', background: '#f8fafc', borderRadius: 12, border: '1px dashed #e2e8f0' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 8 }}>Logistics Proof (External Reference)</div>
+                <div style={{ padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px dashed var(--fk-border)' }}>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Logistics Proof (External Reference)</div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div style={{ fontSize: 12, fontWeight: 700, color: '#475569', fontFamily: 'var(--fk-font-mono)' }}>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--fk-text-secondary)', fontFamily: 'var(--fk-font-mono)' }}>
                          {selectedTxn.providerReference || 'NO_PROOF_SUBMITTED'}
                       </div>
                       <Tag style={{ borderRadius: 4, fontSize: 9, fontWeight: 800, background: '#e2e8f0', border: 'none' }}>
@@ -685,7 +685,7 @@ export default function AgentDashboard({ user }) {
                 <div style={{ display: 'flex', gap: 16, marginTop: 8 }}>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Clock size={14} color="#94a3b8" />
-                      <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Initiated: {dayjs(selectedTxn.time).format('MMM D, YYYY HH:mm')}</span>
+                      <span style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Initiated: {dayjs(selectedTxn.time).format('MMM D, YYYY HH:mm')}</span>
                    </div>
                    {selectedTxn.status === 'COMPLETED' && (
                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

@@ -63,11 +63,11 @@ export default function Checkout() {
 
   if (loading) {
     return (
-      <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#f8fafc' }}>
+      <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--fk-surface-2)' }}>
         <div className="fade-in" style={{ textAlign: 'center' }}>
           <Spin size="large" />
-          <div style={{ marginTop: 24, fontWeight: 800, color: '#0f172a', fontSize: 13, letterSpacing: '1px' }}>ESTABLISHING SECURE PROTOCOL</div>
-          <div style={{ marginTop: 4, color: '#94a3b8', fontSize: 11, fontWeight: 500 }}>Connecting to the FastKesh Global Network...</div>
+          <div style={{ marginTop: 24, fontWeight: 800, color: 'var(--fk-text-primary)', fontSize: 13, letterSpacing: '1px' }}>ESTABLISHING SECURE PROTOCOL</div>
+          <div style={{ marginTop: 4, color: 'var(--fk-text-muted)', fontSize: 11, fontWeight: 500 }}>Connecting to the FastKesh Global Network...</div>
         </div>
       </div>
     );
@@ -91,7 +91,7 @@ export default function Checkout() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f8fafc', backgroundImage: 'radial-gradient(circle, #e2e8f0 1px, transparent 1px)', backgroundSize: '32px 32px', padding: '40px 16px' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--fk-surface-2)', backgroundImage: 'radial-gradient(circle, #e2e8f0 1px, transparent 1px)', backgroundSize: '32px 32px', padding: '40px 16px' }}>
       <div style={{ maxWidth: 460, margin: '0 auto' }} className="fade-in">
         
         {/* Brand Header */}
@@ -99,7 +99,7 @@ export default function Checkout() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <FastKeshLogo width={110} />
             <div style={{ width: 1, height: 20, background: '#cbd5e1' }}></div>
-            <span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', letterSpacing: '1px' }}>CHECKOUT</span>
+            <span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', letterSpacing: '1px' }}>CHECKOUT</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--fk-primary)', fontWeight: 800, fontSize: 10, letterSpacing: '0.5px' }}>
             <ShieldCheck size={14} /> SECURE RAIL
@@ -220,7 +220,7 @@ export default function Checkout() {
 
               <div style={{ marginTop: 24, padding: '16px', background: 'rgba(59, 130, 246, 0.05)', borderRadius: 12, border: '1px solid rgba(59, 130, 246, 0.1)', display: 'flex', gap: 12 }}>
                 <Info size={16} color="#3b82f6" style={{ flexShrink: 0, marginTop: 2 }} />
-                <div style={{ fontSize: 11, color: '#334155', lineHeight: '1.6', fontWeight: 500 }}>
+                <div style={{ fontSize: 11, color: 'var(--fk-text-secondary)', lineHeight: '1.6', fontWeight: 500 }}>
                   Complete the transfer and provide your transaction proof below. Matching with an agent node is real-time.
                 </div>
               </div>
@@ -256,7 +256,7 @@ export default function Checkout() {
         </div>
 
         <div style={{ textAlign: 'center', marginTop: 40 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 10, fontWeight: 800, color: '#94a3b8', letterSpacing: '1px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 10, fontWeight: 800, color: 'var(--fk-text-muted)', letterSpacing: '1px' }}>
             <Lock size={12} /> MILITARY-GRADE ENCRYPTION ACTIVE
           </div>
           <div style={{ fontSize: 10, color: '#cbd5e1', marginTop: 12, fontWeight: 600 }}>

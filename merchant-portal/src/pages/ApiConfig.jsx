@@ -105,8 +105,8 @@ export default function ApiConfig() {
   return (
     <div className="fade-in">
       <div style={{ marginBottom: 32 }}>
-        <Title level={2} style={{ fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>Developer Hub</Title>
-        <Text style={{ color: '#64748b', fontSize: 14 }}>Manage your API keys, webhooks, and secure your integration environment.</Text>
+        <Title level={2} style={{ fontWeight: 900, color: 'var(--fk-text-primary)', margin: 0, letterSpacing: '-0.02em' }}>Developer Hub</Title>
+        <Text style={{ color: 'var(--fk-text-muted)', fontSize: 14 }}>Manage your API keys, webhooks, and secure your integration environment.</Text>
       </div>
 
       <Row gutter={[24, 24]}>
@@ -115,7 +115,7 @@ export default function ApiConfig() {
             
             {/* ── Environment & API Keys ── */}
             <Card className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
-              <div style={{ padding: '24px', borderBottom: '1px solid #f1f5f9', background: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ padding: '24px', borderBottom: '1px solid var(--fk-border-light)', background: 'var(--fk-surface-2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Space>
                   <Key size={18} color="var(--fk-primary)" />
                   <span style={{ fontWeight: 800, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Authentication Credentials</span>
@@ -136,7 +136,7 @@ export default function ApiConfig() {
                   display: 'flex', 
                   alignItems: 'center', 
                   justifyContent: 'space-between',
-                  border: '1px solid #e2e8f0'
+                  border: '1px solid var(--fk-border)'
                 }}>
                   <div style={{ fontFamily: 'var(--fk-font-mono)', fontSize: 14, fontWeight: 700, letterSpacing: '1px' }}>
                     {showKey ? config?.apiKey : 'fk_live_••••••••••••••••••••••••••••'}
@@ -156,7 +156,7 @@ export default function ApiConfig() {
 
             {/* ── Webhook Configuration ── */}
             <Card className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
-              <div style={{ padding: '24px', borderBottom: '1px solid #f1f5f9', background: '#f8fafc' }}>
+              <div style={{ padding: '24px', borderBottom: '1px solid var(--fk-border-light)', background: 'var(--fk-surface-2)' }}>
                 <Space>
                   <Globe size={18} color="var(--fk-primary)" />
                   <span style={{ fontWeight: 800, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Webhook Notifications</span>
@@ -177,7 +177,7 @@ export default function ApiConfig() {
 
             {/* ── Security / IP Whitelist ── */}
             <Card className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
-              <div style={{ padding: '24px', borderBottom: '1px solid #f1f5f9', background: '#f8fafc' }}>
+              <div style={{ padding: '24px', borderBottom: '1px solid var(--fk-border-light)', background: 'var(--fk-surface-2)' }}>
                 <Space>
                   <Lock size={18} color="var(--fk-primary)" />
                   <span style={{ fontWeight: 800, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Access Control</span>
@@ -205,7 +205,7 @@ export default function ApiConfig() {
                  <span style={{ fontSize: 11, fontWeight: 900, color: '#fff', letterSpacing: '1.5px' }}>INTEGRATION SDK</span>
               </div>
               
-              <div style={{ color: '#94a3b8', fontSize: 13, marginBottom: 28, lineHeight: 1.6, fontWeight: 500 }}>
+              <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 28, lineHeight: 1.6, fontWeight: 500 }}>
                 Integrate FastKesh payment rails into your infrastructure using our high-throughput REST API.
               </div>
 
@@ -238,7 +238,7 @@ export default function ApiConfig() {
               <div style={{ textAlign: 'center' }}>
                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '8px 16px', background: '#1e293b', borderRadius: 20 }}>
                     <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--fk-primary)', boxShadow: '0 0 12px var(--fk-primary)' }}></div>
-                    <span style={{ color: '#94a3b8', fontSize: 10, fontWeight: 900, letterSpacing: '1px' }}>SYSTEM CORE v2.9.4</span>
+                    <span style={{ color: 'var(--fk-text-muted)', fontSize: 10, fontWeight: 900, letterSpacing: '1px' }}>SYSTEM CORE v2.9.4</span>
                  </div>
               </div>
             </div>

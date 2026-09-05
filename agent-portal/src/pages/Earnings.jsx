@@ -47,7 +47,7 @@ export default function Earnings() {
       render: (amt) => (
         <div>
           <div style={{ color: '#00b853', fontWeight: 800 }}>+{fmtUSD(amt)}</div>
-          <div style={{ fontSize: 10, color: '#94a3b8', fontWeight: 600 }}>≈ {fmtBDT(usdToBdt(amt))}</div>
+          <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtBDT(usdToBdt(amt))}</div>
         </div>
       )
     },
@@ -61,7 +61,7 @@ export default function Earnings() {
       title: 'TIME',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      render: (date) => <Text style={{ fontSize: 12, color: '#64748b' }}>{dayjs(date).format('MMM D, HH:mm')}</Text>
+      render: (date) => <Text style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{dayjs(date).format('MMM D, HH:mm')}</Text>
     }
   ];
 
@@ -69,10 +69,10 @@ export default function Earnings() {
     <div className="fade-in">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <Title level={2} style={{ margin: 0, fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Title level={2} style={{ margin: 0, fontWeight: 800, color: 'var(--fk-text-primary)', display: 'flex', alignItems: 'center', gap: 12 }}>
             <Wallet size={24} color="#00b853" /> Earnings Hub
           </Title>
-          <Text style={{ color: '#64748b' }}>Track your commissions and financial performance.</Text>
+          <Text style={{ color: 'var(--fk-text-muted)' }}>Track your commissions and financial performance.</Text>
         </div>
         <Space>
           <Button icon={<Download size={14} />}>Export Report</Button>
@@ -108,8 +108,8 @@ export default function Earnings() {
               title="Today's Performance" 
               value={data.todayEarned} 
               precision={4}
-              valueStyle={{ color: '#0f172a', fontWeight: 800 }}
-              prefix={<span style={{ color: '#94a3b8', marginRight: 4 }}>$</span>} 
+              valueStyle={{ color: 'var(--fk-text-primary)', fontWeight: 800 }}
+              prefix={<span style={{ color: 'var(--fk-text-muted)', marginRight: 4 }}>$</span>} 
             />
             <div style={{ marginTop: 8 }}>
                <Text type="secondary" style={{ fontSize: 12 }}>Monthly Target: $500.00</Text>
@@ -122,10 +122,10 @@ export default function Earnings() {
             <Statistic 
               title="Total Swaps" 
               value={data.totalSwaps} 
-              valueStyle={{ color: '#0f172a', fontWeight: 800 }}
+              valueStyle={{ color: 'var(--fk-text-primary)', fontWeight: 800 }}
               suffix={<ArrowUpRight size={18} color="#94a3b8" />}
             />
-             <div style={{ marginTop: 12, fontSize: 12, color: '#64748b' }}>
+             <div style={{ marginTop: 12, fontSize: 12, color: 'var(--fk-text-muted)' }}>
                 Across all supported corridors
              </div>
           </Card>
@@ -135,8 +135,8 @@ export default function Earnings() {
       <Row gutter={16}>
         <Col span={16}>
           <div className="fk-card" style={{ padding: 0 }}>
-             <div style={{ padding: '16px 20px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between' }}>
-                <div style={{ fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 8 }}>
+             <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between' }}>
+                <div style={{ fontWeight: 700, color: 'var(--fk-text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
                    <History size={16} /> Recent Commissions
                 </div>
                 <Button size="small" icon={<Filter size={12} />}>Filter</Button>

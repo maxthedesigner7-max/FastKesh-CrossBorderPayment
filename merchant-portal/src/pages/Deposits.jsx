@@ -94,7 +94,7 @@ export default function Deposits() {
       render: (v, record) => (
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: 15, fontWeight: 900, color: '#22c55e', letterSpacing: '-0.5px' }}>${fmt(v)}</div>
-          <div style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>≈ ৳{parseFloat(record.localAmount || 0).toLocaleString()} BDT</div>
+          <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 700 }}>≈ ৳{parseFloat(record.localAmount || 0).toLocaleString()} BDT</div>
         </div>
       ),
     },
@@ -103,7 +103,7 @@ export default function Deposits() {
       key: 'payout',
       render: (_, r) => (
         <Space size={12}>
-          <Tag color="default" style={{ border: 'none', borderRadius: 4, fontSize: 9, fontWeight: 900, background: '#f1f5f9', color: '#475569' }}>{r.targetCurrency}</Tag>
+          <Tag color="default" style={{ border: 'none', borderRadius: 4, fontSize: 9, fontWeight: 900, background: '#f1f5f9', color: 'var(--fk-text-secondary)' }}>{r.targetCurrency}</Tag>
           <ArrowDownLeft size={12} color="#22c55e" strokeWidth={3} />
           <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--fk-text-main)' }}>{fmt(r.localAmount)}</div>
         </Space>
@@ -147,7 +147,7 @@ export default function Deposits() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
         <div>
           <h2 className="fk-page-title" style={{ margin: 0 }}>Deposit Ledger</h2>
-          <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 500 }}>Incoming payment transactions and settlement records</div>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Incoming payment transactions and settlement records</div>
         </div>
         <Space size={16}>
            <Button 
@@ -181,9 +181,9 @@ export default function Deposits() {
                 <s.icon size={20} color={s.color} />
               </div>
               <div>
-                <div style={{ fontSize: 9, fontWeight: 900, color: '#94a3b8', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 4 }}>{s.label}</div>
+                <div style={{ fontSize: 9, fontWeight: 900, color: 'var(--fk-text-muted)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 4 }}>{s.label}</div>
                 <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-0.5px' }}>{s.value}</div>
-                <div style={{ fontSize: 10, color: '#94a3b8', fontWeight: 600, marginTop: 2 }}>{s.sub}</div>
+                <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 600, marginTop: 2 }}>{s.sub}</div>
               </div>
             </div>
           </Col>
@@ -213,7 +213,7 @@ export default function Deposits() {
               </button>
             ))}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff', padding: '6px 16px', borderRadius: 10, border: '1px solid #e2e8f0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff', padding: '6px 16px', borderRadius: 10, border: '1px solid var(--fk-border)' }}>
             <Search size={14} color="#94a3b8" />
             <Input 
               placeholder="SEARCH_DEPOSITS..." 
@@ -250,7 +250,7 @@ export default function Deposits() {
             </div>
             <div>
               <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-0.5px' }}>Deposit Record</div>
-              <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 500 }}>Incoming payment transaction</div>
+              <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Incoming payment transaction</div>
             </div>
           </div>
         }
@@ -260,7 +260,7 @@ export default function Deposits() {
             <div style={{ padding: '32px', background: 'rgba(34, 197, 94, 0.05)', borderRadius: 20, border: '1px solid rgba(34, 197, 94, 0.2)', textAlign: 'center' }}>
               <Text style={{ fontSize: 10, fontWeight: 900, color: '#22c55e', textTransform: 'uppercase', letterSpacing: '1.5px', display: 'block', marginBottom: 12 }}>Amount Received</Text>
               <div style={{ fontSize: 36, fontWeight: 900, color: '#22c55e', letterSpacing: '-1.5px' }}>${fmt(detail.usdAmount)}</div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: '#94a3b8', marginTop: 4 }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--fk-text-muted)', marginTop: 4 }}>
                 ≈ ৳{parseFloat(detail.localAmount || 0).toLocaleString()} BDT
               </div>
               <Tag color={STATE_CONFIG[detail.state]?.color} style={{ marginTop: 20, padding: '4px 16px', borderRadius: 20, fontWeight: 900, border: 'none', fontSize: 10, letterSpacing: '0.5px' }}>
@@ -269,24 +269,24 @@ export default function Deposits() {
             </div>
 
             <div>
-              <div style={{ fontSize: 11, fontWeight: 900, color: '#94a3b8', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Transaction Details</div>
-              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: '#94a3b8', fontWeight: 700, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 600, fontSize: 12, fontFamily: 'var(--fk-font-mono)' } }}>
+              <div style={{ fontSize: 11, fontWeight: 900, color: 'var(--fk-text-muted)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Transaction Details</div>
+              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: 'var(--fk-text-muted)', fontWeight: 700, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 600, fontSize: 12, fontFamily: 'var(--fk-font-mono)' } }}>
                 <Descriptions.Item label="REFERENCE_ID">{detail.externalId}</Descriptions.Item>
                 <Descriptions.Item label="GLOBAL_TRACE_ID">{detail.id}</Descriptions.Item>
               </Descriptions>
             </div>
 
             <div>
-              <div style={{ fontSize: 11, fontWeight: 900, color: '#94a3b8', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Payment Details</div>
-              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: '#94a3b8', fontWeight: 800, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 700, fontSize: 13 } }}>
+              <div style={{ fontSize: 11, fontWeight: 900, color: 'var(--fk-text-muted)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Payment Details</div>
+              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: 'var(--fk-text-muted)', fontWeight: 800, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 700, fontSize: 13 } }}>
                 <Descriptions.Item label="FX_RATE">{parseFloat(detail.fxRate || 0).toFixed(6)}</Descriptions.Item>
                 <Descriptions.Item label="LOCAL_AMOUNT"><span style={{ color: 'var(--fk-primary)', fontWeight: 900 }}>{fmt(detail.localAmount)} {detail.targetCurrency}</span></Descriptions.Item>
               </Descriptions>
             </div>
 
             <div>
-              <div style={{ fontSize: 11, fontWeight: 900, color: '#94a3b8', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Timestamp</div>
-              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: '#94a3b8', fontWeight: 800, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 600, fontSize: 12 } }}>
+              <div style={{ fontSize: 11, fontWeight: 900, color: 'var(--fk-text-muted)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Timestamp</div>
+              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: 'var(--fk-text-muted)', fontWeight: 800, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 600, fontSize: 12 } }}>
                 <Descriptions.Item label="RECEIVED_AT">{dayjs(detail.createdAt).format('MMMM DD, YYYY · HH:mm:ss')}</Descriptions.Item>
                 <Descriptions.Item label="COMPLETED_AT">{detail.completedAt ? dayjs(detail.completedAt).format('MMMM DD, YYYY · HH:mm:ss') : 'IN_PROCESS'}</Descriptions.Item>
               </Descriptions>

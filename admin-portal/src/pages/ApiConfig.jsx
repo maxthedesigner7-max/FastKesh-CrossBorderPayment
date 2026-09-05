@@ -123,7 +123,7 @@ export default function ApiConfig() {
   return (
     <Card style={{ marginBottom: 24 }} variant="borderless">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <h2 style={{ color: '#111827', margin: 0, fontSize: '1.5rem', fontWeight: 600 }}>API Configuration</h2>
+        <h2 style={{ color: 'var(--fk-text-primary)', margin: 0, fontSize: '1.5rem', fontWeight: 600 }}>API Configuration</h2>
         <Button 
           type="primary" 
           onClick={handleCreateKey}
@@ -137,7 +137,7 @@ export default function ApiConfig() {
 
       {/* API Keys Management Section */}
       <Card variant="borderless" style={{ marginBottom: 32 }}>
-        <h3 style={{ color: '#111827', marginBottom: 16, fontSize: '1.25rem', fontWeight: 500 }}>Platform API Keys</h3>
+        <h3 style={{ color: 'var(--fk-text-primary)', marginBottom: 16, fontSize: '1.25rem', fontWeight: 500 }}>Platform API Keys</h3>
         <Form form={form} layout="inline" style={{ marginBottom: 24 }}>
           <Form.Item name="label" rules={[{ required: true }]}>
             <Input placeholder="Enter a descriptive label" />
@@ -169,10 +169,10 @@ export default function ApiConfig() {
                         content: (
                           <div style={{ marginTop: 20 }}>
                             <p><strong>Label:</strong> {r.label || r.businessName}</p>
-                            <div style={{ background: '#f8fafc', padding: 16, borderRadius: 8, border: '1px solid #e2e8f0', position: 'relative' }}>
+                            <div style={{ background: 'var(--fk-surface-2)', padding: 16, borderRadius: 8, border: '1px solid var(--fk-border)', position: 'relative' }}>
                               <code style={{ wordBreak: 'break-all', fontWeight: 600 }}>{r.apiKey}</code>
                             </div>
-                            <p style={{ marginTop: 12, fontSize: 12, color: '#64748b' }}>
+                            <p style={{ marginTop: 12, fontSize: 12, color: 'var(--fk-text-muted)' }}>
                               Warning: Keep this key secure.
                             </p>
                           </div>
@@ -196,8 +196,8 @@ export default function ApiConfig() {
 
       {/* Global Webhook Section */}
       <Card variant="borderless">
-        <h3 style={{ color: '#111827', marginBottom: 16, fontSize: '1.25rem', fontWeight: 500 }}>Global Webhook Subscriptions</h3>
-        <Form form={webhookForm} layout="vertical" onFinish={handleAddWebhook} style={{ background: '#f9fafb', padding: 20, borderRadius: 12, marginBottom: 24 }}>
+        <h3 style={{ color: 'var(--fk-text-primary)', marginBottom: 16, fontSize: '1.25rem', fontWeight: 500 }}>Global Webhook Subscriptions</h3>
+        <Form form={webhookForm} layout="vertical" onFinish={handleAddWebhook} style={{ background: 'var(--fk-surface-2)', padding: 20, borderRadius: 12, marginBottom: 24 }}>
           <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end' }}>
             <Form.Item name="url" label="Endpoint URL" rules={[{ required: true }]} style={{ flex: 2, marginBottom: 0 }}>
               <Input placeholder="https://your-monitoring-service.com/webhook" />
@@ -249,9 +249,9 @@ export default function ApiConfig() {
           style={{ marginBottom: 20 }}
         />
         
-        <div style={{ background: '#f8fafc', padding: '24px', borderRadius: 12, border: '1px solid #e2e8f0' }}>
+        <div style={{ background: 'var(--fk-surface-2)', padding: '24px', borderRadius: 12, border: '1px solid var(--fk-border)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600, textTransform: 'uppercase' }}>Your Secret API Key</span>
+            <span style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Your Secret API Key</span>
             <Button 
               type="text" 
               size="small" 
@@ -264,7 +264,7 @@ export default function ApiConfig() {
               Copy
             </Button>
           </div>
-          <code style={{ fontSize: 16, color: '#0f172a', wordBreak: 'break-all', fontWeight: 600 }}>
+          <code style={{ fontSize: 16, color: 'var(--fk-text-primary)', wordBreak: 'break-all', fontWeight: 600 }}>
             {newKeyData?.apiKey}
           </code>
         </div>

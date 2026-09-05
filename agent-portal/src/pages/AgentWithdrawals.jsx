@@ -105,7 +105,7 @@ export default function AgentWithdrawals() {
       render: (amount) => (
         <div style={{ textAlign: 'left' }}>
            <div style={{ fontSize: 15, fontWeight: 900, color: '#ef4444' }}>-{fmtUSD(amount)}</div>
-           <div style={{ fontSize: 9, color: '#94a3b8', fontWeight: 700 }}>≈ {fmtBDT(usdToBdt(amount))}</div>
+           <div style={{ fontSize: 9, color: 'var(--fk-text-muted)', fontWeight: 700 }}>≈ {fmtBDT(usdToBdt(amount))}</div>
         </div>
       )
     },
@@ -167,7 +167,7 @@ export default function AgentWithdrawals() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
         <div>
           <h2 className="fk-page-title" style={{ margin: 0 }}>Payout Management</h2>
-          <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 500 }}>Cash out your commissions and available float capacity</div>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Cash out your commissions and available float capacity</div>
         </div>
         <Button 
           type="primary" 
@@ -196,7 +196,7 @@ export default function AgentWithdrawals() {
               </div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                 <div style={{ fontSize: 26, fontWeight: 900, color: s.highlight ? 'var(--fk-primary)' : 'var(--fk-text-main)', lineHeight: 1 }}>{s.value}</div>
-                <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>/ {s.bdtValue}</div>
+                <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {s.bdtValue}</div>
               </div>
             </div>
           </Col>
@@ -322,9 +322,9 @@ export default function AgentWithdrawals() {
           <div style={{ marginTop: 24 }}>
             <Row gutter={[24, 24]}>
               <Col span={24}>
-                <div style={{ background: '#f8fafc', borderRadius: 16, padding: 20, border: '1px solid #f1f5f9' }}>
+                <div style={{ background: 'var(--fk-surface-2)', borderRadius: 16, padding: 20, border: '1px solid var(--fk-border-light)' }}>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>Payout Status</span>
+                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>Payout Status</span>
                       <Tag color={['COMPLETED', 'APPROVED'].includes(selectedTxn.status) ? 'success' : (selectedTxn.status === 'REJECTED' ? 'error' : 'warning')} style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 800, padding: '4px 10px', border: 'none' }}>
                         {(selectedTxn.status || 'UNKNOWN').toUpperCase()}
                       </Tag>
@@ -334,13 +334,13 @@ export default function AgentWithdrawals() {
                          <div style={{ fontSize: 28, fontWeight: 900, color: '#ef4444', letterSpacing: '-1px' }}>
                             -{fmtUSD(selectedTxn.amount)}
                          </div>
-                         <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Commission Withdrawal (USD)</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Commission Withdrawal (USD)</div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                         <div style={{ fontSize: 13, fontWeight: 800, color: '#64748b' }}>
+                         <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--fk-text-muted)' }}>
                             {selectedTxn.payoutMethod}
                          </div>
-                         <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>Settlement Rail</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Settlement Rail</div>
                       </div>
                    </div>
                 </div>
@@ -348,19 +348,19 @@ export default function AgentWithdrawals() {
 
               <Col span={24}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>Destination Account</div>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>{selectedTxn.accountDetails || 'N/A'}</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Destination Account</div>
+                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedTxn.accountDetails || 'N/A'}</div>
                 </div>
               </Col>
 
               <Col span={24}><Divider style={{ margin: '8px 0' }} /></Col>
 
               <Col span={24}>
-                <div style={{ padding: '16px', background: '#f8fafc', borderRadius: 12, border: '1px solid #f1f5f9' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 8 }}>Timeline</div>
+                <div style={{ padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px solid var(--fk-border-light)' }}>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Timeline</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Clock size={14} color="#94a3b8" />
-                      <span style={{ fontSize: 12, fontWeight: 600, color: '#475569' }}>
+                      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-secondary)' }}>
                          {dayjs(selectedTxn.createdAt).format('MMM D, YYYY HH:mm:ss')}
                       </span>
                    </div>

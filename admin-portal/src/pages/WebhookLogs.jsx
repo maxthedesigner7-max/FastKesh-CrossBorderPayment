@@ -90,8 +90,8 @@ export default function AdminWebhookLogs() {
     <div className="fade-in">
       <div style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <div>
-          <Title level={2} style={{ fontWeight: 900, color: '#0f172a', margin: 0 }}>Global Webhook Audit</Title>
-          <Text style={{ color: '#64748b' }}>Network-wide monitoring of all merchant notification signals.</Text>
+          <Title level={2} style={{ fontWeight: 900, color: 'var(--fk-text-primary)', margin: 0 }}>Global Webhook Audit</Title>
+          <Text style={{ color: 'var(--fk-text-muted)' }}>Network-wide monitoring of all merchant notification signals.</Text>
         </div>
         <Space>
           <Select defaultValue="all" style={{ width: 150 }}>
@@ -120,7 +120,7 @@ export default function AdminWebhookLogs() {
       >
         {selectedLog && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <div style={{ padding: '20px', background: '#f8fafc', borderRadius: 12, border: '1px solid #f1f5f9' }}>
+            <div style={{ padding: '20px', background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px solid var(--fk-border-light)' }}>
                 <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between' }}>
                   <Text type="secondary">Merchant ID</Text>
                   <Text strong>{selectedLog.merchantId}</Text>
@@ -136,7 +136,7 @@ export default function AdminWebhookLogs() {
             </div>
 
             <div>
-              <Text strong style={{ fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', display: 'block', marginBottom: 12 }}>Transmission Payload</Text>
+              <Text strong style={{ fontSize: 11, color: 'var(--fk-text-muted)', textTransform: 'uppercase', display: 'block', marginBottom: 12 }}>Transmission Payload</Text>
               <pre style={{ background: '#0f172a', color: '#f8fafc', padding: '16px', borderRadius: 12, fontSize: 12, overflowX: 'auto' }}>
                 {(() => {
                   try {

@@ -129,7 +129,7 @@ export default function Security() {
             <Monitor size={17} color={record.current ? '#10b981' : '#94a3b8'} />
           </div>
           <div>
-            <Text strong style={{ color: '#0f172a', fontSize: 13 }}>{text}</Text>
+            <Text strong style={{ color: 'var(--fk-text-primary)', fontSize: 13 }}>{text}</Text>
             {record.current && (
               <Tag color="success" style={{ marginLeft: 8, fontSize: 11, borderRadius: 10, fontWeight: 700 }}>CURRENT</Tag>
             )}
@@ -140,7 +140,7 @@ export default function Security() {
     {
       title: 'IP Address',
       dataIndex: 'ip',
-      render: text => <Text style={{ fontFamily: 'var(--fk-font-mono)', color: '#64748b' }}>{text}</Text>,
+      render: text => <Text style={{ fontFamily: 'var(--fk-font-mono)', color: 'var(--fk-text-muted)' }}>{text}</Text>,
     },
     {
       title: 'Last Active',
@@ -148,7 +148,7 @@ export default function Security() {
       render: text => (
         <Space size={6}>
           <Clock size={13} color="#94a3b8" />
-          <Text style={{ color: '#64748b', fontSize: 13 }}>{formatDate(text)}</Text>
+          <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>{formatDate(text)}</Text>
         </Space>
       ),
     },
@@ -177,10 +177,10 @@ export default function Security() {
     <div className="fade-in">
       {/* Header */}
       <div style={{ marginBottom: 24 }}>
-        <Title level={2} style={{ margin: 0, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em', fontSize: 20 }}>
+        <Title level={2} style={{ margin: 0, fontWeight: 800, color: 'var(--fk-text-primary)', letterSpacing: '-0.02em', fontSize: 20 }}>
           Security & Authentication
         </Title>
-        <Text style={{ color: '#64748b', fontSize: 13 }}>
+        <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>
           Manage your password, two-factor authentication, and active sessions.
         </Text>
       </div>
@@ -194,14 +194,14 @@ export default function Security() {
                 <Lock size={20} color="#3b82f6" />
               </div>
               <div>
-                <Title level={5} style={{ margin: 0, color: '#0f172a', fontWeight: 700 }}>Change Password</Title>
-                <Text style={{ color: '#64748b', fontSize: 13 }}>Choose a strong, unique password</Text>
+                <Title level={5} style={{ margin: 0, color: 'var(--fk-text-primary)', fontWeight: 700 }}>Change Password</Title>
+                <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>Choose a strong, unique password</Text>
               </div>
             </div>
 
             <Form form={pwForm} layout="vertical" onFinish={handleChangePassword} requiredMark={false}>
               <Form.Item
-                label={<span style={{ fontWeight: 600, color: '#475569' }}>Current Password</span>}
+                label={<span style={{ fontWeight: 600, color: 'var(--fk-text-secondary)' }}>Current Password</span>}
                 name="currentPassword"
                 rules={[{ required: true, message: 'Enter your current password' }]}
               >
@@ -209,7 +209,7 @@ export default function Security() {
               </Form.Item>
 
               <Form.Item
-                label={<span style={{ fontWeight: 600, color: '#475569' }}>New Password</span>}
+                label={<span style={{ fontWeight: 600, color: 'var(--fk-text-secondary)' }}>New Password</span>}
                 name="newPassword"
                 rules={[
                   { required: true, message: 'Enter a new password' },
@@ -223,7 +223,7 @@ export default function Security() {
               {newPw && (
                 <div style={{ marginBottom: 20 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                    <Text style={{ fontSize: 12, color: '#64748b' }}>Password strength</Text>
+                    <Text style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>Password strength</Text>
                     <Text style={{ fontSize: 12, fontWeight: 700, color: strength.color }}>{strength.label}</Text>
                   </div>
                   <Progress percent={strength.score} showInfo={false} strokeColor={strength.color} trailColor="#f1f5f9" size={['100%', 6]} />
@@ -244,7 +244,7 @@ export default function Security() {
               )}
 
               <Form.Item
-                label={<span style={{ fontWeight: 600, color: '#475569' }}>Confirm New Password</span>}
+                label={<span style={{ fontWeight: 600, color: 'var(--fk-text-secondary)' }}>Confirm New Password</span>}
                 name="confirmPassword"
                 dependencies={['newPassword']}
                 rules={[
@@ -275,8 +275,8 @@ export default function Security() {
                 <Smartphone size={20} color="#10b981" />
               </div>
               <div>
-                <Title level={5} style={{ margin: 0, color: '#0f172a', fontWeight: 700 }}>Two-Factor Authentication</Title>
-                <Text style={{ color: '#64748b', fontSize: 13 }}>Add an extra layer of security</Text>
+                <Title level={5} style={{ margin: 0, color: 'var(--fk-text-primary)', fontWeight: 700 }}>Two-Factor Authentication</Title>
+                <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>Add an extra layer of security</Text>
               </div>
             </div>
 
@@ -285,10 +285,10 @@ export default function Security() {
               : <Alert message={<span style={{ fontWeight: 600 }}>2FA is currently DISABLED</span>} description="Your account is less secure. Enable it to require a token during login." type="warning" showIcon icon={<AlertTriangle size={16} />} style={{ borderRadius: 8, marginBottom: 20 }} />
             }
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', background: '#f8fafc', borderRadius: 8, border: '1px solid #f1f5f9', marginBottom: 20 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', background: 'var(--fk-surface-2)', borderRadius: 8, border: '1px solid var(--fk-border-light)', marginBottom: 20 }}>
               <div>
-                <Text strong style={{ color: '#0f172a', display: 'block' }}>Authenticator App</Text>
-                <Text style={{ color: '#64748b', fontSize: 13 }}>Google Authenticator, Authy, etc.</Text>
+                <Text strong style={{ color: 'var(--fk-text-primary)', display: 'block' }}>Authenticator App</Text>
+                <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>Google Authenticator, Authy, etc.</Text>
               </div>
               <Switch checked={twoFA} onChange={handle2FAToggle} loading={togglingFA} />
             </div>
@@ -301,10 +301,10 @@ export default function Security() {
               </div>
             )}
 
-            <Divider style={{ margin: '24px 0', borderColor: '#f1f5f9' }} />
+            <Divider style={{ margin: '24px 0', borderColor: 'var(--fk-border-light)' }} />
 
-            <div style={{ padding: '16px 20px', background: '#f8fafc', borderRadius: 8, border: '1px solid #f1f5f9' }}>
-              <Title level={5} style={{ margin: '0 0 12px', color: '#0f172a', fontSize: 14, fontWeight: 700 }}>Security Recommendations</Title>
+            <div style={{ padding: '16px 20px', background: 'var(--fk-surface-2)', borderRadius: 8, border: '1px solid var(--fk-border-light)' }}>
+              <Title level={5} style={{ margin: '0 0 12px', color: 'var(--fk-text-primary)', fontSize: 14, fontWeight: 700 }}>Security Recommendations</Title>
               <Space direction="vertical" size={10} style={{ width: '100%' }}>
                 {[
                   'Use a password manager to generate strong passwords',
@@ -314,7 +314,7 @@ export default function Security() {
                 ].map((tip, i) => (
                   <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
                     <CheckCircle2 size={14} color="#10b981" style={{ marginTop: 2, flexShrink: 0 }} />
-                    <Text style={{ fontSize: 13, color: '#475569', fontWeight: 500 }}>{tip}</Text>
+                    <Text style={{ fontSize: 13, color: 'var(--fk-text-secondary)', fontWeight: 500 }}>{tip}</Text>
                   </div>
                 ))}
               </Space>
@@ -325,14 +325,14 @@ export default function Security() {
 
       {/* ── Active Sessions ── */}
       <div className="fk-card" style={{ padding: 0 }}>
-        <div style={{ padding: '24px 28px', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ padding: '24px 28px', borderBottom: '1px solid var(--fk-border-light)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{ width: 42, height: 42, borderRadius: 12, background: '#fff7ed', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Monitor size={20} color="#f97316" />
             </div>
             <div>
-              <Title level={5} style={{ margin: 0, color: '#0f172a', fontWeight: 700 }}>Active Sessions</Title>
-              <Text style={{ color: '#64748b', fontSize: 13 }}>{sessions.length} device{sessions.length !== 1 ? 's' : ''} signed in</Text>
+              <Title level={5} style={{ margin: 0, color: 'var(--fk-text-primary)', fontWeight: 700 }}>Active Sessions</Title>
+              <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>{sessions.length} device{sessions.length !== 1 ? 's' : ''} signed in</Text>
             </div>
           </div>
           <Button onClick={loadSessions} style={{ borderRadius: 8 }}>Refresh List</Button>

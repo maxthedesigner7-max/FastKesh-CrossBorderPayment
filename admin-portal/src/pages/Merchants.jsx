@@ -10,10 +10,10 @@ function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
     <div className="fk-card" style={{ padding: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
             {title}
           </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: '#0f172a' }}>{value}</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{value}</div>
         </div>
         <div style={{ width: 44, height: 44, borderRadius: 12, background: iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon size={22} color={iconColor} />
@@ -103,7 +103,7 @@ export default function Merchants() {
         Modal.success({
           title: 'Temporary Password Issued',
           content: <div style={{ marginTop: 16 }}>
-            <div style={{ color: '#64748b', fontSize: 13, marginBottom: 8 }}>Relay this to the merchant securely. They must change it on first sign-in.</div>
+            <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 8 }}>Relay this to the merchant securely. They must change it on first sign-in.</div>
             <code style={{ background: '#f1f5f9', padding: '8px 12px', borderRadius: 6, fontSize: 14, wordBreak: 'break-all' }}>{res.tempPassword}</code>
           </div>,
           width: 500
@@ -114,7 +114,7 @@ export default function Merchants() {
         Modal.success({
            title: 'API Key Regenerated',
            content: <div style={{marginTop: 16}}>
-             <div style={{color: '#64748b', fontSize: 13, marginBottom: 8}}>Please provide this key to the merchant securely. It will not be shown again.</div>
+             <div style={{color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 8}}>Please provide this key to the merchant securely. It will not be shown again.</div>
              <code style={{background: '#f1f5f9', padding: '8px 12px', borderRadius: 6, fontSize: 14, wordBreak: 'break-all'}}>{res.apiKey}</code>
            </div>,
            width: 500
@@ -210,8 +210,8 @@ export default function Merchants() {
         <Space size={12}>
           <Avatar size={40} src={avatarDataUri(t)} style={{ borderRadius: 8 }} />
           <div>
-            <div style={{ fontWeight: 600, color: '#0f172a', fontSize: 13 }}>{t || 'Unnamed'}</div>
-            <div style={{ fontSize: 12, color: '#64748b' }}>{r.contactEmail}</div>
+            <div style={{ fontWeight: 600, color: 'var(--fk-text-primary)', fontSize: 13 }}>{t || 'Unnamed'}</div>
+            <div style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{r.contactEmail}</div>
           </div>
         </Space>
       )
@@ -260,7 +260,7 @@ export default function Merchants() {
   const webhookCols = [
     { title: 'Status', dataIndex: 'status', render: s => <Tag color={s === 'DELIVERED' ? 'success' : s === 'FAILED' ? 'error' : 'default'}>{s}</Tag> },
     { title: 'Attempt', dataIndex: 'attempts', align: 'center', render: v => <span style={{ fontSize: 12 }}>{v}/5</span> },
-    { title: 'Time', dataIndex: 'createdAt', render: v => <span style={{ fontSize: 11, color: '#64748b' }}>{new Date(v).toLocaleString()}</span> },
+    { title: 'Time', dataIndex: 'createdAt', render: v => <span style={{ fontSize: 11, color: 'var(--fk-text-muted)' }}>{new Date(v).toLocaleString()}</span> },
   ];
 
   return (
@@ -268,8 +268,8 @@ export default function Merchants() {
       {/* ── Header ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <h1 style={{ fontSize: 20, fontWeight: 800, color: '#0f172a', margin: 0 }}>Merchant Registry</h1>
-          <p style={{ color: '#64748b', margin: 0, fontSize: 13 }}>Manage global business partners and corridors.</p>
+          <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-primary)', margin: 0 }}>Merchant Registry</h1>
+          <p style={{ color: 'var(--fk-text-muted)', margin: 0, fontSize: 13 }}>Manage global business partners and corridors.</p>
         </div>
         <Space>
           <Button icon={<RefreshCw size={14} />} onClick={load} loading={loading}>Refresh</Button>
@@ -286,7 +286,7 @@ export default function Merchants() {
 
       {/* ── Data Table ── */}
       <div className="fk-card" style={{ padding: 0 }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between' }}>
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between' }}>
            <Input 
              placeholder="Search by business name or email..." 
              prefix={<Search size={14} color="#94a3b8" />} 
@@ -423,21 +423,21 @@ export default function Merchants() {
       >
         {selectedMerchant && (
           <div>
-            <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 24, padding: 16, background: '#f8fafc', borderRadius: 12, border: '1px solid #f1f5f9' }}>
+            <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 24, padding: 16, background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px solid var(--fk-border-light)' }}>
               <Avatar size={56} src={avatarDataUri(selectedMerchant.businessName)} style={{ borderRadius: 12 }} />
               <div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: '#0f172a' }}>{selectedMerchant.businessName}</div>
-                <div style={{ fontSize: 13, color: '#64748b' }}>{selectedMerchant.contactEmail}</div>
+                <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedMerchant.businessName}</div>
+                <div style={{ fontSize: 13, color: 'var(--fk-text-muted)' }}>{selectedMerchant.contactEmail}</div>
                 <Tag color={selectedMerchant.status === 'ACTIVE' ? 'success' : 'error'} style={{ marginTop: 8 }}>
                   {selectedMerchant.status || 'SUSPENDED'}
                 </Tag>
               </div>
             </div>
 
-            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>Company Details</h3>
+            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Company Details</h3>
             
             {detailLoading ? (
-               <div style={{ color: '#94a3b8', fontSize: 13, padding: '20px 0' }}>Loading details...</div>
+               <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, padding: '20px 0' }}>Loading details...</div>
             ) : (
                merchantDetails ? (
                   <Descriptions column={1} size="small" bordered style={{ marginBottom: 24 }}>
@@ -454,13 +454,13 @@ export default function Merchants() {
                     </Descriptions.Item>
                   </Descriptions>
                ) : (
-                  <div style={{ color: '#94a3b8', fontSize: 13, padding: '20px 0' }}>Detailed information unavailable.</div>
+                  <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, padding: '20px 0' }}>Detailed information unavailable.</div>
                )
             )}
             
-            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>Developer Configuration</h3>
-            <div style={{ padding: 16, background: '#f8fafc', borderRadius: 8, border: '1px dashed #cbd5e1', marginBottom: 24 }}>
-               <div style={{ fontSize: 12, color: '#64748b', marginBottom: 8, fontWeight: 600 }}>Merchant Webhook URL</div>
+            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Developer Configuration</h3>
+            <div style={{ padding: 16, background: 'var(--fk-surface-2)', borderRadius: 8, border: '1px dashed #cbd5e1', marginBottom: 24 }}>
+               <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', marginBottom: 8, fontWeight: 600 }}>Merchant Webhook URL</div>
                <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
                  <Input 
                    prefix={<Link2 size={14} color="#94a3b8" />} 
@@ -471,9 +471,9 @@ export default function Merchants() {
                  <Button type="primary" onClick={handleWebhookSave} loading={webhookSaving}>Save</Button>
                </div>
 
-               <div style={{ fontSize: 12, color: '#64748b', marginBottom: 8, fontWeight: 600 }}>API Credentials</div>
+               <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', marginBottom: 8, fontWeight: 600 }}>API Credentials</div>
                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                 <code style={{ fontSize: 13, background: '#fff', padding: '4px 8px', borderRadius: 4, border: '1px solid #e2e8f0', flex: 1 }}>
+                 <code style={{ fontSize: 13, background: '#fff', padding: '4px 8px', borderRadius: 4, border: '1px solid var(--fk-border)', flex: 1 }}>
                    {merchantDetails?.apiKeyHash ? `${merchantDetails.apiKeyPrefix}••••••••` : 'Not generated yet'}
                  </code>
                  <Space>
@@ -487,7 +487,7 @@ export default function Merchants() {
                            content: (
                              <div style={{ marginTop: 20 }}>
                                <p><strong>Merchant:</strong> {selectedMerchant.businessName}</p>
-                               <div style={{ background: '#f8fafc', padding: 16, borderRadius: 8, border: '1px solid #e2e8f0' }}>
+                               <div style={{ background: 'var(--fk-surface-2)', padding: 16, borderRadius: 8, border: '1px solid var(--fk-border)' }}>
                                  <code style={{ wordBreak: 'break-all', fontWeight: 600 }}>{merchantDetails.apiKey}</code>
                                </div>
                              </div>
@@ -503,7 +503,7 @@ export default function Merchants() {
                </div>
             </div>
 
-            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>Webhook Delivery History</h3>
+            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Webhook Delivery History</h3>
             <Table
                dataSource={webhookLogs}
                columns={webhookCols}

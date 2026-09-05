@@ -44,7 +44,7 @@ export default function WebhookLogs() {
     {
       title: 'EVENT TYPE',
       dataIndex: 'eventType',
-      render: (t) => <Tag style={{ borderRadius: 4, fontWeight: 700, background: '#f1f5f9', color: '#475569', border: 'none' }}>{t?.toUpperCase() || 'UNKNOWN'}</Tag>
+      render: (t) => <Tag style={{ borderRadius: 4, fontWeight: 700, background: '#f1f5f9', color: 'var(--fk-text-secondary)', border: 'none' }}>{t?.toUpperCase() || 'UNKNOWN'}</Tag>
     },
     {
       title: 'TARGET URL',
@@ -90,14 +90,14 @@ export default function WebhookLogs() {
     <div className="fade-in">
       <div style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <div>
-          <Title level={2} style={{ fontWeight: 900, color: '#0f172a', margin: 0 }}>Webhook Audit Logs</Title>
-          <Text style={{ color: '#64748b' }}>Monitor every signal sent to your integration endpoints.</Text>
+          <Title level={2} style={{ fontWeight: 900, color: 'var(--fk-text-primary)', margin: 0 }}>Webhook Audit Logs</Title>
+          <Text style={{ color: 'var(--fk-text-muted)' }}>Monitor every signal sent to your integration endpoints.</Text>
         </div>
         <Button icon={<RefreshCw size={14} />} onClick={() => message.info('Logs refreshed')} style={{ fontWeight: 700, borderRadius: 8 }}>Refresh</Button>
       </div>
 
       <div className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
-        <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', background: '#f8fafc' }}>
+        <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', background: 'var(--fk-surface-2)' }}>
           <Space>
             <Terminal size={16} color="var(--fk-text-sub)" />
             <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--fk-text-sub)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Delivery Console</span>
@@ -119,7 +119,7 @@ export default function WebhookLogs() {
         width={520}
         onClose={() => setSelectedLog(null)}
         open={!!selectedLog}
-        styles={{ body: { padding: 0, background: '#f8fafc' } }}
+        styles={{ body: { padding: 0, background: 'var(--fk-surface-2)' } }}
       >
         {selectedLog && (
           <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -168,11 +168,11 @@ export default function WebhookLogs() {
                  <div style={{ fontSize: 11, fontWeight: 900, color: 'var(--fk-text-main)', marginBottom: 12, letterSpacing: '0.5px' }}>DELIVERY METRICS</div>
                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                     <div style={{ padding: '12px', background: '#fff', borderRadius: 10, border: '1px solid var(--fk-border)' }}>
-                       <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', marginBottom: 4 }}>ATTEMPTS</div>
+                       <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 4 }}>ATTEMPTS</div>
                        <div style={{ fontSize: 13, fontWeight: 900 }}>{selectedLog.attempts} / 5</div>
                     </div>
                     <div style={{ padding: '12px', background: '#fff', borderRadius: 10, border: '1px solid var(--fk-border)' }}>
-                       <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', marginBottom: 4 }}>RESPONSE TIME</div>
+                       <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 4 }}>RESPONSE TIME</div>
                        <div style={{ fontSize: 13, fontWeight: 900 }}>142ms</div>
                     </div>
                  </div>

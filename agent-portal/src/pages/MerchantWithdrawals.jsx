@@ -51,11 +51,11 @@ export default function MerchantWithdrawals() {
     <div className="fade-in">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
              Dashboard <span style={{ opacity: 0.5 }}>/</span> Withdrawals
           </div>
-          <Title level={2} style={{ margin: 0, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em', fontSize: 24 }}>Withdrawal Ledger</Title>
-          <div style={{ fontSize: 13, color: '#64748b', marginTop: 4 }}>Complete audit trail of all cash payouts dispensed to end customers.</div>
+          <Title level={2} style={{ margin: 0, fontWeight: 800, color: 'var(--fk-text-primary)', letterSpacing: '-0.02em', fontSize: 24 }}>Withdrawal Ledger</Title>
+          <div style={{ fontSize: 13, color: 'var(--fk-text-muted)', marginTop: 4 }}>Complete audit trail of all cash payouts dispensed to end customers.</div>
         </div>
         <Space>
            <Button icon={<Download size={14} />} style={{ borderRadius: 6, fontWeight: 600, height: 38 }}>Download XLSX</Button>
@@ -106,7 +106,7 @@ export default function MerchantWithdrawals() {
       </Row>
 
       <div className="fk-card" style={{ padding: 0, borderRadius: 16, overflow: 'hidden' }}>
-        <div style={{ padding: '20px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '20px', borderBottom: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Space size="middle">
             <Input 
               placeholder="Withdrawal ID" 
@@ -123,11 +123,11 @@ export default function MerchantWithdrawals() {
             <Button type="text" style={{ fontWeight: 600, height: 40 }}>Reset</Button>
           </Space>
         </div>
-        <div style={{ padding: '12px 20px', borderBottom: '1px solid #f1f5f9' }}>
+        <div style={{ padding: '12px 20px', borderBottom: '1px solid var(--fk-border-light)' }}>
            <Space>
-              <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', height: 28, color: '#64748b', border: '1px solid #e2e8f0' }} icon={<Filter size={12} />}>Bank Destination</Button>
-              <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', height: 28, color: '#64748b', border: '1px solid #e2e8f0' }}>Status</Button>
-              <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', height: 28, color: '#64748b', border: '1px solid #e2e8f0' }}>Date</Button>
+              <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', height: 28, color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }} icon={<Filter size={12} />}>Bank Destination</Button>
+              <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', height: 28, color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }}>Status</Button>
+              <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', height: 28, color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }}>Date</Button>
               <Button type="link" size="small" style={{ fontSize: 12, color: '#3b82f6' }}>More filters</Button>
            </Space>
         </div>
@@ -176,7 +176,7 @@ export default function MerchantWithdrawals() {
                   </Space>
                   <div style={{ textAlign: 'right' }}>
                      <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--fk-text-main)' }}>{fmtBDT(item.amount)}</div>
-                     <div style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>≈ {fmtUSD(bdtToUsd(item.amount))}</div>
+                     <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 700 }}>≈ {fmtUSD(bdtToUsd(item.amount))}</div>
                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end', marginTop: 4 }}>
                        <Tag color={['COMPLETED', 'APPROVED'].includes(item.status) ? 'success' : (item.status === 'PENDING' ? 'warning' : 'default')} style={{ margin: 0, borderRadius: 4, fontSize: 9, fontWeight: 800, border: 'none', padding: '2px 6px' }}>
                          {item.status?.toUpperCase()}
@@ -223,25 +223,25 @@ export default function MerchantWithdrawals() {
           <div style={{ marginTop: 24 }}>
             <Row gutter={[24, 24]}>
               <Col span={24}>
-                <div style={{ background: '#f8fafc', borderRadius: 16, padding: 20, border: '1px solid #f1f5f9' }}>
+                <div style={{ background: 'var(--fk-surface-2)', borderRadius: 16, padding: 20, border: '1px solid var(--fk-border-light)' }}>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>Payout Status</span>
+                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>Payout Status</span>
                       <Tag color={['COMPLETED', 'APPROVED'].includes(selectedTxn.status) ? 'success' : (selectedTxn.status === 'PENDING' ? 'warning' : 'default')} style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 800, padding: '4px 10px', border: 'none' }}>
                         {(selectedTxn.status || 'UNKNOWN').toUpperCase()}
                       </Tag>
                    </div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                       <div>
-                         <div style={{ fontSize: 28, fontWeight: 900, color: '#0f172a', letterSpacing: '-1px' }}>
+                         <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--fk-text-primary)', letterSpacing: '-1px' }}>
                             {fmtBDT(selectedTxn.amount)}
                          </div>
-                         <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Cash Payout Amount ({selectedTxn.currency})</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Cash Payout Amount ({selectedTxn.currency})</div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                         <div style={{ fontSize: 13, fontWeight: 800, color: '#64748b' }}>
+                         <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--fk-text-muted)' }}>
                             {selectedTxn.bankName}
                          </div>
-                         <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>Destination Provider</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Destination Provider</div>
                       </div>
                    </div>
                 </div>
@@ -249,29 +249,29 @@ export default function MerchantWithdrawals() {
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>Merchant Partner</div>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>{selectedTxn.merchantName || 'External Partner'}</div>
-                   <div style={{ fontSize: 10, color: '#64748b', fontWeight: 500 }}>ID: {selectedTxn.merchantId?.substring(0, 8) || 'N/A'}</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Merchant Partner</div>
+                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedTxn.merchantName || 'External Partner'}</div>
+                   <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 500 }}>ID: {selectedTxn.merchantId?.substring(0, 8) || 'N/A'}</div>
                 </div>
               </Col>
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>Customer Account</div>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>{selectedTxn.accountName || 'N/A'}</div>
-                   <div style={{ fontSize: 10, color: '#64748b', fontWeight: 500 }}>{selectedTxn.accountNumber}</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Customer Account</div>
+                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedTxn.accountName || 'N/A'}</div>
+                   <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 500 }}>{selectedTxn.accountNumber}</div>
                 </div>
               </Col>
 
               <Col span={24}><Divider style={{ margin: '8px 0' }} /></Col>
 
               <Col span={24}>
-                <div style={{ padding: '16px', background: '#f8fafc', borderRadius: 12, border: '1px dashed #e2e8f0' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 8 }}>Payout Timeline</div>
+                <div style={{ padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px dashed var(--fk-border)' }}>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Payout Timeline</div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <Clock size={14} color="#94a3b8" />
-                        <span style={{ fontSize: 12, fontWeight: 600, color: '#475569' }}>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-secondary)' }}>
                            {dayjs(selectedTxn.createdAt).format('MMM D, YYYY HH:mm:ss')}
                         </span>
                       </div>

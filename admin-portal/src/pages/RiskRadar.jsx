@@ -82,7 +82,7 @@ export default function RiskRadar() {
       title: 'DETECTED',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      render: (date) => <Text style={{ fontSize: 12, color: '#64748b' }}>{dayjs(date).fromNow()}</Text>
+      render: (date) => <Text style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{dayjs(date).fromNow()}</Text>
     },
     {
       title: '',
@@ -102,10 +102,10 @@ export default function RiskRadar() {
     <div className="fade-in">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <Title level={2} style={{ margin: 0, fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Title level={2} style={{ margin: 0, fontWeight: 800, color: 'var(--fk-text-primary)', display: 'flex', alignItems: 'center', gap: 12 }}>
             <ShieldAlert size={24} color="#ef4444" /> Risk Radar
           </Title>
-          <Text style={{ color: '#64748b' }}>Automated fraud detection and real-time transaction monitoring.</Text>
+          <Text style={{ color: 'var(--fk-text-muted)' }}>Automated fraud detection and real-time transaction monitoring.</Text>
         </div>
         <Space>
           <Button icon={<RefreshCw size={14} />} onClick={loadAlerts} loading={loading}>Refresh Radar</Button>
@@ -156,8 +156,8 @@ export default function RiskRadar() {
       </Row>
 
       <div className="fk-card" style={{ padding: 0 }}>
-         <div style={{ padding: '16px 20px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between' }}>
-            <div style={{ fontWeight: 700, color: '#0f172a' }}>Live Alerts Stream</div>
+         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ fontWeight: 700, color: 'var(--fk-text-primary)' }}>Live Alerts Stream</div>
             <Space>
                <Button size="small" icon={<Filter size={12} />}>Filter</Button>
             </Space>
@@ -169,7 +169,7 @@ export default function RiskRadar() {
            pagination={{ pageSize: 10 }}
            rowKey="id"
            size="middle"
-           locale={{ emptyText: <div style={{ padding: 40, color: '#94a3b8' }}>No threats detected in the last 24 hours.</div> }}
+           locale={{ emptyText: <div style={{ padding: 40, color: 'var(--fk-text-muted)' }}>No threats detected in the last 24 hours.</div> }}
          />
       </div>
     </div>

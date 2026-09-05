@@ -295,9 +295,9 @@ export default function AdminInterestSettings() {
       </Card>
       
       <div style={{ marginTop: 16 }}>
-        <Card variant="borderless" size="small" style={{ background: '#f8fafc' }}>
+        <Card variant="borderless" size="small" style={{ background: 'var(--fk-surface-2)' }}>
           <Space align="start">
-            <Info size={14} style={{ marginTop: 3, color: '#64748b' }} />
+            <Info size={14} style={{ marginTop: 3, color: 'var(--fk-text-muted)' }} />
             <Text type="secondary" style={{ fontSize: 12 }}>
               Changes to commission and fee rates take effect immediately for all new transactions and payouts. 
               Historical records will remain unchanged to preserve audit integrity.

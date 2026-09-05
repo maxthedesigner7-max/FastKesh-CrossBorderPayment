@@ -22,10 +22,10 @@ export default function AgentDashboard({ user }) {
       {/* Agent Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <div>
-          <Title level={2} style={{ margin: 0, fontWeight: 700, color: '#111827', letterSpacing: '-0.5px' }}>
+          <Title level={2} style={{ margin: 0, fontWeight: 700, color: 'var(--fk-text-primary)', letterSpacing: '-0.5px' }}>
             Agent Point of Sale
           </Title>
-          <Text style={{ color: '#6b7280', fontSize: 15 }}>
+          <Text style={{ color: 'var(--fk-text-muted)', fontSize: 15 }}>
             Ready to serve customers at <Text strong color="#3b82f6">Global HQ Branch</Text>.
           </Text>
         </div>
@@ -47,10 +47,10 @@ export default function AgentDashboard({ user }) {
               title: 'Current Float',
               value: 8500.00,
               prefix: '$',
-              valueStyle: { color: '#111827', fontWeight: 700 },
+              valueStyle: { color: 'var(--fk-text-primary)', fontWeight: 700 },
             }}
             chart={
-              <div style={{ color: '#6b7280', fontSize: 12 }}>
+              <div style={{ color: 'var(--fk-text-muted)', fontSize: 12 }}>
                 Used: $1,500 / $10,000 Limit
                 <Progress percent={15} size="small" strokeColor="#3b82f6" />
               </div>
@@ -79,9 +79,9 @@ export default function AgentDashboard({ user }) {
             statistic={{
               title: 'Today\'s Customers',
               value: 18,
-              valueStyle: { color: '#111827', fontWeight: 700 },
+              valueStyle: { color: 'var(--fk-text-primary)', fontWeight: 700 },
             }}
-            chart={<div style={{ color: '#6b7280', fontSize: 12 }}>Serving 3/hr average</div>}
+            chart={<div style={{ color: 'var(--fk-text-muted)', fontSize: 12 }}>Serving 3/hr average</div>}
           />
         </Col>
       </Row>

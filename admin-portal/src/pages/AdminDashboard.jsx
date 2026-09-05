@@ -27,8 +27,8 @@ const timeAgo = (iso) => {
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{ background: '#fff', border: '1px solid #f1f5f9', borderRadius: 8, padding: '10px 14px', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
-      <div style={{ fontSize: 11, color: '#94a3b8', marginBottom: 6 }}>{label}</div>
+    <div style={{ background: '#fff', border: '1px solid var(--fk-border-light)', borderRadius: 8, padding: '10px 14px', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
+      <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', marginBottom: 6 }}>{label}</div>
       {payload.map((p, i) => (
         <div key={i} style={{ fontSize: 12.5, fontWeight: 600, color: p.color, display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ width: 8, height: 8, borderRadius: 2, background: p.color || p.payload.fill, display: 'inline-block' }} />
@@ -76,7 +76,7 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
       title: 'Settlement (USDT)',
       dataIndex: 'usdAmount',
       align: 'right',
-      render: (v) => <span style={{ fontSize: 12.5, fontWeight: 500, color: '#64748b' }}>${fmt(v)}</span>,
+      render: (v) => <span style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--fk-text-muted)' }}>${fmt(v)}</span>,
     },
     {
       title: 'Status',
@@ -95,7 +95,7 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
     {
       title: 'Time',
       dataIndex: 'createdAt',
-      render: (t) => <span style={{ fontSize: 11, color: '#94a3b8' }}>{timeAgo(t)}</span>,
+      render: (t) => <span style={{ fontSize: 11, color: 'var(--fk-text-muted)' }}>{timeAgo(t)}</span>,
     },
     {
       title: '',
@@ -117,19 +117,19 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 24 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 3 }}>
-            <h1 style={{ fontSize: 20, fontWeight: 700, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>
+            <h1 style={{ fontSize: 20, fontWeight: 700, color: 'var(--fk-text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
               Command Center
             </h1>
             <Badge status="success" text={<span style={{ fontSize: 11, color: '#00b853', fontWeight: 500 }}>Live Updates</span>} />
           </div>
-          <p style={{ fontSize: 12.5, color: '#94a3b8', margin: 0 }}>
+          <p style={{ fontSize: 12.5, color: 'var(--fk-text-muted)', margin: 0 }}>
             Overview of platform activity and key performance indicators.
           </p>
         </div>
         <Button
           icon={<RefreshCw size={13} style={{ marginRight: 4 }} />}
           size="small"
-          style={{ fontSize: 12, fontWeight: 600, borderRadius: 8, borderColor: '#e2e8f0', color: '#64748b' }}
+          style={{ fontSize: 12, fontWeight: 600, borderRadius: 8, borderColor: 'var(--fk-border)', color: 'var(--fk-text-muted)' }}
           onClick={handleRefresh}
           loading={refreshing}
         >
@@ -152,10 +152,10 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
           <Col span={6} key={k.label}>
             <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '100%' }}>
               <div>
-                <div style={{ fontSize: 11, color: '#64748b', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>{k.label}</div>
+                <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>{k.label}</div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                  <span style={{ fontSize: 20, fontWeight: 800, color: '#0f172a' }}>{k.main}</span>
-                  <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>/ {k.sub}</span>
+                  <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{k.main}</span>
+                  <span style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {k.sub}</span>
                 </div>
               </div>
               <div style={{ width: 40, height: 40, borderRadius: 10, background: k.bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -173,7 +173,7 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
             <div className="fk-card-header">
               <div>
                 <div className="fk-card-title" style={{ fontSize: 13 }}>Settlement Volume Trends</div>
-                <div style={{ fontSize: 10, color: '#94a3b8', marginTop: 2 }}>Daily transaction volume over the last 7 days</div>
+                <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', marginTop: 2 }}>Daily transaction volume over the last 7 days</div>
               </div>
             </div>
             <div className="fk-card-body" style={{ paddingTop: 10 }}>

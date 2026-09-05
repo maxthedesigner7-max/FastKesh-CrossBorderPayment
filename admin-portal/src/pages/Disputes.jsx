@@ -12,10 +12,10 @@ function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
     <div className="fk-card" style={{ padding: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
             {title}
           </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: '#0f172a' }}>{value}</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{value}</div>
         </div>
         <div style={{ width: 44, height: 44, borderRadius: 12, background: iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon size={22} color={iconColor} />
@@ -89,7 +89,7 @@ export default function Disputes() {
       title: 'Merchant',
       dataIndex: 'merchantName',
       key: 'merchantName',
-      render: (text) => <Text style={{ fontWeight: 700, color: '#0f172a' }}>{text}</Text>
+      render: (text) => <Text style={{ fontWeight: 700, color: 'var(--fk-text-primary)' }}>{text}</Text>
     },
     {
       title: 'Trace ID',
@@ -104,7 +104,7 @@ export default function Disputes() {
       render: (r) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <AlertTriangle size={14} color={r?.toLowerCase().includes('fraud') ? '#ef4444' : '#f59e0b'} />
-          <span style={{ fontSize: 13, color: '#475569' }}>{r}</span>
+          <span style={{ fontSize: 13, color: 'var(--fk-text-secondary)' }}>{r}</span>
         </div>
       )
     },
@@ -128,7 +128,7 @@ export default function Disputes() {
       title: 'Date Raised',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      render: (date) => <span style={{ fontSize: 12, color: '#64748b' }}>{dayjs(date).format('MMM DD, YYYY · HH:mm')}</span>
+      render: (date) => <span style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{dayjs(date).format('MMM DD, YYYY · HH:mm')}</span>
     },
     {
       title: '',
@@ -147,8 +147,8 @@ export default function Disputes() {
       {/* ── Header ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <Title level={2} style={{ margin: 0, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em', fontSize: 20 }}>Compliance & Disputes</Title>
-          <Text style={{ color: '#64748b', fontSize: 13 }}>Arbitrate claims, investigate fraud, and manage transaction reversals.</Text>
+          <Title level={2} style={{ margin: 0, fontWeight: 800, color: 'var(--fk-text-primary)', letterSpacing: '-0.02em', fontSize: 20 }}>Compliance & Disputes</Title>
+          <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>Arbitrate claims, investigate fraud, and manage transaction reversals.</Text>
         </div>
         <Space>
           <Button icon={<RefreshCw size={14} />} onClick={loadData} loading={loading}>Refresh Queue</Button>
@@ -164,7 +164,7 @@ export default function Disputes() {
 
       {/* ── Data Table ── */}
       <div className="fk-card" style={{ padding: 0 }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #f1f5f9' }}>
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--fk-border-light)' }}>
            <Input 
              placeholder="Search by Merchant or Trace ID..." 
              prefix={<Search size={14} color="#94a3b8" />} 
@@ -200,8 +200,8 @@ export default function Disputes() {
       >
         {resolveDrawer && (
           <div>
-            <div style={{ padding: 16, background: '#f8fafc', borderRadius: 12, border: '1px solid #e2e8f0', marginBottom: 24 }}>
-               <Descriptions size="small" column={1} labelStyle={{ fontWeight: 600, color: '#64748b' }}>
+            <div style={{ padding: 16, background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px solid var(--fk-border)', marginBottom: 24 }}>
+               <Descriptions size="small" column={1} labelStyle={{ fontWeight: 600, color: 'var(--fk-text-muted)' }}>
                  <Descriptions.Item label="Merchant">{resolveDrawer.merchantName}</Descriptions.Item>
                  <Descriptions.Item label="Trace ID"><span style={{ fontFamily: 'var(--fk-font-mono)' }}>{resolveDrawer.transactionExternalId}</span></Descriptions.Item>
                  <Descriptions.Item label="Reason">{resolveDrawer.reason}</Descriptions.Item>

@@ -92,8 +92,8 @@ const createPayment = async () => {
   return (
     <div className="fade-in">
       <div style={{ marginBottom: 24 }}>
-        <Title level={2} style={{ fontWeight: 900, color: '#0f172a', margin: 0 }}>Developer API Hub</Title>
-        <Text style={{ color: '#64748b' }}>Manage your credentials and integrate FastKesh into your application rails.</Text>
+        <Title level={2} style={{ fontWeight: 900, color: 'var(--fk-text-primary)', margin: 0 }}>Developer API Hub</Title>
+        <Text style={{ color: 'var(--fk-text-muted)' }}>Manage your credentials and integrate FastKesh into your application rails.</Text>
       </div>
 
       <Row gutter={[24, 24]}>
@@ -111,14 +111,14 @@ const createPayment = async () => {
             </div>
 
             <div style={{ marginBottom: 24 }}>
-              <Text strong style={{ fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Secret API Key</Text>
+              <Text strong style={{ fontSize: 11, color: 'var(--fk-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Secret API Key</Text>
               <div style={{ display: 'flex', gap: 12, marginTop: 8 }}>
                 <Input.Password
                   value={config?.apiKey || 'fk_live_xxxxxxxxxxxxxxxxxxxxxxxx'}
                   visibilityToggle={{ visible: showKey, onVisibleChange: setShowKey }}
                   readOnly
                   size="large"
-                  style={{ borderRadius: 10, fontFamily: 'monospace', background: '#f8fafc' }}
+                  style={{ borderRadius: 10, fontFamily: 'monospace', background: 'var(--fk-surface-2)' }}
                   prefix={<Lock size={14} color="#cbd5e1" />}
                 />
                 <Button 
@@ -162,7 +162,7 @@ const createPayment = async () => {
                 value={webhookUrl}
                 onChange={e => setWebhookUrl(e.target.value)}
                 size="large"
-                style={{ borderRadius: 10, background: '#f8fafc' }}
+                style={{ borderRadius: 10, background: 'var(--fk-surface-2)' }}
                 prefix={<Globe size={14} color="#cbd5e1" />}
               />
               <Button 
@@ -174,7 +174,7 @@ const createPayment = async () => {
                 Save Endpoint
               </Button>
             </div>
-            <p style={{ marginTop: 12, fontSize: 11, color: '#94a3b8' }}>
+            <p style={{ marginTop: 12, fontSize: 11, color: 'var(--fk-text-muted)' }}>
               We will send HTTP POST requests to this URL for all transaction status changes.
             </p>
           </div>
@@ -259,9 +259,9 @@ const createPayment = async () => {
             </div>
           </div>
 
-          <Card style={{ marginTop: 24, borderRadius: 16, border: '1px solid #f1f5f9' }}>
+          <Card style={{ marginTop: 24, borderRadius: 16, border: '1px solid var(--fk-border-light)' }}>
             <Title level={5} style={{ margin: 0 }}>API Documentation</Title>
-            <Paragraph style={{ fontSize: 12, color: '#64748b', marginTop: 12 }}>
+            <Paragraph style={{ fontSize: 12, color: 'var(--fk-text-muted)', marginTop: 12 }}>
               Explore our full API reference including error codes, request objects, and webhook signature verification.
             </Paragraph>
             <Button block icon={<ExternalLink size={14} />} style={{ borderRadius: 8, fontWeight: 700 }}>Open API Docs</Button>

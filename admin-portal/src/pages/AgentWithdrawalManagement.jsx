@@ -14,10 +14,10 @@ function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
     <div className="fk-card" style={{ padding: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
             {title}
           </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: '#0f172a' }}>{value}</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{value}</div>
         </div>
         <div style={{ width: 44, height: 44, borderRadius: 12, background: iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon size={22} color={iconColor} />
@@ -123,8 +123,8 @@ export default function AgentWithdrawalManagement() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <Avatar size={36} src={avatarDataUri(text)} style={{ borderRadius: 8 }} />
           <div>
-             <div style={{ fontWeight: 700, color: '#0f172a' }}>{text || 'Unknown Agent'}</div>
-             <div style={{ fontSize: 12, color: '#64748b' }}>ID: {record.agentId.substring(0, 8)}...</div>
+             <div style={{ fontWeight: 700, color: 'var(--fk-text-primary)' }}>{text || 'Unknown Agent'}</div>
+             <div style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>ID: {record.agentId.substring(0, 8)}...</div>
           </div>
         </div>
       )
@@ -136,8 +136,8 @@ export default function AgentWithdrawalManagement() {
       align: 'right',
       render: (amount) => (
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontWeight: 800, fontSize: 14, color: '#0f172a' }}>{fmtUSD(amount)}</div>
-          <div style={{ fontSize: 10, color: '#94a3b8', fontWeight: 600 }}>≈ {fmtBDT(usdToBdt(amount))}</div>
+          <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--fk-text-primary)' }}>{fmtUSD(amount)}</div>
+          <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtBDT(usdToBdt(amount))}</div>
         </div>
       )
     },
@@ -147,7 +147,7 @@ export default function AgentWithdrawalManagement() {
       render: (_, record) => (
         <div>
            <Tag color="geekblue" style={{ borderRadius: 4, fontWeight: 600, marginBottom: 4 }}>{record.payoutMethod || 'BANK'}</Tag>
-           <div style={{ fontSize: 12, color: '#64748b' }}>{record.accountDetails || 'N/A'}</div>
+           <div style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{record.accountDetails || 'N/A'}</div>
         </div>
       )
     },
@@ -169,7 +169,7 @@ export default function AgentWithdrawalManagement() {
       title: 'Requested',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      render: (date) => <div style={{ fontSize: 13, color: '#64748b' }}>{dayjs(date).format('MMM DD, YYYY')}</div>
+      render: (date) => <div style={{ fontSize: 13, color: 'var(--fk-text-muted)' }}>{dayjs(date).format('MMM DD, YYYY')}</div>
     },
     {
       title: '',
@@ -188,8 +188,8 @@ export default function AgentWithdrawalManagement() {
       {/* ── Header ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <Title level={2} style={{ margin: 0, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em', fontSize: 20 }}>Agent Withdrawals</Title>
-          <Text style={{ color: '#64748b', fontSize: 13 }}>Review and process commission payout requests from agents.</Text>
+          <Title level={2} style={{ margin: 0, fontWeight: 800, color: 'var(--fk-text-primary)', letterSpacing: '-0.02em', fontSize: 20 }}>Agent Withdrawals</Title>
+          <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>Review and process commission payout requests from agents.</Text>
         </div>
         <Space>
           <Button icon={<RefreshCw size={14} />} onClick={loadData} loading={loading}>Refresh Queue</Button>
@@ -202,10 +202,10 @@ export default function AgentWithdrawalManagement() {
         <Col span={8}>
           <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <div style={{ fontSize: 11, color: '#64748b', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Total Dispatched</div>
+              <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Total Dispatched</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                <span style={{ fontSize: 20, fontWeight: 800, color: '#0f172a' }}>{fmtUSD(totalPayouts)}</span>
-                <span style={{ fontSize: 12, color: '#94a3b8', fontWeight: 600 }}>/ {fmtBDT(usdToBdt(totalPayouts))}</span>
+                <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{fmtUSD(totalPayouts)}</span>
+                <span style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {fmtBDT(usdToBdt(totalPayouts))}</span>
               </div>
             </div>
             <div style={{ width: 40, height: 40, borderRadius: 10, background: '#f0fdf4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -219,7 +219,7 @@ export default function AgentWithdrawalManagement() {
 
       {/* ── Data Table ── */}
       <div className="fk-card" style={{ padding: 0 }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #f1f5f9' }}>
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--fk-border-light)' }}>
            <Input 
              placeholder="Search by Agent Name or ID..." 
              prefix={<Search size={14} color="#94a3b8" />} 
@@ -249,16 +249,16 @@ export default function AgentWithdrawalManagement() {
       >
         {selectedTx && (
           <div>
-            <div style={{ padding: 16, background: '#f8fafc', borderRadius: 12, border: '1px solid #e2e8f0', marginBottom: 24 }}>
-               <Descriptions size="small" column={1} labelStyle={{ fontWeight: 600, color: '#64748b' }}>
+            <div style={{ padding: 16, background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px solid var(--fk-border)', marginBottom: 24 }}>
+               <Descriptions size="small" column={1} labelStyle={{ fontWeight: 600, color: 'var(--fk-text-muted)' }}>
                  <Descriptions.Item label="Agent Name"><span style={{ fontWeight: 700 }}>{selectedTx.agentName}</span></Descriptions.Item>
                  <Descriptions.Item label="Amount Requested">
-                   <span style={{ fontWeight: 800, color: '#0f172a', fontSize: 16 }}>
+                   <span style={{ fontWeight: 800, color: 'var(--fk-text-primary)', fontSize: 16 }}>
                      {new Intl.NumberFormat('en-US', { style: 'currency', currency: selectedTx.currency || 'USD' }).format(selectedTx.amount)}
                    </span>
                  </Descriptions.Item>
                  <Descriptions.Item label="Payout Method"><Tag color="geekblue">{selectedTx.payoutMethod || 'BANK'}</Tag></Descriptions.Item>
-                 <Descriptions.Item label="Account Details"><span style={{ fontFamily: 'var(--fk-font-mono)', color: '#0f172a' }}>{selectedTx.accountDetails}</span></Descriptions.Item>
+                 <Descriptions.Item label="Account Details"><span style={{ fontFamily: 'var(--fk-font-mono)', color: 'var(--fk-text-primary)' }}>{selectedTx.accountDetails}</span></Descriptions.Item>
                  <Descriptions.Item label="Date Requested">{dayjs(selectedTx.createdAt).format('MMMM DD, YYYY - HH:mm')}</Descriptions.Item>
                  <Descriptions.Item label="Current Status">
                    <Tag color={selectedTx.status === 'COMPLETED' ? 'success' : selectedTx.status === 'REJECTED' ? 'error' : selectedTx.status === 'APPROVED' ? 'warning' : 'processing'}>
@@ -309,9 +309,9 @@ export default function AgentWithdrawalManagement() {
             )}
 
             {(selectedTx.status === 'PENDING' || selectedTx.status === 'APPROVED') && (
-                <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: 24 }}>
-                  <h3 style={{ fontSize: 13, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: 12 }}>Reject & Refund</h3>
-                  <div style={{ fontSize: 13, color: '#64748b', marginBottom: 12 }}>Rejecting this withdrawal will immediately return the funds to the agent's float ledger.</div>
+                <div style={{ borderTop: '1px solid var(--fk-border-light)', paddingTop: 24 }}>
+                  <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Reject & Refund</h3>
+                  <div style={{ fontSize: 13, color: 'var(--fk-text-muted)', marginBottom: 12 }}>Rejecting this withdrawal will immediately return the funds to the agent's float ledger.</div>
                   <Input.TextArea 
                     rows={3} 
                     placeholder="Provide a reason for rejecting this withdrawal..." 

@@ -100,7 +100,7 @@ export default function Transactions() {
       align: 'right',
       render: (v) => (
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: '#94a3b8' }}>{fmtUSD(v)}</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-muted)' }}>{fmtUSD(v)}</div>
           <div style={{ fontSize: 9, color: '#cbd5e1', fontWeight: 800, letterSpacing: '0.5px' }}>SETTLEMENT_BASE</div>
         </div>
       ),
@@ -143,7 +143,7 @@ export default function Transactions() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
         <div>
           <h2 className="fk-page-title" style={{ margin: 0 }}>Transaction Ledger</h2>
-          <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 500 }}>Immutable audit journal for all cross-border liquidity transmissions</div>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Immutable audit journal for all cross-border liquidity transmissions</div>
         </div>
         <Space size={16}>
            <Button 
@@ -177,7 +177,7 @@ export default function Transactions() {
                 <s.icon size={20} color={s.color} />
               </div>
               <div>
-                <div style={{ fontSize: 9, fontWeight: 900, color: '#94a3b8', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 4 }}>{s.label}</div>
+                <div style={{ fontSize: 9, fontWeight: 900, color: 'var(--fk-text-muted)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 4 }}>{s.label}</div>
                 <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-0.5px' }}>{s.value}</div>
               </div>
             </div>
@@ -208,7 +208,7 @@ export default function Transactions() {
               </button>
             ))}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff', padding: '6px 16px', borderRadius: 10, border: '1px solid #e2e8f0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff', padding: '6px 16px', borderRadius: 10, border: '1px solid var(--fk-border)' }}>
             <Search size={14} color="#94a3b8" />
             <Input 
               placeholder="SEARCH_REF..." 
@@ -245,7 +245,7 @@ export default function Transactions() {
             </div>
             <div>
               <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-0.5px' }}>Audit Protocol</div>
-              <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 500 }}>Immutable Transmission Record</div>
+              <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Immutable Transmission Record</div>
             </div>
           </div>
         }
@@ -253,7 +253,7 @@ export default function Transactions() {
         {detail && (
           <Space direction="vertical" size={32} style={{ width: '100%' }}>
             <div style={{ padding: '32px', background: 'var(--fk-bg)', borderRadius: 20, border: '1px solid var(--fk-border)', textAlign: 'center' }}>
-              <Text style={{ fontSize: 10, fontWeight: 900, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1.5px', display: 'block', marginBottom: 12 }}>Principal Disbursement</Text>
+              <Text style={{ fontSize: 10, fontWeight: 900, color: 'var(--fk-text-muted)', textTransform: 'uppercase', letterSpacing: '1.5px', display: 'block', marginBottom: 12 }}>Principal Disbursement</Text>
               <div style={{ fontSize: 36, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-1.5px' }}>{fmtBDT(detail.localAmount)}</div>
               <Tag color={STATE_CONFIG[detail.state]?.color} style={{ marginTop: 20, padding: '4px 16px', borderRadius: 20, fontWeight: 900, border: 'none', fontSize: 10, letterSpacing: '0.5px' }}>
                 {STATE_CONFIG[detail.state]?.label}
@@ -261,24 +261,24 @@ export default function Transactions() {
             </div>
 
             <div>
-              <div style={{ fontSize: 11, fontWeight: 900, color: '#94a3b8', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Network Identifiers</div>
-              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: '#94a3b8', fontWeight: 700, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 600, fontSize: 12, fontFamily: 'var(--fk-font-mono)' } }}>
+              <div style={{ fontSize: 11, fontWeight: 900, color: 'var(--fk-text-muted)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Network Identifiers</div>
+              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: 'var(--fk-text-muted)', fontWeight: 700, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 600, fontSize: 12, fontFamily: 'var(--fk-font-mono)' } }}>
                 <Descriptions.Item label="REFERENCE_ID">{detail.externalId}</Descriptions.Item>
                 <Descriptions.Item label="GLOBAL_TRACE_ID">{detail.id}</Descriptions.Item>
               </Descriptions>
             </div>
 
             <div>
-              <div style={{ fontSize: 11, fontWeight: 900, color: '#94a3b8', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Execution Metrics</div>
-              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: '#94a3b8', fontWeight: 800, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 700, fontSize: 13 } }}>
+              <div style={{ fontSize: 11, fontWeight: 900, color: 'var(--fk-text-muted)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Execution Metrics</div>
+              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: 'var(--fk-text-muted)', fontWeight: 800, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 700, fontSize: 13 } }}>
                 <Descriptions.Item label="APPLIED_FX">{parseFloat(detail.fxRate || 0).toFixed(6)}</Descriptions.Item>
                 <Descriptions.Item label="USD_VALUATION"><span style={{ color: 'var(--fk-primary)', fontWeight: 900 }}>{fmtUSD(detail.usdAmount)}</span></Descriptions.Item>
               </Descriptions>
             </div>
 
             <div>
-              <div style={{ fontSize: 11, fontWeight: 900, color: '#94a3b8', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Temporal Journal</div>
-              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: '#94a3b8', fontWeight: 800, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 600, fontSize: 12 } }}>
+              <div style={{ fontSize: 11, fontWeight: 900, color: 'var(--fk-text-muted)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Temporal Journal</div>
+              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: 'var(--fk-text-muted)', fontWeight: 800, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 600, fontSize: 12 } }}>
                 <Descriptions.Item label="INITIATED">{dayjs(detail.createdAt).format('MMMM DD, YYYY · HH:mm:ss')}</Descriptions.Item>
                 <Descriptions.Item label="FINALIZED">{detail.completedAt ? dayjs(detail.completedAt).format('MMMM DD, YYYY · HH:mm:ss') : 'IN_TRANSIT'}</Descriptions.Item>
               </Descriptions>
@@ -310,7 +310,7 @@ export default function Transactions() {
             <div style={{ width: 36, height: 36, borderRadius: 10, background: '#fef2f2', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                <ShieldAlert color="#ef4444" size={20} />
             </div>
-            <div style={{ fontSize: 16, fontWeight: 900, color: '#0f172a' }}>Raise Dispute Protocol</div>
+            <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--fk-text-primary)' }}>Raise Dispute Protocol</div>
           </div>
         }
         open={!!disputeModal}
@@ -332,10 +332,10 @@ export default function Transactions() {
             msg.error('Failed to initialize dispute');
           }
         }} style={{ marginTop: 20 }}>
-          <div style={{ marginBottom: 24, padding: '16px', background: '#f8fafc', borderRadius: 12, fontSize: 12, color: '#64748b', fontWeight: 500, lineHeight: 1.6, border: '1px solid #e2e8f0' }}>
-            <span style={{ fontWeight: 800, color: '#0f172a' }}>IMPORTANT:</span> Raising a dispute will freeze node commissions and initiate a manual compliance audit.
+          <div style={{ marginBottom: 24, padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 12, fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500, lineHeight: 1.6, border: '1px solid var(--fk-border)' }}>
+            <span style={{ fontWeight: 800, color: 'var(--fk-text-primary)' }}>IMPORTANT:</span> Raising a dispute will freeze node commissions and initiate a manual compliance audit.
           </div>
-          <Form.Item name="reason" label={<span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', letterSpacing: '0.5px' }}>DISPUTE RATIONALE</span>} rules={[{ required: true , App: 'Rationale required' }]}>
+          <Form.Item name="reason" label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', letterSpacing: '0.5px' }}>DISPUTE RATIONALE</span>} rules={[{ required: true , App: 'Rationale required' }]}>
             <Input.TextArea rows={4} style={{ borderRadius: 12 }} placeholder="e.g. Beneficiary claims non-receipt, Network delivery mismatch..." />
           </Form.Item>
         </Form>

@@ -31,10 +31,10 @@ function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
     <div className="fk-card" style={{ padding: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
             {title}
           </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: '#0f172a' }}>{value}</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{value}</div>
         </div>
         <div style={{ width: 44, height: 44, borderRadius: 12, background: iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon size={22} color={iconColor} />
@@ -86,7 +86,7 @@ export default function AuditLogs() {
       dataIndex: 'timestamp',
       key: 'timestamp',
       width: 180,
-      render: (date) => <Text style={{ color: '#475569', fontSize: 13 }}>{dayjs(date).format('MMM DD, YYYY · HH:mm:ss')}</Text>,
+      render: (date) => <Text style={{ color: 'var(--fk-text-secondary)', fontSize: 13 }}>{dayjs(date).format('MMM DD, YYYY · HH:mm:ss')}</Text>,
       sorter: (a, b) => new Date(a.timestamp) - new Date(b.timestamp)
     },
     {
@@ -98,7 +98,7 @@ export default function AuditLogs() {
           <div style={{ width: 28, height: 28, borderRadius: 6, background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
              <User size={14} color="#64748b" />
           </div>
-          <Text style={{ fontWeight: 600, color: '#0f172a' }}>{email}</Text>
+          <Text style={{ fontWeight: 600, color: 'var(--fk-text-primary)' }}>{email}</Text>
         </Space>
       )
     },
@@ -120,8 +120,8 @@ export default function AuditLogs() {
       key: 'target',
       render: (_, record) => (
         <Space direction="vertical" size={0}>
-          <Text style={{ fontSize: 11, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase' }}>{record.targetType}</Text>
-          <Text style={{ fontSize: 13, fontWeight: 600, color: '#334155' }}>{record.targetId || 'SYSTEM'}</Text>
+          <Text style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>{record.targetType}</Text>
+          <Text style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-secondary)' }}>{record.targetId || 'SYSTEM'}</Text>
         </Space>
       )
     },
@@ -130,7 +130,7 @@ export default function AuditLogs() {
       dataIndex: 'ipAddress',
       key: 'ipAddress',
       width: 140,
-      render: (ip) => <Tag style={{ fontFamily: 'var(--fk-font-mono)', borderRadius: 4, background: '#f8fafc', border: '1px solid #e2e8f0' }}>{ip || 'Unknown'}</Tag>
+      render: (ip) => <Tag style={{ fontFamily: 'var(--fk-font-mono)', borderRadius: 4, background: 'var(--fk-surface-2)', border: '1px solid var(--fk-border)' }}>{ip || 'Unknown'}</Tag>
     },
     {
       title: '',
@@ -158,10 +158,10 @@ export default function AuditLogs() {
     <div className="fade-in">
       <div style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <div>
-          <Title level={2} style={{ margin: 0, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em', fontSize: 20 }}>
+          <Title level={2} style={{ margin: 0, fontWeight: 800, color: 'var(--fk-text-primary)', letterSpacing: '-0.02em', fontSize: 20 }}>
             System Audit Trail
           </Title>
-          <Text style={{ color: '#64748b', fontSize: 13 }}>
+          <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>
             Immutable log of all administrative and system-level actions.
           </Text>
         </div>
@@ -178,7 +178,7 @@ export default function AuditLogs() {
       </Row>
 
       <div className="fk-card" style={{ padding: 0 }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #f1f5f9' }}>
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--fk-border-light)' }}>
           <Input
             placeholder="Search by admin email, action, or IP address..."
             prefix={<Search size={16} color="#94a3b8" />}
@@ -209,28 +209,28 @@ export default function AuditLogs() {
       >
         {selectedLog && (
           <div>
-            <div style={{ padding: '16px', background: '#f8fafc', borderRadius: 8, border: '1px solid #e2e8f0', marginBottom: 24 }}>
+            <div style={{ padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 8, border: '1px solid var(--fk-border)', marginBottom: 24 }}>
                <Row gutter={[16, 16]}>
                  <Col span={12}>
-                   <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: 4 }}>Timestamp</div>
-                   <div style={{ fontSize: 14, color: '#0f172a', fontWeight: 600 }}>{dayjs(selectedLog.timestamp).format('MMMM DD, YYYY HH:mm:ss')}</div>
+                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>Timestamp</div>
+                   <div style={{ fontSize: 14, color: 'var(--fk-text-primary)', fontWeight: 600 }}>{dayjs(selectedLog.timestamp).format('MMMM DD, YYYY HH:mm:ss')}</div>
                  </Col>
                  <Col span={12}>
-                   <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: 4 }}>Admin Signature</div>
-                   <div style={{ fontSize: 14, color: '#0f172a', fontWeight: 600 }}>{selectedLog.performerEmail}</div>
+                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>Admin Signature</div>
+                   <div style={{ fontSize: 14, color: 'var(--fk-text-primary)', fontWeight: 600 }}>{selectedLog.performerEmail}</div>
                  </Col>
                  <Col span={12}>
-                   <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: 4 }}>Action Performed</div>
+                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>Action Performed</div>
                    <Tag color="blue" style={{ margin: 0, fontWeight: 700 }}>{selectedLog.action}</Tag>
                  </Col>
                  <Col span={12}>
-                   <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: 4 }}>IP Address</div>
-                   <div style={{ fontFamily: 'var(--fk-font-mono)', fontSize: 14, color: '#0f172a' }}>{selectedLog.ipAddress || 'Unknown'}</div>
+                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>IP Address</div>
+                   <div style={{ fontFamily: 'var(--fk-font-mono)', fontSize: 14, color: 'var(--fk-text-primary)' }}>{selectedLog.ipAddress || 'Unknown'}</div>
                  </Col>
                </Row>
             </div>
 
-            <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', marginBottom: 12 }}>Payload Details</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)', marginBottom: 12 }}>Payload Details</div>
             <div style={{ 
                background: '#1e293b', 
                color: '#e2e8f0', 

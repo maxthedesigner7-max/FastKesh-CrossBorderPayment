@@ -191,7 +191,7 @@ export default function Security() {
 
             <Form form={pwForm} layout="vertical" onFinish={handleChangePassword} requiredMark={false}>
               <Form.Item
-                label={<span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', letterSpacing: '0.5px' }}>CURRENT MASTER PASSWORD</span>}
+                label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', letterSpacing: '0.5px' }}>CURRENT MASTER PASSWORD</span>}
                 name="currentPassword"
                 rules={[{ required: true, message: 'Current password is required' }]}
               >
@@ -201,7 +201,7 @@ export default function Security() {
               <Row gutter={20}>
                 <Col span={12}>
                   <Form.Item
-                    label={<span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', letterSpacing: '0.5px' }}>NEW PASSWORD</span>}
+                    label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', letterSpacing: '0.5px' }}>NEW PASSWORD</span>}
                     name="newPassword"
                     rules={[{ required: true, message: 'New password required' }, { min: 8, message: 'Minimum 8 characters' }]}
                   >
@@ -210,7 +210,7 @@ export default function Security() {
                 </Col>
                 <Col span={12}>
                   <Form.Item
-                    label={<span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', letterSpacing: '0.5px' }}>CONFIRM ROTATION</span>}
+                    label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', letterSpacing: '0.5px' }}>CONFIRM ROTATION</span>}
                     name="confirmPassword"
                     dependencies={['newPassword']}
                     rules={[

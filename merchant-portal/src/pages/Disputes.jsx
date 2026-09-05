@@ -101,7 +101,7 @@ export default function Disputes() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
         <div>
           <h2 className="fk-page-title" style={{ margin: 0 }}>Dispute Resolution</h2>
-          <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 500 }}>Comprehensive claims management and transaction audit trail</div>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Comprehensive claims management and transaction audit trail</div>
         </div>
         <Button 
           icon={<LifeBuoy size={16} />} 

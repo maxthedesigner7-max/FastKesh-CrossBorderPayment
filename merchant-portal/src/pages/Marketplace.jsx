@@ -42,8 +42,8 @@ export default function Marketplace() {
   return (
     <div className="fade-in">
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontSize: 24, fontWeight: 900, color: '#0f172a', margin: 0 }}>Corridor Marketplace</h1>
-        <p style={{ color: '#64748b', fontSize: 13 }}>Explore active network corridors and performance metrics across the FastKesh ecosystem.</p>
+        <h1 style={{ fontSize: 24, fontWeight: 900, color: 'var(--fk-text-primary)', margin: 0 }}>Corridor Marketplace</h1>
+        <p style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>Explore active network corridors and performance metrics across the FastKesh ecosystem.</p>
       </div>
 
       {/* ══ CHART SECTION (Replicating Image) ══ */}
@@ -86,7 +86,7 @@ export default function Marketplace() {
         {/* ══ NEW CORRIDORS (Left Column) ══ */}
         <Col xs={24} lg={12}>
           <div className="fk-card" style={{ height: '100%' }}>
-            <div style={{ padding: '20px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ padding: '20px', borderBottom: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontWeight: 800, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>New Corridor Opportunities</span>
               <Button type="link" size="small" icon={<ChevronRight size={14} />}>Explore All</Button>
             </div>
@@ -108,12 +108,12 @@ export default function Marketplace() {
                         {item.region === 'BD' ? <Globe size={18} color="#00b853" /> : <Coins size={18} color="#3b82f6" />}
                       </div>
                       <div>
-                        <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>({item.id}) {item.name}</div>
-                        <div style={{ fontSize: 11, color: '#94a3b8' }}>{item.region} • {item.status}</div>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>({item.id}) {item.name}</div>
+                        <div style={{ fontSize: 11, color: 'var(--fk-text-muted)' }}>{item.region} • {item.status}</div>
                       </div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: 14, fontWeight: 900, color: '#0f172a' }}>{item.payout}</div>
+                      <div style={{ fontSize: 14, fontWeight: 900, color: 'var(--fk-text-primary)' }}>{item.payout}</div>
                       <div style={{ fontSize: 10, color: '#10b981', fontWeight: 700 }}>MIN. SETTLEMENT</div>
                     </div>
                   </div>
@@ -126,7 +126,7 @@ export default function Marketplace() {
         {/* ══ TOP PERFORMANCE (Right Column) ══ */}
         <Col xs={24} lg={12}>
           <div className="fk-card" style={{ height: '100%' }}>
-            <div style={{ padding: '20px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ padding: '20px', borderBottom: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontWeight: 800, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>TOP Performance Index</span>
               <Badge count="LIVE" style={{ backgroundColor: '#00b853' }} />
             </div>
@@ -150,14 +150,14 @@ export default function Marketplace() {
                 </div>
               ))}
               
-              <div style={{ marginTop: 24, padding: '20px', background: '#f8fafc', borderRadius: 12, border: '1px dashed #e2e8f0' }}>
+              <div style={{ marginTop: 24, padding: '20px', background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px dashed var(--fk-border)' }}>
                 <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
                   <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 10px rgba(0,0,0,0.05)' }}>
                     <Zap size={16} color="#f59e0b" />
                   </div>
                   <div>
                     <div style={{ fontSize: 12, fontWeight: 800 }}>Optimization Suggestion</div>
-                    <div style={{ fontSize: 11, color: '#64748b' }}>Switch to USDT settlement to increase efficiency by 4.2%</div>
+                    <div style={{ fontSize: 11, color: 'var(--fk-text-muted)' }}>Switch to USDT settlement to increase efficiency by 4.2%</div>
                   </div>
                 </div>
               </div>

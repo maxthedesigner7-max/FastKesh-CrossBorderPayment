@@ -147,12 +147,12 @@ export default function Security() {
       dataIndex: 'device',
       render: (device, record) => (
         <Space size={12}>
-          <div style={{ padding: 10, background: '#f8fafc', borderRadius: 8 }}>
+          <div style={{ padding: 10, background: 'var(--fk-surface-2)', borderRadius: 8 }}>
             <Monitor size={16} color="#64748b" />
           </div>
           <div>
-            <div style={{ fontWeight: 700, fontSize: 13, color: '#0f172a' }}>{device || 'Agent Terminal'}</div>
-            <div style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'monospace' }}>{record.ipAddress}</div>
+            <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--fk-text-primary)' }}>{device || 'Agent Terminal'}</div>
+            <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontFamily: 'monospace' }}>{record.ipAddress}</div>
           </div>
         </Space>
       )
@@ -160,7 +160,7 @@ export default function Security() {
     {
       title: 'Last Active',
       dataIndex: 'lastActiveAt',
-      render: (val) => <span style={{ fontSize: 12, color: '#64748b' }}>{formatDate(val)}</span>
+      render: (val) => <span style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{formatDate(val)}</span>
     },
     {
       title: 'Status',
@@ -186,13 +186,13 @@ export default function Security() {
       {isInitialLoading ? (
         <div style={{ padding: '60px 0', textAlign: 'center' }}>
           <Spin size="large" />
-          <div style={{ marginTop: 16, color: '#94a3b8', fontWeight: 600 }}>Syncing Terminal Node...</div>
+          <div style={{ marginTop: 16, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Syncing Terminal Node...</div>
         </div>
       ) : (
         <>
           <div style={{ marginBottom: 4 }}>
             <h2 className="fk-page-title" style={{ margin: 0 }}>Security Control</h2>
-            <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 500 }}>Audit your terminal access and manage multi-factor verification</div>
+            <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Audit your terminal access and manage multi-factor verification</div>
           </div>
 
           <Row gutter={[24, 24]}>
@@ -272,8 +272,8 @@ export default function Security() {
             centered
             styles={{ body: { padding: 32, textAlign: 'center' } }}
           >
-            <Text style={{ fontWeight: 600, color: '#64748b', display: 'block', marginBottom: 20 }}>Scan QR Code with your Authenticator app</Text>
-            <div style={{ padding: 16, background: '#fff', borderRadius: 16, border: '1px solid #e2e8f0', display: 'inline-block', marginBottom: 24 }}>
+            <Text style={{ fontWeight: 600, color: 'var(--fk-text-muted)', display: 'block', marginBottom: 20 }}>Scan QR Code with your Authenticator app</Text>
+            <div style={{ padding: 16, background: '#fff', borderRadius: 16, border: '1px solid var(--fk-border)', display: 'inline-block', marginBottom: 24 }}>
               {mfaData && <QRCodeSVG value={mfaData.qrUri} size={200} />}
             </div>
             <Input 

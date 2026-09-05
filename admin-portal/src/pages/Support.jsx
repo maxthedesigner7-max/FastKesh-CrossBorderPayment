@@ -105,7 +105,7 @@ export default function Support() {
           <Avatar src={avatarDataUri(record.customerEmail)} />
           <div>
             <div style={{ fontWeight: 600 }}>{text || 'Anonymous'}</div>
-            <div style={{ fontSize: 11, color: '#64748b' }}>{record.customerEmail}</div>
+            <div style={{ fontSize: 11, color: 'var(--fk-text-muted)' }}>{record.customerEmail}</div>
           </div>
         </Space>
       )
@@ -114,7 +114,7 @@ export default function Support() {
       title: 'Subject',
       dataIndex: 'subject',
       key: 'subject',
-      render: (text) => <Text strong style={{ color: '#1e293b' }}>{text.replace('_', ' ')}</Text>
+      render: (text) => <Text strong style={{ color: 'var(--fk-text-primary)' }}>{text.replace('_', ' ')}</Text>
     },
     {
       title: 'Status',
@@ -127,7 +127,7 @@ export default function Support() {
       dataIndex: 'createdAt',
       key: 'createdAt',
       render: (date) => (
-        <div style={{ fontSize: 12, color: '#64748b' }}>
+        <div style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>
           {dayjs(date).format('MMM D, HH:mm')}
         </div>
       )
@@ -196,7 +196,7 @@ export default function Support() {
         {selectedTicket && (
           <>
             {/* Header */}
-            <div style={{ padding: '20px 24px', borderBottom: '1px solid #f1f5f9', background: '#f8fafc' }}>
+            <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--fk-border-light)', background: 'var(--fk-surface-2)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                 <Button type="text" icon={<ArrowLeft size={18} />} onClick={() => setDrawerVisible(false)} />
                 <Space>
@@ -218,14 +218,14 @@ export default function Support() {
                  <Avatar size={48} src={avatarDataUri(selectedTicket.customerEmail)} />
                  <div style={{ flex: 1 }}>
                     <Title level={5} style={{ margin: 0 }}>{selectedTicket.subject.replace('_', ' ')}</Title>
-                    <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', marginTop: 2 }}>
                       {selectedTicket.customerName} ({selectedTicket.customerEmail})
                     </div>
                  </div>
               </div>
               
               {selectedTicket.transactionId && (
-                <div style={{ marginTop: 16, padding: '8px 12px', background: '#fff', borderRadius: 8, border: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ marginTop: 16, padding: '8px 12px', background: '#fff', borderRadius: 8, border: '1px solid var(--fk-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Hash size={14} color="#94a3b8" />
                       <Text style={{ fontSize: 12, fontWeight: 600 }}>Linked Transaction: {selectedTicket.transactionId.substring(0, 8)}...</Text>
@@ -239,10 +239,10 @@ export default function Support() {
             <div style={{ flex: 1, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: 20 }}>
                {/* Initial Message */}
                <div style={{ alignSelf: 'flex-start', maxWidth: '85%' }}>
-                  <div style={{ background: '#f1f5f9', padding: '12px 16px', borderRadius: '0 12px 12px 12px', color: '#1e293b', fontSize: 14 }}>
+                  <div style={{ background: '#f1f5f9', padding: '12px 16px', borderRadius: '0 12px 12px 12px', color: 'var(--fk-text-primary)', fontSize: 14 }}>
                     {selectedTicket.message}
                   </div>
-                  <div style={{ fontSize: 10, color: '#94a3b8', marginTop: 4 }}>{dayjs(selectedTicket.createdAt).format('MMM D, HH:mm')}</div>
+                  <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', marginTop: 4 }}>{dayjs(selectedTicket.createdAt).format('MMM D, HH:mm')}</div>
                </div>
 
                {selectedTicket.responses.map(res => (
@@ -256,7 +256,7 @@ export default function Support() {
                     }}>
                       {res.message}
                     </div>
-                    <div style={{ fontSize: 10, color: '#94a3b8', marginTop: 4, textAlign: res.isFromAdmin ? 'right' : 'left' }}>
+                    <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', marginTop: 4, textAlign: res.isFromAdmin ? 'right' : 'left' }}>
                       {res.isFromAdmin ? 'You' : res.senderName} • {dayjs(res.createdAt).format('MMM D, HH:mm')}
                     </div>
                  </div>
@@ -265,7 +265,7 @@ export default function Support() {
             </div>
 
             {/* Footer / Reply Area */}
-            <div style={{ padding: '20px 24px', borderTop: '1px solid #f1f5f9', background: '#fff' }}>
+            <div style={{ padding: '20px 24px', borderTop: '1px solid var(--fk-border-light)', background: '#fff' }}>
                <Input.TextArea 
                   rows={3} 
                   placeholder="Type your response to the customer..."

@@ -71,7 +71,7 @@ export default function Insights() {
   if (loading) return (
     <div style={{ height: '80vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
       <Spin size="large" />
-      <Text style={{ marginTop: 24, color: '#94a3b8', fontWeight: 800, letterSpacing: '2px' }}>CRUNCHING DATA NODES...</Text>
+      <Text style={{ marginTop: 24, color: 'var(--fk-text-muted)', fontWeight: 800, letterSpacing: '2px' }}>CRUNCHING DATA NODES...</Text>
     </div>
   );
 
@@ -101,7 +101,7 @@ export default function Insights() {
       <div style={{ marginBottom: 32, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <h2 className="fk-page-title" style={{ margin: 0 }}>Terminal Insights</h2>
-          <div style={{ fontSize: 13, color: '#94a3b8', fontWeight: 500 }}>Advanced throughput analytics and corridor performance</div>
+          <div style={{ fontSize: 13, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Advanced throughput analytics and corridor performance</div>
         </div>
         <Segmented 
           options={['7D', '30D', '90D', 'ALL']} 
@@ -116,7 +116,7 @@ export default function Insights() {
         <Col xs={24} sm={12} lg={6}>
           <div className="fk-card" style={{ padding: '24px' }}>
             <Statistic 
-              title={<Space><TrendingUp size={14} color="var(--fk-primary)" /> <span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', textTransform: 'uppercase' }}>Total Operational Volume</span></Space>}
+              title={<Space><TrendingUp size={14} color="var(--fk-primary)" /> <span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>Total Operational Volume</span></Space>}
               value={data.totalVolume}
               precision={2}
               prefix="৳"
@@ -130,7 +130,7 @@ export default function Insights() {
         <Col xs={24} sm={12} lg={6}>
           <div className="fk-card" style={{ padding: '24px' }}>
             <Statistic 
-              title={<Space><Clock size={14} color="#6366f1" /> <span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', textTransform: 'uppercase' }}>Avg Settlement</span></Space>}
+              title={<Space><Clock size={14} color="#6366f1" /> <span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>Avg Settlement</span></Space>}
               value={data.avgSettlementTime}
               suffix="MIN"
               valueStyle={{ fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-1px' }}
@@ -143,7 +143,7 @@ export default function Insights() {
         <Col xs={24} sm={12} lg={6}>
           <div className="fk-card" style={{ padding: '24px' }}>
             <Statistic 
-              title={<Space><Globe size={14} color="#f59e0b" /> <span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', textTransform: 'uppercase' }}>Active Corridors</span></Space>}
+              title={<Space><Globe size={14} color="#f59e0b" /> <span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>Active Corridors</span></Space>}
               value={corridorData.length}
               valueStyle={{ fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-1px' }}
             />
@@ -155,7 +155,7 @@ export default function Insights() {
         <Col xs={24} sm={12} lg={6}>
           <div className="fk-card" style={{ padding: '24px' }}>
             <Statistic 
-              title={<Space><Zap size={14} color="#ec4899" /> <span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', textTransform: 'uppercase' }}>Success Rate</span></Space>}
+              title={<Space><Zap size={14} color="#ec4899" /> <span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>Success Rate</span></Space>}
               value={98.2}
               suffix="%"
               valueStyle={{ fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-1px' }}
@@ -178,7 +178,7 @@ export default function Insights() {
                  </div>
                  <div>
                     <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--fk-text-main)' }}>Volume Velocity</div>
-                    <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 500 }}>BDT throughput over the last 30 intervals</div>
+                    <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 500 }}>BDT throughput over the last 30 intervals</div>
                  </div>
               </Space>
             </div>
@@ -227,7 +227,7 @@ export default function Insights() {
           <div className="fk-card" style={{ padding: '32px', height: '100%' }}>
             <div style={{ marginBottom: 32 }}>
                <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--fk-text-main)' }}>Corridor Split</div>
-               <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 500 }}>Liquidity distribution by target asset</div>
+               <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Liquidity distribution by target asset</div>
             </div>
 
             <div style={{ height: 260 }}>
@@ -258,7 +258,7 @@ export default function Insights() {
                  <div key={item.name} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                     <Space size={8}>
                        <div style={{ width: 8, height: 8, borderRadius: '50%', background: COLORS[index % COLORS.length] }}></div>
-                       <span style={{ fontSize: 12, fontWeight: 700, color: '#475569' }}>{item.name}</span>
+                       <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fk-text-secondary)' }}>{item.name}</span>
                     </Space>
                     <span style={{ fontSize: 12, fontWeight: 900, color: 'var(--fk-text-main)' }}>৳{item.value.toLocaleString()}</span>
                  </div>
@@ -274,7 +274,7 @@ export default function Insights() {
             <div className="fk-card" style={{ padding: '32px' }}>
                <div style={{ marginBottom: 32 }}>
                   <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--fk-text-main)' }}>Health Matrix</div>
-                  <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 500 }}>Transaction state density across the network</div>
+                  <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Transaction state density across the network</div>
                </div>
                <div style={{ height: 240 }}>
                   <ResponsiveContainer width="100%" height="100%">
@@ -322,14 +322,14 @@ export default function Insights() {
                     { label: 'ERROR RATE', value: '0.04%', color: '#10b981' }
                   ].map(item => (
                     <div key={item.label} style={{ background: 'rgba(255, 255, 255, 0.03)', padding: '20px', borderRadius: 16, border: '1px solid rgba(255, 255, 255, 0.05)' }}>
-                       <div style={{ fontSize: 9, color: '#94a3b8', fontWeight: 900, marginBottom: 8, letterSpacing: '1px' }}>{item.label}</div>
+                       <div style={{ fontSize: 9, color: 'var(--fk-text-muted)', fontWeight: 900, marginBottom: 8, letterSpacing: '1px' }}>{item.label}</div>
                        <div style={{ fontSize: 15, color: '#fff', fontWeight: 900 }}>{item.value}</div>
                     </div>
                   ))}
                </div>
                
                <div style={{ marginTop: 32, textAlign: 'center' }}>
-                  <Text style={{ fontSize: 11, color: '#475569', fontWeight: 600 }}>FastKesh Global Settlement Infrastructure &copy; 2026</Text>
+                  <Text style={{ fontSize: 11, color: 'var(--fk-text-secondary)', fontWeight: 600 }}>FastKesh Global Settlement Infrastructure &copy; 2026</Text>
                </div>
             </div>
          </Col>

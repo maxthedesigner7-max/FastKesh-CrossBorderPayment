@@ -137,7 +137,7 @@ export default function AgentDeposits() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
         <div>
           <h2 className="fk-page-title" style={{ margin: 0 }}>Float Management</h2>
-          <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 500 }}>Request liquidity top-ups and monitor bank settlement status</div>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Request liquidity top-ups and monitor bank settlement status</div>
         </div>
         <Button 
           type="primary" 
@@ -272,25 +272,25 @@ export default function AgentDeposits() {
           <div style={{ marginTop: 24 }}>
             <Row gutter={[24, 24]}>
               <Col span={24}>
-                <div style={{ background: '#f8fafc', borderRadius: 16, padding: 20, border: '1px solid #f1f5f9' }}>
+                <div style={{ background: 'var(--fk-surface-2)', borderRadius: 16, padding: 20, border: '1px solid var(--fk-border-light)' }}>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>Audit Status</span>
+                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>Audit Status</span>
                       <Tag color={selectedTxn.status === 'APPROVED' ? 'success' : (selectedTxn.status === 'PENDING' ? 'warning' : 'default')} style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 800, padding: '4px 10px', border: 'none' }}>
                         {(selectedTxn.status || 'UNKNOWN').toUpperCase()}
                       </Tag>
                    </div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                       <div>
-                         <div style={{ fontSize: 28, fontWeight: 900, color: '#0f172a', letterSpacing: '-1px' }}>
+                         <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--fk-text-primary)', letterSpacing: '-1px' }}>
                             {fmtUSD(selectedTxn.amount)}
                          </div>
-                         <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Liquidity Injection (USD)</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Liquidity Injection (USD)</div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                         <div style={{ fontSize: 13, fontWeight: 800, color: '#64748b' }}>
+                         <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--fk-text-muted)' }}>
                             {selectedTxn.paymentMethod}
                          </div>
-                         <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>Settlement Rail</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Settlement Rail</div>
                       </div>
                    </div>
                 </div>
@@ -298,20 +298,20 @@ export default function AgentDeposits() {
 
               <Col span={24}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>Banking Proof / TXHASH</div>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', fontFamily: 'var(--fk-font-mono)' }}>{selectedTxn.bankTxnId || 'WAITING FOR SETTLEMENT'}</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Banking Proof / TXHASH</div>
+                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)', fontFamily: 'var(--fk-font-mono)' }}>{selectedTxn.bankTxnId || 'WAITING FOR SETTLEMENT'}</div>
                 </div>
               </Col>
 
               <Col span={24}><Divider style={{ margin: '8px 0' }} /></Col>
 
               <Col span={24}>
-                <div style={{ padding: '16px', background: '#f8fafc', borderRadius: 12, border: '1px dashed #e2e8f0' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 8 }}>Timeline</div>
+                <div style={{ padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px dashed var(--fk-border)' }}>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Timeline</div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <Clock size={14} color="#94a3b8" />
-                        <span style={{ fontSize: 12, fontWeight: 600, color: '#475569' }}>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-secondary)' }}>
                            {dayjs(selectedTxn.createdAt).format('MMM D, YYYY HH:mm:ss')}
                         </span>
                       </div>

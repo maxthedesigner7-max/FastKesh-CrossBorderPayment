@@ -24,10 +24,10 @@ export default function MerchantDashboard({ user }) {
       {/* Merchant Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <div>
-          <Title level={2} style={{ margin: 0, fontWeight: 700, color: '#111827', letterSpacing: '-0.5px' }}>
+          <Title level={2} style={{ margin: 0, fontWeight: 700, color: 'var(--fk-text-primary)', letterSpacing: '-0.5px' }}>
             Merchant Command Center
           </Title>
-          <Text style={{ color: '#6b7280', fontSize: 15 }}>
+          <Text style={{ color: 'var(--fk-text-muted)', fontSize: 15 }}>
             Welcome back, <Text strong color="#10b981">{user?.fullName || 'Partner'}</Text>. Manage your payments and integrations.
           </Text>
         </div>
@@ -47,7 +47,7 @@ export default function MerchantDashboard({ user }) {
               title: 'Available Balance',
               value: 12450.75,
               prefix: '$',
-              valueStyle: { color: '#111827', fontWeight: 700 },
+              valueStyle: { color: 'var(--fk-text-primary)', fontWeight: 700 },
             }}
             chart={
               <Button type="link" style={{ padding: 0, color: '#10b981' }}>
@@ -63,7 +63,7 @@ export default function MerchantDashboard({ user }) {
               title: 'Operational Volume (24h)',
               value: 482000.00,
               prefix: '৳',
-              valueStyle: { color: '#111827', fontWeight: 700 },
+              valueStyle: { color: 'var(--fk-text-primary)', fontWeight: 700 },
             }}
             chart={
               <div style={{ color: '#10b981', fontWeight: 600 }}>
@@ -79,7 +79,7 @@ export default function MerchantDashboard({ user }) {
               title: 'Success Rate',
               value: 99.4,
               suffix: '%',
-              valueStyle: { color: '#111827', fontWeight: 700 },
+              valueStyle: { color: 'var(--fk-text-primary)', fontWeight: 700 },
             }}
             chart={<Progress percent={99.4} size="small" strokeColor="#10b981" />}
           />

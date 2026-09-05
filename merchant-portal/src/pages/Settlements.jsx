@@ -113,7 +113,7 @@ export default function Settlements() {
       render: (v) => (
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: 15, fontWeight: 900, color: '#22c55e', letterSpacing: '-0.5px' }}>{fmtUSD(v)}</div>
-          <div style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>≈ {fmtBDT(usdToBdt(v))}</div>
+          <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 700 }}>≈ {fmtBDT(usdToBdt(v))}</div>
         </div>
       ),
     },
@@ -122,7 +122,7 @@ export default function Settlements() {
       key: 'method',
       render: (_, r) => (
         <Space size={12}>
-          <Tag color="default" style={{ border: 'none', borderRadius: 4, fontSize: 9, fontWeight: 900, background: '#f1f5f9', color: '#475569' }}>{r.currency || 'USD'}</Tag>
+          <Tag color="default" style={{ border: 'none', borderRadius: 4, fontSize: 9, fontWeight: 900, background: '#f1f5f9', color: 'var(--fk-text-secondary)' }}>{r.currency || 'USD'}</Tag>
           <ArrowDownLeft size={12} color="#22c55e" strokeWidth={3} />
           <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--fk-text-main)' }}>{r.destinationBank || 'BANK_TRANSFER'}</div>
         </Space>
@@ -166,7 +166,7 @@ export default function Settlements() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
         <div>
           <h2 className="fk-page-title" style={{ margin: 0 }}>Merchant Settlements</h2>
-          <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 500 }}>Admin payments for your earned commissions and revenue</div>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Admin payments for your earned commissions and revenue</div>
         </div>
         <Space size={16}>
            <Button 
@@ -208,9 +208,9 @@ export default function Settlements() {
                 <s.icon size={20} color={s.color} />
               </div>
               <div>
-                <div style={{ fontSize: 9, fontWeight: 900, color: '#94a3b8', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 4 }}>{s.label}</div>
+                <div style={{ fontSize: 9, fontWeight: 900, color: 'var(--fk-text-muted)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 4 }}>{s.label}</div>
                 <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-0.5px' }}>{s.value}</div>
-                <div style={{ fontSize: 10, color: '#94a3b8', fontWeight: 600, marginTop: 2 }}>{s.sub}</div>
+                <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 600, marginTop: 2 }}>{s.sub}</div>
               </div>
             </div>
           </Col>
@@ -240,7 +240,7 @@ export default function Settlements() {
               </button>
             ))}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff', padding: '6px 16px', borderRadius: 10, border: '1px solid #e2e8f0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff', padding: '6px 16px', borderRadius: 10, border: '1px solid var(--fk-border)' }}>
             <Search size={14} color="#94a3b8" />
             <Input 
               placeholder="SEARCH_SETTLEMENTS..." 
@@ -277,7 +277,7 @@ export default function Settlements() {
             </div>
             <div>
               <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-0.5px' }}>Settlement Record</div>
-              <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 500 }}>Admin payment to merchant</div>
+              <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Admin payment to merchant</div>
             </div>
           </div>
         }
@@ -287,7 +287,7 @@ export default function Settlements() {
             <div style={{ padding: '32px', background: 'rgba(34, 197, 94, 0.05)', borderRadius: 20, border: '1px solid rgba(34, 197, 94, 0.2)', textAlign: 'center' }}>
               <Text style={{ fontSize: 10, fontWeight: 900, color: '#22c55e', textTransform: 'uppercase', letterSpacing: '1.5px', display: 'block', marginBottom: 12 }}>Earnings Paid</Text>
               <div style={{ fontSize: 36, fontWeight: 900, color: '#22c55e', letterSpacing: '-1.5px' }}>${fmt(detail.amountUsd)}</div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: '#94a3b8', marginTop: 4 }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--fk-text-muted)', marginTop: 4 }}>
                 ≈ {fmtBDT(usdToBdt(detail.amountUsd))}
               </div>
               <Tag color={STATE_CONFIG[detail.status]?.color} style={{ marginTop: 20, padding: '4px 16px', borderRadius: 20, fontWeight: 900, border: 'none', fontSize: 10, letterSpacing: '0.5px' }}>
@@ -296,15 +296,15 @@ export default function Settlements() {
             </div>
 
             <div>
-              <div style={{ fontSize: 11, fontWeight: 900, color: '#94a3b8', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Settlement Details</div>
-              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: '#94a3b8', fontWeight: 700, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 600, fontSize: 12, fontFamily: 'var(--fk-font-mono)' } }}>
+              <div style={{ fontSize: 11, fontWeight: 900, color: 'var(--fk-text-muted)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Settlement Details</div>
+              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: 'var(--fk-text-muted)', fontWeight: 700, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 600, fontSize: 12, fontFamily: 'var(--fk-font-mono)' } }}>
                 <Descriptions.Item label="SETTLEMENT_ID">{detail.id}</Descriptions.Item>
               </Descriptions>
             </div>
 
             <div>
-              <div style={{ fontSize: 11, fontWeight: 900, color: '#94a3b8', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Payment Details</div>
-              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: '#94a3b8', fontWeight: 800, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 700, fontSize: 13 } }}>
+              <div style={{ fontSize: 11, fontWeight: 900, color: 'var(--fk-text-muted)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Payment Details</div>
+              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: 'var(--fk-text-muted)', fontWeight: 800, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 700, fontSize: 13 } }}>
                 <Descriptions.Item label="DESTINATION_BANK"><span style={{ color: 'var(--fk-primary)', fontWeight: 900 }}>{detail.destinationBank}</span></Descriptions.Item>
                 <Descriptions.Item label="ACCOUNT">{detail.destinationAccount}</Descriptions.Item>
                 <Descriptions.Item label="CURRENCY">{detail.currency || 'USD'}</Descriptions.Item>
@@ -312,8 +312,8 @@ export default function Settlements() {
             </div>
 
             <div>
-              <div style={{ fontSize: 11, fontWeight: 900, color: '#94a3b8', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Timestamp</div>
-              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: '#94a3b8', fontWeight: 800, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 600, fontSize: 12 } }}>
+              <div style={{ fontSize: 11, fontWeight: 900, color: 'var(--fk-text-muted)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 16 }}>Timestamp</div>
+              <Descriptions column={1} bordered size="small" styles={{ label: { width: 160, background: 'var(--fk-bg)', color: 'var(--fk-text-muted)', fontWeight: 800, fontSize: 10, letterSpacing: '0.5px' }, content: { fontWeight: 600, fontSize: 12 } }}>
                 <Descriptions.Item label="INITIATED">{dayjs(detail.createdAt).format('MMMM DD, YYYY · HH:mm:ss')}</Descriptions.Item>
                 <Descriptions.Item label="COMPLETED">{detail.completedAt ? dayjs(detail.completedAt).format('MMMM DD, YYYY · HH:mm:ss') : 'IN_PROCESS'}</Descriptions.Item>
               </Descriptions>
@@ -330,8 +330,8 @@ export default function Settlements() {
                <Wallet size={20} color="#22c55e" />
             </div>
             <div>
-              <div style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', letterSpacing: '-0.5px' }}>Request Settlement</div>
-              <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 500 }}>Withdraw funds to your registered business account</div>
+              <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--fk-text-primary)', letterSpacing: '-0.5px' }}>Request Settlement</div>
+              <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Withdraw funds to your registered business account</div>
             </div>
           </div>
         }
@@ -373,17 +373,17 @@ export default function Settlements() {
           style={{ marginTop: 8 }}
           requiredMark={false}
         >
-          <div style={{ padding: '20px', background: '#f8fafc', borderRadius: 16, border: '1px solid #e2e8f0', marginBottom: 24 }}>
+          <div style={{ padding: '20px', background: 'var(--fk-surface-2)', borderRadius: 16, border: '1px solid var(--fk-border)', marginBottom: 24 }}>
              <Form.Item
                name="amount"
-               label={<span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', letterSpacing: '1px' }}>SETTLEMENT_AMOUNT (USD)</span>}
+               label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', letterSpacing: '1px' }}>SETTLEMENT_AMOUNT (USD)</span>}
                rules={[{ required: true , App: 'Please enter the amount' }]}
                style={{ marginBottom: 0 }}
              >
                <InputNumber
                  style={{ width: '100%', height: 48, borderRadius: 12, fontSize: 18, fontWeight: 900 }}
                  size="large"
-                 prefix={<span style={{ color: '#94a3b8', fontWeight: 900, marginRight: 8 }}>$</span>}
+                 prefix={<span style={{ color: 'var(--fk-text-muted)', fontWeight: 900, marginRight: 8 }}>$</span>}
                  min={1}
                  placeholder="0.00"
                />
@@ -394,7 +394,7 @@ export default function Settlements() {
             <>
               <Form.Item
                 name="bankName"
-                label={<span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', letterSpacing: '1px' }}>DESTINATION_BANK</span>}
+                label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', letterSpacing: '1px' }}>DESTINATION_BANK</span>}
                 rules={[{ required: true , App: 'Required' }]}
                 style={{ marginBottom: 20 }}
               >
@@ -403,7 +403,7 @@ export default function Settlements() {
 
               <Form.Item
                 name="accountName"
-                label={<span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', letterSpacing: '1px' }}>BENEFICIARY_NAME</span>}
+                label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', letterSpacing: '1px' }}>BENEFICIARY_NAME</span>}
                 rules={[{ required: true , App: 'Required' }]}
                 style={{ marginBottom: 20 }}
               >
@@ -412,7 +412,7 @@ export default function Settlements() {
 
               <Form.Item
                 name="accountNumber"
-                label={<span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', letterSpacing: '1px' }}>ACCOUNT_NUMBER / IBAN</span>}
+                label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', letterSpacing: '1px' }}>ACCOUNT_NUMBER / IBAN</span>}
                 rules={[{ required: true , App: 'Required' }]}
                 style={{ marginBottom: 0 }}
               >
@@ -423,7 +423,7 @@ export default function Settlements() {
             <>
               <Form.Item
                 name="bankName"
-                label={<span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', letterSpacing: '1px' }}>CRYPTO_ASSET</span>}
+                label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', letterSpacing: '1px' }}>CRYPTO_ASSET</span>}
                 rules={[{ required: true , App: 'Required' }]}
                 style={{ marginBottom: 20 }}
               >
@@ -432,7 +432,7 @@ export default function Settlements() {
 
               <Form.Item
                 name="accountName"
-                label={<span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', letterSpacing: '1px' }}>NETWORK</span>}
+                label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', letterSpacing: '1px' }}>NETWORK</span>}
                 rules={[{ required: true , App: 'Required' }]}
                 style={{ marginBottom: 20 }}
               >
@@ -441,7 +441,7 @@ export default function Settlements() {
 
               <Form.Item
                 name="accountNumber"
-                label={<span style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', letterSpacing: '1px' }}>WALLET_ADDRESS</span>}
+                label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', letterSpacing: '1px' }}>WALLET_ADDRESS</span>}
                 rules={[{ required: true , App: 'Required' }]}
                 style={{ marginBottom: 0 }}
               >

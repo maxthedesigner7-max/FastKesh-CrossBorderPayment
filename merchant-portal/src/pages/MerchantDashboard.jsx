@@ -121,7 +121,7 @@ export default function MerchantDashboard({ user }) {
       render: (v, record) => (
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--fk-text-main)' }}>৳{fmt(record.localAmount)}</div>
-          <div style={{ fontSize: 10, fontWeight: 600, color: '#64748b' }}>${fmt(v)} USD</div>
+          <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--fk-text-muted)' }}>${fmt(v)} USD</div>
         </div>
       )
     },
@@ -142,7 +142,7 @@ export default function MerchantDashboard({ user }) {
       dataIndex: 'method',
       render: (m) => (
          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 32, height: 32, borderRadius: 8, background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--fk-surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                <CreditCard size={14} color="#64748b" />
             </div>
             <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-main)' }}>{m || 'Bank Transfer'}</span>
@@ -218,15 +218,15 @@ export default function MerchantDashboard({ user }) {
             <div className="fk-kpi-card" style={{ 
               padding: '24px', position: 'relative', overflow: 'hidden',
               background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
-              border: '1px solid #e2e8f0'
+              border: '1px solid var(--fk-border)'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
                 <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(59,130,246,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Wallet size={16} color="#3b82f6" />
                 </div>
-                <span className="fk-kpi-label" style={{ color: '#64748b' }}>AVAILABLE SETTLEMENT</span>
+                <span className="fk-kpi-label" style={{ color: 'var(--fk-text-muted)' }}>AVAILABLE SETTLEMENT</span>
               </div>
-              <div className="fk-kpi-value" style={{ color: '#0f172a', marginBottom: 2 }}>${fmt(data?.availableBalance)}</div>
+              <div className="fk-kpi-value" style={{ color: 'var(--fk-text-primary)', marginBottom: 2 }}>${fmt(data?.availableBalance)}</div>
               <div style={{ fontSize: 12, fontWeight: 700, color: '#3b82f6', marginBottom: 8 }}>
                 ≈ {fmtBDT(usdToBdt(data?.availableBalance))}
               </div>

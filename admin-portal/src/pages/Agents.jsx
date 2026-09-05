@@ -11,10 +11,10 @@ function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
     <div className="fk-card" style={{ padding: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: 12, color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
             {title}
           </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: '#0f172a' }}>{value}</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{value}</div>
         </div>
         <div style={{ width: 44, height: 44, borderRadius: 12, background: iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon size={22} color={iconColor} />
@@ -116,7 +116,7 @@ export default function Agents() {
         Modal.success({
           title: 'Temporary Password Issued',
           content: <div style={{ marginTop: 16 }}>
-            <div style={{ color: '#64748b', fontSize: 13, marginBottom: 8 }}>Relay this to the agent securely. They must change it on first sign-in.</div>
+            <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 8 }}>Relay this to the agent securely. They must change it on first sign-in.</div>
             <code style={{ background: '#f1f5f9', padding: '8px 12px', borderRadius: 6, fontSize: 14, wordBreak: 'break-all' }}>{res.tempPassword}</code>
           </div>,
           width: 500
@@ -173,8 +173,8 @@ export default function Agents() {
         <Space size={12}>
           <Avatar size={40} src={avatarDataUri(t)} style={{ borderRadius: 8 }} />
           <div>
-            <div style={{ fontWeight: 600, color: '#0f172a', fontSize: 13 }}>{t || 'Unnamed'}</div>
-            <div style={{ fontSize: 12, color: '#64748b' }}>{r.email}</div>
+            <div style={{ fontWeight: 600, color: 'var(--fk-text-primary)', fontSize: 13 }}>{t || 'Unnamed'}</div>
+            <div style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{r.email}</div>
           </div>
         </Space>
       )
@@ -184,10 +184,10 @@ export default function Agents() {
       dataIndex: 'countryCode',
       render: (t, r) => (
         <div>
-          <div style={{ fontSize: 12, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600 }}>
-            <MapPin size={12} color="#94a3b8" /> {t || 'Global'} <span style={{ color: '#94a3b8', fontWeight: 400 }}>({r.supportedCurrency || 'USD'})</span>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-primary)', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600 }}>
+            <MapPin size={12} color="#94a3b8" /> {t || 'Global'} <span style={{ color: 'var(--fk-text-muted)', fontWeight: 400 }}>({r.supportedCurrency || 'USD'})</span>
           </div>
-          <div style={{ fontSize: 12, color: '#64748b', display: 'flex', alignItems: 'center', gap: 4, marginTop: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', display: 'flex', alignItems: 'center', gap: 4, marginTop: 4 }}>
             <Phone size={12} color="#94a3b8" /> {r.phone || '—'}
           </div>
         </div>
@@ -229,7 +229,7 @@ export default function Agents() {
   const ledgerCols = [
     { title: 'Type', dataIndex: 'type', render: t => <Tag>{t}</Tag> },
     { title: 'Amount', dataIndex: 'amount', align: 'right', render: (v, r) => <span style={{ fontWeight: 600 }}>{r.currency === 'BDT' ? fmtBDT(v) : fmtUSD(v)}</span> },
-    { title: 'Status', dataIndex: 'status', render: s => <span style={{ fontSize: 11, color: '#64748b' }}>{s}</span> },
+    { title: 'Status', dataIndex: 'status', render: s => <span style={{ fontSize: 11, color: 'var(--fk-text-muted)' }}>{s}</span> },
   ];
 
   return (
@@ -237,8 +237,8 @@ export default function Agents() {
       {/* ── Header ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <h1 style={{ fontSize: 20, fontWeight: 800, color: '#0f172a', margin: 0 }}>Agent Network</h1>
-          <p style={{ color: '#64748b', margin: 0, fontSize: 13 }}>Manage liquidity providers and view ledger activity.</p>
+          <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-primary)', margin: 0 }}>Agent Network</h1>
+          <p style={{ color: 'var(--fk-text-muted)', margin: 0, fontSize: 13 }}>Manage liquidity providers and view ledger activity.</p>
         </div>
         <Space>
           <Button icon={<RefreshCw size={14} />} onClick={load} loading={loading}>Refresh</Button>
@@ -255,7 +255,7 @@ export default function Agents() {
 
       {/* ── Data Table ── */}
       <div className="fk-card" style={{ padding: 0 }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between' }}>
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between' }}>
            <Input 
              placeholder="Search by name or email..." 
              prefix={<Search size={14} color="#94a3b8" />} 
@@ -400,29 +400,29 @@ export default function Agents() {
       >
         {selectedAgent && (
           <div>
-            <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 24, padding: 16, background: '#f8fafc', borderRadius: 12, border: '1px solid #f1f5f9' }}>
+            <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 24, padding: 16, background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px solid var(--fk-border-light)' }}>
               <Avatar size={56} src={avatarDataUri(selectedAgent.fullName)} style={{ borderRadius: 12 }} />
               <div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: '#0f172a' }}>{selectedAgent.fullName}</div>
-                <div style={{ fontSize: 13, color: '#64748b' }}>{selectedAgent.email}</div>
+                <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedAgent.fullName}</div>
+                <div style={{ fontSize: 13, color: 'var(--fk-text-muted)' }}>{selectedAgent.email}</div>
                 <Tag color={selectedAgent.status === 'ACTIVE' ? 'success' : 'default'} style={{ marginTop: 8 }}>
                   {selectedAgent.status || 'INACTIVE'}
                 </Tag>
               </div>
             </div>
 
-            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>Agent Configuration</h3>
+            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Agent Configuration</h3>
             <Descriptions column={1} size="small" bordered style={{ marginBottom: 24 }}>
                <Descriptions.Item label="Settlement Float (USD)">
                  <div>
-                   <div style={{ fontWeight: 800, color: '#0f172a' }}>{fmtUSD(selectedAgent.currentBalance)}</div>
-                   <div style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>≈ {fmtBDT(usdToBdt(selectedAgent.currentBalance))}</div>
+                   <div style={{ fontWeight: 800, color: 'var(--fk-text-primary)' }}>{fmtUSD(selectedAgent.currentBalance)}</div>
+                   <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 700 }}>≈ {fmtBDT(usdToBdt(selectedAgent.currentBalance))}</div>
                  </div>
                </Descriptions.Item>
                <Descriptions.Item label="Operational Float (BDT)">
                  <div>
                    <div style={{ fontWeight: 800, color: 'var(--fk-primary)' }}>{fmtBDT(ledgerData?.balances?.BDT)}</div>
-                   <div style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700 }}>≈ {fmtUSD(bdtToUsd(ledgerData?.balances?.BDT))}</div>
+                   <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 700 }}>≈ {fmtUSD(bdtToUsd(ledgerData?.balances?.BDT))}</div>
                  </div>
                </Descriptions.Item>
                <Descriptions.Item label="Float Limit (USD)">
@@ -435,7 +435,7 @@ export default function Agents() {
                </Descriptions.Item>
             </Descriptions>
 
-            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid #f1f5f9', paddingBottom: 8 }}>Recent Ledger Activity</h3>
+            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Recent Ledger Activity</h3>
             <Table
                dataSource={ledgerData?.transactions || []}
                columns={ledgerCols}

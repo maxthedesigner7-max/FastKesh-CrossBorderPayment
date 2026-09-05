@@ -91,14 +91,14 @@ export default function Profile() {
       {loading ? (
         <div style={{ textAlign: 'center', padding: 100 }}>
           <Spin size="large" />
-          <div style={{ marginTop: 16, color: '#94a3b8', fontWeight: 600 }}>Syncing Account Identity...</div>
+          <div style={{ marginTop: 16, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Syncing Account Identity...</div>
         </div>
       ) : (
         <>
           {/* Header */}
           <div style={{ marginBottom: 4 }}>
             <h2 className="fk-page-title" style={{ margin: 0 }}>Account Identity</h2>
-            <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 500 }}>Global agent profile and regional preferences management</div>
+            <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Global agent profile and regional preferences management</div>
           </div>
 
           <Row gutter={[24, 24]}>
