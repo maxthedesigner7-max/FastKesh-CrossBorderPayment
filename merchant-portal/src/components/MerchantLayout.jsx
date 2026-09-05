@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, LayoutDashboard, ArrowDownLeft, ArrowDownToLine, ShieldAlert, Wallet, Terminal, History as HistoryIcon, User, Lock } from 'lucide-react';
+import { AlertTriangle, LayoutDashboard, ArrowDownLeft, ArrowDownToLine, ShieldAlert, Wallet, Terminal, History as HistoryIcon, User, Lock, Contact, FileText } from 'lucide-react';
 import PortalLayout from '@fastkesh/shared/PortalLayout.jsx';
 import NotificationCenter from '@fastkesh/shared/NotificationCenter.jsx';
 import FastKeshLogo from './FastKeshLogo';
@@ -21,7 +21,10 @@ export const NAV = [
   {
     label: 'MONEY',
     children: [
+      { path: '/balances',    label: 'Balances',    icon: Wallet },
       { path: '/settlements', label: 'Settlements', icon: Wallet },
+      { path: '/customers',   label: 'Customers',   icon: Contact },
+      { path: '/reports',     label: 'Reports',     icon: FileText },
     ],
   },
   {
@@ -47,7 +50,10 @@ export const ROUTE_META = {
   '/deposits':          { label: 'Deposits',     section: 'Operations' },
   '/withdrawals':       { label: 'Withdrawals',  section: 'Operations' },
   '/disputes':          { label: 'Disputes',     section: 'Operations' },
+  '/balances':          { label: 'Balances',     section: 'Money' },
   '/settlements':       { label: 'Settlements',  section: 'Money' },
+  '/customers':         { label: 'Customers',    section: 'Money' },
+  '/reports':           { label: 'Reports',      section: 'Money' },
   '/settings/api':      { label: 'Developer Hub', section: 'Developer' },
   '/settings/webhooks': { label: 'Webhook Logs', section: 'Developer' },
   '/settings/profile':  { label: 'Profile',      section: 'Settings' },

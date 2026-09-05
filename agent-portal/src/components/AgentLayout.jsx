@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, ArrowUpCircle, ArrowDownCircle, Coins, User, Lock } from 'lucide-react';
+import { LayoutDashboard, ArrowUpCircle, ArrowDownCircle, Coins, User, Lock, Contact, FileText } from 'lucide-react';
 import PortalLayout from '@fastkesh/shared/PortalLayout.jsx';
 import NotificationCenter from '@fastkesh/shared/NotificationCenter.jsx';
 import FastKeshLogo from './FastKeshLogo';
@@ -22,6 +22,8 @@ export const NAV = [
       { path: '/operations/deposits',    label: 'Customer Deposits',   icon: ArrowUpCircle },
       { path: '/operations/withdrawals', label: 'Merchant Payouts',    icon: ArrowDownCircle },
       { path: '/earnings',               label: 'Earnings',            icon: Coins },
+      { path: '/customers',              label: 'Customers',           icon: Contact },
+      { path: '/reports',                label: 'Reports',             icon: FileText },
     ],
   },
   {
@@ -42,6 +44,8 @@ export const ROUTE_META = {
   '/operations/deposits':     { label: 'Customer Deposits', section: 'Operations' },
   '/operations/withdrawals':  { label: 'Merchant Payouts', section: 'Operations' },
   '/earnings':                { label: 'Earnings',        section: 'Operations' },
+  '/customers':               { label: 'Customers',       section: 'Operations' },
+  '/reports':                 { label: 'Reports',         section: 'Operations' },
   '/profile':                 { label: 'Profile',         section: 'Settings' },
   '/security':                { label: 'Security',        section: 'Settings' },
   '/documentation':           { label: 'Documentation',   section: 'System' },

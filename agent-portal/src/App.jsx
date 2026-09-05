@@ -20,6 +20,8 @@ import Profile from './pages/Profile';
 import Security from './pages/Security';
 import Earnings from './pages/Earnings';
 import Documentation from './pages/Documentation';
+import Reports from './pages/Reports';
+import Customers from './pages/Customers';
 import { makeAntTheme } from './theme';
 
 dayjs.locale('en');
@@ -58,6 +60,8 @@ function AppShell() {
             <Route path="/operations/deposits" element={<CustomerDeposits />} />
             <Route path="/operations/withdrawals" element={<MerchantWithdrawals />} />
             <Route path="/earnings" element={<Earnings />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/customers" element={<Customers />} />
             <Route path="/deposits" element={<AgentDeposits />} />
             <Route path="/withdrawals" element={<AgentWithdrawals />} />
             <Route path="/profile" element={<Profile />} />

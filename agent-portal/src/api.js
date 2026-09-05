@@ -7,6 +7,9 @@ export const login = (email, password, mfaCode = null) =>
 
 export const getMe = () => api('/api/auth/me');
 
+export const getBalances = () => api('/api/agent/balances');
+export const getCustomers = () => api('/api/agent/customers');
+
 export const getAgentDashboard = () => api('/api/agent/dashboard');
 export const getCommissionHistory = () => api('/api/agent/commissions');
 export const getCommissions = getCommissionHistory;

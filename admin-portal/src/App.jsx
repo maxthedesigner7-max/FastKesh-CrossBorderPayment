@@ -30,6 +30,10 @@ import Support from './pages/Support';
 import RiskRadar from './pages/RiskRadar';
 import Documentation from './pages/Documentation';
 import AdminInterestSettings from './pages/AdminInterestSettings';
+import Balances from './pages/Balances';
+import Reports from './pages/Reports';
+import Customers from './pages/Customers';
+import Team from './pages/Team';
 
 import { makeAntTheme } from './theme';
 
@@ -83,6 +87,10 @@ function AppShell() {
             <Route path="/settings/profile"          element={<Profile />} />
             <Route path="/settings/security"         element={<Security />} />
             <Route path="/operations/fx-control"     element={<FxControl />} />
+            <Route path="/finance/balances"          element={<Balances />} />
+            <Route path="/people/customers"          element={<Customers />} />
+            <Route path="/reports"                   element={<Reports />} />
+            <Route path="/settings/team"             element={<Team />} />
             <Route path="/settings/api-keys"         element={<ApiConfig />} />
             <Route path="/settings/webhooks"         element={<WebhookLogs />} />
             <Route path="/settings/support"          element={<Support />} />

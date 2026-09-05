@@ -23,6 +23,9 @@ import Checkout from './pages/Checkout';
 import ApiConfig from './pages/ApiConfig';
 import WebhookLogs from './pages/WebhookLogs';
 import Documentation from './pages/Documentation';
+import Balances from './pages/Balances';
+import Reports from './pages/Reports';
+import Customers from './pages/Customers';
 import { makeAntTheme } from './theme';
 
 dayjs.locale('en');
@@ -60,6 +63,9 @@ function AppShell() {
                 <Route path="/deposits" element={<Deposits />} />
                 <Route path="/withdrawals" element={<Withdrawals />} />
                 <Route path="/settlements" element={<Settlements />} />
+                <Route path="/balances" element={<Balances />} />
+                <Route path="/customers" element={<Customers />} />
+                <Route path="/reports" element={<Reports />} />
                 <Route path="/settings/profile" element={<Profile />} />
                 <Route path="/settings/security" element={<Security />} />
                 <Route path="/settings/api" element={<ApiConfig />} />

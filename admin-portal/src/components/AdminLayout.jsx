@@ -2,7 +2,7 @@ import React from 'react';
 import {
   LayoutDashboard, Users, Store, Coins, ShieldAlert, Activity,
   ArrowDownToLine, ArrowUpToLine, Terminal, History as HistoryIcon,
-  Settings2, Percent, LifeBuoy,
+  Settings2, Percent, LifeBuoy, Wallet, FileText, Contact, UsersRound,
 } from 'lucide-react';
 import PortalLayout from '@fastkesh/shared/PortalLayout.jsx';
 import NotificationCenter from '@fastkesh/shared/NotificationCenter.jsx';
@@ -17,8 +17,9 @@ export const NAV = [
   {
     label: 'PEOPLE',
     children: [
-      { path: '/agents',    label: 'Agents',    icon: Users },
-      { path: '/merchants', label: 'Merchants', icon: Store },
+      { path: '/agents',           label: 'Agents',    icon: Users },
+      { path: '/merchants',        label: 'Merchants', icon: Store },
+      { path: '/people/customers', label: 'Customers', icon: Contact },
     ],
   },
   {
@@ -26,6 +27,7 @@ export const NAV = [
     children: [
       { path: '/deposits',                  label: 'Deposits',        icon: ArrowDownToLine },
       { path: '/withdrawals',               label: 'Withdrawals',     icon: ArrowUpToLine },
+      { path: '/finance/balances',          label: 'Balances',        icon: Wallet },
       { path: '/finance/agent-deposits',    label: 'Agent Deposits',  icon: ArrowDownToLine },
       { path: '/finance/agent-withdrawals', label: 'Agent Payouts',   icon: ArrowUpToLine },
       { path: '/finance/withdrawals',       label: 'Merchant Payouts', icon: ArrowUpToLine },
@@ -38,11 +40,13 @@ export const NAV = [
       { path: '/operations/fx-control', label: 'FX Rates',   icon: Coins },
       { path: '/operations/disputes',   label: 'Disputes',   icon: ShieldAlert },
       { path: '/operations/risk-radar', label: 'Risk Radar', icon: Activity },
+      { path: '/reports',               label: 'Reports',    icon: FileText },
     ],
   },
   {
     label: 'SETTINGS',
     children: [
+      { path: '/settings/team',     label: 'Team & Roles',   icon: UsersRound },
       { path: '/settings/api-keys', label: 'API Keys',       icon: Terminal },
       { path: '/settings/webhooks', label: 'Webhook Logs',   icon: HistoryIcon },
       { path: '/settings/support',  label: 'Support Center',  icon: LifeBuoy },
@@ -59,9 +63,13 @@ export const ROUTE_META = {
   '/':                            { label: 'Dashboard' },
   '/agents':                      { label: 'Agents',        section: 'People' },
   '/merchants':                   { label: 'Merchants',     section: 'People' },
+  '/people/customers':            { label: 'Customers',     section: 'People' },
   '/deposits':                    { label: 'Deposits',      section: 'Money' },
   '/withdrawals':                 { label: 'Withdrawals',   section: 'Money' },
+  '/finance/balances':            { label: 'Balances',      section: 'Money' },
   '/finance/interest-rates':      { label: 'Interest Rates', section: 'Money' },
+  '/reports':                     { label: 'Reports',       section: 'Operations' },
+  '/settings/team':               { label: 'Team & Roles',  section: 'Settings' },
   '/finance/agent-deposits':      { label: 'Agent Deposits', section: 'Money' },
   '/finance/agent-withdrawals':   { label: 'Agent Payouts',  section: 'Money' },
   '/finance/withdrawals':         { label: 'Merchant Payouts', section: 'Money' },

@@ -7,6 +7,28 @@ export const login = (email, password, mfaCode = null) =>
 
 export const getMe = () => api('/api/auth/me');
 
+// New nav sections
+export const getBalances        = () => api('/api/admin/balances');
+export const getBalanceLedger   = (currency = 'USD') => api(`/api/admin/balances/ledger?currency=${currency}`);
+export const getCustomers       = () => api('/api/admin/customers');
+export const getUsers           = () => api('/api/admin/users');
+export const updateUser         = (id, data) => api(`/api/admin/users/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+export const resetUserPassword  = (id) => api(`/api/admin/users/${id}/reset-password`, { method: 'POST' });
+export const deactivateUser     = (id) => api(`/api/admin/users/${id}/deactivate`, { method: 'POST' });
+
+export async function downloadTxnReport() {
+  const token = localStorage.getItem('fk_admin_token');
+  const res = await fetch('/api/admin/reports/transactions/csv', { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) throw new Error(`Report download failed (${res.status})`);
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `transactions_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
 export const getDashboard    = () => api('/api/admin/dashboard');
 export const getAgents       = () => api('/api/admin/agents');
 export const getAgent        = (id) => api(`/api/admin/agents/${id}`);

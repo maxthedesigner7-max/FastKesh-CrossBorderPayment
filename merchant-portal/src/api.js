@@ -7,6 +7,9 @@ export const login = (email, password, mfaCode = null) =>
 
 export const getMe = () => api('/api/auth/me');
 
+export const getBalances = () => api('/api/merchant/balances');
+export const getCustomers = () => api('/api/merchant/customers');
+
 export const getDashboard = () => api('/api/merchant/dashboard');
 export const getAnalytics = () => api('/api/merchant/analytics');
 export const getForecast  = () => api('/api/merchant/analytics/forecast');
