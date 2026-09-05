@@ -5,33 +5,26 @@ const { Text } = Typography;
 
 export const KpiCard = ({ title, value, icon: Icon, iconBg, iconColor, subValue, trend }) => {
   const isPositive = trend && trend.startsWith('+');
-  const themeColor = iconColor || (isPositive ? '#10b981' : '#ef4444');
-  const themeBg    = iconBg    || (isPositive ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)');
+  const themeColor = iconColor || (isPositive ? 'var(--fk-success)' : 'var(--fk-danger)');
+  const themeBg    = iconBg    || (isPositive ? 'var(--fk-success-soft)' : 'var(--fk-danger-soft)');
 
   return (
-    <div className="fk-kpi-card" style={{
-      padding: '20px', background: '#fff', borderRadius: '16px',
-      border: '1px solid var(--fk-border)', position: 'relative', overflow: 'hidden',
-    }}>
+    <div className="fk-kpi-card" style={{ position: 'relative', overflow: 'hidden' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
         <div style={{ width: 32, height: 32, borderRadius: 8, background: themeBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Icon size={14} color={themeColor} />
         </div>
-        <span style={{ fontSize: 10, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          {title}
-        </span>
+        <span className="fk-kpi-label" style={{ marginBottom: 0 }}>{title}</span>
       </div>
-      <div style={{ fontSize: 22, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-0.5px' }}>
-        {value}
-      </div>
+      <div className="fk-kpi-value">{value}</div>
       {(subValue || trend) && (
-        <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
           {trend && (
             <span style={{ color: themeColor, fontSize: 11, fontWeight: 800, background: themeBg, padding: '2px 6px', borderRadius: 4 }}>
               {trend}
             </span>
           )}
-          <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>{subValue}</span>
+          <span style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>{subValue}</span>
         </div>
       )}
     </div>
@@ -40,11 +33,14 @@ export const KpiCard = ({ title, value, icon: Icon, iconBg, iconColor, subValue,
 
 export const TerminalBadge = ({ status }) => {
   const map = {
-    COMPLETED: { bg: '#dcfce7', color: '#15803d' },
-    ASSIGNED:  { bg: '#dbeafe', color: '#1d4ed8' },
-    FAILED:    { bg: '#fee2e2', color: '#b91c1c' },
+    COMPLETED: { bg: 'var(--fk-success-soft)', color: 'var(--fk-success)' },
+    ACTIVE:    { bg: 'var(--fk-success-soft)', color: 'var(--fk-success)' },
+    ASSIGNED:  { bg: 'var(--fk-info-soft)',    color: 'var(--fk-info)' },
+    PENDING:   { bg: 'var(--fk-warning-soft)', color: 'var(--fk-warning)' },
+    FAILED:    { bg: 'var(--fk-danger-soft)',  color: 'var(--fk-danger)' },
+    SUSPENDED: { bg: 'var(--fk-danger-soft)',  color: 'var(--fk-danger)' },
   };
-  const { bg = '#f1f5f9', color = '#64748b' } = map[status] || {};
+  const { bg = 'var(--fk-surface-2)', color = 'var(--fk-text-muted)' } = map[status] || {};
   return (
     <Tag style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 800, border: 'none', padding: '2px 8px', background: bg, color }}>
       {status?.toUpperCase()}
@@ -52,8 +48,8 @@ export const TerminalBadge = ({ status }) => {
   );
 };
 
-export const MonoId = ({ children, color = '#64748b' }) => (
-  <Text style={{ fontFamily: 'var(--fk-font-mono)', fontSize: 12, color, fontWeight: 600, background: '#f1f5f9', padding: '2px 6px', borderRadius: 4 }}>
+export const MonoId = ({ children, color = 'var(--fk-text-secondary)' }) => (
+  <Text style={{ fontFamily: 'var(--fk-font-mono)', fontSize: 12, color, fontWeight: 600, background: 'var(--fk-surface-2)', padding: '2px 6px', borderRadius: 4 }}>
     {children}
   </Text>
 );

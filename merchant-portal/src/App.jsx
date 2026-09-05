@@ -1,6 +1,7 @@
 import React from 'react';
 import { ConfigProvider, App as AntApp } from 'antd';
 import { ErrorBoundary } from '@fastkesh/shared/ErrorBoundary.jsx';
+import { FKThemeProvider, useFKTheme } from '@fastkesh/shared/ThemeProvider.jsx';
 import enUS from 'antd/locale/en_US';
 import { Routes, Route, useNavigate, Navigate } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -22,7 +23,7 @@ import Checkout from './pages/Checkout';
 import ApiConfig from './pages/ApiConfig';
 import WebhookLogs from './pages/WebhookLogs';
 import Documentation from './pages/Documentation';
-import { antTheme } from './theme';
+import { makeAntTheme } from './theme';
 
 dayjs.locale('en');
 
@@ -75,15 +76,24 @@ function AppShell() {
   );
 }
 
+function ThemedApp() {
+  const { resolved } = useFKTheme();
+  return (
+    <ConfigProvider theme={makeAntTheme(resolved)} locale={enUS}>
+      <AntApp>
+        <AppShell />
+      </AntApp>
+    </ConfigProvider>
+  );
+}
+
 export default function App() {
   const { loading } = useAuth();
   if (loading) return null;
 
   return (
-    <ConfigProvider theme={antTheme} locale={enUS}>
-      <AntApp>
-        <AppShell />
-      </AntApp>
-    </ConfigProvider>
+    <FKThemeProvider>
+      <ThemedApp />
+    </FKThemeProvider>
   );
 }

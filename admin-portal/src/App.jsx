@@ -1,6 +1,7 @@
 import React from 'react';
-import { ConfigProvider, theme, App as AntApp, Empty } from 'antd';
+import { ConfigProvider, App as AntApp, Empty } from 'antd';
 import { ErrorBoundary } from '@fastkesh/shared/ErrorBoundary.jsx';
+import { FKThemeProvider, useFKTheme } from '@fastkesh/shared/ThemeProvider.jsx';
 import enUS from 'antd/locale/en_US';
 import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -30,7 +31,7 @@ import RiskRadar from './pages/RiskRadar';
 import Documentation from './pages/Documentation';
 import AdminInterestSettings from './pages/AdminInterestSettings';
 
-import { antTheme } from './theme';
+import { makeAntTheme } from './theme';
 
 dayjs.locale('en');
 
@@ -94,16 +95,13 @@ function AppShell() {
   );
 }
 
-export default function App() {
-  const { loading } = useAuth();
+function ThemedApp() {
+  const { resolved } = useFKTheme();
   const location = useLocation();
 
-  if (loading) return null;
-
-  // Login page: minimal theme (no custom tokens)
   if (location.pathname === '/login') {
     return (
-      <ConfigProvider locale={enUS} theme={{ algorithm: theme.defaultAlgorithm }}>
+      <ConfigProvider locale={enUS} theme={makeAntTheme(resolved)}>
         <AntApp><Login /></AntApp>
       </ConfigProvider>
     );
@@ -112,12 +110,12 @@ export default function App() {
   return (
     <ConfigProvider
       locale={enUS}
-      theme={antTheme}
+      theme={makeAntTheme(resolved)}
       renderEmpty={() => (
         <Empty
           image={Empty.PRESENTED_IMAGE_SIMPLE}
           description="No data available"
-          style={{ color: '#9ca3af' }}
+          style={{ color: 'var(--fk-text-muted)' }}
         />
       )}
     >
@@ -125,5 +123,16 @@ export default function App() {
         <AppShell />
       </AntApp>
     </ConfigProvider>
+  );
+}
+
+export default function App() {
+  const { loading } = useAuth();
+  if (loading) return null;
+
+  return (
+    <FKThemeProvider>
+      <ThemedApp />
+    </FKThemeProvider>
   );
 }

@@ -1,1 +1,1 @@
-export { antTheme } from '@fastkesh/shared/theme.js';
+export { antTheme, makeAntTheme } from '@fastkesh/shared/theme.js';

@@ -1,33 +1,70 @@
 import { theme } from 'antd';
 
-export const antTheme = {
-  algorithm: theme.defaultAlgorithm,
-  token: {
-    colorPrimary:         '#00b853',
-    colorPrimaryHover:    '#009944',
-    borderRadius:         12,
-    borderRadiusLG:       16,
-    fontFamily:           "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
-    fontSize:             13.5,
-    colorBgContainer:     '#ffffff',
-    colorBorder:          '#e2e8f0',
-    colorBorderSecondary: '#f1f5f9',
-    colorTextBase:        '#0f172a',
-    colorTextSecondary:   '#64748b',
-  },
-  components: {
-    Table: {
-      borderColor:     '#f1f5f9',
-      headerBg:        '#f8fafc',
-      rowHoverBg:      '#f8fafc',
-      headerColor:     '#64748b',
-      headerFontWeight: 700,
-    },
-    Card:   { borderRadiusLG: 12, boxShadowTertiary: '0 4px 6px -1px rgb(0 0 0 / 0.1)' },
-    Modal:  { borderRadiusLG: 14 },
-    Button: { borderRadius: 8, fontWeight: 600 },
-    Tag:    { borderRadiusSM: 4, fontWeight: 700 },
-    Input:  { borderRadius: 8 },
-    Select: { borderRadius: 8 },
-  },
+/**
+ * makeAntTheme(mode) — Ant Design ConfigProvider theme for the FastKesh portals.
+ * `mode` is 'light' | 'dark' (the *resolved* mode, not 'system').
+ * Values are kept in sync with shared/src/styles/tokens.css.
+ */
+const GREEN = '#00b853';
+const GREEN_DARK = '#22c55e';
+
+const light = {
+  colorPrimary: GREEN,
+  colorBgLayout: '#f6f8fa',
+  colorBgContainer: '#ffffff',
+  colorBgElevated: '#ffffff',
+  colorBorder: '#e5e7eb',
+  colorBorderSecondary: '#eef0f2',
+  colorText: '#1a1f26',
+  colorTextSecondary: '#55606d',
+  colorTextTertiary: '#8a94a1',
 };
+
+const dark = {
+  colorPrimary: GREEN_DARK,
+  colorBgLayout: '#0b0f14',
+  colorBgContainer: '#12171e',
+  colorBgElevated: '#161c24',
+  colorBorder: '#262d38',
+  colorBorderSecondary: '#1e242e',
+  colorText: '#e6edf3',
+  colorTextSecondary: '#9aa7b4',
+  colorTextTertiary: '#6b7885',
+};
+
+export function makeAntTheme(mode = 'light') {
+  const isDark = mode === 'dark';
+  const p = isDark ? dark : light;
+  return {
+    algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
+    token: {
+      ...p,
+      borderRadius: 8,
+      borderRadiusLG: 12,
+      borderRadiusSM: 6,
+      fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      fontSize: 13.5,
+      controlHeight: 34,
+      wireframe: false,
+    },
+    components: {
+      Table: {
+        borderColor: p.colorBorderSecondary,
+        headerBg: isDark ? '#171d26' : '#f7f8fa',
+        rowHoverBg: isDark ? '#171d26' : '#f7f8fa',
+        headerColor: p.colorTextTertiary,
+        headerSplitColor: 'transparent',
+      },
+      Card: { borderRadiusLG: 12 },
+      Modal: { borderRadiusLG: 14 },
+      Button: { borderRadius: 8, fontWeight: 600, primaryShadow: 'none' },
+      Tag: { borderRadiusSM: 4, fontWeight: 700 },
+      Input: { borderRadius: 8, activeShadow: `0 0 0 3px ${isDark ? 'rgba(34,197,94,0.22)' : 'rgba(0,184,83,0.16)'}` },
+      Select: { borderRadius: 8 },
+      Segmented: { borderRadius: 8 },
+    },
+  };
+}
+
+/** Legacy default export kept for any straggler imports — always light. */
+export const antTheme = makeAntTheme('light');
