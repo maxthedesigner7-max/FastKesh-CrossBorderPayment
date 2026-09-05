@@ -1,10 +1,7 @@
 import React from 'react';
-import { 
-  Globe, ShieldCheck, Zap, ArrowRight, Layers, 
-  Code2, Users, CheckCircle2, ChevronRight, Menu, X,
-  Smartphone, Building2, Wallet, CreditCard, Landmark, History as HistoryIcon,
-  TrendingUp, Lock, RefreshCw, Sparkles,
-  PieChart, Activity, Database, Eye
+import {
+  Globe, ShieldCheck, Zap, ArrowRight, Users, CheckCircle2, Menu, X,
+  Lock, RefreshCw, Sparkles, PieChart, Activity, Database, Eye
 } from 'lucide-react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
@@ -71,13 +68,13 @@ const Hero = () => {
           <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
             <div className="badge-new">
               <span className="flex h-2 w-2 rounded-full bg-primary animate-ping" />
-              Empowering 50,000+ Businesses Globally
+              Cross-border payments for Bangladesh
             </div>
             <h1 className="text-6xl md:text-7xl font-black mb-8 leading-[1.1] text-slate-900">
-              Payments <br/>Infrastructure for <span className="text-primary">Global Scale.</span>
+              Payment <br/>Infrastructure for <span className="text-primary">Bangladesh.</span>
             </h1>
             <p className="text-xl text-slate-600 mb-12 leading-relaxed max-w-xl">
-              From accepting local payments to automated vendor payouts, FastKesh is the only platform you need to conquer emerging markets.
+              Overseas merchants get settled in USD while local customers pay agents with bKash, Nagad or Rocket. One platform, one ledger.
             </p>
             
             <div className="flex gap-2 p-1 bg-slate-100 rounded-full w-fit mb-12 overflow-x-auto no-scrollbar">
@@ -110,24 +107,21 @@ const Hero = () => {
                    <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white"><Activity size={20} /></div>
                       <div>
-                        <h4 className="text-sm font-black text-slate-900">Live Volume</h4>
-                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Global Network</p>
+                        <h4 className="text-sm font-black text-slate-900">Merchant Dashboard</h4>
+                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Illustrative preview</p>
                       </div>
-                   </div>
-                   <div className="flex items-center gap-1.5 px-3 py-1 bg-green-50 text-green-600 rounded-full text-xs font-bold">
-                      <TrendingUp size={14} /> +24.8%
                    </div>
                 </div>
 
                 <div className="space-y-6">
                    <div className="grid grid-cols-2 gap-4">
                       <div className="p-4 bg-slate-50 rounded-2xl">
-                         <p className="text-[10px] text-slate-400 font-bold uppercase mb-1">Total Collected</p>
-                         <h3 className="text-xl font-black text-slate-900">$1,248,390.42</h3>
+                         <p className="text-[10px] text-slate-400 font-bold uppercase mb-1">Settled volume</p>
+                         <h3 className="text-xl font-black text-slate-900">USD</h3>
                       </div>
                       <div className="p-4 bg-slate-50 rounded-2xl">
-                         <p className="text-[10px] text-slate-400 font-bold uppercase mb-1">Success Rate</p>
-                         <h3 className="text-xl font-black text-slate-900 text-primary">99.98%</h3>
+                         <p className="text-[10px] text-slate-400 font-bold uppercase mb-1">Local rails</p>
+                         <h3 className="text-xl font-black text-slate-900 text-primary">bKash · Nagad</h3>
                       </div>
                    </div>
                    
@@ -180,8 +174,8 @@ const ProductSuite = () => (
              <div className="flex items-center gap-4 mb-4">
                 <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary"><Sparkles size={24} /></div>
                 <div>
-                  <h4 className="font-black text-slate-900">Conversion Boost</h4>
-                  <p className="text-xs text-slate-500">+12% on Checkout</p>
+                  <h4 className="font-black text-slate-900">Familiar Checkout</h4>
+                  <p className="text-xs text-slate-500">Pay with bKash, Nagad or Rocket</p>
                 </div>
              </div>
              <div className="space-y-2">
@@ -194,17 +188,17 @@ const ProductSuite = () => (
 
         <div className="space-y-12">
           {[
-            { 
-              title: 'One-Click Local Checkout', 
-              desc: 'Our intelligent routing automatically detects the best local payment method for your user, reducing friction and increasing success rates by up to 20%.',
+            {
+              title: 'One-Click Local Checkout',
+              desc: 'Customers pay with the mobile wallet they already use — bKash, Nagad or Rocket — while you price and settle in USD.',
               icon: Zap,
-              points: ['Automatic method detection', 'Local currency pricing', 'Real-time FX conversion']
+              points: ['bKash · Nagad · Rocket', 'Local currency pricing', 'Real-time FX conversion']
             },
-            { 
-              title: 'Automated Vendor Settlements', 
-              desc: 'Managing multiple vendors? Our system automates payouts, handles splits, and ensures everyone gets paid on time, every time.',
+            {
+              title: 'Automated Agent Settlements',
+              desc: 'Agent float is debited and merchant credit posted in a single atomic ledger transaction — no partial states, no lost money.',
               icon: RefreshCw,
-              points: ['T+0 Settlement options', 'Split payment support', 'Global bank connectivity']
+              points: ['Atomic ledger swap', 'Immutable entries', 'Webhook on completion']
             }
           ].map((f, i) => (
             <motion.div 
@@ -240,17 +234,17 @@ const ProductSuite = () => (
               <div className="w-16 h-16 bg-primary text-white rounded-2xl flex items-center justify-center mb-6 shadow-xl shadow-primary/20"><PieChart size={28} /></div>
               <h3 className="text-3xl font-black mb-4 text-slate-900">Unified Merchant Dashboard</h3>
               <p className="text-slate-500 mb-8 leading-relaxed text-lg">
-                 Gain deep insights into your business performance with our world-class analytics suite. Monitor transactions, manage refunds, and track payouts in real-time.
+                 Monitor transactions, agent float, FX rates and payouts in one place. Every balance is derived from the immutable ledger.
               </p>
               <div className="flex gap-4">
                  <button className="btn-primary">Explore Dashboard</button>
-                 <button className="btn-outline">View Sample Reports</button>
+                 <button className="btn-outline">Read the docs</button>
               </div>
            </motion.div>
            <div className="grid grid-cols-2 gap-8">
               {[
-                { label: 'Uptime', value: '99.99%', sub: 'Global Reliability' },
-                { label: 'Markets', value: '100+', sub: 'Active Corridors' }
+                { label: 'Accounting', value: 'Ledger', sub: 'Balances derived, never stored' },
+                { label: 'Local rails', value: '3', sub: 'bKash · Nagad · Rocket' }
               ].map(stat => (
                 <div key={stat.label} className="p-6 bg-slate-50 rounded-3xl border border-slate-100">
                    <h4 className="text-3xl font-black text-slate-900 mb-1">{stat.value}</h4>
@@ -293,31 +287,31 @@ const SecuritySection = () => {
              viewport={{ once: true }}
           >
              <div className="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-primary/10 border border-primary/20 text-sm font-bold text-primary uppercase tracking-widest mb-8">
-                <ShieldCheck size={18} /> Enterprise-Grade Security
+                <ShieldCheck size={18} /> Security by design
              </div>
              <h2 className="text-5xl font-black mb-6 text-slate-900">
-                Bank-level protection for every <span className="text-primary">transaction.</span>
+                Built so money is never <span className="text-primary">lost or double-counted.</span>
              </h2>
              <p className="text-slate-500 max-w-xl text-lg leading-relaxed mb-12">
-                We leverage advanced encryption, real-time ML-based fraud detection, and multi-layered compliance systems to keep your business safe.
+                An append-only ledger, atomic settlement, and layered access controls keep every balance provable and every transfer accountable.
              </p>
 
              <div className="space-y-8">
                {[
-                 { 
-                   icon: Lock, 
-                   title: 'End-to-End Encryption', 
-                   desc: 'Every piece of data is protected by AES-256 encryption at rest and TLS 1.3 in transit.',
+                 {
+                   icon: Lock,
+                   title: 'Encryption in transit',
+                   desc: 'All API and portal traffic is served over TLS. Credentials are stored only as salted hashes.',
                  },
-                 { 
-                   icon: Eye, 
-                   title: 'Fraud Guard AI', 
-                   desc: 'Our proprietary ML models analyze 500+ data points per second to identify and block fraudulent behavior.',
+                 {
+                   icon: Eye,
+                   title: 'Risk screening',
+                   desc: 'Every transaction is checked against velocity, amount-threshold and corridor-limit rules before it settles.',
                  },
-                 { 
-                   icon: Database, 
-                   title: 'Data Sovereignty', 
-                   desc: 'We strictly adhere to local data protection laws (GDPR, CCPA) ensuring user privacy is never compromised.',
+                 {
+                   icon: Database,
+                   title: 'Immutable ledger',
+                   desc: 'No balance columns. Every balance is derived from append-only ledger entries, so history can always be replayed.',
                  }
                ].map((item, i) => (
                  <motion.div 
@@ -352,24 +346,21 @@ const SecuritySection = () => {
 
         <div className="grid md:grid-cols-4 gap-8 pt-16 border-t border-slate-100">
            {[
-             { label: 'PCI DSS', status: 'Level 1 Certified' },
-             { label: 'ISO 27001', status: 'Global Standard' },
-             { label: 'GDPR', status: 'Fully Compliant' },
-             { label: 'SOC 2', status: 'Type II Audited' }
+             { label: 'TLS everywhere', status: 'Encrypted transport', icon: Lock },
+             { label: 'Hashed secrets', status: 'No plaintext credentials', icon: ShieldCheck },
+             { label: 'Role-based access', status: 'Per-portal isolation', icon: Users },
+             { label: 'Audit trail', status: 'Every admin action logged', icon: Activity }
            ].map((badge, i) => (
-             <motion.div 
+             <motion.div
                 key={badge.label}
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
                 transition={{ delay: 0.5 + (i * 0.1) }}
                 viewport={{ once: true }}
-                className="flex flex-col items-center gap-4"
+                className="flex flex-col items-center gap-4 text-center"
              >
                 <div className="w-20 h-20 bg-white border border-slate-100 rounded-3xl p-5 flex items-center justify-center shadow-xl">
-                   {badge.label === 'PCI DSS' ? <ShieldCheck className="text-slate-900" size={32} /> : 
-                    badge.label === 'ISO 27001' ? <Lock className="text-slate-900" size={32} /> :
-                    badge.label === 'GDPR' ? <Users className="text-slate-900" size={32} /> :
-                    <Activity className="text-slate-900" size={32} />}
+                   <badge.icon className="text-slate-900" size={32} />
                 </div>
                 <div>
                    <h5 className="font-black text-slate-900 text-sm">{badge.label}</h5>
@@ -444,12 +435,12 @@ const Footer = () => (
        </div>
        <div className="pt-12 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-8">
           <div className="flex gap-8 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-             <a href="#" className="hover:text-slate-900">Privacy Policy</a>
-             <a href="#" className="hover:text-slate-900">Terms of Use</a>
-             <a href="#" className="hover:text-slate-900">Cookie Policy</a>
+             <Link to="/f/legal" className="hover:text-slate-900">Privacy Policy</Link>
+             <Link to="/f/legal" className="hover:text-slate-900">Terms of Use</Link>
+             <Link to="/f/legal" className="hover:text-slate-900">Cookie Policy</Link>
           </div>
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-             © {new Date().getFullYear()} FastKesh Global Limited. RBI Authorized Payment Aggregator.
+             © {new Date().getFullYear()} FastKesh Global Limited. Cross-border payments for Bangladesh.
           </p>
        </div>
     </div>

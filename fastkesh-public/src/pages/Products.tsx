@@ -1,5 +1,4 @@
-import React from 'react';
-import { CreditCard, RefreshCw, Landmark, ArrowRight, CheckCircle2, Server, ShieldCheck, Zap } from 'lucide-react';
+import { CreditCard, RefreshCw, Landmark, ArrowRight, CheckCircle2, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const Products = () => {
@@ -24,10 +23,10 @@ const Products = () => {
               </div>
               <h2 className="text-4xl font-black mb-6 text-slate-900">Payment Gateway</h2>
               <p className="text-slate-600 mb-8 text-lg leading-relaxed">
-                Accept local cards, digital wallets, and bank transfers with a single API. Our intelligent routing engine automatically directs transactions to the highest-performing acquirers in real-time.
+                Accept bKash, Nagad, Rocket and local bank transfers with a single API. Customers pay through an agent in BDT; you receive USD credit.
               </p>
               <ul className="space-y-4 mb-10">
-                {['Dynamic 3D Secure 2.0', '100+ local payment methods', 'Smart retry logic for failed payments', 'Real-time currency conversion (DCC)'].map((feature, i) => (
+                {['bKash, Nagad & Rocket', 'Local bank transfer', 'Idempotent payment creation', 'Real-time FX conversion'].map((feature, i) => (
                   <li key={i} className="flex items-center gap-3 font-bold text-slate-700">
                     <CheckCircle2 className="text-primary" size={20} /> {feature}
                   </li>
@@ -82,10 +81,10 @@ const Products = () => {
               </div>
               <h2 className="text-4xl font-black mb-6 text-slate-900">Global Payouts</h2>
               <p className="text-slate-600 mb-8 text-lg leading-relaxed">
-                Move money efficiently across borders. Automate vendor settlements, manage affiliate payouts, and disburse funds to bank accounts or wallets in over 80 currencies.
+                Pay out to customers and vendors in Bangladesh. Disburse to bKash, Nagad, Rocket or bank accounts, individually or in batches.
               </p>
               <ul className="space-y-4">
-                {['T+0 Instant settlements for approved partners', 'Automated split payments', 'Batch payout API', 'Built-in compliance checks'].map((feature, i) => (
+                {['Batch payout API', 'Automated split payments', 'Idempotent by external id', 'Built-in risk checks'].map((feature, i) => (
                   <li key={i} className="flex items-center gap-3 font-bold text-slate-700">
                     <CheckCircle2 className="text-blue-600" size={20} /> {feature}
                   </li>

@@ -1,5 +1,4 @@
-import React from 'react';
-import { Globe, MapPin, Building2, Zap } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const MarketCoverage = () => {
@@ -8,10 +7,10 @@ const MarketCoverage = () => {
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-24">
           <h1 className="text-5xl md:text-6xl font-black mb-6 text-slate-900">
-            Global Reach, <span className="text-primary">Local Expertise</span>
+            Built for <span className="text-primary">Bangladesh</span>
           </h1>
           <p className="text-slate-500 max-w-2xl mx-auto text-lg leading-relaxed">
-            Expand into emerging markets seamlessly. FastKesh provides direct connectivity to the most popular local payment methods across the globe.
+            FastKesh connects overseas merchants to Bangladesh's mobile-money rails — bKash, Nagad and Rocket — with USD settlement on the other side.
           </p>
         </div>
 
@@ -54,14 +53,14 @@ const MarketCoverage = () => {
               <p className="text-slate-400">Deep integration and expertise in Bangladesh.</p>
             </div>
             <div>
-              <div className="text-6xl font-black text-primary mb-4">80+</div>
-              <h4 className="text-xl font-bold mb-2">Settlement Currencies</h4>
-              <p className="text-slate-400">Hold balances and settle in your preferred currency.</p>
+              <div className="text-6xl font-black text-primary mb-4">3</div>
+              <h4 className="text-xl font-bold mb-2">Mobile Wallets</h4>
+              <p className="text-slate-400">bKash, Nagad and Rocket, plus local bank transfer.</p>
             </div>
             <div>
-              <div className="text-6xl font-black text-primary mb-4">500+</div>
-              <h4 className="text-xl font-bold mb-2">Local Methods</h4>
-              <p className="text-slate-400">From bank transfers to mobile money wallets.</p>
+              <div className="text-6xl font-black text-primary mb-4">USD</div>
+              <h4 className="text-xl font-bold mb-2">Merchant Settlement</h4>
+              <p className="text-slate-400">Local BDT collections, merchant credit in USD.</p>
             </div>
           </div>
         </div>

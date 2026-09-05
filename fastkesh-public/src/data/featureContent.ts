@@ -9,7 +9,7 @@ export const featureContent = {
   'payment-gateway': {
     title: 'Payment Gateway',
     subtitle: 'Built for Performance',
-    description: 'Accept payments across the globe with a single integration. Support for 100+ local currencies and alternative payment methods, maximizing your checkout conversion.',
+    description: 'Accept payments from Bangladesh with a single integration. bKash, Nagad, Rocket and local bank transfer, with USD settlement for the merchant.',
     icon: CreditCard,
     benefits: [
       { title: 'Intelligent Routing', desc: 'Automatically routes transactions to the best-performing acquirer to boost approval rates.' },
@@ -186,8 +186,8 @@ export const featureContent = {
     description: 'Review our terms of service, privacy policies, and compliance documentation. We operate with absolute transparency.',
     icon: FileText,
     benefits: [
-      { title: 'Data Privacy', desc: 'Strict adherence to GDPR, CCPA, and local data localization laws.' },
-      { title: 'Licensing', desc: 'Authorized and regulated by top-tier financial authorities globally.' },
+      { title: 'Data Privacy', desc: 'Customer data is handled in line with Bangladesh data-protection norms and disclosed in our privacy policy.' },
+      { title: 'Local Partnerships', desc: 'Fund movement in Bangladesh runs through licensed local financial institutions and mobile-money operators.' },
       { title: 'Clear Terms', desc: 'No hidden clauses. Our agreements are straightforward and merchant-friendly.' }
     ],
     useCases: ['Compliance auditing', 'Legal review', 'Due diligence']

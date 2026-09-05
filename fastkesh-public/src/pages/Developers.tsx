@@ -1,6 +1,4 @@
-import React from 'react';
 import { Code2, Terminal, Book, ChevronRight, Zap } from 'lucide-react';
-import { motion } from 'framer-motion';
 
 const Developers = () => {
   return (

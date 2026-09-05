@@ -1,4 +1,3 @@
-import React from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 
 const Pricing = () => {
@@ -25,7 +24,7 @@ const Pricing = () => {
                <p className="text-sm text-slate-400 mt-2">per successful card charge</p>
             </div>
             <ul className="space-y-4 mb-10">
-               {['100+ Local Payment Methods', 'Advanced Fraud AI', 'Standard T+2 Settlement', '24/7 Email Support'].map(feature => (
+               {['bKash, Nagad & Rocket', 'Fraud & velocity screening', 'Standard T+2 Settlement', 'Email support'].map(feature => (
                  <li key={feature} className="flex items-center gap-3 font-bold text-slate-700">
                    <CheckCircle2 className="text-primary" size={20} /> {feature}
                  </li>

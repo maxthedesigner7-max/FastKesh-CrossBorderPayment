@@ -1,4 +1,3 @@
-import React from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import FeaturePageTemplate from '../components/FeaturePageTemplate';
 import { featureContent } from '../data/featureContent';
