@@ -14,7 +14,13 @@ You do **not** need Java or Maven — the backend builds and runs inside Docker.
 
 ## 1. Start the backend (Postgres + Redis + Spring Boot)
 
-From the project root folder:
+First create the secrets files (they are git-ignored — never commit them):
+
+```bash
+cp .env.docker.example .env.docker   # fill in POSTGRES_PASSWORD, JWT_SECRET, SMS_GATEWAY_SECRET
+```
+
+Then, from the project root:
 
 ```bash
 docker compose up --build -d
@@ -27,11 +33,14 @@ Check that all three containers are healthy:
 docker compose ps
 ```
 
-When it's up, the API docs are at: http://localhost:8080/swagger-ui.html
+When it's up, the API docs are at http://localhost:8080/swagger-ui/index.html
+(they require an admin login).
 
-> The `.env` and `.env.docker` files included in this copy contain freshly
-> generated local-dev credentials. They only apply to the database created on
-> your machine — nothing shared, nothing production.
+The backend runs with the `seed` profile, which creates three login accounts on
+first boot — `admin@fastkesh.com`, `merchant@fastkesh.com`, `agent@fastkesh.com`.
+If an account did not already exist, a random temporary password is printed to the
+backend log (`docker compose logs backend`); change it from the portal on first
+sign-in.
 
 ## 2. Install frontend dependencies
 
