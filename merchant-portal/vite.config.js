@@ -28,9 +28,12 @@ export default defineConfig({
     alias: {
       '@fastkesh/shared': path.resolve(__dirname, '../shared/src'),
     },
+    // The shared library is consumed as source via the alias above, so its
+    // `import ... from 'react'` (etc.) must resolve to this portal's own copy.
+    dedupe: ['react', 'react-dom', 'antd', 'react-router-dom', 'dayjs'],
   },
   server: {
-    port: 5175,
+    port: 5174,
     host: true,
     headers: securityHeaders,
     proxy: {

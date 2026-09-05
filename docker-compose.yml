@@ -44,6 +44,8 @@ services:
       - DB_PASSWORD=${POSTGRES_PASSWORD}
       - JWT_SECRET=${JWT_SECRET}
       - SMS_GATEWAY_SECRET=${SMS_GATEWAY_SECRET}
+      # Seeds the three portal login accounts on first boot (idempotent).
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-seed}
     ports:
       - "8080:8080"
     depends_on:
