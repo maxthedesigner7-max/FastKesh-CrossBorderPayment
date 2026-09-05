@@ -152,6 +152,7 @@ public class MerchantService {
     public Merchant approveKyc(UUID merchantId) {
         Merchant merchant = findById(merchantId);
         merchant.setKycVerified(true);
+        merchant.setKybStatus("VERIFIED");
         merchant.setStatus(MerchantStatus.ACTIVE);
         
         // Ensure portal user account exists

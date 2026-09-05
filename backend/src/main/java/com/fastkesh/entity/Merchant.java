@@ -79,6 +79,30 @@ public class Merchant {
     @Column(name = "kyc_verified", nullable = false)
     private boolean kycVerified = false;
 
+    // ── KYB (Know Your Business) — collected at onboarding, driven by an admin ──
+    @Column(name = "category", length = 40)
+    private String category;
+
+    @Column(name = "registration_no", length = 80)
+    private String registrationNo;
+
+    @Column(name = "owner_name", length = 160)
+    private String ownerName;
+
+    @Column(name = "expected_monthly_volume_usd", precision = 19, scale = 2)
+    private java.math.BigDecimal expectedMonthlyVolumeUsd;
+
+    @Column(name = "use_case", columnDefinition = "TEXT")
+    private String useCase;
+
+    /** NOT_SUBMITTED | SUBMITTED | VERIFIED | REJECTED */
+    @Column(name = "kyb_status", nullable = false, length = 24)
+    private String kybStatus = "NOT_SUBMITTED";
+
+    @Column(name = "kyb_notes", columnDefinition = "TEXT")
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    private String kybNotes;
+
     @Column(name = "sandbox_mode", nullable = false, columnDefinition = "boolean default false")
     private boolean sandboxMode = false;
 

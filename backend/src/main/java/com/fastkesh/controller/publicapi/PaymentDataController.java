@@ -78,6 +78,7 @@ public class PaymentDataController {
         responseBody.put("localAmount", txn.getLocalAmount());
         responseBody.put("targetCurrency", txn.getTargetCurrency());
         responseBody.put("fxRate", txn.getFxRate());
+        responseBody.put("provider", txn.getProvider());   // BKASH / NAGAD / ROCKET once known
         responseBody.put("expiresAt", txn.getExpiresAt() != null ? txn.getExpiresAt().toString() : null);
         responseBody.put("completedAt", txn.getCompletedAt() != null ? txn.getCompletedAt().toString() : null);
         responseBody.put("agent", agentInfo);

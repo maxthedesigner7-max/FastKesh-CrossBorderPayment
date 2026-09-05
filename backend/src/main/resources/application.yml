@@ -85,6 +85,10 @@ app:
       min-usd: ${SETTLEMENT_MIN_USD:10}
       auto-approve-below-usd: ${SETTLEMENT_AUTO_APPROVE_BELOW_USD:200}
 
+  compliance:
+    # Business categories this platform will not onboard (comma-separated).
+    prohibited-categories: ${PROHIBITED_CATEGORIES:gambling,betting,casino,lottery,adult,forex,binary-options,crypto-exchange,unlicensed-lending}
+
   internal:
     sms-gateway-secret: ${SMS_GATEWAY_SECRET}   # REQUIRED — set via environment variable, no default
 
