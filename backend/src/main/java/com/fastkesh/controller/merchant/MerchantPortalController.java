@@ -242,6 +242,24 @@ public class MerchantPortalController {
         return ResponseEntity.ok(Map.of("balance", balance, "currency", "USD"));
     }
 
+    @GetMapping("/balances")
+    public com.fastkesh.dto.response.BalancesResponse getBalances() {
+        Merchant merchant = getAuthenticatedMerchant();
+        String acct = merchant.getId().toString();
+        var rows = java.util.List.of("USD", "BDT").stream()
+                .map(ccy -> new com.fastkesh.dto.response.BalancesResponse.CurrencyBalance(
+                        ccy, ledgerService.getCurrentBalance(acct, ccy)))
+                .toList();
+        return new com.fastkesh.dto.response.BalancesResponse(merchant.getBusinessName(), rows);
+    }
+
+    @GetMapping("/customers")
+    public java.util.List<com.fastkesh.dto.response.CustomerView> getCustomers() {
+        Merchant merchant = getAuthenticatedMerchant();
+        return com.fastkesh.controller.admin.AdminCustomerController.aggregate(
+                withdrawalRepo.findByMerchantId(merchant.getId()));
+    }
+
     @GetMapping("/withdrawals")
     public ResponseEntity<?> getWithdrawals() {
         Merchant merchant = getAuthenticatedMerchant();

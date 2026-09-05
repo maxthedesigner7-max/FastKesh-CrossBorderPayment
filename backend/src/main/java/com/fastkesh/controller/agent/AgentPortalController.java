@@ -70,6 +70,33 @@ public class AgentPortalController {
         this.analyticsService = analyticsService;
     }
 
+    @GetMapping("/balances")
+    public com.fastkesh.dto.response.BalancesResponse getBalances() {
+        AgentProfile agent = resolveAgent();
+        String acct = agent != null ? agent.getId().toString() : "unknown";
+        var rows = List.of("USD", "BDT").stream()
+                .map(ccy -> new com.fastkesh.dto.response.BalancesResponse.CurrencyBalance(
+                        ccy, agent != null ? ledgerService.getCurrentBalance(acct, ccy) : java.math.BigDecimal.ZERO))
+                .toList();
+        return new com.fastkesh.dto.response.BalancesResponse(
+                agent != null ? agent.getFullName() : "Agent", rows);
+    }
+
+    @GetMapping("/customers")
+    public List<com.fastkesh.dto.response.CustomerView> getCustomers() {
+        AgentProfile agent = resolveAgent();
+        if (agent == null) return List.of();
+        return com.fastkesh.controller.admin.AdminCustomerController.aggregate(
+                withdrawalRepo.findByAssignedAgentId(agent.getId()));
+    }
+
+    private AgentProfile resolveAgent() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepo.findByEmailIgnoreCase(email)
+                .flatMap(u -> agentRepo.findByEmailIgnoreCase(u.getEmail()))
+                .orElse(null);
+    }
+
     @GetMapping("/dashboard")
     public ResponseEntity<?> getDashboard() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
