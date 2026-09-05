@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -56,7 +57,8 @@ public class TransactionOrchestrator {
 
         // Idempotent: a repeated externalId returns the existing transaction.
         return txnRepo.findByExternalId(externalId).orElseGet(() -> {
-            BigDecimal localAmount = fxService.calculateLocalAmount(usdAmount, targetCurrency);
+            BigDecimal localAmount = uniqueLocalAmount(
+                    fxService.calculateLocalAmount(usdAmount, targetCurrency), externalId);
             BigDecimal spread = fxService.getSpreadUsd(usdAmount, targetCurrency);
             FxRate rate = fxService.getActiveRate(targetCurrency);
 
@@ -113,7 +115,8 @@ public class TransactionOrchestrator {
     @Transactional
     public Transaction verifyPayment(UUID transactionId, String providerReference, String provider) {
         Transaction txn = getTransaction(transactionId);
-        assertState(txn, TransactionState.ASSIGNED, TransactionState.VERIFIED, TransactionState.EXPIRED);
+        assertState(txn, TransactionState.ASSIGNED, TransactionState.PENDING_MATCH,
+                TransactionState.VERIFIED, TransactionState.EXPIRED);
 
         txn.setProviderReference(providerReference);
         txn.setProvider(provider);
@@ -125,31 +128,8 @@ public class TransactionOrchestrator {
         return completeTransaction(saved.getId());
     }
 
-    @Transactional
-    public void verifyViaSms(String agentPhone, String trxId, BigDecimal amount) {
-        log.info("[Orchestrator] SMS match attempt agent={} trxId={} amount={}", agentPhone, trxId, amount);
-
-        AgentProfile agent = agentRepo.findByPhone(agentPhone)
-                .orElseThrow(() -> new RuntimeException("Agent phone not recognized: " + agentPhone));
-
-        List<Transaction> candidates = txnRepo.findByAssignedAgentIdAndCustomerTrxId(agent.getId(), trxId);
-
-        for (Transaction txn : candidates) {
-            if (txn.getState() == TransactionState.ASSIGNED || txn.getState() == TransactionState.VERIFIED) {
-                if (txn.getExpiresAt().isBefore(LocalDateTime.now())) {
-                    log.warn("[Orchestrator] SMS matched but txn={} has expired", txn.getId());
-                    continue;
-                }
-                if (txn.getLocalAmount().compareTo(amount) == 0) {
-                    log.info("[Orchestrator] AUTO-VERIFY SMS matched txn={}", txn.getId());
-                    txn.setSmsVerified(true);
-                    verifyPayment(txn.getId(), trxId, "SMS_AUTO");
-                    return;
-                }
-            }
-        }
-        log.warn("[Orchestrator] SMS received but no matching ASSIGNED transaction found for trxId={}", trxId);
-    }
+    // SMS auto-verification now lives in MatchingEngine, which reconciles every
+    // rail's inbound events against open transactions via the wallet_sightings log.
 
     // ── Step 4: COMPLETED — the atomic swap ────────────────────────────────
 
@@ -215,6 +195,21 @@ public class TransactionOrchestrator {
             });
         }
 
+        // PENDING_MATCH past its window: the customer said they paid but no sighting
+        // ever confirmed it. Expire without penalising the agent.
+        List<Transaction> stalePending = txnRepo.findByStateAndExpiresAtBefore(
+                TransactionState.PENDING_MATCH, LocalDateTime.now());
+
+        if (!stalePending.isEmpty()) {
+            log.info("[Orchestrator] expiring {} stale PENDING_MATCH transactions", stalePending.size());
+            stalePending.forEach(txn -> {
+                txn.setState(TransactionState.EXPIRED);
+                txn.setFailureReason("No matching payment was received within the time window");
+                txnRepo.save(txn);
+                log.info("[Orchestrator] expired PENDING_MATCH txn={}", txn.getId());
+            });
+        }
+
         List<Transaction> staleInit = txnRepo.findByStateAndExpiresAtBefore(
                 TransactionState.INIT, LocalDateTime.now());
 
@@ -227,6 +222,18 @@ public class TransactionOrchestrator {
                 log.info("[Orchestrator] expired INIT txn={}", txn.getId());
             });
         }
+    }
+
+    /**
+     * Give each live payment a distinct local amount so a bank SMS can be matched
+     * on amount alone even before the customer types a transaction id: round the
+     * FX figure up to whole BDT, then add a deterministic 1..99 paisa marker
+     * derived from the externalId.
+     */
+    static BigDecimal uniqueLocalAmount(BigDecimal fxAmount, String externalId) {
+        BigDecimal whole = fxAmount.setScale(0, RoundingMode.CEILING);
+        int marker = 1 + Math.floorMod(externalId.hashCode(), 99); // 1..99
+        return whole.add(BigDecimal.valueOf(marker, 2));           // whole.MM
     }
 
     public Transaction getTransaction(UUID id) {

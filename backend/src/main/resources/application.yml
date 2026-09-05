@@ -61,6 +61,11 @@ app:
   payment-page:
     base-url: ${PAYMENT_PAGE_BASE_URL:http://localhost:8080/pay}
 
+  payments:
+    # When true, a customer's unverified "I have paid" claim completes the swap
+    # if no real payment sighting matches. Sandbox only — keep false in production.
+    trust-customer-confirm: ${PAYMENTS_TRUST_CUSTOMER_CONFIRM:false}
+
   internal:
     sms-gateway-secret: ${SMS_GATEWAY_SECRET}   # REQUIRED — set via environment variable, no default
 

@@ -1,0 +1,117 @@
+# FastKesh — Paykassma parity roadmap (solo build)
+
+Companion to [paykassma-vs-fastkesh.md](paykassma-vs-fastkesh.md). That doc is the
+analysis; this is the build plan for the scoped-down version.
+
+## Locked decisions (2026-09-06)
+
+| # | Decision | Consequence |
+|---|----------|-------------|
+| 1 | **Compliance-ready aggregator**, real merchant KYB, `prohibited_categories` gate (no gambling/betting/adult where illegal in BD). Not the grey-zone model. | Manual merchant approval; sanctions check on merchant + payout address; velocity + AML flag queue. **Separate legal question — a lawyer, not code — is whether BDT->crypto settlement can be operated from within Bangladesh at all (Bangladesh Bank has warned against crypto). Software is built compliance-ready; operation is the founder's call.** |
+| 2 | **Bangladesh only.** bKash / Nagad / Rocket. | No multi-country abstraction. Method layer stays a small enum + config, not a plugin framework. |
+| 3 | **Self-custody crypto.** | Hot/cold split, capped hot wallet, manual approval above a threshold. Biggest operational risk for a solo operator — flagged at every step. |
+| 4 | **Crypto-only merchant settlement** (USDT TRC20 primary, BTC optional). No fiat merchant payout, no card acquiring. | Removes FX-beyond-BDT, card rails, fiat-payout reconciliation. Merchant withdrawal == on-chain send. |
+| 5 | **FastKesh-native API** (not byte-compatible with Paykassma). | Less surface to build; no Paykassma merchants to migrate. |
+| 6 | **Solo, no team.** | 6-month plan is cut to ~8 weeks of focused work. Scope is ruthless. |
+
+## Rails
+
+| Rail | Mechanism | p95 confirm | Role |
+|------|-----------|-------------|------|
+| **1 — Official MFS APIs** (primary) | FastKesh registered as a *merchant* with bKash PGW / Nagad PG / Rocket. Customer pays the merchant account; provider sends a server-to-server callback. | < 10s | Default for every txn within merchant-account velocity limits. **Blocked on the founder obtaining merchant accounts — start that paperwork now, it takes weeks.** |
+| **2 — Agent wallets + SMS forwarder** (overflow / fallback) | Route to an agent's personal/agent wallet; the agent's SMS-forwarder app posts the credit SMS; matched against the transaction. | < 60s | Volume beyond Rail 1, or when a provider API is down. Where the agent network still earns. |
+
+Both rails write to **one `wallet_sightings` table** and are matched by **one `MatchingEngine`**.
+The rest of the system does not care which rail confirmed a payment.
+
+## Data model — the confirmation engine
+
+### `wallet_sightings` (new, `V26`)
+
+Every inbound payment event, matched or not.
+
+| column | type | note |
+|--------|------|------|
+| `id` | uuid pk | |
+| `source` | varchar(20) | `SMS` \| `BKASH_API` \| `NAGAD_API` \| `ROCKET_API` \| `MANUAL` |
+| `provider` | varchar(20) | `BKASH` \| `NAGAD` \| `ROCKET` |
+| `agent_id` | uuid null | reporting agent/device (null on the official-API rail) |
+| `wallet_identifier` | varchar(64) null | destination number/account the money landed in |
+| `sender` | varchar(64) null | payer number where the event carries it |
+| `trx_id` | varchar(64) | provider transaction id |
+| `amount` | numeric(19,6) | local amount (BDT) |
+| `currency` | varchar(3) | default `BDT` |
+| `raw_message` | text null | original SMS / payload |
+| `status` | varchar(20) | `UNMATCHED` \| `MATCHED` \| `IGNORED` \| `DUPLICATE` |
+| `matched_transaction_id` | uuid null | |
+| `sighted_at` / `matched_at` / `created_at` | timestamp | |
+
+- **Unique** `(provider, trx_id)` — re-posts of the same SMS are idempotent.
+- Partial index on `status = 'UNMATCHED'` for the sweep.
+
+### `transactions` — new state
+
+`TransactionState`: add **`PENDING_MATCH`** between `ASSIGNED` and `VERIFIED`.
+
+```
+INIT -> ASSIGNED -> PENDING_MATCH -> VERIFIED -> COMPLETED
+             |            |
+          (expiry)     (expiry)
+             v            v
+          EXPIRED      EXPIRED
+```
+
+- `ASSIGNED` — agent matched, wallet shown, waiting for the customer to pay.
+- `PENDING_MATCH` — customer clicked "I've paid" (optionally with a trx ID), or an
+  unmatched sighting is being worked. The matcher is trying; the customer is never blocked.
+- `VERIFIED` — a sighting matched, or an agent confirmed manually. Triggers `completeTransaction`.
+
+### Deterministic amount
+
+`initiateTransaction` applies a per-intent offset so no two concurrently-live payments
+to the same agent share an amount:
+
+```
+localAmount = ceil(fxAmount) + (1..99 paisa derived from externalId)
+```
+
+The checkout shows this exact figure. The matcher then matches on `amount == localAmount`
+(tolerance 0), with the provider trx ID as a tiebreaker when known.
+
+## Components
+
+| Component | File | Change |
+|-----------|------|--------|
+| `WalletSighting` entity + repo | new `entity/WalletSighting.java`, `repository/WalletSightingRepository.java` | — |
+| `MatchingEngine` | new `service/MatchingEngine.java` | `recordSighting(...)` (idempotent on provider+trxId), `ingestSighting(s)` (match a new sighting -> txn), `tryMatchTransaction(txnId)` (match a PENDING_MATCH txn -> sighting), `@Scheduled(10s) sweep()` over `UNMATCHED`. On match: mark sighting `MATCHED`, set `smsVerified`, call `orchestrator.verifyPayment(...)`. |
+| `TransactionOrchestrator` | `service/TransactionOrchestrator.java` | remove `verifyViaSms` (logic moves to `MatchingEngine`); allow `PENDING_MATCH` in `verifyPayment` `assertState`; expire stale `PENDING_MATCH`; apply the unique-amount offset in `initiateTransaction`. |
+| SMS ingest | `controller/internal/SmsGatewayController.java` | parse -> `matchingEngine.recordSighting(...)` -> `matchingEngine.ingestSighting(...)`. Never drop a parsed SMS; never 500 on an unknown agent phone. |
+| Customer confirm | `controller/publicapi/PaymentDataController.java` | `submitConfirmation`: set `customerTrxId`, move `ASSIGNED -> PENDING_MATCH`, call `matchingEngine.tryMatchTransaction`; return `success` or `pending`. **No more `verifyPayment(..., "CUSTOMER_CONFIRM")`** — the customer's word alone never completes the swap. Gated by `app.payments.trust-customer-confirm` (default `false`). |
+| SMS parser | `service/SmsParserService.java` | broaden patterns (case-insensitive, `TrxID`/`TxnID`/`Txn Id`/`TxID`, comma amounts, `received`/`credited`/`Cash In`/`Money Received` variants). Unit tests with real samples. |
+
+## 8-week plan
+
+- **Week 1–3 — confirmation engine** (this chunk). `wallet_sightings`, `MatchingEngine`,
+  `PENDING_MATCH`, unique amounts, kill customer-auto-complete, 10s sweep, broader parser +
+  tests. Works with the existing agent-SMS rail on day one.
+- **Week 3–5 — official MFS APIs.** bKash PGW, Nagad PG, Rocket integrations, each a
+  `source` on `wallet_sightings`. Gated on merchant accounts.
+- **Week 5–7 — crypto payout, self-custody.** `CryptoPayoutService` (USDT TRC20), hot/cold
+  split, withdrawal approval flow, on-chain confirm -> `payout.completed` webhook.
+- **Week 7–8 — checkout v2 + merchant API + onboarding/compliance gate.** Method picker,
+  exact amount, pending screen, bn/en; `POST /api/v1/payouts`, `GET /api/v1/balance`,
+  DTO webhook with `payment.*` / `payout.*` events + `GET /api/v1/events?since=`;
+  merchant KYB + `prohibited_categories`.
+- **Ongoing** — monitoring (match-latency p95, wallet health, hot-wallet balance alerts),
+  P1 items from the analysis doc.
+
+## Acceptance for Week 1–3
+
+- An SMS for an `ASSIGNED` txn whose `customerTrxId` is not yet set -> `wallet_sightings`
+  row `UNMATCHED`, no completion, no error.
+- SMS-before-customer and customer-before-SMS both converge to `COMPLETED` within one
+  10s sweep.
+- Submitting a bogus trx ID with no matching sighting never credits the merchant; the
+  `/pay/{token}/status` poll shows `PENDING_MATCH` then `COMPLETED` once the SMS lands.
+- Two intents, same nominal amount, same agent -> different `localAmount`.
+- `mvn clean compile` + `mvn test` green; existing suspend/login/route behaviour unchanged.

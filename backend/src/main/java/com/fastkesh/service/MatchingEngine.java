@@ -1,0 +1,203 @@
+package com.fastkesh.service;
+
+import com.fastkesh.entity.AgentProfile;
+import com.fastkesh.entity.SightingStatus;
+import com.fastkesh.entity.Transaction;
+import com.fastkesh.entity.TransactionState;
+import com.fastkesh.entity.WalletSighting;
+import com.fastkesh.repository.AgentProfileRepository;
+import com.fastkesh.repository.TransactionRepository;
+import com.fastkesh.repository.WalletSightingRepository;
+import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * MatchingEngine — reconciles inbound {@link WalletSighting}s against open
+ * transactions. One place, one rule, whichever rail produced the sighting.
+ *
+ * <p>Match rule for a sighting S against a transaction T:
+ * <ul>
+ *   <li>T is {@code ASSIGNED} or {@code PENDING_MATCH} and not past {@code expiresAt}</li>
+ *   <li>T.assignedAgentId == S.agentId (when S carries an agent)</li>
+ *   <li>T.localAmount == S.amount exactly (the per-intent amount offset makes this unique)</li>
+ *   <li>and either T has no customerTrxId yet, or it equals S.trxId (case-insensitive)</li>
+ * </ul>
+ * Ranking: an explicit trxId match beats an amount-only match; then oldest T first.
+ */
+@Service
+@RequiredArgsConstructor
+public class MatchingEngine {
+
+    private static final Logger log = LoggerFactory.getLogger(MatchingEngine.class);
+
+    private final TransactionRepository txnRepo;
+    private final WalletSightingRepository sightingRepo;
+    private final AgentProfileRepository agentRepo;
+    private final TransactionOrchestrator orchestrator;
+
+    // ── Ingest ────────────────────────────────────────────────────────────────
+
+    /**
+     * Persist an inbound event. Idempotent on (provider, trxId) — a re-posted SMS
+     * or duplicate callback returns the row already stored. Never throws.
+     */
+    @Transactional
+    public WalletSighting recordSighting(String source, String provider, String agentPhone,
+                                        String walletIdentifier, String sender,
+                                        String trxId, BigDecimal amount, String rawMessage) {
+        Optional<WalletSighting> existing = sightingRepo.findByProviderAndTrxId(provider, trxId);
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+
+        WalletSighting s = new WalletSighting();
+        s.setSource(source);
+        s.setProvider(provider);
+        s.setWalletIdentifier(walletIdentifier);
+        s.setSender(sender);
+        s.setTrxId(trxId);
+        s.setAmount(amount);
+        s.setRawMessage(rawMessage);
+
+        if (agentPhone != null) {
+            Optional<AgentProfile> agent = agentRepo.findByPhone(agentPhone);
+            if (agent.isPresent()) {
+                s.setAgentId(agent.get().getId());
+            } else {
+                s.setStatus(SightingStatus.IGNORED);
+                log.warn("[Matching] Sighting from unrecognised agent phone={} trxId={} — recorded as IGNORED",
+                        agentPhone, trxId);
+            }
+        }
+
+        try {
+            return sightingRepo.save(s);
+        } catch (DataIntegrityViolationException race) {
+            // Concurrent insert of the same (provider, trxId) — return the winner.
+            return sightingRepo.findByProviderAndTrxId(provider, trxId).orElseThrow(() -> race);
+        }
+    }
+
+    /**
+     * Try to match a freshly-recorded sighting to an open transaction.
+     * @return true if it matched and the transaction was driven to completion.
+     */
+    @Transactional
+    public boolean ingestSighting(UUID sightingId) {
+        WalletSighting s = sightingRepo.findById(sightingId).orElse(null);
+        if (s == null || s.getStatus() != SightingStatus.UNMATCHED) {
+            return false;
+        }
+
+        List<Transaction> candidates = (s.getAgentId() != null)
+                ? txnRepo.findByAssignedAgentIdAndStateIn(s.getAgentId(),
+                        List.of(TransactionState.ASSIGNED, TransactionState.PENDING_MATCH))
+                : List.of();
+
+        Optional<Transaction> best = candidates.stream()
+                .filter(t -> isLive(t) && amountMatches(t, s) && trxIdCompatible(t, s))
+                .min(rank(s));
+
+        if (best.isEmpty()) {
+            log.info("[Matching] sighting {} (agent={} amount={} trxId={}) has no open transaction yet",
+                    s.getId(), s.getAgentId(), s.getAmount(), s.getTrxId());
+            return false;
+        }
+        return complete(best.get(), s);
+    }
+
+    // ── Reverse: match an open transaction against sightings we already hold ───
+
+    /**
+     * Called when the customer says they have paid. Looks for a sighting that
+     * already confirms this transaction; if none, the transaction stays
+     * PENDING_MATCH and the sighting-arrival trigger / sweep will finish it.
+     * @return true if a sighting matched and the swap completed.
+     */
+    @Transactional
+    public boolean tryMatchTransaction(UUID transactionId) {
+        Transaction t = txnRepo.findById(transactionId).orElse(null);
+        if (t == null || !isOpen(t) || !isLive(t) || t.getAssignedAgentId() == null) {
+            return false;
+        }
+
+        Optional<WalletSighting> best = sightingRepo
+                .findByStatusAndAgentId(SightingStatus.UNMATCHED, t.getAssignedAgentId())
+                .stream()
+                .filter(s -> amountMatches(t, s) && trxIdCompatible(t, s))
+                .min(Comparator
+                        .comparing((WalletSighting s) -> trxIdExact(t, s) ? 0 : 1)
+                        .thenComparing(WalletSighting::getSightedAt));
+
+        return best.map(s -> complete(t, s)).orElse(false);
+    }
+
+    // ── Shared completion path ────────────────────────────────────────────────
+
+    private boolean complete(Transaction t, WalletSighting s) {
+        if (t.getCustomerTrxId() == null || t.getCustomerTrxId().isBlank()) {
+            t.setCustomerTrxId(s.getTrxId());
+        }
+        t.setSmsVerified(true);
+        txnRepo.save(t);
+
+        s.setStatus(SightingStatus.MATCHED);
+        s.setMatchedTransactionId(t.getId());
+        s.setMatchedAt(LocalDateTime.now());
+        sightingRepo.save(s);
+
+        try {
+            orchestrator.verifyPayment(t.getId(), s.getTrxId(),
+                    "SMS".equals(s.getSource()) ? "SMS_AUTO" : s.getSource());
+            log.info("[Matching] MATCHED sighting {} -> txn {} (amount={} trxId={})",
+                    s.getId(), t.getId(), s.getAmount(), s.getTrxId());
+            return true;
+        } catch (RuntimeException e) {
+            // Already completed by a racing trigger, or a transient ledger error.
+            log.warn("[Matching] sighting {} matched txn {} but verifyPayment failed: {}",
+                    s.getId(), t.getId(), e.getMessage());
+            return false;
+        }
+    }
+
+    // ── Predicates ───────────────────────────────────────────────────────────
+
+    private static boolean isOpen(Transaction t) {
+        return t.getState() == TransactionState.ASSIGNED || t.getState() == TransactionState.PENDING_MATCH;
+    }
+
+    private static boolean isLive(Transaction t) {
+        return isOpen(t) && (t.getExpiresAt() == null || t.getExpiresAt().isAfter(LocalDateTime.now()));
+    }
+
+    private static boolean amountMatches(Transaction t, WalletSighting s) {
+        return t.getLocalAmount() != null && t.getLocalAmount().compareTo(s.getAmount()) == 0;
+    }
+
+    /** A live txn with no customer-supplied id yet is still eligible; a supplied id must match. */
+    private static boolean trxIdCompatible(Transaction t, WalletSighting s) {
+        String claimed = t.getCustomerTrxId();
+        return claimed == null || claimed.isBlank() || claimed.equalsIgnoreCase(s.getTrxId());
+    }
+
+    private static boolean trxIdExact(Transaction t, WalletSighting s) {
+        return t.getCustomerTrxId() != null && t.getCustomerTrxId().equalsIgnoreCase(s.getTrxId());
+    }
+
+    private static Comparator<Transaction> rank(WalletSighting s) {
+        return Comparator
+                .comparing((Transaction t) -> trxIdExact(t, s) ? 0 : 1)
+                .thenComparing(Transaction::getCreatedAt);
+    }
+}

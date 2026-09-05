@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,6 +21,10 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
     List<Transaction> findByMerchantIdOrderByCreatedAtDesc(UUID merchantId);
 
     List<Transaction> findByAssignedAgentIdAndState(UUID agentId, TransactionState state);
+
+    List<Transaction> findByAssignedAgentIdAndStateIn(UUID agentId, Collection<TransactionState> states);
+
+    List<Transaction> findByStateInAndExpiresAtBefore(Collection<TransactionState> states, LocalDateTime now);
 
     List<Transaction> findTop5ByOrderByCreatedAtDesc();
 
