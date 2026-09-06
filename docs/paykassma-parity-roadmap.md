@@ -151,6 +151,33 @@ The checkout shows this exact figure. The matcher then matches on `amount == loc
 Crypto Settlements queue + Wallet Sightings monitor + merchant-detail KYB block,
 merchant Balances rewritten with the withdraw flow.
 
+**Production-readiness pass** (`3326474`, `c5fb522`, `d1b9459`):
+- **Security review** of the new surface. Fixed: the official-API rail completed a
+  swap on the provider reference without checking the processed amount (a partial
+  payment would credit the merchant in full) — now an amount tolerance is enforced
+  and a mismatch stays `UNMATCHED` for an operator; admin payout declines were
+  recorded as `FAILED` instead of `REJECTED` (reason-string sniffing) — now an
+  explicit terminal status with a double-reversal guard; the mock bKash pay page
+  was served in every mode — now `mock` only. New `MatchingEngineTest` /
+  `PayoutServiceTest`; live-verified the reject flow (status `REJECTED`, reserve
+  credited back). `merchantId` request-attribute confirmed unspoofable;
+  `/api/v1/**` and `/actuator/**` confirmed auth-gated.
+- **Merchant API reference** — [merchant-api.md](merchant-api.md): auth, payment
+  creation + the unique `localAmount`, reconciliation reads, settlement API + state
+  machine, the `payment.*` / `payout.*` webhook catalog with the
+  `X-FastKesh-Signature` HMAC scheme (+ Node/Python verify snippets), errors,
+  mock-rail testing, KYB onboarding.
+- **Observability** — `OpsMetrics` (Micrometer): `fastkesh.match.latency` timer
+  (p50/p95/p99), sighting outcome counters, gauges for unmatched backlog + age,
+  settlements pending, in-flight USDT, and hot-wallet USDT (`TronGridClient` reads
+  it live; mock = unknown). `GET /api/admin/observability` snapshot with a
+  threshold `alerts[]`; admin Dashboard "Ops health" panel. `/actuator/metrics`
+  exposed, admin-only.
+
+Still open from the roadmap: W3-5 Nagad + Rocket rails and bKash sandbox-credential
+testing; live `TronGridClient.submitUsdtTransfer`; the agent SMS-forwarder app; an
+end-to-end integration test.
+
 ## Acceptance for Week 1–3
 
 - An SMS for an `ASSIGNED` txn whose `customerTrxId` is not yet set -> `wallet_sightings`
