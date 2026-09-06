@@ -104,14 +104,14 @@ This is the common case and is mostly automatic.
 ```mermaid
 sequenceDiagram
     participant FK as FastKesh
-    participant You as You (agent)
+    participant Ag as You, the agent
     participant C as Customer
 
-    FK->>You: "New transaction to fulfil" — a ৳ payout is assigned
-    C->>You: Customer pays the exact ৳ amount (bKash / Nagad / Rocket)
-    Note over FK,You: Confirmation happens one of three ways ↓
-    FK->>FK: Atomic swap — your USD float −$X, +commission; you keep the ৳
-    FK->>You: Notification: completed
+    FK->>Ag: New transaction to fulfil - a taka payout is assigned
+    C->>Ag: Customer pays the exact taka amount via bKash / Nagad / Rocket
+    Note over FK,Ag: Confirmation happens one of three ways
+    FK->>FK: Atomic swap - your USD float down, commission up
+    FK->>Ag: You keep the taka the customer paid
 ```
 
 ### How you get matched

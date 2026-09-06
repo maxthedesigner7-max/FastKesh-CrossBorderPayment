@@ -20,6 +20,10 @@
 | [docs/merchant-api.md](docs/merchant-api.md) | REST API reference — endpoints, fields, errors, webhook signatures, code samples. |
 | [docs/agent-sms-forwarder.md](docs/agent-sms-forwarder.md) | The agent SMS-forwarder app — spec, API contract, delivery guarantees. |
 
+These files are the single source of truth. The marketing site publishes them at
+`/docs` — `fastkesh-public/scripts/sync-docs.mjs` copies them into the build
+(`predev` / `prebuild`), so edit them here, never the copies.
+
 ## Project Structure
 
 ```

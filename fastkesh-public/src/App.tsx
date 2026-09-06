@@ -4,7 +4,7 @@ import {
   Lock, RefreshCw, Sparkles, PieChart, Activity, Database, Eye
 } from 'lucide-react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
 import logoImage from './assets/official_logo.png';
 import featureMobile from './assets/feature_mobile.png';
 import featureLaptop from './assets/feature_laptop.png';
@@ -17,6 +17,11 @@ import MarketCoverage from './pages/MarketCoverage';
 import Developers from './pages/Developers';
 import Apply from './pages/Apply';
 import DynamicFeaturePage from './pages/DynamicFeaturePage';
+
+// Docs carry the Markdown + Mermaid runtime and the bundled guide text —
+// load them only on /docs.
+const DocsLayout = React.lazy(() => import('./pages/docs/DocsLayout'));
+const DocPage = React.lazy(() => import('./pages/docs/DocPage'));
 
 const Logo = () => (
   <Link to="/" className="flex items-center gap-2 group cursor-pointer">
@@ -40,7 +45,7 @@ const Navbar = () => {
         <Logo />
         
         <div className="hidden lg:flex items-center gap-10">
-          {['Products', 'Pricing', 'Market Coverage', 'Developers'].map((item) => (
+          {['Products', 'Pricing', 'Market Coverage', 'Docs', 'Developers'].map((item) => (
             <Link key={item} to={`/${item.toLowerCase().replace(' ', '')}`} className="text-sm font-bold text-slate-700 hover:text-primary transition-colors">
               {item}
             </Link>
@@ -238,7 +243,7 @@ const ProductSuite = () => (
               </p>
               <div className="flex gap-4">
                  <button className="btn-primary">Explore Dashboard</button>
-                 <button className="btn-outline">Read the docs</button>
+                 <Link to="/docs" className="btn-outline">Read the docs</Link>
               </div>
            </motion.div>
            <div className="grid grid-cols-2 gap-8">
@@ -415,11 +420,11 @@ const Footer = () => (
               ]
             },
             { title: 'Resources', links: [
-                { name: 'API Docs', path: '/developers' },
-                { name: 'Support', path: '/f/support' },
-                { name: 'Legal', path: '/f/legal' },
-                { name: 'Careers', path: '/f/careers' },
-                { name: 'Security', path: '/#security' }
+                { name: 'Platform Overview', path: '/docs/platform-overview' },
+                { name: 'Merchant Guide', path: '/docs/merchant-guide' },
+                { name: 'Agent Guide', path: '/docs/agent-guide' },
+                { name: 'API Reference', path: '/docs/merchant-api' },
+                { name: 'Support', path: '/f/support' }
               ]
             }
           ].map(g => (
@@ -476,15 +481,23 @@ function App() {
   return (
     <Router>
       <Layout>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/pricing" element={<Pricing />} />
-          <Route path="/marketcoverage" element={<MarketCoverage />} />
-          <Route path="/developers" element={<Developers />} />
-          <Route path="/apply" element={<Apply />} />
-          <Route path="/f/:featureId" element={<DynamicFeaturePage />} />
-        </Routes>
+        <React.Suspense
+          fallback={<div className="pt-52 pb-32 text-center text-sm font-bold text-slate-400">Loading…</div>}
+        >
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/pricing" element={<Pricing />} />
+            <Route path="/marketcoverage" element={<MarketCoverage />} />
+            <Route path="/developers" element={<Developers />} />
+            <Route path="/apply" element={<Apply />} />
+            <Route path="/docs" element={<DocsLayout />}>
+              <Route index element={<Navigate to="/docs/platform-overview" replace />} />
+              <Route path=":slug" element={<DocPage />} />
+            </Route>
+            <Route path="/f/:featureId" element={<DynamicFeaturePage />} />
+          </Routes>
+        </React.Suspense>
       </Layout>
     </Router>
   );
