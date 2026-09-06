@@ -34,6 +34,7 @@ public class MerchantPortalController {
         private final MerchantWithdrawalRepository withdrawalRepo;
         private final WebhookDeliveryRepository webhookDeliveryRepo;
         private final AnalyticsService analyticsService;
+        private final NotificationService notificationService;
 
         @GetMapping("/api-config")
         public ResponseEntity<?> getConfig() {
@@ -306,8 +307,13 @@ public class MerchantPortalController {
         withdrawal.setStatus(WithdrawalStatus.PENDING);
         withdrawalRepo.save(withdrawal);
 
-        auditService.log(AuditAction.WITHDRAWAL_REQUESTED, "MERCHANT_WITHDRAWAL", withdrawal.getId().toString(), 
+        auditService.log(AuditAction.WITHDRAWAL_REQUESTED, "MERCHANT_WITHDRAWAL", withdrawal.getId().toString(),
                 "Amount: " + amount + " USD");
+
+        notificationService.notifyAdmins("Merchant withdrawal request",
+                merchant.getBusinessName() + " requested a " + NotificationService.amt(amount)
+                        + " " + withdrawal.getCurrency() + " payout to " + withdrawal.getAccountName() + ".",
+                Notification.NotificationType.INFO);
 
         return ResponseEntity.ok(Map.of("message", "Withdrawal requested", "withdrawal", withdrawal));
     }

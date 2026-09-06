@@ -2,8 +2,10 @@ package com.fastkesh.controller.publicapi;
 
 import com.fastkesh.entity.Merchant;
 import com.fastkesh.entity.MerchantStatus;
+import com.fastkesh.entity.Notification;
 import com.fastkesh.repository.MerchantRepository;
 import com.fastkesh.service.ComplianceService;
+import com.fastkesh.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +32,7 @@ public class PublicMerchantController {
 
     private final MerchantRepository merchantRepo;
     private final ComplianceService compliance;
+    private final NotificationService notificationService;
 
     @GetMapping("/prohibited-categories")
     public List<String> prohibitedCategories() {
@@ -83,6 +86,11 @@ public class PublicMerchantController {
 
         merchantRepo.save(m);
         log.info("[Onboarding] application received: {} ({}, {})", businessName, category, email);
+
+        notificationService.notifyAdmins("New merchant application",
+                m.getBusinessName() + " applied in category \"" + m.getCategory() + "\" — KYB review needed.",
+                Notification.NotificationType.INFO);
+
         return ResponseEntity.ok(Map.of(
                 "message", "Application submitted. We will review it and be in touch.",
                 "id", m.getId(),

@@ -42,6 +42,7 @@ public class TransactionOrchestrator {
     private final LedgerService ledgerService;
     private final MerchantService merchantService;
     private final AgentProfileRepository agentRepo;
+    private final NotificationService notificationService;
 
     @Value("${app.payment-page.base-url:http://localhost:8080/pay}")
     private String paymentPageBaseUrl;
@@ -107,6 +108,12 @@ public class TransactionOrchestrator {
         Transaction saved = txnRepo.save(txn);
 
         log.info("[Orchestrator] ASSIGNED txn={} -> agent={}", transactionId, agent.getFullName());
+
+        notificationService.safeSend(agent.getEmail(), "New transaction to fulfil",
+                "You've been assigned a " + NotificationService.amt(saved.getLocalAmount()) + " "
+                        + saved.getTargetCurrency() + " payout. Confirm it once the customer has the funds.",
+                Notification.NotificationType.INFO);
+
         return saved;
     }
 
