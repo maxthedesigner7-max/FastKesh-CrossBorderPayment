@@ -9,7 +9,7 @@ analysis; this is the build plan for the scoped-down version.
 |---|----------|-------------|
 | 1 | **Compliance-ready aggregator**, real merchant KYB, `prohibited_categories` gate (no gambling/betting/adult where illegal in BD). Not the grey-zone model. | Manual merchant approval; sanctions check on merchant + payout address; velocity + AML flag queue. **Separate legal question — a lawyer, not code — is whether BDT->crypto settlement can be operated from within Bangladesh at all (Bangladesh Bank has warned against crypto). Software is built compliance-ready; operation is the founder's call.** |
 | 2 | **Bangladesh only.** bKash / Nagad / Rocket. | No multi-country abstraction. Method layer stays a small enum + config, not a plugin framework. |
-| 3 | **Self-custody crypto.** | Hot/cold split, capped hot wallet, manual approval above a threshold. Biggest operational risk for a solo operator — flagged at every step. |
+| 3 | **Self-custody crypto.** | Manual approval above a threshold. **Pay-out is manual (`SETTLEMENT_MODE=manual`, 2026-09-06):** the founder sends USDT from their own wallet and records the tx hash in the admin panel — no hosted hot wallet, no signer on the server. Biggest operational risk for a solo operator — flagged at every step. |
 | 4 | **Crypto-only merchant settlement** (USDT TRC20 primary, BTC optional). No fiat merchant payout, no card acquiring. | Removes FX-beyond-BDT, card rails, fiat-payout reconciliation. Merchant withdrawal == on-chain send. The pre-existing fiat customer-payout API (`/api/v1/payouts/**`) is now `@Deprecated` + disabled (`app.payouts.fiat-enabled=false` → `410 Gone`); use `/api/v1/settlements`. |
 | 5 | **FastKesh-native API** (not byte-compatible with Paykassma). | Less surface to build; no Paykassma merchants to migrate. |
 | 6 | **Solo, no team.** | 6-month plan is cut to ~8 weeks of focused work. Scope is ruthless. |
@@ -125,10 +125,15 @@ The checkout shows this exact figure. The matcher then matches on `amount == loc
   follow-up). API: `POST /api/v1/settlements`, `GET /api/v1/balance`,
   `PUT /api/v1/settlements/config`, `GET/POST /api/admin/settlements/**`.
   Webhooks `payout.completed` / `payout.failed`. `V28__crypto_settlement.sql`.
-  **To go live:** provision a funded Tron hot wallet, set `TRON_HOT_KEY` +
-  `TRON_HOT_ADDRESS` + `TRON_USDT_CONTRACT` + `TRON_MODE=live`, and implement
-  `TronGridClient.submitUsdtTransfer` (add `org.tron:trident` or a secp256k1
-  signer — no crypto lib is on the classpath today). ~½ day once the wallet exists.
+  **To go live — manual pay-out (`cc0fb40`, chosen):** set
+  `SETTLEMENT_MODE=manual`. The job stops broadcasting APPROVED payouts; the
+  operator sends USDT from their own wallet and records it via
+  **`POST /api/admin/settlements/{id}/mark-paid`** (admin Settlements page →
+  *Mark as paid*, tx-hash modal) → CONFIRMED + `payout.completed`. No hot wallet,
+  no crypto library. **Or automated pay-out (not done):** provision a funded Tron
+  hot wallet, set `TRON_HOT_KEY` / `TRON_HOT_ADDRESS` / `TRON_USDT_CONTRACT` /
+  `TRON_MODE=live`, and implement `TronGridClient.submitUsdtTransfer` (needs
+  `org.tron:trident` or a secp256k1 signer — not on the classpath).
 - **W7–8 checkout v2 + merchant KYB gate — DONE** (`6e9f2fd`). Hosted checkout
   rewritten: exact local amount with the paisa marker highlighted, real state
   handling (INIT/ASSIGNED/PENDING_MATCH/COMPLETED/EXPIRED/FAILED), en+bn toggle,
@@ -249,10 +254,12 @@ JPA entities (`ddl-auto=create`), **not** from Flyway.
   pending** (emulator can't cover message wording, Doze, OEM kill).
 
 Still open from the roadmap: sandbox credentials + live cutover for each of the
-three official rails; live `TronGridClient.submitUsdtTransfer` (funded hot
-wallet); **run the Rail 2 forwarder app on real hardware** + reconcile
-`SmsParserService` with real Nagad SMS (emulator `16216` test parsed as
-`ROCKET`).
+three official rails; **run the Rail 2 forwarder app on real hardware** +
+reconcile `SmsParserService` with real Nagad SMS (emulator `16216` test parsed as
+`ROCKET`). (Crypto settlement will run in **manual pay-out** mode — the founder
+sends USDT from a regular wallet and records the tx hash — so
+`TronGridClient.submitUsdtTransfer` / a funded hot wallet is no longer on the
+critical path.)
 
 ## Acceptance for Week 1–3
 
