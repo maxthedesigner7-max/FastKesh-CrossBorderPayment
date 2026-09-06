@@ -6,8 +6,12 @@ three portals' routes (`*/src/App.jsx`), nav (`*/src/components/*Layout.jsx`),
 pages, and `*/src/api.js`.
 
 **Verdict:** the large majority of backend features have a management UI — every
-core money flow, people-management, and ops-monitoring surface is wired. **7 real
-gaps** and a handful of cleanup items remain (below).
+core money flow, people-management, and ops-monitoring surface is wired. The
+original audit found **7 gaps** — **all 7 are now closed** (#1 merchant
+create-payment, #2 Payment Rails page, #3 platform-webhooks, #4 interest
+approvals + corridor rates, #5 fiat payouts deprecated, #6 reconciliation review,
+#7 global search into Cmd+K). The **cleanup / confusion** items below are still
+open — they're tidy-ups, not missing capability.
 
 Legend: ✅ full · 🟡 partial · ❌ none · ⚠️ works but confusing/legacy · ⚙️ API-only
 by design (not a gap).
@@ -42,7 +46,7 @@ by design (not a gap).
 | Support tickets: list/detail/respond/status | `SupportController` | `Support.jsx` | ✅ |
 | Audit trail | `AdminAuditController` / `AdminLogController` | `AuditLogs.jsx` | ✅ |
 | Reports + CSV export + corridor/forecast analytics | `AdminDashboardController` `/reports/...`, `/analytics/*` | `Reports.jsx`, `RiskRadar.jsx` | ✅ |
-| **Global search** | `AdminSearchController` `/api/admin/search` | — | ❌ **dead** — `globalSearch()` in `api.js` has no caller; Cmd+K does client-side nav only |
+| Global search (merchants, agents, transactions, audit, webhooks) | `AdminSearchController` `/api/admin/search` | Cmd+K palette (`shared/CommandPalette` `onSearch`) | ✅ **closed** — the palette now shows debounced server-side results above the nav items; each jumps to the entity's page |
 | Reconciliation "pending review" queue | `ReconciliationController` `/pending` + new `/{id}/assign` + `/{id}/dismiss` | `Reconciliation.jsx` (`/operations/reconciliation`, nav → Operations) | ✅ **closed** — unmatched bank lines with statement upload; per-row Assign-to-agent (credits float) or Dismiss |
 | Payment-rail status (bKash / Nagad / Rocket / Agent SMS: enabled, mode, activity) | `AdminPaymentRailsController` `/api/admin/payment-rails` | `PaymentRails.jsx` (`/operations/payment-rails`, nav → Operations) | ✅ **closed (read-only)** — per-rail status/mode + 24h sighting counts + last activity; still env-configured |
 | Notifications | `NotificationController` | `NotificationCenter` bell (all portals) | ✅ |
@@ -131,8 +135,14 @@ by design (not a gap).
    backend gained: **Assign** (`POST /{id}/assign {agentId}` → credits that
    agent's float, marks the deposit `MATCHED`) and **Dismiss**
    (`POST /{id}/dismiss` → drops a non-float line like a bank fee).
-7. **Dead: `AdminSearchController` / `globalSearch()`.** Either wire it into the
-   Cmd+K palette (server-side results) or delete both.
+7. ~~**Dead: `AdminSearchController` / `globalSearch()`.**~~ ✅ **Done.** Wired
+   into the Cmd+K palette: `shared/CommandPalette` gained an optional `onSearch`
+   prop (debounced 200 ms, ≥ 2 chars); `AdminLayout` passes `globalSearch`.
+   Server results (Merchant / Agent / Transaction / AuditLog / WebhookLog) show
+   above the nav items with a sub-line, and jump to the entity's page. Fixed two
+   stale `url`s in the controller (`/audit-logs` → `/settings/audit`,
+   `/api-config` → `/settings/webhooks`). Merchant/agent portals pass no
+   `onSearch`, so they're unchanged.
 
 ## Cleanup / confusion
 

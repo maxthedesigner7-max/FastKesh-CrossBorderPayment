@@ -65,6 +65,7 @@ export default function PortalLayout({
   notifications = null,
   helpItems = null,
   banner = null,
+  onSearch = null,
   children,
 }) {
   const navigate = useNavigate();
@@ -271,6 +272,7 @@ export default function PortalLayout({
         nav={nav}
         actions={cmdkActions}
         onNavigate={(p) => navigate(p)}
+        onSearch={onSearch}
       />
     </div>
   );

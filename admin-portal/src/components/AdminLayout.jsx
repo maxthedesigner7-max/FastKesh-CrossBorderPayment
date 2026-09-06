@@ -8,7 +8,7 @@ import PortalLayout from '@fastkesh/shared/PortalLayout.jsx';
 import NotificationCenter from '@fastkesh/shared/NotificationCenter.jsx';
 import FastKeshLogo from './FastKeshLogo';
 import {
-  getNotifications, getUnreadCount, markAsRead, markAllAsRead,
+  getNotifications, getUnreadCount, markAsRead, markAllAsRead, globalSearch,
 } from '../api';
 
 /* Grouped sidebar navigation (Overview · People · Money · Operations · Settings). */
@@ -110,6 +110,7 @@ export default function AdminLayout({ user, onLogout, children }) {
       helpItems={HELP_GUIDES}
       user={user}
       onLogout={onLogout}
+      onSearch={globalSearch}
       notifications={<NotificationCenter api={{ getNotifications, getUnreadCount, markAsRead, markAllAsRead }} user={user} />}
     >
       {children}

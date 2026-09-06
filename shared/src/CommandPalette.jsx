@@ -11,6 +11,8 @@ import { Search, CornerDownLeft, ArrowRight } from 'lucide-react';
  *                { path, label, icon } | { label, children: [...] }
  *   actions    — optional extra [{ label, icon, run }]
  *   onNavigate — (path) => void
+ *   onSearch   — optional async (query) => Promise<[{ type, title, sub, url, id }]>.
+ *                Results show as a "Results" group above the nav items.
  */
 function flattenNav(nav) {
   const out = [];
@@ -39,12 +41,32 @@ function score(q, text) {
   return qi === s.length ? 10 : 0;
 }
 
-export default function CommandPalette({ open, onClose, nav, actions = [], onNavigate }) {
+export default function CommandPalette({ open, onClose, nav, actions = [], onNavigate, onSearch }) {
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
+  const [remote, setRemote] = useState([]);
   const inputRef = useRef(null);
 
+  // Server-side search (merchants, agents, transactions, …), debounced.
+  useEffect(() => {
+    if (!onSearch || q.trim().length < 2) { setRemote([]); return; }
+    let cancelled = false;
+    const t = setTimeout(() => {
+      Promise.resolve(onSearch(q.trim()))
+        .then((r) => { if (!cancelled) setRemote(Array.isArray(r) ? r : []); })
+        .catch(() => { if (!cancelled) setRemote([]); });
+    }, 200);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [q, onSearch]);
+
   const items = useMemo(() => {
+    const resultItems = remote.map((r, i) => ({
+      key: 'res:' + (r.id ?? i),
+      label: r.title,
+      hint: r.type,
+      sub: r.sub,
+      run: () => r.url && onNavigate(r.url),
+    }));
     const navItems = flattenNav(nav).map((n) => ({
       key: 'nav:' + n.path,
       label: n.label,
@@ -55,19 +77,22 @@ export default function CommandPalette({ open, onClose, nav, actions = [], onNav
     const actionItems = actions.map((a, i) => ({
       key: 'act:' + i, label: a.label, hint: 'Action', icon: a.icon, run: a.run,
     }));
-    const all = [...navItems, ...actionItems];
-    if (!q.trim()) return all;
-    return all
-      .map((it) => ({ it, s: score(q, it.label) + (it.hint ? score(q, it.hint) * 0.3 : 0) }))
-      .filter((x) => x.s > 0)
-      .sort((a, b) => b.s - a.s)
-      .map((x) => x.it);
-  }, [nav, actions, q, onNavigate]);
+    const local = [...navItems, ...actionItems];
+    const filteredLocal = !q.trim()
+      ? local
+      : local
+          .map((it) => ({ it, s: score(q, it.label) + (it.hint ? score(q, it.hint) * 0.3 : 0) }))
+          .filter((x) => x.s > 0)
+          .sort((a, b) => b.s - a.s)
+          .map((x) => x.it);
+    return [...resultItems, ...filteredLocal];
+  }, [nav, actions, q, onNavigate, remote]);
 
   useEffect(() => { setActive(0); }, [q, open]);
   useEffect(() => {
     if (open) {
       setQ('');
+      setRemote([]);
       const t = setTimeout(() => inputRef.current?.focus(), 40);
       return () => clearTimeout(t);
     }
@@ -120,7 +145,12 @@ export default function CommandPalette({ open, onClose, nav, actions = [], onNav
             <span className="fk-cmdk-icon" style={{ display: 'flex' }}>
               {it.icon ? <it.icon size={15} /> : <ArrowRight size={15} />}
             </span>
-            <span>{it.label}</span>
+            <span style={{ minWidth: 0, flex: 1 }}>
+              <span style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.label}</span>
+              {it.sub && (
+                <span style={{ display: 'block', fontSize: 11, color: 'var(--fk-text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.sub}</span>
+              )}
+            </span>
             {it.hint && <span className="fk-cmdk-section">{it.hint}</span>}
           </div>
         ))}
