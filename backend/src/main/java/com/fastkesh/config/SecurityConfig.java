@@ -56,6 +56,10 @@ public class SecurityConfig {
                 .requestMatchers("/api/admin/**").hasAnyAuthority("ROLE_SUPER_ADMIN", "ROLE_ADMIN")
                 .requestMatchers("/api/merchant/**").hasAnyAuthority("ROLE_MERCHANT", "ROLE_SUPER_ADMIN")
                 .requestMatchers("/api/agent/**").hasAnyAuthority("ROLE_AGENT", "ROLE_SUPER_ADMIN")
+                // Agent SMS-forwarder apps post here from a phone — no JWT; the
+                // endpoint enforces its own X-Internal-Secret (and, once wired, a
+                // per-agent device token). Everything else under /api/internal/** stays SUPER_ADMIN.
+                .requestMatchers(HttpMethod.POST, "/api/internal/sms-gateway/forward").permitAll()
                 // Internal endpoints require SUPER_ADMIN — NOT public
                 .requestMatchers("/api/internal/**").hasAuthority("ROLE_SUPER_ADMIN")
                 // Swagger restricted to admin roles — disable completely in production via env

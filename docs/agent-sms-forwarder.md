@@ -1,0 +1,216 @@
+# Agent SMS-Forwarder — spec
+
+**Rail 2** of the confirmation engine (see
+[paykassma-parity-roadmap.md](paykassma-parity-roadmap.md)). An agent routes a
+customer to their personal/agent bKash/Nagad/Rocket wallet; the provider sends
+the agent's SIM a "you received Tk X" SMS; a small app on the agent's phone
+forwards that SMS to FastKesh, where it becomes a `wallet_sighting` and matches
+the open transaction.
+
+This is the **only rail that needs no third-party merchant account** — it works
+the day an agent installs the app. Rail 1 (official bKash/Nagad/Rocket PGW) is the
+default once merchant accounts exist; Rail 2 is overflow + fallback.
+
+---
+
+## The flow
+
+```
+Agent SIM ──SMS──▶ Forwarder app ──HTTPS POST──▶ /api/internal/sms-gateway/forward
+                                                      │
+                                    SmsParserService.parse(sender, message)
+                                                      │  {amount, trxId, provider}
+                                    MatchingEngine.recordSighting("SMS", …) ──▶ wallet_sightings (UNMATCHED)
+                                                      │
+                                    MatchingEngine.ingestSighting()  ──▶  match by (agent, exact localAmount)
+                                                      │
+                                    TransactionOrchestrator.verifyPayment ──▶ COMPLETED + webhooks
+```
+
+The app's only job is **capture every relevant SMS and deliver it reliably**. All
+parsing and matching is server-side — do **not** build a client-side parser, it
+will drift from `SmsParserService`.
+
+---
+
+## API contract
+
+### `POST /api/internal/sms-gateway/forward`
+
+| | |
+|---|---|
+| **Auth** | Header `X-Internal-Secret: <SMS_GATEWAY_SECRET>` (shared). Timing-safe compared server-side. No JWT. *(Per-agent token is a required hardening — see Security.)* |
+| **Body** | `application/json` — `{ "sender": "bKash", "message": "<raw SMS text>", "agentPhone": "+8801811000000" }`. All three required. |
+| **`agentPhone`** | Must exactly equal the agent's `phone` on their FastKesh `AgentProfile` (that's how the sighting is attributed to an agent and their float/heartbeat). Store it in app config once at setup. |
+| **`sender`** | The SMS originator display name / short code as the OS reports it (`bKash`, `NAGAD`, `Rocket`, `16216`, `DBBL`…). Forward it verbatim — the parser keys on it. |
+| **`message`** | The full SMS body, unaltered (newlines are fine — the server normalises them). |
+
+**Responses** (always `200` unless auth/shape fails):
+
+| Body | Meaning | App should |
+|---|---|---|
+| `{ "status": "matched", "trxId", "sightingId" }` | Parsed **and** matched an open transaction. | Mark delivered. |
+| `{ "status": "recorded", "trxId", "sightingId" }` | Parsed, stored as `UNMATCHED` (customer hasn't confirmed yet, or amount not yet live). The 10 s sweep / arrival trigger will finish it. | Mark delivered. |
+| `{ "status": "skipped", "reason": "unrecognized_format" }` | Not an MFS credit SMS (OTP, promo, balance-only…). | Mark delivered — **never retry.** |
+| `403 "Unauthorized"` | Bad/missing `X-Internal-Secret`. | Stop, surface a config error. Do not retry in a loop. |
+| `400 "Missing required fields…"` | `sender` / `message` / `agentPhone` absent. | Bug in the app — log, drop. |
+| network error / `5xx` | Transient. | Retry with backoff (below). |
+
+**Idempotency:** the server dedupes on `(provider, trxId)` — re-sending the same
+SMS returns the same `sightingId` and is harmless. When in doubt, re-send.
+
+**Heartbeat:** every SMS that attributes to a known agent bumps that agent's
+`lastHeartbeat`, so an actively-forwarding phone stays "fresh" automatically (the
+matcher prefers fresh agents; the admin **Payment Rails** page shows per-rail 24 h
+counts). A phone that is alive but idle will still go stale — if you want to
+distinguish "no payments" from "app dead", also call
+`POST /api/agent/heartbeat` every ~5 min, which needs an **agent JWT** (log in
+once with the agent's portal credentials, refresh the token before expiry).
+Optional for v1.
+
+---
+
+## Which SMS to forward
+
+Forward **every SMS whose sender contains** (case-insensitive) `bkash`, `nagad`,
+`rocket`, `dbbl`, or the short code `16216`. Let the server decide relevance
+(`skipped` costs nothing).
+
+Optional cheap client-side prefilter to cut noise — forward only if the body also
+contains `Tk` / `TK` **and** one of `received` / `Cash In` / `credited` /
+`TrxID` / `TxnID`. Keep it loose; a false negative here loses a payment.
+
+Real formats the server handles today (from `SmsParserServiceTest`):
+
+```
+bKash   You have received Tk 500.00 from 01712345678. … TrxID ABC123DEF4 at …
+bKash   You have received payment of Tk 2,500 from 01812345678. TrxId 9XY8ZW7QLM. …
+Nagad   Cash In Amount: Tk 1,000.00 Sender: 01911223344 TxnID: NGD00112233 …
+Nagad   Money Received. Amount: Tk 750.50 Sender: 017… Txn ID: NG7A8B9C0D at …
+Rocket  Tk 300.00 has been credited to your A/C. TxnID: RKT55667788. …
+```
+
+---
+
+## Security model
+
+**Today:** a single shared `X-Internal-Secret`. `agentPhone` in the body is
+**unauthenticated** — anyone with the secret can post sightings as any agent.
+Acceptable for a closed pilot with 1–3 trusted agents; **not** for scale.
+
+**Required hardening before rollout — per-agent device token:**
+
+1. New column/table: reuse `AgentProfile.deviceId` (currently unused) or add
+   `agent_devices(agent_id, token_hash, label, last_seen, created_at, revoked)`.
+2. The agent (or an admin) generates a device token in the agent portal
+   (`POST /api/agent/devices` → returns the token once, stores only its hash).
+3. The app sends `X-Agent-Token: <token>` on every forward.
+4. `SmsGatewayController` resolves the token → agent, and **ignores the body's
+   `agentPhone`** (or rejects a mismatch). The shared `X-Internal-Secret` can
+   then be dropped, or kept as a coarse gate.
+5. Admin can revoke a lost phone's token without touching the shared secret.
+
+Also: rate-limit per token, and alert on a token posting from many IPs.
+
+---
+
+## App responsibilities
+
+| Concern | Requirement |
+|---|---|
+| **Permissions** | `RECEIVE_SMS`, `READ_SMS`, `INTERNET`, `POST_NOTIFICATIONS` (Android 13+), `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_DATA_SYNC`. `RECEIVE_BOOT_COMPLETED` to auto-start. |
+| **Capture** | `BroadcastReceiver` on `android.provider.Telephony.SMS_RECEIVED` (works without being the default SMS app for *reading* incoming). Multi-part SMS: reassemble by `originatingAddress`. |
+| **Delivery queue** | Persist every candidate SMS to a local store (Room / SQLite) *before* the first POST attempt. A row is `pending → sent → done`, or `dropped` for `skipped`/`400`. Survives crash, reboot, force-stop. |
+| **Retry / backoff** | On network/`5xx`: retry at 5 s, 30 s, 2 m, 10 m, 30 m, then hourly, capped at 24 h. Use `WorkManager` with a unique periodic drain job so retries survive process death. Give up (and flag in-app) after 24 h. |
+| **Dedupe** | Key each SMS by `sha256(originatingAddress + '|' + body + '|' + timestampMillisRoundedToMinute)`. Skip if already `sent`/`done`. (The server is also idempotent — this just avoids wasted calls.) |
+| **Offline** | Buffer indefinitely while offline; drain oldest-first on reconnect. |
+| **Battery** | Run a foreground `Service` with a low-priority persistent notification ("FastKesh forwarding — N delivered today"). On first run, prompt the user to allowlist the app from Doze / battery optimisation (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), and on OEM skins (Xiaomi/Oppo/Vivo/Samsung) link to the "Autostart" / "no restrictions" setting. |
+| **Clock** | Don't trust the phone clock for anything the server cares about — the server timestamps the sighting. Only used locally for the dedupe key and the retry schedule. |
+| **In-app status** | Show: connection OK, last SMS seen, last successful forward, pending count, any stuck item. This is the agent's only feedback that the rail is alive. |
+| **Setup** | One screen: base URL (prefilled), `X-Internal-Secret` (or paste device token), agent phone (or auto-read the SIM's `line1Number` and confirm). "Send test" button that POSTs a known sample and shows the `status`. |
+| **Privacy** | Only forward SMS from the allow-listed MFS senders. Never read/forward anything else. State this in the store listing and a first-run consent screen. |
+
+---
+
+## Build options
+
+| # | Approach | When | Effort |
+|---|---|---|---|
+| **A** | **Native Android** (Kotlin: `BroadcastReceiver` + foreground `Service` + `WorkManager` + Room) | Production, many agents | ~1–2 days |
+| **B** | **Tasker** profile: *Event → Received Text* (sender filter `bKash*/NAGAD*/Rocket*`) → *HTTP Request* POST with the JSON body | Pilot with a handful of agents; validate the rail end-to-end before writing app A | ~1 h/device, no code |
+| **C** | **Termux + termux-api**: a loop polling `termux-sms-list -l 20` and POSTing new rows | Dev / your own test phone only | ~1 h |
+
+### A — receiver skeleton
+
+```kotlin
+class SmsReceiver : BroadcastReceiver() {
+  override fun onReceive(ctx: Context, intent: Intent) {
+    if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
+    val msgs = Telephony.Sms.Intents.getMessagesFromIntent(intent)
+    val sender = msgs.firstOrNull()?.displayOriginatingAddress ?: return
+    if (!isMfsSender(sender)) return
+    val body = msgs.joinToString("") { it.displayMessageBody }
+    ForwardQueue.enqueue(ctx, sender, body)          // persist, then kick WorkManager
+  }
+}
+```
+
+### B — Tasker HTTP Request action
+
+```
+Method:  POST
+URL:     https://<host>/api/internal/sms-gateway/forward
+Headers: X-Internal-Secret: <secret>
+         Content-Type: application/json
+Body:    {"sender":"%SMSRF","message":"%SMSRB","agentPhone":"+8801811000000"}
+```
+(Tasker vars: `%SMSRF` = sender, `%SMSRB` = body, from the *Received Text* event.)
+
+### curl (for the "send test" button / manual check)
+
+```bash
+curl -X POST https://<host>/api/internal/sms-gateway/forward \
+  -H "X-Internal-Secret: $SMS_GATEWAY_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{"sender":"bKash","message":"You have received Tk 500.00 from 01712345678. TrxID ABC123DEF4","agentPhone":"+8801811000000"}'
+# → {"status":"recorded","trxId":"ABC123DEF4","sightingId":"…"}
+```
+
+---
+
+## Acceptance criteria
+
+- An MFS credit SMS received while the app is backgrounded is forwarded and
+  accepted (`matched`/`recorded`) within **10 s** on a normal connection.
+- The app auto-starts after a device reboot and resumes forwarding with no user
+  action.
+- With the network off for 24 h, every SMS in that window is buffered and drains
+  (oldest-first) within 5 min of reconnect.
+- Forwarding the same SMS twice is a no-op (same `sightingId`, no double credit).
+- A promo/OTP SMS from a non-MFS sender is never forwarded.
+- Killing the app from the task switcher does not stop forwarding (foreground
+  service restarts).
+- The agent can see "last forward" and "pending count" in the app.
+
+---
+
+## Rollout
+
+1. **Backend**: SecurityConfig now permits `POST /api/internal/sms-gateway/forward`
+   (done). Build the **per-agent device token** (Security section) before step 3.
+2. **Pilot** (option B): 1–3 agents on Tasker against staging. Confirm real bKash /
+   Nagad / Rocket wording parses (`status != skipped`) and that the swap completes.
+   Feed any unparsed formats back into `SmsParserService` + `SmsParserServiceTest`.
+3. **Ship app A** with the device-token auth. Onboard agents from the agent portal
+   (token + a QR/deep-link that pre-fills base URL + phone).
+4. **Monitor**: admin **Payment Rails** → *Agent SMS* row (24 h count, last
+   activity). Add a per-agent "last forwarded" view + a stale-forwarder alert.
+
+## Open backend work (not in this spec's scope to build)
+
+- Per-agent device token (issue / verify / revoke) — **prerequisite for scale**.
+- `POST /api/agent/devices` in the agent portal + a "Forwarder setup" screen.
+- Admin: per-agent last-forwarded timestamp + alert when a normally-active
+  forwarder goes quiet.
+- Optional: accept a batch (`{ "messages": [ … ] }`) so a phone draining an
+  offline backlog does it in one request.
