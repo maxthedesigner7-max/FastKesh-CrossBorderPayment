@@ -216,9 +216,20 @@ note below.
 > `agent_profiles`, `transactions` all have fields V1 doesn't create) and V14 made
 > clean-DB-safe. Tracked separately.
 
-Still open from the roadmap: W3-5 Nagad + Rocket rails and bKash sandbox-credential
-testing; live `TronGridClient.submitUsdtTransfer`; the agent SMS-forwarder app;
-repair the Flyway migration chain (above).
+**Agent SMS-forwarder (Rail 2) — spec written** ([agent-sms-forwarder.md](agent-sms-forwarder.md)).
+`POST /api/internal/sms-gateway/forward` made reachable (was locked to
+`ROLE_SUPER_ADMIN` under `/api/internal/**`, so the rail was dead — now
+permitted, still gated by `X-Internal-Secret`). Spec covers the API contract,
+which SMS to forward, the required per-agent device token, the app's
+reliability/battery/permission duties, three build options (native Android /
+Tasker / Termux), acceptance criteria, rollout. **Not built:** the app itself,
+and the per-agent device-token endpoint (`POST /api/agent/devices`) it needs
+for scale.
+
+Still open from the roadmap: sandbox credentials + live cutover for each of the
+three official rails; live `TronGridClient.submitUsdtTransfer` (funded hot
+wallet); build the SMS-forwarder app + its device-token auth; repair the Flyway
+migration chain (above).
 
 ## Acceptance for Week 1–3
 
