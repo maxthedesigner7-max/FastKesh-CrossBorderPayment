@@ -11,6 +11,15 @@ This is the **only rail that needs no third-party merchant account** — it work
 the day an agent installs the app. Rail 1 (official bKash/Nagad/Rocket PGW) is the
 default once merchant accounts exist; Rail 2 is overflow + fallback.
 
+> **Status.** Option **A** (native forwarder) is **implemented in the
+> `agent-mobile` React Native app** — native `SmsReceiver` → persistent
+> SharedPreferences queue → `WorkManager` drain (`ForwardWorker`) → this endpoint
+> with `X-Agent-Token`, plus a foreground status service, boot restart, a
+> `SmsForwarder` NativeModule, and a *SMS Forwarding* setup/status screen
+> (`ForwarderScreen.js`). Written against this spec; **not yet built into an APK
+> or field-tested** — needs `npm install` + a Gradle build + on-device testing
+> against real MFS SMS. See `agent-mobile/README.md`.
+
 ---
 
 ## The flow
@@ -144,24 +153,25 @@ Still open: rate-limit per token, and alert on a token posting from many IPs.
 
 | # | Approach | When | Effort |
 |---|---|---|---|
-| **A** | **Native Android** (Kotlin: `BroadcastReceiver` + foreground `Service` + `WorkManager` + Room) | Production, many agents | ~1–2 days |
-| **B** | **Tasker** profile: *Event → Received Text* (sender filter `bKash*/NAGAD*/Rocket*`) → *HTTP Request* POST with the JSON body | Pilot with a handful of agents; validate the rail end-to-end before writing app A | ~1 h/device, no code |
+| **A** | **Native Android**, in the `agent-mobile` RN app (Kotlin: `BroadcastReceiver` + persistent queue + `WorkManager` + foreground `Service`) | Production, many agents | **implemented — needs build + device test** |
+| **B** | **Tasker** profile: *Event → Received Text* (sender filter `bKash*/NAGAD*/Rocket*`) → *HTTP Request* POST with the JSON body | Pilot with a handful of agents; validate the rail end-to-end before shipping app A | ~1 h/device, no code |
 | **C** | **Termux + termux-api**: a loop polling `termux-sms-list -l 20` and POSTing new rows | Dev / your own test phone only | ~1 h |
 
-### A — receiver skeleton
+### A — as implemented in `agent-mobile`
 
-```kotlin
-class SmsReceiver : BroadcastReceiver() {
-  override fun onReceive(ctx: Context, intent: Intent) {
-    if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
-    val msgs = Telephony.Sms.Intents.getMessagesFromIntent(intent)
-    val sender = msgs.firstOrNull()?.displayOriginatingAddress ?: return
-    if (!isMfsSender(sender)) return
-    val body = msgs.joinToString("") { it.displayMessageBody }
-    ForwardQueue.enqueue(ctx, sender, body)          // persist, then kick WorkManager
-  }
-}
-```
+| Piece | File |
+|---|---|
+| SMS intercept + loose MFS pre-filter, multi-part reassembly, enqueue | `android/…/com/agentmobile/SmsReceiver.kt` |
+| Persistent queue + config + counters (SharedPreferences, `sha256(sender|body|minute)` dedupe, 24 h give-up) | `…/forwarder/ForwardStore.kt` |
+| WorkManager one-time unique job, `NetworkType.CONNECTED`, exponential backoff from 30 s | `…/forwarder/ForwardScheduler.kt` |
+| Drain worker: POST `{sender, message}` + `X-Agent-Token`; 200→done · 400→drop · 401/403→stop+flag · 5xx/IO→retry | `…/forwarder/ForwardWorker.kt` |
+| Foreground status notification ("N delivered today · M pending"), API-34-safe `startForeground` | `…/forwarder/SmsForegroundService.kt` |
+| Restart service + kick drain after reboot | `…/com/agentmobile/BootReceiver.kt` |
+| `SmsForwarder` NativeModule (`configure` / `getStatus` / `getHistory` / `sendTest` / `retryNow` / `setEnabled`, emits `FKForwarderStatus`) | `…/forwarder/SmsForwarderModule.kt` + `SmsForwarderPackage.kt` (registered in `MainApplication.kt`) |
+| Setup + status screen (server URL, generate/paste token, permission checklist, send-test, recent-forwards feed, device list + revoke) | `src/screens/ForwarderScreen.js` (+ `src/services/forwarder.js`) |
+| Foreground-resume nudge | `App.tsx` `AppState` listener → `forwarder.retryNow()` |
+
+Manifest: `RECEIVE_SMS` / `READ_SMS` / `POST_NOTIFICATIONS` / `FOREGROUND_SERVICE(_DATA_SYNC)` / `RECEIVE_BOOT_COMPLETED` / `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; `SmsReceiver` at priority 999, `BootReceiver` (`BOOT_COMPLETED` + `QUICKBOOT_POWERON`), `SmsForegroundService` (`foregroundServiceType="dataSync"`). Gradle: `androidx.work:work-runtime-ktx:2.9.1`; npm: `@react-native-clipboard/clipboard`.
 
 ### B — Tasker HTTP Request action
 
@@ -207,20 +217,28 @@ curl -X POST https://<host>/api/internal/sms-gateway/forward \
 1. **Backend**: `POST /api/internal/sms-gateway/forward` is permitted in
    SecurityConfig and the **per-agent device token** is built (V31 + agent/admin
    UI) — done.
-2. **Pilot** (option B): 1–3 agents on Tasker against staging, each with their own
-   `X-Agent-Token`. Confirm real bKash / Nagad / Rocket wording parses
-   (`status != skipped`) and that the swap completes. Feed any unparsed formats
-   back into `SmsParserService` + `SmsParserServiceTest`.
-3. **Ship app A** with the device-token auth. Onboard agents from the agent portal
-   (token + a QR/deep-link that pre-fills base URL).
+2. **Build app A**: `agent-mobile` now carries the full forwarder (see the table
+   above). Run `npm install` (picks up `@react-native-clipboard/clipboard`) then
+   `npm run android`; the first Gradle build pulls `androidx.work`. Test on a real
+   Android phone with a SIM that receives MFS SMS — the emulator can't.
+3. **Pilot**: 1–3 agents, each generating their own `X-Agent-Token` on the
+   *SMS Forwarding* screen. Confirm real bKash / Nagad / Rocket wording parses
+   server-side (`status != skipped`) and the swap completes; feed unparsed
+   formats back into `SmsParserService` + `SmsParserServiceTest`. Tasker (option
+   B) is still fine as a zero-build fallback for a device that can't run the app.
 4. **Monitor**: admin **Payment Rails** → *Agent SMS* row (24 h count, last
    activity); the agent's device list shows per-device "last forwarded". Add a
    stale-forwarder alert.
 
-## Open backend work (not in this spec's scope to build)
+## Still open
 
+- **Field-test app A** end-to-end on real hardware — nothing in it has run on a
+  device yet.
 - Rate-limit per device token; alert on one token posting from many IPs.
 - Admin dashboard alert when a normally-active forwarder goes quiet (the raw
   `last_seen_at` per device is already there).
 - Optional: accept a batch (`{ "messages": [ … ] }`) so a phone draining an
-  offline backlog does it in one request.
+  offline backlog does it in one request. `ForwardWorker` posts one at a time
+  today.
+- OEM autostart deep-links (Xiaomi/Oppo/Vivo/Samsung) — the app only opens the
+  generic battery-optimisation settings screen.
