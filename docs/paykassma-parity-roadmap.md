@@ -136,11 +136,20 @@ The checkout shows this exact figure. The matcher then matches on `amount == loc
   categories) + `PublicMerchantController.apply` refuses prohibited categories
   with 422 before any account is created; clean applications land
   `kybStatus=SUBMITTED`. New `GET /api/public/merchants/prohibited-categories`.
-- **W3–5 official MFS APIs — BLOCKED** on the founder obtaining bKash PGW / Nagad PG /
-  Rocket merchant accounts (applying now). Each becomes a `wallet_sightings.source`.
-  **This is the only remaining phase.** When the accounts land: implement a
-  `ProviderWebhookController` per method that verifies the provider signature and
-  calls `matchingEngine.recordSighting(..., "BKASH_API"/"NAGAD_API"/"ROCKET_API", ...)`.
+- **W3–5 official MFS APIs — bKash rail STARTED** (`15a71b6`). `BkashClient`
+  (`MockBkashClient` default / `HttpBkashClient` for `mode=sandbox`),
+  `ProviderPaymentController` (`POST /api/pay/{token}/bkash/create` →
+  `GET /api/pay/bkash/callback` → execute → `BKASH_API` sighting matched by
+  `externalId` reference), checkout "Pay with bKash" button. `V30` adds
+  `wallet_sightings.reference`. Verified end to end vs the mock.
+  **Remaining:** drop in bKash sandbox credentials (`BKASH_MODE=sandbox` + the 4
+  keys) and test against the real sandbox; then Nagad PG (same shape, RSA
+  payloads); then Rocket. Production is `BKASH_MODE=live` once the merchant
+  account is approved.
+
+**Also shipped:** frontend for the whole W5-7 / W7-8 backend (`6fec909`) — admin
+Crypto Settlements queue + Wallet Sightings monitor + merchant-detail KYB block,
+merchant Balances rewritten with the withdraw flow.
 
 ## Acceptance for Week 1–3
 
