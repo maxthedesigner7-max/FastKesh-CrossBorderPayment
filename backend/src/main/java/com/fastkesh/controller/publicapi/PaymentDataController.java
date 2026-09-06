@@ -5,6 +5,7 @@ import com.fastkesh.entity.Transaction;
 import com.fastkesh.entity.TransactionState;
 import com.fastkesh.repository.AgentProfileRepository;
 import com.fastkesh.repository.TransactionRepository;
+import com.fastkesh.provider.BkashClient;
 import com.fastkesh.service.MatchingEngine;
 import com.fastkesh.service.MerchantService;
 import com.fastkesh.service.TransactionOrchestrator;
@@ -33,6 +34,7 @@ public class PaymentDataController {
     private final TransactionOrchestrator orchestrator;
     private final MatchingEngine matchingEngine;
     private final MerchantService merchantService;
+    private final BkashClient bkash;
 
     /**
      * Sandbox escape hatch: when true, a customer's unverified claim completes the
@@ -79,6 +81,7 @@ public class PaymentDataController {
         responseBody.put("targetCurrency", txn.getTargetCurrency());
         responseBody.put("fxRate", txn.getFxRate());
         responseBody.put("provider", txn.getProvider());   // BKASH / NAGAD / ROCKET once known
+        responseBody.put("bkashEnabled", bkash.isEnabled());
         responseBody.put("expiresAt", txn.getExpiresAt() != null ? txn.getExpiresAt().toString() : null);
         responseBody.put("completedAt", txn.getCompletedAt() != null ? txn.getCompletedAt().toString() : null);
         responseBody.put("agent", agentInfo);

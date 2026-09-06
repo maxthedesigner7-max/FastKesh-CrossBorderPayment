@@ -89,6 +89,18 @@ app:
     # Business categories this platform will not onboard (comma-separated).
     prohibited-categories: ${PROHIBITED_CATEGORIES:gambling,betting,casino,lottery,adult,forex,binary-options,crypto-exchange,unlicensed-lending}
 
+  provider:
+    bkash:
+      # mock  = local pay-now page, no credentials
+      # sandbox = real bKash sandbox (needs the four credentials below)
+      mode: ${BKASH_MODE:mock}
+      enabled: ${BKASH_ENABLED:false}
+      base-url: ${BKASH_BASE_URL:https://tokenized.sandbox.bka.sh/v1.2.0-beta}
+      app-key: ${BKASH_APP_KEY:}
+      app-secret: ${BKASH_APP_SECRET:}
+      username: ${BKASH_USERNAME:}
+      password: ${BKASH_PASSWORD:}
+
   internal:
     sms-gateway-secret: ${SMS_GATEWAY_SECRET}   # REQUIRED — set via environment variable, no default
 

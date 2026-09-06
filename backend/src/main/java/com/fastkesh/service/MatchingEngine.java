@@ -56,6 +56,13 @@ public class MatchingEngine {
     public WalletSighting recordSighting(String source, String provider, String agentPhone,
                                         String walletIdentifier, String sender,
                                         String trxId, BigDecimal amount, String rawMessage) {
+        return recordSighting(source, provider, agentPhone, walletIdentifier, sender, trxId, amount, rawMessage, null);
+    }
+
+    @Transactional
+    public WalletSighting recordSighting(String source, String provider, String agentPhone,
+                                        String walletIdentifier, String sender,
+                                        String trxId, BigDecimal amount, String rawMessage, String reference) {
         Optional<WalletSighting> existing = sightingRepo.findByProviderAndTrxId(provider, trxId);
         if (existing.isPresent()) {
             return existing.get();
@@ -69,6 +76,7 @@ public class MatchingEngine {
         s.setTrxId(trxId);
         s.setAmount(amount);
         s.setRawMessage(rawMessage);
+        s.setReference(reference);
 
         if (agentPhone != null) {
             Optional<AgentProfile> agent = agentRepo.findByPhone(agentPhone);
@@ -101,6 +109,15 @@ public class MatchingEngine {
     public boolean ingestSighting(UUID sightingId) {
         WalletSighting s = sightingRepo.findById(sightingId).orElse(null);
         if (s == null || s.getStatus() != SightingStatus.UNMATCHED) {
+            return false;
+        }
+
+        // Official-API rail: the provider echoed our merchantInvoiceNumber (== externalId),
+        // so the match is exact — no agent, no amount guessing.
+        if (s.getReference() != null && !s.getReference().isBlank()) {
+            Transaction t = txnRepo.findByExternalId(s.getReference()).orElse(null);
+            if (t != null && isOpen(t)) return complete(t, s);
+            log.info("[Matching] API sighting {} reference={} has no open transaction", s.getId(), s.getReference());
             return false;
         }
 

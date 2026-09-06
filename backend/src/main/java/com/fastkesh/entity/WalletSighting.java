@@ -55,6 +55,10 @@ public class WalletSighting {
     @Column(name = "trx_id", nullable = false, length = 64)
     private String trxId;
 
+    /** The provider's echo of our merchantInvoiceNumber (== FastKesh externalId), on the official-API rail. */
+    @Column(name = "reference", length = 128)
+    private String reference;
+
     @Column(name = "amount", nullable = false, precision = 19, scale = 6)
     private BigDecimal amount;
 

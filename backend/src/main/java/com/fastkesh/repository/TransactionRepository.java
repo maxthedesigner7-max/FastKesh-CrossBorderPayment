@@ -32,6 +32,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
 
     Optional<Transaction> findByCustomerTrxId(String customerTrxId);
 
+    Optional<Transaction> findByProviderReference(String providerReference);
+
     List<Transaction> findByAssignedAgentIdAndCustomerTrxId(UUID agentId, String customerTrxId);
 
     long countByMerchantId(UUID merchantId);
