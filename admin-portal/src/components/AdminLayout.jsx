@@ -2,7 +2,7 @@ import React from 'react';
 import {
   LayoutDashboard, Users, Store, Coins, ShieldAlert, Activity,
   ArrowDownToLine, ArrowUpToLine, Terminal, History as HistoryIcon,
-  Settings2, Percent, LifeBuoy, Wallet, FileText, Contact, UsersRound, Radio, Scale,
+  Settings2, Percent, LifeBuoy, Wallet, FileText, Contact, UsersRound, Radio, Scale, BookOpen,
 } from 'lucide-react';
 import PortalLayout from '@fastkesh/shared/PortalLayout.jsx';
 import NotificationCenter from '@fastkesh/shared/NotificationCenter.jsx';
@@ -57,6 +57,7 @@ export const NAV = [
       { path: '/settings/audit',    label: 'Audit log',      icon: HistoryIcon },
       { path: '/settings/profile',  label: 'Profile',        icon: Settings2 },
       { path: '/settings/security', label: 'Security',       icon: ShieldAlert },
+      { path: '/documentation',     label: 'Guides',         icon: BookOpen },
     ],
   },
 ];
@@ -91,7 +92,7 @@ export const ROUTE_META = {
   '/settings/webhooks':           { label: 'Webhook logs',   section: 'Settings' },
   '/settings/support':            { label: 'Support',        section: 'Settings' },
   '/settings/audit':              { label: 'Audit log',      section: 'Settings' },
-  '/documentation':               { label: 'Admin guide',    section: 'System' },
+  '/documentation':               { label: 'Guides',         section: 'Settings' },
 };
 
 const HELP_GUIDES = [
