@@ -216,20 +216,31 @@ note below.
 > `agent_profiles`, `transactions` all have fields V1 doesn't create) and V14 made
 > clean-DB-safe. Tracked separately.
 
-**Agent SMS-forwarder (Rail 2) — spec written** ([agent-sms-forwarder.md](agent-sms-forwarder.md))
-**+ per-agent device token built.** `POST /api/internal/sms-gateway/forward` made
-reachable (was locked to `ROLE_SUPER_ADMIN` under `/api/internal/**`, so the rail
-was dead — now permitted). It now accepts a per-agent **`X-Agent-Token`**
-(`agent_devices` table, V31; SHA-256-hashed `sk_agtdev_…`, shown once, max 5
-active/agent) — the agent is resolved from the token and `agentPhone` is
-server-supplied. Managed in the **agent portal** (*Settings ▸ SMS Forwarder*,
-`Forwarder.jsx`) and the **admin Agents drawer**; issue/revoke are audit-logged.
-The shared `X-Internal-Secret` stays as the legacy pilot path. **Not built:** the
-forwarder app itself.
+**Agent SMS-forwarder (Rail 2) — spec + device token + forwarder app all built**
+([agent-sms-forwarder.md](agent-sms-forwarder.md)).
+
+- **Ingest endpoint** `POST /api/internal/sms-gateway/forward` made reachable (was
+  locked to `ROLE_SUPER_ADMIN` under `/api/internal/**`, so the rail was dead).
+- **Per-agent `X-Agent-Token`** (`agent_devices` table, V31; SHA-256-hashed
+  `sk_agtdev_…`, shown once, max 5 active/agent) — the agent is resolved from the
+  token and `agentPhone` is server-supplied. Managed in the **agent portal**
+  (*Settings ▸ SMS Forwarder*, `Forwarder.jsx`) and the **admin Agents drawer**;
+  issue/revoke are audit-logged. Shared `X-Internal-Secret` stays as the legacy
+  pilot path.
+- **Forwarder app (option A)** — built in `agent-mobile` (separate gitignored RN
+  repo, commit `df253a5`). Native-owned pipeline: `SmsReceiver` → SharedPreferences
+  queue (`sha256` dedupe, 24 h give-up) → `WorkManager` drain (`ForwardWorker`,
+  exponential backoff) → the ingest endpoint with `X-Agent-Token`; plus a
+  foreground status service, boot restart, a `SmsForwarder` NativeModule, and an
+  in-app *SMS Forwarding* setup/status screen (`ForwarderScreen.js`). Parsing
+  stays server-side. **ESLint + `tsc` clean; not yet compiled to an APK or
+  field-tested** — needs `npm install` + a Gradle build + on-device testing
+  against real MFS SMS.
 
 Still open from the roadmap: sandbox credentials + live cutover for each of the
 three official rails; live `TronGridClient.submitUsdtTransfer` (funded hot
-wallet); build the SMS-forwarder app; repair the Flyway migration chain (above).
+wallet); **field-test the Rail 2 forwarder app on real hardware**; repair the
+Flyway migration chain (above).
 
 ## Acceptance for Week 1–3
 
