@@ -1,191 +1,207 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Table, Card, Typography, Space, Button, InputNumber, 
-  message, Tag, Tabs, Tooltip, Row, Col, Statistic 
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  Table, Card, Typography, Space, Button, InputNumber, Badge, Tag, Tabs, Row, Col,
+  Statistic, Modal, Form, Input, Select, Popconfirm, Empty, App,
 } from 'antd';
-import { 
-  Coins, Percent, Save, RefreshCw, 
-  UserCheck, Store, Info, ShieldCheck 
+import {
+  Percent, Save, RefreshCw, UserCheck, Store, Info, ShieldCheck, Check, X, Trash2, Plus,
 } from 'lucide-react';
-import { 
-  getMerchantRates, updateMerchantRates, 
-  getAgentRates, updateAgentRates 
+import {
+  getMerchantRates, updateMerchantRates,
+  getAgentRates, updateAgentRates,
+  getInterestApprovals, approveInterestChange, rejectInterestChange,
+  getMerchantCorridorRates, proposeCorridorRate, deleteCorridorRate,
 } from '../api';
 
 const { Title, Text } = Typography;
 
+const ACTION_LABEL = {
+  UPDATE_MERCHANT_RATE: 'Merchant rate',
+  UPDATE_AGENT_RATE: 'Agent rate',
+  UPDATE_CORRIDOR_RATE: 'Corridor rate',
+};
+
 export default function AdminInterestSettings() {
+  const { message } = App.useApp();
   const [merchants, setMerchants] = useState([]);
   const [agents, setAgents] = useState([]);
+  const [approvals, setApprovals] = useState([]);
   const [loading, setLoading] = useState(false);
   const [updating, setUpdating] = useState(null);
+  const [acting, setActing] = useState(null);
+  const [rejectFor, setRejectFor] = useState(null);
+  const [rejectForm] = Form.useForm();
 
-  const fetchData = async () => {
+  // corridor overrides, keyed by merchant id
+  const [corridors, setCorridors] = useState({});
+  const [corridorBusy, setCorridorBusy] = useState({});
+  const [corridorForm] = Form.useForm();
+  const [addCorridorFor, setAddCorridorFor] = useState(null);
+
+  const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const [mRes, aRes] = await Promise.all([getMerchantRates(), getAgentRates()]);
+      const [mRes, aRes, apRes] = await Promise.all([
+        getMerchantRates(), getAgentRates(), getInterestApprovals(),
+      ]);
       setMerchants(mRes);
       setAgents(aRes);
-    } catch (err) {
+      setApprovals(Array.isArray(apRes) ? apRes : []);
+    } catch {
       message.error('Failed to load rates');
     } finally {
       setLoading(false);
     }
+  }, [message]);
+
+  useEffect(() => { fetchData(); }, [fetchData]);
+
+  const nameById = (id) =>
+    merchants.find((m) => m.id === id)?.businessName
+    || agents.find((a) => a.id === id)?.fullName
+    || String(id).slice(0, 8);
+
+  const proposeMerchant = async (record) => {
+    setUpdating(record.id);
+    try {
+      await updateMerchantRates(record.id, { commissionRate: record.commissionRate, payoutFeeRate: record.payoutFeeRate });
+      message.success(`Change to ${record.businessName} proposed — pending approval`);
+      fetchData();
+    } catch { message.error('Could not propose the change'); }
+    finally { setUpdating(null); }
   };
 
-  useEffect(() => {
-    fetchData();
+  const proposeAgent = async (record) => {
+    setUpdating(record.id);
+    try {
+      await updateAgentRates(record.id, { commissionRate: record.commissionRate });
+      message.success(`Change to ${record.fullName} proposed — pending approval`);
+      fetchData();
+    } catch { message.error('Could not propose the change'); }
+    finally { setUpdating(null); }
+  };
+
+  const approve = async (id) => {
+    setActing(id);
+    try { await approveInterestChange(id); message.success('Approved and applied'); fetchData(); }
+    catch (e) { message.error(e?.message || 'Approve failed'); }
+    finally { setActing(null); }
+  };
+
+  const doReject = async (v) => {
+    setActing(rejectFor);
+    try {
+      await rejectInterestChange(rejectFor, v.reason);
+      message.success('Rejected');
+      setRejectFor(null); rejectForm.resetFields(); fetchData();
+    } catch (e) { message.error(e?.message || 'Reject failed'); }
+    finally { setActing(null); }
+  };
+
+  // ── corridor overrides ─────────────────────────────────────────────────
+  const loadCorridors = useCallback(async (merchantId) => {
+    setCorridorBusy((b) => ({ ...b, [merchantId]: true }));
+    try {
+      const rows = await getMerchantCorridorRates(merchantId);
+      setCorridors((c) => ({ ...c, [merchantId]: Array.isArray(rows) ? rows : [] }));
+    } catch {
+      setCorridors((c) => ({ ...c, [merchantId]: [] }));
+    } finally {
+      setCorridorBusy((b) => ({ ...b, [merchantId]: false }));
+    }
   }, []);
 
-  const handleUpdateMerchant = async (record) => {
-    setUpdating(record.id);
+  const addCorridor = async (merchantId, v) => {
     try {
-      await updateMerchantRates(record.id, {
-        commissionRate: record.commissionRate,
-        payoutFeeRate: record.payoutFeeRate
+      await proposeCorridorRate(merchantId, {
+        targetCurrency: v.targetCurrency,
+        commissionRate: v.commissionRate,
+        payoutFeeRate: v.payoutFeeRate ?? 0,
       });
-      message.success(`Updated rates for ${record.businessName}`);
+      message.success('Corridor override proposed — pending approval');
+      setAddCorridorFor(null); corridorForm.resetFields();
       fetchData();
-    } catch (err) {
-      message.error('Update failed');
-    } finally {
-      setUpdating(null);
-    }
+    } catch (e) { message.error(e?.message || 'Could not propose the corridor rate'); }
   };
 
-  const handleUpdateAgent = async (record) => {
-    setUpdating(record.id);
-    try {
-      await updateAgentRates(record.id, {
-        commissionRate: record.commissionRate
-      });
-      message.success(`Updated rates for ${record.fullName}`);
-      fetchData();
-    } catch (err) {
-      message.error('Update failed');
-    } finally {
-      setUpdating(null);
-    }
+  const removeCorridor = async (merchantId, rateId) => {
+    try { await deleteCorridorRate(rateId); message.success('Corridor override removed'); loadCorridors(merchantId); }
+    catch { message.error('Could not remove the override'); }
   };
+
+  const rateInput = (max, list, setList, record, field) => (
+    <InputNumber min={0} max={max} step={0.01} precision={2} value={record[field]}
+                 formatter={(v) => `${v}%`} parser={(v) => v.replace('%', '')} style={{ width: 120 }}
+                 onChange={(val) => setList(list.map((x) => (x.id === record.id ? { ...x, [field]: val } : x)))} />
+  );
 
   const merchantColumns = [
-    {
-      title: 'Merchant',
-      dataIndex: 'businessName',
-      key: 'businessName',
-      render: (text) => (
-        <Space>
-          <Store size={14} color="#64748b" />
-          <Text strong>{text}</Text>
-        </Space>
-      )
-    },
-    {
-      title: 'Transaction Commission (%)',
-      dataIndex: 'commissionRate',
-      key: 'commissionRate',
-      render: (val, record) => (
-        <InputNumber
-          min={0}
-          max={100}
-          step={0.01}
-          value={val}
-          precision={2}
-          formatter={value => `${value}%`}
-          parser={value => value.replace('%', '')}
-          onChange={(v) => {
-            const newData = merchants.map(m => m.id === record.id ? { ...m, commissionRate: v } : m);
-            setMerchants(newData);
-          }}
-          style={{ width: 120 }}
-        />
-      )
-    },
-    {
-      title: 'Payout Fee (%)',
-      dataIndex: 'payoutFeeRate',
-      key: 'payoutFeeRate',
-      render: (val, record) => (
-        <InputNumber
-          min={0}
-          max={10}
-          step={0.01}
-          value={val}
-          precision={2}
-          formatter={value => `${value}%`}
-          parser={value => value.replace('%', '')}
-          onChange={(v) => {
-            const newData = merchants.map(m => m.id === record.id ? { ...m, payoutFeeRate: v } : m);
-            setMerchants(newData);
-          }}
-          style={{ width: 120 }}
-        />
-      )
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      render: (_, record) => (
-        <Button 
-          type="primary" 
-          icon={<Save size={14} />} 
-          loading={updating === record.id}
-          onClick={() => handleUpdateMerchant(record)}
-        >
-          Save
-        </Button>
-      )
-    }
+    { title: 'Merchant', dataIndex: 'businessName', render: (t) => <Space><Store size={14} color="#64748b" /><Text strong>{t}</Text></Space> },
+    { title: 'Transaction commission', dataIndex: 'commissionRate', render: (_, r) => rateInput(100, merchants, setMerchants, r, 'commissionRate') },
+    { title: 'Payout fee', dataIndex: 'payoutFeeRate', render: (_, r) => rateInput(10, merchants, setMerchants, r, 'payoutFeeRate') },
+    { title: '', key: 'action', align: 'right', render: (_, r) => (
+      <Button type="primary" icon={<Save size={14} />} loading={updating === r.id} onClick={() => proposeMerchant(r)}>Propose</Button>
+    ) },
   ];
 
   const agentColumns = [
-    {
-      title: 'Agent',
-      dataIndex: 'fullName',
-      key: 'fullName',
-      render: (text) => (
-        <Space>
-          <UserCheck size={14} color="#64748b" />
-          <Text strong>{text}</Text>
-        </Space>
-      )
-    },
-    {
-      title: 'Transaction Commission (%)',
-      dataIndex: 'commissionRate',
-      key: 'commissionRate',
-      render: (val, record) => (
-        <InputNumber
-          min={0}
-          max={100}
-          step={0.01}
-          value={val}
-          precision={2}
-          formatter={value => `${value}%`}
-          parser={value => value.replace('%', '')}
-          onChange={(v) => {
-            const newData = agents.map(a => a.id === record.id ? { ...a, commissionRate: v } : a);
-            setAgents(newData);
-          }}
-          style={{ width: 140 }}
-        />
-      )
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      render: (_, record) => (
-        <Button 
-          type="primary" 
-          icon={<Save size={14} />} 
-          loading={updating === record.id}
-          onClick={() => handleUpdateAgent(record)}
-        >
-          Save
-        </Button>
-      )
-    }
+    { title: 'Agent', dataIndex: 'fullName', render: (t) => <Space><UserCheck size={14} color="#64748b" /><Text strong>{t}</Text></Space> },
+    { title: 'Transaction commission', dataIndex: 'commissionRate', render: (_, r) => rateInput(100, agents, setAgents, r, 'commissionRate') },
+    { title: '', key: 'action', align: 'right', render: (_, r) => (
+      <Button type="primary" icon={<Save size={14} />} loading={updating === r.id} onClick={() => proposeAgent(r)}>Propose</Button>
+    ) },
   ];
+
+  const approvalColumns = [
+    { title: 'Change', dataIndex: 'actionType', render: (t, r) => (
+      <div>
+        <Tag color="blue">{ACTION_LABEL[t] || t}</Tag>
+        <Text strong style={{ marginLeft: 6 }}>{nameById(r.entityId)}</Text>
+      </div>
+    ) },
+    { title: 'Proposed', dataIndex: 'newData', render: (d) => (
+      <Space size={4} wrap>
+        {Object.entries(d || {}).map(([k, v]) => <Tag key={k}>{k}: {String(v)}{typeof v === 'number' || /rate/i.test(k) ? '' : ''}</Tag>)}
+      </Space>
+    ) },
+    { title: 'Requested by', dataIndex: 'requestedBy', render: (v) => <Text style={{ fontSize: 12 }}>{v}</Text> },
+    { title: 'When', dataIndex: 'createdAt', render: (v) => <Text style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{v ? new Date(v).toLocaleString() : '—'}</Text> },
+    { title: '', key: 'act', align: 'right', render: (_, r) => (
+      <Space>
+        <Popconfirm title="Approve and apply this change?" okText="Approve" onConfirm={() => approve(r.id)}>
+          <Button size="small" type="primary" icon={<Check size={13} />} loading={acting === r.id}>Approve</Button>
+        </Popconfirm>
+        <Button size="small" danger icon={<X size={13} />} onClick={() => setRejectFor(r.id)}>Reject</Button>
+      </Space>
+    ) },
+  ];
+
+  const corridorPanel = (merchant) => {
+    const rows = corridors[merchant.id] || [];
+    return (
+      <div style={{ padding: '4px 8px 12px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+          <Text strong style={{ fontSize: 12 }}>Corridor overrides for {merchant.businessName}</Text>
+          <Button size="small" icon={<Plus size={12} />} onClick={() => { setAddCorridorFor(merchant.id); corridorForm.resetFields(); }}>Add override</Button>
+        </div>
+        <Table
+          size="small" rowKey="id" pagination={false} loading={!!corridorBusy[merchant.id]}
+          dataSource={rows}
+          locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No corridor overrides — this merchant uses the flat rate above." /> }}
+          columns={[
+            { title: 'Corridor', dataIndex: 'targetCurrency', render: (v) => <Tag>{v}</Tag> },
+            { title: 'Commission', dataIndex: 'commissionRate', render: (v) => `${v}%` },
+            { title: 'Payout fee', dataIndex: 'payoutFeeRate', render: (v) => `${v ?? 0}%` },
+            { title: '', key: 'del', align: 'right', render: (_, cr) => (
+              <Popconfirm title="Remove this override?" okText="Remove" okButtonProps={{ danger: true }} onConfirm={() => removeCorridor(merchant.id, cr.id)}>
+                <Button size="small" type="text" danger icon={<Trash2 size={12} />} />
+              </Popconfirm>
+            ) },
+          ]}
+        />
+      </div>
+    );
+  };
 
   return (
     <div className="fk-page">
@@ -193,118 +209,128 @@ export default function AdminInterestSettings() {
         <Row justify="space-between" align="middle">
           <Col>
             <Title level={4} style={{ margin: 0 }}>
-              <Space>
-                <Percent size={20} color="#00b853" />
-                Interest & Commission Control
-              </Space>
+              <Space><Percent size={20} color="#00b853" />Interest &amp; Commission Control</Space>
             </Title>
-            <Text type="secondary">Configure how spread and fees are distributed across the network.</Text>
+            <Text type="secondary">Configure how spread and fees are split across the network. Every change is proposed, then approved here.</Text>
           </Col>
           <Col>
-            <Button icon={<RefreshCw size={14} />} onClick={fetchData} loading={loading}>
-              Refresh
-            </Button>
+            <Button icon={<RefreshCw size={14} />} onClick={fetchData} loading={loading}>Refresh</Button>
           </Col>
         </Row>
       </div>
 
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col span={8}>
-          <Card variant="borderless" className="fk-stat-card">
-            <Statistic 
-              title="Global Merchant Split" 
-              value="90.0" 
-              suffix="%" 
-              prefix={<Store size={16} />}
-              valueStyle={{ color: '#00b853' }}
-            />
-            <Text type="secondary" style={{ fontSize: 11 }}>Default percentage of spread earned by merchants.</Text>
-          </Card>
-        </Col>
-        <Col span={8}>
-          <Card variant="borderless" className="fk-stat-card">
-            <Statistic 
-              title="Global Agent Split" 
-              value="3.0" 
-              suffix="%" 
-              prefix={<UserCheck size={16} />}
-              valueStyle={{ color: '#f59e0b' }}
-            />
-            <Text type="secondary" style={{ fontSize: 11 }}>Default percentage of spread earned by agents.</Text>
-          </Card>
-        </Col>
-        <Col span={8}>
-          <Card variant="borderless" className="fk-stat-card">
-            <Statistic 
-              title="Platform Share" 
-              value="7.0" 
-              suffix="%" 
-              prefix={<ShieldCheck size={16} />}
-              valueStyle={{ color: '#6366f1' }}
-            />
-            <Text type="secondary" style={{ fontSize: 11 }}>Remaining spread retained as platform revenue.</Text>
-          </Card>
-        </Col>
+        <Col span={8}><Card variant="borderless" className="fk-stat-card">
+          <Statistic title="Default merchant split" value="90.0" suffix="%" prefix={<Store size={16} />} valueStyle={{ color: '#00b853' }} />
+          <Text type="secondary" style={{ fontSize: 11 }}>Spread earned by merchants unless overridden.</Text>
+        </Card></Col>
+        <Col span={8}><Card variant="borderless" className="fk-stat-card">
+          <Statistic title="Default agent split" value="3.0" suffix="%" prefix={<UserCheck size={16} />} valueStyle={{ color: '#f59e0b' }} />
+          <Text type="secondary" style={{ fontSize: 11 }}>Spread earned by agents unless overridden.</Text>
+        </Card></Col>
+        <Col span={8}><Card variant="borderless" className="fk-stat-card">
+          <Statistic title="Platform share" value="7.0" suffix="%" prefix={<ShieldCheck size={16} />} valueStyle={{ color: '#6366f1' }} />
+          <Text type="secondary" style={{ fontSize: 11 }}>Remaining spread retained as platform revenue.</Text>
+        </Card></Col>
       </Row>
 
       <Card variant="borderless" styles={{ body: { padding: 0 } }}>
         <Tabs
-          defaultActiveKey="merchants"
+          defaultActiveKey={approvals.length ? 'approvals' : 'merchants'}
           style={{ padding: '0 24px' }}
           items={[
             {
               key: 'merchants',
-              label: (
-                <Space>
-                  <Store size={14} />
-                  Merchants
-                </Space>
-              ),
+              label: <Space><Store size={14} />Merchants</Space>,
               children: (
-                <Table 
-                  columns={merchantColumns} 
-                  dataSource={merchants} 
-                  loading={loading}
-                  pagination={false}
-                  rowKey="id"
+                <Table
+                  columns={merchantColumns} dataSource={merchants} loading={loading} pagination={false} rowKey="id"
                   style={{ paddingBottom: 24 }}
+                  expandable={{
+                    expandedRowRender: corridorPanel,
+                    onExpand: (expanded, r) => { if (expanded && !corridors[r.id]) loadCorridors(r.id); },
+                  }}
                 />
-              )
+              ),
             },
             {
               key: 'agents',
-              label: (
-                <Space>
-                  <UserCheck size={14} />
-                  Agents
-                </Space>
-              ),
+              label: <Space><UserCheck size={14} />Agents</Space>,
+              children: <Table columns={agentColumns} dataSource={agents} loading={loading} pagination={false} rowKey="id" style={{ paddingBottom: 24 }} />,
+            },
+            {
+              key: 'approvals',
+              label: <Space><Check size={14} />Pending Approvals <Badge count={approvals.length} /></Space>,
               children: (
-                <Table 
-                  columns={agentColumns} 
-                  dataSource={agents} 
-                  loading={loading}
-                  pagination={false}
-                  rowKey="id"
+                <Table
+                  columns={approvalColumns} dataSource={approvals} loading={loading} pagination={false} rowKey="id"
                   style={{ paddingBottom: 24 }}
+                  locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No changes waiting for approval." /> }}
                 />
-              )
-            }
+              ),
+            },
           ]}
         />
       </Card>
-      
+
       <div style={{ marginTop: 16 }}>
         <Card variant="borderless" size="small" style={{ background: 'var(--fk-surface-2)' }}>
           <Space align="start">
             <Info size={14} style={{ marginTop: 3, color: 'var(--fk-text-muted)' }} />
             <Text type="secondary" style={{ fontSize: 12 }}>
-              Changes to commission and fee rates take effect immediately for all new transactions and payouts. 
-              Historical records will remain unchanged to preserve audit integrity.
+              Rate and fee changes are <strong>maker-checker</strong>: proposing a change (or a corridor override)
+              creates a request in <strong>Pending Approvals</strong>. It only takes effect once a second
+              super-admin approves it. Approved changes apply to new transactions and payouts; historical records
+              are never altered. Removing a corridor override is immediate.
             </Text>
           </Space>
         </Card>
       </div>
+
+      <Modal
+        title="Reject change"
+        open={!!rejectFor}
+        onCancel={() => setRejectFor(null)}
+        onOk={() => rejectForm.submit()}
+        okText="Reject"
+        okButtonProps={{ danger: true, loading: acting === rejectFor }}
+      >
+        <Form form={rejectForm} layout="vertical" onFinish={doReject} style={{ marginTop: 12 }}>
+          <Form.Item name="reason" label="Reason" rules={[{ required: true, message: 'Give a reason' }]}>
+            <Input.TextArea rows={3} placeholder="e.g. commission too low for this corridor's risk" />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      <Modal
+        title="Add corridor override"
+        open={!!addCorridorFor}
+        onCancel={() => setAddCorridorFor(null)}
+        onOk={() => corridorForm.submit()}
+        okText="Propose"
+      >
+        <Form form={corridorForm} layout="vertical" onFinish={(v) => addCorridor(addCorridorFor, v)}
+              initialValues={{ targetCurrency: 'BDT', payoutFeeRate: 0 }} style={{ marginTop: 12 }}>
+          <Form.Item name="targetCurrency" label="Corridor" rules={[{ required: true }]}>
+            <Select options={[{ value: 'BDT', label: 'BDT — Bangladesh' }]} />
+          </Form.Item>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="commissionRate" label="Commission (%)"
+                         rules={[{ required: true, message: 'Required' }, { type: 'number', min: 0, max: 100 }]}>
+                <InputNumber min={0} max={100} step={0.01} precision={2} style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="payoutFeeRate" label="Payout fee (%)"
+                         rules={[{ type: 'number', min: 0, max: 10 }]}>
+                <InputNumber min={0} max={10} step={0.01} precision={2} style={{ width: '100%' }} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Text type="secondary" style={{ fontSize: 12 }}>This proposal goes to Pending Approvals.</Text>
+        </Form>
+      </Modal>
     </div>
   );
 }

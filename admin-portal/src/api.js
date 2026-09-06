@@ -129,6 +129,14 @@ export const getMerchantRates = () => api('/api/admin/interest/merchants');
 export const updateMerchantRates = (id, data) => api(`/api/admin/interest/merchants/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 export const getAgentRates = () => api('/api/admin/interest/agents');
 export const updateAgentRates = (id, data) => api(`/api/admin/interest/agents/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+// Maker-checker: rate changes are proposed, then approved/rejected here.
+export const getInterestApprovals = () => api('/api/admin/interest/approvals');
+export const approveInterestChange = (id) => api(`/api/admin/interest/approvals/${id}/approve`, { method: 'POST' });
+export const rejectInterestChange = (id, reason) => api(`/api/admin/interest/approvals/${id}/reject`, { method: 'POST', body: JSON.stringify({ reason }) });
+// Per-merchant corridor rate overrides
+export const getMerchantCorridorRates = (id) => api(`/api/admin/interest/merchants/${id}/corridors`);
+export const proposeCorridorRate = (id, data) => api(`/api/admin/interest/merchants/${id}/corridors`, { method: 'POST', body: JSON.stringify(data) });
+export const deleteCorridorRate = (rateId) => api(`/api/admin/interest/corridors/${rateId}`, { method: 'DELETE' });
 
 export const getNotifications = () => api('/api/notifications');
 export const getUnreadCount = () => api('/api/notifications/unread-count');

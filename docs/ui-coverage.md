@@ -33,7 +33,7 @@ by design (not a gap).
 | Balances (multi-currency) + ledger drill-down | `AdminBalanceController` | `Balances.jsx` | ✅ |
 | FX rates: edit / deactivate | `AdminFxController` | `FxControl.jsx` | ✅ |
 | Interest rates: merchant + agent flat rates | `AdminInterestController` `/merchants`, `/agents` | `AdminInterestSettings.jsx` | ✅ |
-| Interest rates: **change-approval queue + merchant corridor overrides** | `AdminInterestController` `/approvals`, `/approvals/{id}/approve\|reject`, `/merchants/{id}/corridors` | — | 🟡 **no UI** (`api.js` only has flat-rate fns) |
+| Interest rates: change-approval queue + merchant corridor overrides | `AdminInterestController` `/approvals`, `/approvals/{id}/approve\|reject`, `/merchants/{id}/corridors` | `AdminInterestSettings.jsx` — "Pending Approvals" tab + expandable merchant rows | ✅ **closed** — maker-checker queue (approve/reject-with-reason) + per-merchant corridor overrides (add → proposal, delete → immediate) |
 | Transactions: list + manual verify + force complete | `AdminTransactionController` | `Transactions.jsx` | ✅ (nav mislabels it "Deposits") |
 | Team & roles (system users) | `AdminUserController` | `Team.jsx` | ✅ |
 | Admin/service API keys | `AdminApiConfigController` `/api/admin/api-keys` | `ApiConfig.jsx` | ✅ |
@@ -112,9 +112,14 @@ by design (not a gap).
    shown once), delete. Backend gains `PUT /api/admin/platform-webhooks/{id}`
    for the active toggle; `DELETE` now returns a JSON body (the shared api client
    parses every response as JSON — an empty `200` threw).
-4. **Admin interest-change approvals + corridor rates.** `/api/admin/interest/approvals`
-   and `/merchants/{id}/corridors` have no UI. Add an approvals tab to
-   `AdminInterestSettings.jsx` and a per-merchant corridor-override editor.
+4. ~~**Admin interest-change approvals + corridor rates.**~~ ✅ **Done.**
+   `AdminInterestSettings.jsx` gains a **Pending Approvals** tab (badge count;
+   approve with confirm, reject with a reason) — rate/fee edits already went
+   through `approvalService.propose` (maker-checker; the backend blocks
+   same-user approval), they just had nowhere to be actioned. Merchant rows are
+   now expandable → **corridor overrides** for that merchant: add (→ proposal),
+   delete (immediate). The "Save" buttons are relabelled "Propose" and the
+   footer note explains the maker-checker flow.
 5. **Merchant fiat customer payouts.** `PayoutController` (`/api/v1/payouts/initiate`,
    `/bulk`) is API-only. **Decide first**: after the crypto-only-settlement pivot,
    is fiat customer disbursement still in scope? If yes → a "Send Payout" +
