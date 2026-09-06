@@ -95,6 +95,11 @@ app:
     settlement:
       min-usd: ${SETTLEMENT_MIN_USD:10}
       auto-approve-below-usd: ${SETTLEMENT_AUTO_APPROVE_BELOW_USD:200}
+      # auto   = PayoutJobs broadcasts APPROVED payouts on-chain via the Tron client
+      # manual = the operator sends USDT from their own wallet, then records the
+      #          tx hash in the admin panel (POST /api/admin/settlements/{id}/mark-paid).
+      #          APPROVED payouts are left untouched by the job.
+      mode: ${SETTLEMENT_MODE:auto}
 
   compliance:
     # Business categories this platform will not onboard (comma-separated).

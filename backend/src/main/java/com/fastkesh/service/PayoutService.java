@@ -52,6 +52,14 @@ public class PayoutService {
     @Value("${app.crypto.settlement.auto-approve-below-usd:200}")
     private BigDecimal autoApproveBelow;
 
+    @Value("${app.crypto.settlement.mode:auto}")
+    private String settlementMode;
+
+    /** manual = the operator pays out from their own wallet and records the tx hash. */
+    public boolean isManualSettlement() {
+        return "manual".equalsIgnoreCase(settlementMode);
+    }
+
     // ── Merchant: create ─────────────────────────────────────────────────────
 
     @Transactional
@@ -139,6 +147,32 @@ public class PayoutService {
         }
         reverse(pr, PayoutStatus.REJECTED,
                 (reason == null || reason.isBlank() ? "declined" : reason) + " (by " + adminEmail + ")");
+        return pr;
+    }
+
+    /**
+     * Manual settlement: the operator sent the USDT from their own wallet and is
+     * recording it. Moves an APPROVED (or stuck SUBMITTED) payout straight to
+     * CONFIRMED with the given on-chain tx hash and fires {@code payout.completed}.
+     * The USD reserve debit stands — the funds have left the platform.
+     */
+    @Transactional
+    public PayoutRequest markPaid(UUID id, String txHash, String adminEmail) {
+        PayoutRequest pr = load(id);
+        if (pr.getStatus() != PayoutStatus.APPROVED && pr.getStatus() != PayoutStatus.SUBMITTED) {
+            throw new IllegalStateException(
+                    "payout is " + pr.getStatus() + " — only an APPROVED or SUBMITTED payout can be marked paid");
+        }
+        if (txHash == null || txHash.isBlank()) {
+            throw new IllegalArgumentException("txHash is required — paste the on-chain transaction hash");
+        }
+        pr.setTxHash(txHash.trim());
+        if (pr.getBroadcastAt() == null) pr.setBroadcastAt(LocalDateTime.now());
+        pr.setStatus(PayoutStatus.CONFIRMED);
+        pr.setConfirmedAt(LocalDateTime.now());
+        payoutRepo.save(pr);
+        log.info("[Payout] {} CONFIRMED manually by {} tx={}", pr.getId(), adminEmail, pr.getTxHash());
+        merchantService.notifyPayout(pr, "payout.completed");
         return pr;
     }
 

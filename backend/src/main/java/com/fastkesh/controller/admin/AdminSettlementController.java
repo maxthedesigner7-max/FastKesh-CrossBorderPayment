@@ -6,9 +6,11 @@ import com.fastkesh.repository.PayoutRequestRepository;
 import com.fastkesh.service.AuditService;
 import com.fastkesh.service.PayoutService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -27,9 +29,24 @@ public class AdminSettlementController {
     private final PayoutRequestRepository payoutRepo;
     private final AuditService auditService;
 
+    @Value("${app.crypto.settlement.min-usd:10}")
+    private BigDecimal minUsd;
+
+    @Value("${app.crypto.settlement.auto-approve-below-usd:200}")
+    private BigDecimal autoApproveBelow;
+
     private static String admin() {
         var a = SecurityContextHolder.getContext().getAuthentication();
         return a != null ? a.getName() : "unknown";
+    }
+
+    /** Lets the admin UI show the right controls (auto broadcast vs. manual pay-out). */
+    @GetMapping("/mode")
+    public Map<String, Object> mode() {
+        return Map.of(
+                "mode", payoutService.isManualSettlement() ? "manual" : "auto",
+                "minUsd", minUsd,
+                "autoApproveBelowUsd", autoApproveBelow);
     }
 
     @GetMapping
@@ -54,6 +71,20 @@ public class AdminSettlementController {
         var pr = payoutService.reject(id, admin(), reason);
         auditService.log("SETTLEMENT_REJECTED", "PayoutRequest", id.toString(),
                 reason != null ? reason : "no reason given");
+        return PayoutView.of(pr);
+    }
+
+    /**
+     * Manual settlement: the operator sent USDT from their own wallet and is
+     * recording the transaction. Moves the payout to CONFIRMED and notifies the
+     * merchant ({@code payout.completed}).
+     */
+    @PostMapping("/{id}/mark-paid")
+    public PayoutView markPaid(@PathVariable UUID id, @RequestBody(required = false) Map<String, String> body) {
+        String txHash = body != null ? body.get("txHash") : null;
+        var pr = payoutService.markPaid(id, txHash, admin());
+        auditService.log("SETTLEMENT_MARKED_PAID", "PayoutRequest", id.toString(),
+                pr.getAmountUsd() + " USD -> " + pr.getToAddress() + " tx=" + pr.getTxHash());
         return PayoutView.of(pr);
     }
 }

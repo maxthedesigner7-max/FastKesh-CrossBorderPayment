@@ -101,4 +101,52 @@ class PayoutServiceTest {
         verify(ledgerService, never()).postManualEntry(any(), any(), any(), any(), any(), any());
         verify(merchantService, never()).notifyPayout(any(), any());
     }
+
+    // ── manual settlement: mark-paid ────────────────────────────────────────
+
+    @Test
+    void markPaid_onApproved_confirmsWithTheTxHashAndNotifiesCompleted() {
+        stubSaveEchoesArgument();
+        when(payoutRepo.findById(payoutId)).thenReturn(Optional.of(pending(PayoutStatus.APPROVED)));
+
+        PayoutRequest out = service.markPaid(payoutId, "  0xabc123  ", "admin@fastkesh.com");
+
+        assertThat(out.getStatus()).isEqualTo(PayoutStatus.CONFIRMED);
+        assertThat(out.getTxHash()).isEqualTo("0xabc123");        // trimmed
+        assertThat(out.getConfirmedAt()).isNotNull();
+        verify(merchantService, times(1)).notifyPayout(any(PayoutRequest.class), eq("payout.completed"));
+        // the USD reserve debit stands — no credit-back on a successful payout
+        verify(ledgerService, never()).postManualEntry(any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void markPaid_worksFromSubmittedToo() {
+        stubSaveEchoesArgument();
+        when(payoutRepo.findById(payoutId)).thenReturn(Optional.of(pending(PayoutStatus.SUBMITTED)));
+
+        PayoutRequest out = service.markPaid(payoutId, "deadbeef", "admin@fastkesh.com");
+
+        assertThat(out.getStatus()).isEqualTo(PayoutStatus.CONFIRMED);
+        verify(merchantService, times(1)).notifyPayout(any(PayoutRequest.class), eq("payout.completed"));
+    }
+
+    @Test
+    void markPaid_withoutATxHash_isRejected() {
+        when(payoutRepo.findById(payoutId)).thenReturn(Optional.of(pending(PayoutStatus.APPROVED)));
+
+        assertThatThrownBy(() -> service.markPaid(payoutId, "   ", "admin@fastkesh.com"))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        verify(merchantService, never()).notifyPayout(any(), any());
+    }
+
+    @Test
+    void markPaid_onARequestedPayout_isRefused() {
+        when(payoutRepo.findById(payoutId)).thenReturn(Optional.of(pending(PayoutStatus.REQUESTED)));
+
+        assertThatThrownBy(() -> service.markPaid(payoutId, "0xabc", "admin@fastkesh.com"))
+                .isInstanceOf(IllegalStateException.class);
+
+        verify(merchantService, never()).notifyPayout(any(), any());
+    }
 }

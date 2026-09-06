@@ -9,8 +9,10 @@ export const getMe = () => api('/api/auth/me');
 
 // Crypto settlements + sightings monitor
 export const getSettlements       = (status) => api(`/api/admin/settlements${status ? `?status=${status}` : ''}`);
+export const getSettlementMode    = () => api('/api/admin/settlements/mode');
 export const approveSettlement    = (id) => api(`/api/admin/settlements/${id}/approve`, { method: 'POST' });
 export const rejectSettlement     = (id, reason) => api(`/api/admin/settlements/${id}/reject`, { method: 'POST', body: JSON.stringify({ reason }) });
+export const markSettlementPaid   = (id, txHash) => api(`/api/admin/settlements/${id}/mark-paid`, { method: 'POST', body: JSON.stringify({ txHash }) });
 export const getSightings         = (status) => api(`/api/admin/sightings${status ? `?status=${status}` : ''}`);
 export const getSightingStats     = () => api('/api/admin/sightings/stats');
 export const getObservability     = () => api('/api/admin/observability');

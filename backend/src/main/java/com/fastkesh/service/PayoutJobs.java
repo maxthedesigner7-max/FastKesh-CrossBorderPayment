@@ -23,6 +23,9 @@ public class PayoutJobs {
 
     @Scheduled(fixedDelay = 15_000)
     public void broadcastApproved() {
+        // In manual-settlement mode the operator pays out from their own wallet
+        // and records it via the admin panel — leave APPROVED payouts alone.
+        if (payoutService.isManualSettlement()) return;
         for (PayoutRequest pr : payoutService.byStatus(PayoutStatus.APPROVED)) {
             try {
                 payoutService.broadcast(pr.getId());
