@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Row, Col, Table, Tag, Button, Modal, Input, InputNumber, App, Tooltip } from 'antd';
+import { Row, Col, Table, Tag, Button, Modal, Input, InputNumber, App, Tooltip, Alert } from 'antd';
 import { Wallet, ArrowUpRight, Coins, ExternalLink } from 'lucide-react';
 import PageHeader from '@fastkesh/shared/PageHeader.jsx';
 import StatTile from '@fastkesh/shared/StatTile.jsx';
@@ -12,6 +12,17 @@ import {
 const COLOR = { REQUESTED: 'warning', APPROVED: 'processing', SUBMITTED: 'processing', CONFIRMED: 'success', FAILED: 'error', REJECTED: 'default' };
 const TRONSCAN = 'https://tronscan.org/#/transaction/';
 const sym = (c) => (c === 'USD' ? '$' : c === 'BDT' ? '৳' : `${c} `);
+
+// Merchant-friendly wording for each payout state. APPROVED reads differently
+// depending on whether the platform sends automatically or by hand.
+const statusLabel = (s, manual) => ({
+  REQUESTED: 'Under review',
+  APPROVED: manual ? 'Approved — sending your USDT' : 'Approved — queued for transfer',
+  SUBMITTED: 'Sent — awaiting confirmations',
+  CONFIRMED: 'Completed',
+  FAILED: 'Failed',
+  REJECTED: 'Declined',
+}[s] || s);
 
 export default function Balances() {
   const { message } = App.useApp();
@@ -38,6 +49,7 @@ export default function Balances() {
 
   const withdrawable = Number(bal?.withdrawable || 0);
   const minUsd = Number(bal?.settlement?.minUsd || 10);
+  const manual = bal?.mode === 'manual';
 
   const submit = async () => {
     if (!amount || amount < minUsd) return message.error(`Minimum settlement is $${minUsd}`);
@@ -57,7 +69,11 @@ export default function Balances() {
     { title: 'Amount', dataIndex: 'amountUsd', align: 'right', render: (v, r) => <span style={{ fontWeight: 700 }}>${fmt(v)} <span style={{ color: 'var(--fk-text-muted)', fontWeight: 400 }}>→ {r.amountToken} USDT</span></span> },
     { title: 'To', dataIndex: 'toAddress', render: (v) => <Tooltip title={v}><span style={{ fontFamily: 'var(--fk-font-mono)', fontSize: 11 }}>{v ? `${v.slice(0, 6)}…${v.slice(-4)}` : '—'}</span></Tooltip> },
     { title: 'Status', dataIndex: 'status', render: (s, r) => (
-      <span><Tag color={COLOR[s] || 'default'}>{s}</Tag>{r.failureReason && <div style={{ fontSize: 11, color: 'var(--fk-danger)' }}>{r.failureReason}</div>}</span>
+      <span>
+        <Tag color={COLOR[s] || 'default'}>{statusLabel(s, manual)}</Tag>
+        {s === 'SUBMITTED' && r.confirmations > 0 && <span style={{ fontSize: 11, color: 'var(--fk-text-muted)' }}>{r.confirmations} conf</span>}
+        {r.failureReason && <div style={{ fontSize: 11, color: 'var(--fk-danger)' }}>{r.failureReason}</div>}
+      </span>
     ) },
     { title: 'Tx', dataIndex: 'txHash', render: (v) => v ? <a href={TRONSCAN + v} target="_blank" rel="noreferrer" style={{ fontSize: 11 }}>{v.slice(0, 10)}… <ExternalLink size={10} /></a> : <span style={{ color: 'var(--fk-text-muted)' }}>—</span> },
   ];
@@ -86,6 +102,14 @@ export default function Balances() {
         </Row>
       )}
 
+      {manual && (
+        <Alert
+          type="info" showIcon style={{ marginBottom: 16 }}
+          message="How settlements are paid"
+          description="Once approved, our team sends the USDT from the treasury wallet and records the transaction here. You'll see the tx hash and status update to “Completed” when it lands on-chain — usually within a few business hours."
+        />
+      )}
+
       <div className="fk-card">
         <div className="fk-card-header"><div className="fk-card-title">Settlement history</div></div>
         {!loading && rows.length === 0
@@ -103,7 +127,8 @@ export default function Balances() {
       >
         <div style={{ fontSize: 13, color: 'var(--fk-text-muted)', marginBottom: 16 }}>
           Withdrawable now: <strong style={{ color: 'var(--fk-text-primary)' }}>${fmt(withdrawable)}</strong>. Minimum ${minUsd}.
-          Settlements over the platform threshold are reviewed before they are sent.
+          Settlements over the platform threshold are reviewed before they are sent
+          {manual ? '; the USDT is then transferred by our team and the tx hash posted here.' : '.'}
         </div>
         <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Amount (USD)</div>
         <InputNumber value={amount} onChange={setAmount} min={minUsd} max={withdrawable} style={{ width: '100%', marginBottom: 14 }} prefix="$" />

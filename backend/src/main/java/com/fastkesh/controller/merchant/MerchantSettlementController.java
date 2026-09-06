@@ -50,6 +50,8 @@ public class MerchantSettlementController {
                 "available", available,
                 "reserved", reserved,
                 "withdrawable", available.max(BigDecimal.ZERO),
+                // "manual" = the platform sends the USDT by hand after approval
+                "mode", payoutService.isManualSettlement() ? "manual" : "auto",
                 "settlement", cfg == null ? Map.of("currency", "USDT", "network", "TRON", "address", "", "minUsd", 10)
                         : Map.of(
                         "currency", cfg.getSettlementCurrency(),

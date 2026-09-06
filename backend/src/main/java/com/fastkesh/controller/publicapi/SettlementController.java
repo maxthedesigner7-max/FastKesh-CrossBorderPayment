@@ -51,6 +51,8 @@ public class SettlementController {
                 "available", available,
                 "reserved", reserved,
                 "withdrawable", available.max(BigDecimal.ZERO),
+                // "manual" = the platform sends the USDT by hand after approval
+                "mode", payoutService.isManualSettlement() ? "manual" : "auto",
                 "settlement", cfg == null ? Map.of() : Map.of(
                         "currency", cfg.getSettlementCurrency(),
                         "network", cfg.getNetwork(),
