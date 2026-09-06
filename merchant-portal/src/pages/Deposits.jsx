@@ -30,10 +30,10 @@ import dayjs from 'dayjs';
 const { Text, Title } = Typography;
 
 const STATE_CONFIG = {
-  COMPLETED: { color: 'success', label: 'SETTLED', bg: '#f0fdf4' },
+  COMPLETED: { color: 'success', label: 'SETTLED', bg: 'var(--fk-success-soft)' },
   VERIFIED:  { color: 'processing', label: 'VERIFIED', bg: '#eff6ff' },
   ASSIGNED:  { color: 'warning', label: 'IN PROGRESS', bg: '#fffbeb' },
-  INIT:      { color: 'default', label: 'INITIATED', bg: '#f8fafc' },
+  INIT:      { color: 'default', label: 'INITIATED', bg: 'var(--fk-surface-2)' },
   EXPIRED:   { color: 'error', label: 'EXPIRED', bg: '#fef2f2' },
   DISPUTED:  { color: 'orange', label: 'DISPUTED', bg: '#fff7ed' },
 };
@@ -103,7 +103,7 @@ export default function Deposits() {
       key: 'payout',
       render: (_, r) => (
         <Space size={12}>
-          <Tag color="default" style={{ border: 'none', borderRadius: 4, fontSize: 9, fontWeight: 900, background: '#f1f5f9', color: 'var(--fk-text-secondary)' }}>{r.targetCurrency}</Tag>
+          <Tag color="default" style={{ border: 'none', borderRadius: 4, fontSize: 9, fontWeight: 900, background: 'var(--fk-surface-2)', color: 'var(--fk-text-secondary)' }}>{r.targetCurrency}</Tag>
           <ArrowDownLeft size={12} color="#22c55e" strokeWidth={3} />
           <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--fk-text-main)' }}>{fmt(r.localAmount)}</div>
         </Space>
@@ -171,9 +171,9 @@ export default function Deposits() {
       <Row gutter={[20, 20]} style={{ marginBottom: 24 }}>
         {[
           { label: 'TOTAL RECEIVED', value: fmtUSD(stats.volume), icon: DollarSign, color: '#22c55e', sub: `≈ ${fmtBDT(usdToBdt(stats.volume))}` },
-          { label: 'DEPOSIT COUNT', value: stats.total, icon: Activity, color: '#3b82f6', sub: 'Successful transactions' },
+          { label: 'DEPOSIT COUNT', value: stats.total, icon: Activity, color: 'var(--fk-info)', sub: 'Successful transactions' },
           { label: 'SETTLED', value: stats.completed, icon: ShieldCheck, color: '#22c55e', sub: 'Completed deposits' },
-          { label: 'PENDING', value: stats.pending, icon: Clock, color: '#f59e0b', sub: 'In verification' },
+          { label: 'PENDING', value: stats.pending, icon: Clock, color: 'var(--fk-warning)', sub: 'In verification' },
         ].map((s, i) => (
           <Col span={6} key={i}>
             <div className="fk-card" style={{ padding: '24px', display: 'flex', alignItems: 'center', gap: 16, height: '100%' }}>

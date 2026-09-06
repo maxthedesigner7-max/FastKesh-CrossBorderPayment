@@ -255,8 +255,8 @@ export default function Profile() {
               </div>
 
               {profile?.twoFactorEnabled ? (
-                <div style={{ padding: 24, background: '#f0fdf4', borderRadius: 16, border: '1px solid #bbf7d0', display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <div style={{ background: '#00b853', width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ padding: 24, background: 'var(--fk-success-soft)', borderRadius: 16, border: '1px solid #bbf7d0', display: 'flex', alignItems: 'center', gap: 16 }}>
+                  <div style={{ background: 'var(--fk-success)', width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <ShieldCheck size={20} color="#fff" />
                   </div>
                   <div style={{ flex: 1 }}>
@@ -266,8 +266,8 @@ export default function Profile() {
                   <Button danger type="text" onClick={handleDisableMfa} style={{ fontWeight: 700 }}>Disable</Button>
                 </div>
               ) : (
-                <div style={{ padding: 24, background: '#fffbeb', borderRadius: 16, border: '1px solid #fef3c7', display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <div style={{ background: '#f59e0b', width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ padding: 24, background: '#fffbeb', borderRadius: 16, border: '1px solid var(--fk-warning-soft)', display: 'flex', alignItems: 'center', gap: 16 }}>
+                  <div style={{ background: 'var(--fk-warning)', width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <ShieldAlert size={20} color="#fff" />
                   </div>
                   <div style={{ flex: 1 }}>
@@ -295,21 +295,21 @@ export default function Profile() {
                 <Title level={5} style={{ marginBottom: 20 }}>Security Best Practices</Title>
                 <Space direction="vertical" size={16}>
                   <div style={{ display: 'flex', gap: 12 }}>
-                    <CheckCircle size={14} color="#00b853" />
+                    <CheckCircle size={14} color="var(--fk-success)" />
                     <Text size="small">Use a unique password for FastKesh</Text>
                   </div>
                   <div style={{ display: 'flex', gap: 12 }}>
-                    <CheckCircle size={14} color="#00b853" />
+                    <CheckCircle size={14} color="var(--fk-success)" />
                     <Text size="small">Enable 2FA on your master email account</Text>
                   </div>
                   <div style={{ display: 'flex', gap: 12 }}>
-                    <CheckCircle size={14} color="#00b853" />
+                    <CheckCircle size={14} color="var(--fk-success)" />
                     <Text size="small">Regularly audit your active sessions</Text>
                   </div>
                 </Space>
                 <Divider />
                 <div style={{ display: 'flex', gap: 12 }}>
-                  <Info size={16} color="#3b82f6" />
+                  <Info size={16} color="var(--fk-info)" />
                   <Text type="secondary" style={{ fontSize: 12 }}>If you lose your MFA device, please contact FastKesh High-Value Support immediately.</Text>
                 </div>
               </div>

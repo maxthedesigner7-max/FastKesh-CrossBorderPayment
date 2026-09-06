@@ -254,8 +254,8 @@ export default function PortalLayout({
               <span className="fk-footer-env">{env}</span>
             </div>
             <div className="fk-footer-center">
-              <Activity size={11} color="var(--fk-primary)" />
-              <span style={{ color: 'var(--fk-primary)', fontWeight: 500 }}>All systems operational</span>
+              <Activity size={11} color="var(--fk-success)" />
+              <span style={{ color: 'var(--fk-success)', fontWeight: 500 }}>All systems operational</span>
               <span className="fk-footer-dot">·</span>
               <span>{utc}</span>
             </div>

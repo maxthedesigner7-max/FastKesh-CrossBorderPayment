@@ -14,7 +14,7 @@ function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
     <div className="fk-card" style={{ padding: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 4 }}>
             {title}
           </div>
           <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{value}</div>
@@ -208,13 +208,13 @@ export default function AgentWithdrawalManagement() {
                 <span style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {fmtBDT(usdToBdt(totalPayouts))}</span>
               </div>
             </div>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: '#f0fdf4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Wallet size={20} color="#00b853" />
+            <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--fk-success-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Wallet size={20} color="var(--fk-success)" />
             </div>
           </div>
         </Col>
-        <Col span={8}><KpiCard title="Pending Review" value={pendingCount} icon={Clock} iconBg="#eff6ff" iconColor="#3b82f6" /></Col>
-        <Col span={8}><KpiCard title="Awaiting Dispatch" value={processingCount} icon={Send} iconBg="rgba(245,158,11,0.1)" iconColor="#f59e0b" /></Col>
+        <Col span={8}><KpiCard title="Pending Review" value={pendingCount} icon={Clock} iconBg="#eff6ff" iconColor="var(--fk-info)" /></Col>
+        <Col span={8}><KpiCard title="Awaiting Dispatch" value={processingCount} icon={Send} iconBg="rgba(245,158,11,0.1)" iconColor="var(--fk-warning)" /></Col>
       </Row>
 
       {/* ── Data Table ── */}
@@ -271,7 +271,7 @@ export default function AgentWithdrawalManagement() {
             {selectedTx.status === 'PENDING' && (
               <div>
                 <div style={{ padding: '16px', background: '#eff6ff', borderRadius: 8, border: '1px solid #bfdbfe', display: 'flex', gap: 12, marginBottom: 24 }}>
-                  <AlertTriangle color="#3b82f6" size={24} style={{ flexShrink: 0 }} />
+                  <AlertTriangle color="var(--fk-info)" size={24} style={{ flexShrink: 0 }} />
                   <div>
                     <Text strong style={{ color: '#1e3a8a', fontSize: 14 }}>Security Check</Text>
                     <div style={{ fontSize: 13, color: '#1d4ed8', marginTop: 4 }}>
@@ -290,7 +290,7 @@ export default function AgentWithdrawalManagement() {
 
             {selectedTx.status === 'APPROVED' && (
               <div>
-                <div style={{ padding: '16px', background: '#fef3c7', borderRadius: 8, border: '1px solid #fde68a', display: 'flex', gap: 12, marginBottom: 24 }}>
+                <div style={{ padding: '16px', background: 'var(--fk-warning-soft)', borderRadius: 8, border: '1px solid #fde68a', display: 'flex', gap: 12, marginBottom: 24 }}>
                   <Send color="#d97706" size={24} style={{ flexShrink: 0 }} />
                   <div>
                     <Text strong style={{ color: '#92400e', fontSize: 14 }}>Dispatch Required</Text>
@@ -301,7 +301,7 @@ export default function AgentWithdrawalManagement() {
                 </div>
 
                 <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
-                  <Button type="primary" style={{ flex: 1, height: 44, fontWeight: 700, borderRadius: 8, background: '#00b853', borderColor: '#00b853' }} onClick={handleComplete} loading={actionLoading}>
+                  <Button type="primary" style={{ flex: 1, height: 44, fontWeight: 700, borderRadius: 8, background: 'var(--fk-success)', borderColor: 'var(--fk-success)' }} onClick={handleComplete} loading={actionLoading}>
                     Mark as Funds Sent
                   </Button>
                 </div>

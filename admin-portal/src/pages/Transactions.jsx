@@ -82,7 +82,7 @@ export default function Transactions() {
     {
       title: 'Currency',
       dataIndex: 'targetCurrency',
-      render: (cur) => <Tag style={{ fontWeight: 700, border: 'none', background: '#f1f5f9' }}>{cur}</Tag>,
+      render: (cur) => <Tag style={{ fontWeight: 700, border: 'none', background: 'var(--fk-surface-2)' }}>{cur}</Tag>,
     },
     {
       title: 'Payment Method',
@@ -204,12 +204,12 @@ export default function Transactions() {
               </div>
             </div>
             <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Clock size={20} color="#f59e0b" />
+              <Clock size={20} color="var(--fk-warning)" />
             </div>
           </div>
         </Col>
-        <Col span={6}><KpiCard title="Success Rate" value={`${successRate}%`} icon={CheckCircle} iconBg="#eff6ff" iconColor="#3b82f6" /></Col>
-        <Col span={6}><KpiCard title="Total Count" value={data.length} icon={Activity} iconBg="#f1f5f9" iconColor="#64748b" /></Col>
+        <Col span={6}><KpiCard title="Success Rate" value={`${successRate}%`} icon={CheckCircle} iconBg="#eff6ff" iconColor="var(--fk-info)" /></Col>
+        <Col span={6}><KpiCard title="Total Count" value={data.length} icon={Activity} iconBg="var(--fk-surface-2)" iconColor="#64748b" /></Col>
       </Row>
 
       <div className="fk-card" style={{ padding: 0 }}>
@@ -226,7 +226,7 @@ export default function Transactions() {
             <Input placeholder="Customer Number" style={{ width: 200, borderRadius: 6 }} />
           </Space>
           <Space>
-            <Button type="primary" style={{ background: '#3b82f6', borderRadius: 4, fontWeight: 600 }}>Apply</Button>
+            <Button type="primary" style={{ background: 'var(--fk-info)', borderRadius: 4, fontWeight: 600 }}>Apply</Button>
             <Button type="text" style={{ fontWeight: 600 }}>Reset</Button>
           </Space>
         </div>

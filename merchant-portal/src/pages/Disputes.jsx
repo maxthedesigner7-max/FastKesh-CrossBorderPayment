@@ -116,12 +116,12 @@ export default function Disputes() {
           <div className="fk-card" style={{ padding: '28px' }}>
              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
                 <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(245, 158, 11, 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                   <ShieldAlert size={20} color="#f59e0b" />
+                   <ShieldAlert size={20} color="var(--fk-warning)" />
                 </div>
                 <div style={{ fontSize: 10, fontWeight: 900, color: 'var(--fk-text-sub)', letterSpacing: '1px', textTransform: 'uppercase' }}>Active Claims</div>
              </div>
              <div style={{ fontSize: 32, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-1px' }}>{activeCount}</div>
-             <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 700, marginTop: 8 }}>Awaiting terminal response</div>
+             <div style={{ fontSize: 11, color: 'var(--fk-warning)', fontWeight: 700, marginTop: 8 }}>Awaiting terminal response</div>
           </div>
         </Col>
         <Col xs={24} sm={8}>
@@ -140,7 +140,7 @@ export default function Disputes() {
           <div className="fk-card" style={{ padding: '28px' }}>
              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
                 <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(59, 130, 246, 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                   <HistoryIcon size={20} color="#3b82f6" />
+                   <HistoryIcon size={20} color="var(--fk-info)" />
                 </div>
                 <div style={{ fontSize: 10, fontWeight: 900, color: 'var(--fk-text-sub)', letterSpacing: '1px', textTransform: 'uppercase' }}>Network Dispute Rate</div>
              </div>

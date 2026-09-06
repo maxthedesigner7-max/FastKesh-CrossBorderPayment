@@ -78,7 +78,7 @@ export default function MerchantWithdrawals() {
             title="Pending Review"
             value={fmtBDT(pendingWithdrawals)}
             icon={Clock}
-            iconColor="#f59e0b"
+            iconColor="var(--fk-warning)"
             iconBg="rgba(245, 158, 11, 0.1)"
             trend={`≈ ${fmtUSD(bdtToUsd(pendingWithdrawals))}`}
           />
@@ -88,7 +88,7 @@ export default function MerchantWithdrawals() {
             title="Success Rate" 
             value={`${successRate}%`} 
             icon={FileSpreadsheet} 
-            iconColor="#3b82f6" 
+            iconColor="var(--fk-info)" 
             iconBg="rgba(59, 130, 246, 0.1)" 
             trend="+Stable" 
           />
@@ -119,7 +119,7 @@ export default function MerchantWithdrawals() {
             <Input placeholder="Account Name" style={{ width: 200, borderRadius: 8, height: 40 }} />
           </Space>
           <Space>
-            <Button type="primary" style={{ background: '#00b853', borderRadius: 6, fontWeight: 600, height: 40, padding: '0 24px' }}>Apply</Button>
+            <Button type="primary" style={{ background: 'var(--fk-success)', borderRadius: 6, fontWeight: 600, height: 40, padding: '0 24px' }}>Apply</Button>
             <Button type="text" style={{ fontWeight: 600, height: 40 }}>Reset</Button>
           </Space>
         </div>
@@ -128,7 +128,7 @@ export default function MerchantWithdrawals() {
               <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', height: 28, color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }} icon={<Filter size={12} />}>Bank Destination</Button>
               <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', height: 28, color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }}>Status</Button>
               <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', height: 28, color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }}>Date</Button>
-              <Button type="link" size="small" style={{ fontSize: 12, color: '#3b82f6' }}>More filters</Button>
+              <Button type="link" size="small" style={{ fontSize: 12, color: 'var(--fk-info)' }}>More filters</Button>
            </Space>
         </div>
         <List 
@@ -150,7 +150,7 @@ export default function MerchantWithdrawals() {
                 padding: '10px 20px', 
                 borderBottom: '1px solid var(--fk-border)', 
                 background: isAssigned ? '#fffbeb' : 'transparent',
-                borderLeft: isAssigned ? '3px solid #f59e0b' : '3px solid transparent',
+                borderLeft: isAssigned ? '3px solid var(--fk-warning)' : '3px solid transparent',
                 transition: 'all 0.2s ease',
                 cursor: 'pointer'
               }} 
@@ -188,7 +188,7 @@ export default function MerchantWithdrawals() {
           )}}
         />
         <style dangerouslySetInnerHTML={{ __html: `
-          .terminal-row:hover { background: #f8fafc !important; transform: translateX(2px); }
+          .terminal-row:hover { background: var(--fk-surface-2) !important; transform: translateX(2px); }
         `}} />
       </div>
 
@@ -276,7 +276,7 @@ export default function MerchantWithdrawals() {
                         </span>
                       </div>
                       {['COMPLETED', 'APPROVED'].includes(selectedTxn.status) && (
-                        <Tag style={{ borderRadius: 4, fontSize: 9, fontWeight: 800, background: '#dcfce7', color: '#166534', border: 'none' }}>
+                        <Tag style={{ borderRadius: 4, fontSize: 9, fontWeight: 800, background: 'var(--fk-success-soft)', color: '#166534', border: 'none' }}>
                            FINALIZED
                         </Tag>
                       )}

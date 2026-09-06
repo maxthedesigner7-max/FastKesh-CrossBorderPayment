@@ -108,7 +108,7 @@ export default function Documentation() {
             {/* Section: API */}
             <section id="api">
               <Title level={2} style={{ fontWeight: 800, marginBottom: 20 }}>
-                <Code size={24} style={{ marginRight: 12, verticalAlign: 'middle', color: '#00b853' }} />
+                <Code size={24} style={{ marginRight: 12, verticalAlign: 'middle', color: 'var(--fk-success)' }} />
                 API Integration
               </Title>
               <Paragraph>
@@ -131,7 +131,7 @@ export default function Documentation() {
             {/* Section: Lifecycle */}
             <section id="lifecycle">
               <Title level={2} style={{ fontWeight: 800, marginBottom: 20 }}>
-                <ArrowLeftRight size={24} style={{ marginRight: 12, verticalAlign: 'middle', color: '#f59e0b' }} />
+                <ArrowLeftRight size={24} style={{ marginRight: 12, verticalAlign: 'middle', color: 'var(--fk-warning)' }} />
                 Payment Lifecycle
               </Title>
               <Paragraph>
@@ -187,7 +187,7 @@ export default function Documentation() {
 
       <style dangerouslySetInnerHTML={{ __html: `
         .doc-nav-item:hover {
-          background: #f1f5f9;
+          background: var(--fk-surface-2);
           color: #6366f1;
         }
       `}} />

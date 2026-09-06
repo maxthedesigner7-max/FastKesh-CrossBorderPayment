@@ -134,7 +134,7 @@ export default function AdminWebhookLogs() {
       title: 'ATTEMPTS',
       dataIndex: 'attempts',
       align: 'center',
-      render: (v) => <Badge count={v} color={v > 1 ? '#f59e0b' : '#10b981'} />
+      render: (v) => <Badge count={v} color={v > 1 ? 'var(--fk-warning)' : '#10b981'} />
     },
     {
       title: 'TIMESTAMP',
@@ -255,7 +255,7 @@ export default function AdminWebhookLogs() {
 
             <div>
               <Text strong style={{ fontSize: 11, color: 'var(--fk-text-muted)', textTransform: 'uppercase', display: 'block', marginBottom: 12 }}>Transmission Payload</Text>
-              <pre style={{ background: '#0f172a', color: '#f8fafc', padding: '16px', borderRadius: 12, fontSize: 12, overflowX: 'auto' }}>
+              <pre style={{ background: '#0f172a', color: 'var(--fk-surface-2)', padding: '16px', borderRadius: 12, fontSize: 12, overflowX: 'auto' }}>
                 {(() => {
                   try {
                     const p = typeof selectedLog.payload === 'string' ? JSON.parse(selectedLog.payload) : selectedLog.payload;

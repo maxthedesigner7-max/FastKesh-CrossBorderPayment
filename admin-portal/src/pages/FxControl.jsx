@@ -12,7 +12,7 @@ function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
     <div className="fk-card" style={{ padding: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 4 }}>
             {title}
           </div>
           <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{value}</div>
@@ -42,7 +42,7 @@ const CurrencyRow = ({ currency, name, flag, via, base, spread, trend }) => {
             <div>
               <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{currency}</div>
               <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>{name}</div>
-              <Tag style={{ marginTop: 6, background: '#f1f5f9', border: 'none', fontWeight: 700, fontSize: 10 }}>{via}</Tag>
+              <Tag style={{ marginTop: 6, background: 'var(--fk-surface-2)', border: 'none', fontWeight: 700, fontSize: 10 }}>{via}</Tag>
             </div>
           </div>
         </Col>
@@ -55,7 +55,7 @@ const CurrencyRow = ({ currency, name, flag, via, base, spread, trend }) => {
               </div>
               <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-primary)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
                 {parseFloat(base).toFixed(4)}
-                {isUp ? <TrendingUp size={14} color="#00b853" /> : <TrendingDown size={14} color="#ef4444" />}
+                {isUp ? <TrendingUp size={14} color="var(--fk-success)" /> : <TrendingDown size={14} color="var(--fk-danger)" />}
               </div>
             </div>
             
@@ -63,7 +63,7 @@ const CurrencyRow = ({ currency, name, flag, via, base, spread, trend }) => {
               <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 4 }}>
                 Spread Margin
               </div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: '#f59e0b', marginTop: 4 }}>
+              <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-warning)', marginTop: 4 }}>
                 {parseFloat(spread).toFixed(4)} <span style={{ fontSize: 12, fontWeight: 600, opacity: 0.6 }}>({spreadPct}%)</span>
               </div>
             </div>
@@ -72,7 +72,7 @@ const CurrencyRow = ({ currency, name, flag, via, base, spread, trend }) => {
               <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 4 }}>
                 <ShieldCheck size={12} /> Effective Rate
               </div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: '#00b853', marginTop: 4 }}>{effective.toFixed(4)}</div>
+              <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-success)', marginTop: 4 }}>{effective.toFixed(4)}</div>
             </div>
           </div>
         </Col>
@@ -152,17 +152,17 @@ export default function FxControl() {
 
       {/* ── Stats Row ── */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col span={8}><KpiCard title="Active Corridors" value="1 Region (BD)" icon={Landmark} iconBg="#f0fdf4" iconColor="#00b853" /></Col>
-        <Col span={8}><KpiCard title="Avg. Spread Margin" value="2.00 BDT" icon={TrendingUp} iconBg="#eff6ff" iconColor="#3b82f6" /></Col>
-        <Col span={8}><KpiCard title="Market Data Status" value="Live: BDT/USD" icon={Activity} iconBg="#fffbeb" iconColor="#f59e0b" /></Col>
+        <Col span={8}><KpiCard title="Active Corridors" value="1 Region (BD)" icon={Landmark} iconBg="var(--fk-success-soft)" iconColor="var(--fk-success)" /></Col>
+        <Col span={8}><KpiCard title="Avg. Spread Margin" value="2.00 BDT" icon={TrendingUp} iconBg="#eff6ff" iconColor="var(--fk-info)" /></Col>
+        <Col span={8}><KpiCard title="Market Data Status" value="Live: BDT/USD" icon={Activity} iconBg="#fffbeb" iconColor="var(--fk-warning)" /></Col>
       </Row>
 
       <Row gutter={[16, 16]}>
         {/* ── Live Preview Calculator ── */}
         <Col span={8}>
           <div className="fk-card" style={{ padding: '24px', background: '#0f172a', color: '#fff' }}>
-             <div style={{ fontSize: 14, fontWeight: 700, color: '#f8fafc', marginBottom: 24, display: 'flex', alignItems: 'center', gap: 8 }}>
-               <Info size={16} color="#3b82f6" /> Transparency Preview Tool
+             <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--fk-surface-2)', marginBottom: 24, display: 'flex', alignItems: 'center', gap: 8 }}>
+               <Info size={16} color="var(--fk-info)" /> Transparency Preview Tool
              </div>
              
              <div style={{ marginBottom: 16 }}>
@@ -187,7 +187,7 @@ export default function FxControl() {
                <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', textTransform: 'uppercase', fontWeight: 600, marginBottom: 8 }}>Recipient Gets</div>
                <div style={{ display: 'flex', gap: 8 }}>
                  <InputNumber 
-                   style={{ width: '100%', borderRadius: 8, fontSize: 16, background: 'rgba(255,255,255,0.05)', border: 'none', color: '#00b853' }} 
+                   style={{ width: '100%', borderRadius: 8, fontSize: 16, background: 'rgba(255,255,255,0.05)', border: 'none', color: 'var(--fk-success)' }} 
                    size="large" 
                    value={convertedAmount.toFixed(2)} 
                    readOnly 
@@ -201,11 +201,11 @@ export default function FxControl() {
              <div style={{ background: 'rgba(0,0,0,0.2)', padding: '16px', borderRadius: 8 }}>
                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--fk-text-muted)', marginBottom: 8 }}>
                  <span>Applied Exchange Rate</span>
-                 <span style={{ fontWeight: 600, color: '#f8fafc' }}>1 USD = {effectiveRate.toFixed(4)} {targetCurrency}</span>
+                 <span style={{ fontWeight: 600, color: 'var(--fk-surface-2)' }}>1 USD = {effectiveRate.toFixed(4)} {targetCurrency}</span>
                </div>
                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--fk-text-muted)' }}>
                  <span>Network Profit (Spread)</span>
-                 <span style={{ fontWeight: 600, color: '#3b82f6' }}>+${spreadProfit.toFixed(2)} USD</span>
+                 <span style={{ fontWeight: 600, color: 'var(--fk-info)' }}>+${spreadProfit.toFixed(2)} USD</span>
                </div>
              </div>
           </div>
@@ -277,7 +277,7 @@ export default function FxControl() {
               </div>
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 4 }}>MARGIN</div>
-                <div style={{ fontWeight: 800, color: '#00b853' }}>
+                <div style={{ fontWeight: 800, color: 'var(--fk-success)' }}>
                   { (parseFloat(rate.baseRate) > 0) ? ((rate.spread / rate.baseRate) * 100).toFixed(2) : '0.00' }%
                 </div>
               </div>

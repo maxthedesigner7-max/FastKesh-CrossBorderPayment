@@ -154,7 +154,7 @@ export default function AgentDashboard({ user }) {
             <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
               Command Console
             </h1>
-            <Badge status="success" text={<span style={{ fontSize: 11, color: '#00b853', fontWeight: 600 }}>TERMINAL ONLINE</span>} />
+            <Badge status="success" text={<span style={{ fontSize: 11, color: 'var(--fk-success)', fontWeight: 600 }}>TERMINAL ONLINE</span>} />
           </div>
           <p style={{ fontSize: 12.5, color: 'var(--fk-text-muted)', margin: 0 }}>
             Global liquidity provisioning & transaction fulfillment
@@ -219,11 +219,11 @@ export default function AgentDashboard({ user }) {
                 <div style={{ flex: 1 }}>
                    <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 4, letterSpacing: '0.5px' }}>Daily Limit Usage</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{ color: (data?.floatLimit > 0 && (data?.currentBalance / data.floatLimit) < 0.15) ? '#ef4444' : '#0f172a', fontSize: 14, fontWeight: 800 }}>${fmt(data?.floatLimit || 0)}</div>
+                      <div style={{ color: (data?.floatLimit > 0 && (data?.currentBalance / data.floatLimit) < 0.15) ? 'var(--fk-danger)' : '#0f172a', fontSize: 14, fontWeight: 800 }}>${fmt(data?.floatLimit || 0)}</div>
                       <Progress 
                         percent={data?.floatLimit > 0 ? (data?.currentBalance / data.floatLimit) * 100 : 0} 
                         showInfo={false} 
-                        strokeColor={(data?.floatLimit > 0 && (data?.currentBalance / data.floatLimit) < 0.15) ? '#ef4444' : '#10b981'} 
+                        strokeColor={(data?.floatLimit > 0 && (data?.currentBalance / data.floatLimit) < 0.15) ? 'var(--fk-danger)' : '#10b981'} 
                         trailColor="#e2e8f0" 
                         size={[null, 4]} 
                         style={{ flex: 1 }} 
@@ -250,7 +250,7 @@ export default function AgentDashboard({ user }) {
                    value={fmtUSD(data?.weekCommission)}
                    icon={Calendar}
                    iconBg="rgba(59,130,246,0.1)"
-                   iconColor="#3b82f6"
+                   iconColor="var(--fk-info)"
                    trend={`≈ ${fmtBDT(usdToBdt(data?.weekCommission))}`}
                  />
               </Col>
@@ -309,7 +309,7 @@ export default function AgentDashboard({ user }) {
                     padding: '10px 20px', 
                     borderBottom: '1px solid var(--fk-border)', 
                     background: isAssigned ? '#fffbeb' : 'transparent',
-                    borderLeft: isAssigned ? '3px solid #f59e0b' : '3px solid transparent',
+                    borderLeft: isAssigned ? '3px solid var(--fk-warning)' : '3px solid transparent',
                     transition: 'all 0.2s ease',
                     cursor: "pointer"
                   }} 
@@ -394,12 +394,12 @@ export default function AgentDashboard({ user }) {
           <div className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
             <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--fk-bg)' }}>
                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <ArrowUpRight size={16} color="#3b82f6" />
+                  <ArrowUpRight size={16} color="var(--fk-info)" />
                   <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--fk-text-main)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Live Withdrawals Terminal</span>
                </div>
                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#3b82f6', animation: 'pulse 1.5s infinite' }}></div>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: '#3b82f6' }}>LIVE</span>
+                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--fk-info)', animation: 'pulse 1.5s infinite' }}></div>
+                  <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--fk-info)' }}>LIVE</span>
                </div>
             </div>
             
@@ -420,7 +420,7 @@ export default function AgentDashboard({ user }) {
                     padding: '10px 20px', 
                     borderBottom: '1px solid var(--fk-border)', 
                     background: isAssigned ? '#fffbeb' : 'transparent',
-                    borderLeft: isAssigned ? '3px solid #f59e0b' : '3px solid transparent',
+                    borderLeft: isAssigned ? '3px solid var(--fk-warning)' : '3px solid transparent',
                     transition: 'all 0.2s ease',
                     cursor: "pointer"
                   }} 
@@ -471,7 +471,7 @@ export default function AgentDashboard({ user }) {
 
       {/* Styles */}
       <style dangerouslySetInnerHTML={{ __html: `
-        .terminal-row:hover { background: #f8fafc !important; transform: translateX(2px); }
+        .terminal-row:hover { background: var(--fk-surface-2) !important; transform: translateX(2px); }
         .fk-kpi-card { transition: all 0.2s ease; cursor: default; }
         .fk-kpi-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01); border-color: #cbd5e1 !important; }
         .fk-card { transition: all 0.3s ease; }
@@ -564,7 +564,7 @@ export default function AgentDashboard({ user }) {
             <Input size="large" style={{ height: 44, borderRadius: 10, fontFamily: 'var(--fk-font-mono)' }} placeholder="e.g. TRC-982312 or Signature Proof" />
           </Form.Item>
           <div style={{ marginTop: 12, padding: '12px 16px', background: 'rgba(245, 158, 11, 0.1)', borderRadius: 8, display: 'flex', gap: 10 }}>
-             <Activity size={16} color="#f59e0b" style={{ flexShrink: 0, marginTop: 2 }} />
+             <Activity size={16} color="var(--fk-warning)" style={{ flexShrink: 0, marginTop: 2 }} />
              <span style={{ fontSize: 11, color: '#d97706', fontWeight: 600 }}>By confirming, digital USD will be instantly transferred from your float to the merchant. This action is irreversible.</span>
           </div>
         </Form>
@@ -651,7 +651,7 @@ export default function AgentDashboard({ user }) {
                 <div style={{ padding: '0 4px' }}>
                    <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Exchange Logistics</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <Zap size={14} color="#f59e0b" />
+                      <Zap size={14} color="var(--fk-warning)" />
                       <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>1 USD = {selectedTxn.fxRate || (selectedTxn.usdAmount > 0 ? (selectedTxn.amount / selectedTxn.usdAmount).toFixed(4) : 'N/A')} {selectedTxn.currency}</span>
                    </div>
                 </div>

@@ -23,9 +23,9 @@ function getPasswordStrength(password) {
   if (/[0-9]/.test(password)) score += 20;
   if (/[^A-Za-z0-9]/.test(password)) score += 30;
   
-  if (score < 30)  return { score, label: 'Critically Weak', color: '#ef4444' };
-  if (score < 60)  return { score, label: 'Moderate', color: '#f59e0b' };
-  if (score < 80)  return { score, label: 'Secure', color: '#3b82f6' };
+  if (score < 30)  return { score, label: 'Critically Weak', color: 'var(--fk-danger)' };
+  if (score < 60)  return { score, label: 'Moderate', color: 'var(--fk-warning)' };
+  if (score < 80)  return { score, label: 'Secure', color: 'var(--fk-info)' };
   return             { score, label: 'Fortified', color: '#10b981' };
 }
 
@@ -270,10 +270,10 @@ export default function Security() {
               
               <Alert 
                 style={{ marginTop: 16, borderRadius: 10, border: 'none', background: 'rgba(59, 130, 246, 0.05)' }}
-                message={<span style={{ fontSize: 11, fontWeight: 700, color: '#3b82f6' }}>Highly recommended for high-volume accounts.</span>}
+                message={<span style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-info)' }}>Highly recommended for high-volume accounts.</span>}
                 type="info"
                 showIcon
-                icon={<ShieldCheck size={14} color="#3b82f6" />}
+                icon={<ShieldCheck size={14} color="var(--fk-info)" />}
               />
             </div>
 

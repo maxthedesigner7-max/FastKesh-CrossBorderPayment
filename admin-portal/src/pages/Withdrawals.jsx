@@ -88,7 +88,7 @@ export default function Withdrawals() {
         const isCrypto = bank?.includes('USDT') || bank?.includes('BTC') || bank?.includes('USDC');
         return (
           <Tag style={{
-            background: isCrypto ? '#fef3c7' : '#eff6ff',
+            background: isCrypto ? 'var(--fk-warning-soft)' : '#eff6ff',
             color: isCrypto ? '#92400e' : '#1d4ed8',
             border: 'none',
             borderRadius: 4,
@@ -250,7 +250,7 @@ export default function Withdrawals() {
               </div>
             </div>
             <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Clock size={20} color="#f59e0b" />
+              <Clock size={20} color="var(--fk-warning)" />
             </div>
           </div>
         </Col>
@@ -260,7 +260,7 @@ export default function Withdrawals() {
             value={`${successRate}%`}
             icon={CheckCircle}
             iconBg="#eff6ff"
-            iconColor="#3b82f6"
+            iconColor="var(--fk-info)"
           />
         </Col>
         <Col span={6}>
@@ -268,7 +268,7 @@ export default function Withdrawals() {
             title="Total Count"
             value={data.length}
             icon={Activity}
-            iconBg="#f1f5f9"
+            iconBg="var(--fk-surface-2)"
             iconColor="#64748b"
           />
         </Col>
@@ -288,7 +288,7 @@ export default function Withdrawals() {
             <Input placeholder="Withdrawal ID" style={{ width: 200, borderRadius: 6 }} />
           </Space>
           <Space>
-            <Button type="primary" style={{ background: '#3b82f6', borderRadius: 4, fontWeight: 600 }}>Apply</Button>
+            <Button type="primary" style={{ background: 'var(--fk-info)', borderRadius: 4, fontWeight: 600 }}>Apply</Button>
             <Button type="text" style={{ fontWeight: 600 }}>Reset</Button>
           </Space>
         </div>

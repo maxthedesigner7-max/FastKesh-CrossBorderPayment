@@ -234,7 +234,7 @@ export default function Documentation() {
               <Row gutter={20}>
                 <Col span={12}>
                   <div style={{ display: 'flex', gap: 16 }}>
-                    <ShieldCheck color="#00b853" size={20} />
+                    <ShieldCheck color="var(--fk-success)" size={20} />
                     <div>
                       <div style={{ fontWeight: 700 }}>MFA Enforcement</div>
                       <Text type="secondary" style={{ fontSize: 13 }}>Multi-factor authentication is required for all administrative accounts and sensitive financial operations.</Text>
@@ -270,7 +270,7 @@ export default function Documentation() {
 
       <style dangerouslySetInnerHTML={{ __html: `
         .doc-nav-item:hover {
-          background: #f1f5f9;
+          background: var(--fk-surface-2);
           color: var(--fk-primary);
         }
       `}} />

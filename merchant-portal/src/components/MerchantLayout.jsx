@@ -11,7 +11,7 @@ import {
 export const NAV = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
   {
-    label: 'OPERATIONS',
+    label: 'Operations',
     children: [
       { path: '/payments',    label: 'Payments',    icon: CreditCard },
       { path: '/deposits',    label: 'Deposits',    icon: ArrowDownLeft },
@@ -20,7 +20,7 @@ export const NAV = [
     ],
   },
   {
-    label: 'MONEY',
+    label: 'Money',
     children: [
       { path: '/balances',    label: 'Balances',    icon: Wallet },
       { path: '/customers',   label: 'Customers',   icon: Contact },
@@ -28,14 +28,14 @@ export const NAV = [
     ],
   },
   {
-    label: 'DEVELOPER',
+    label: 'Developer',
     children: [
       { path: '/settings/api',      label: 'Developer Hub', icon: Terminal },
       { path: '/settings/webhooks', label: 'Webhook Logs',  icon: HistoryIcon },
     ],
   },
   {
-    label: 'SETTINGS',
+    label: 'Settings',
     children: [
       { path: '/settings/profile',  label: 'Profile',  icon: User },
       { path: '/settings/security', label: 'Security', icon: Lock },

@@ -121,7 +121,7 @@ export default function ApiConfig() {
                   <span style={{ fontWeight: 800, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Authentication Credentials</span>
                 </Space>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <Text strong style={{ fontSize: 12, color: config?.sandboxMode ? '#f59e0b' : '#00b853' }}>
+                  <Text strong style={{ fontSize: 12, color: config?.sandboxMode ? 'var(--fk-warning)' : 'var(--fk-success)' }}>
                     {config?.sandboxMode ? 'SANDBOX MODE' : 'PRODUCTION MODE'}
                   </Text>
                   <Switch checked={config?.sandboxMode} onChange={handleToggleSandbox} size="small" />
@@ -130,7 +130,7 @@ export default function ApiConfig() {
               <div style={{ padding: '28px' }}>
                 <Text type="secondary" style={{ fontSize: 13, display: 'block', marginBottom: 12 }}>Your secret API key provides full access to your merchant account. Never share it.</Text>
                 <div style={{ 
-                  background: '#f1f5f9', 
+                  background: 'var(--fk-surface-2)', 
                   borderRadius: 12, 
                   padding: '16px 20px', 
                   display: 'flex', 

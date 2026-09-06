@@ -30,9 +30,9 @@ export default function RiskRadar() {
   }, []);
 
   const getRiskColor = (score) => {
-    if (score >= 80) return '#ef4444'; // Critical
-    if (score >= 50) return '#f59e0b'; // Medium
-    return '#3b82f6'; // Low
+    if (score >= 80) return 'var(--fk-danger)'; // Critical
+    if (score >= 50) return 'var(--fk-warning)'; // Medium
+    return 'var(--fk-info)'; // Low
   };
 
   const columns = [
@@ -103,7 +103,7 @@ export default function RiskRadar() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
           <Title level={2} style={{ margin: 0, fontWeight: 800, color: 'var(--fk-text-primary)', display: 'flex', alignItems: 'center', gap: 12 }}>
-            <ShieldAlert size={24} color="#ef4444" /> Risk Radar
+            <ShieldAlert size={24} color="var(--fk-danger)" /> Risk Radar
           </Title>
           <Text style={{ color: 'var(--fk-text-muted)' }}>Automated fraud detection and real-time transaction monitoring.</Text>
         </div>
@@ -119,7 +119,7 @@ export default function RiskRadar() {
             <Statistic 
               title="Critical Alerts" 
               value={highRiskCount} 
-              valueStyle={{ color: '#ef4444', fontWeight: 800 }}
+              valueStyle={{ color: 'var(--fk-danger)', fontWeight: 800 }}
               prefix={<AlertTriangle size={18} />} 
             />
           </Card>
@@ -139,7 +139,7 @@ export default function RiskRadar() {
             <Statistic 
               title="Active Nodes" 
               value={12} 
-              valueStyle={{ fontWeight: 800, color: '#00b853' }}
+              valueStyle={{ fontWeight: 800, color: 'var(--fk-success)' }}
               prefix={<ShieldCheck size={18} />} 
             />
           </Card>
@@ -149,7 +149,7 @@ export default function RiskRadar() {
             <Statistic 
               title="Safety Level" 
               value="SECURE" 
-              valueStyle={{ fontWeight: 800, color: '#3b82f6' }}
+              valueStyle={{ fontWeight: 800, color: 'var(--fk-info)' }}
             />
           </Card>
         </Col>

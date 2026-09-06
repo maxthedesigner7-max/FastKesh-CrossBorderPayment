@@ -44,7 +44,7 @@ export default function WebhookLogs() {
     {
       title: 'EVENT TYPE',
       dataIndex: 'eventType',
-      render: (t) => <Tag style={{ borderRadius: 4, fontWeight: 700, background: '#f1f5f9', color: 'var(--fk-text-secondary)', border: 'none' }}>{t?.toUpperCase() || 'UNKNOWN'}</Tag>
+      render: (t) => <Tag style={{ borderRadius: 4, fontWeight: 700, background: 'var(--fk-surface-2)', color: 'var(--fk-text-secondary)', border: 'none' }}>{t?.toUpperCase() || 'UNKNOWN'}</Tag>
     },
     {
       title: 'TARGET URL',
@@ -66,7 +66,7 @@ export default function WebhookLogs() {
     {
       title: 'HTTP',
       dataIndex: 'responseCode',
-      render: (v) => <Text strong style={{ color: v === 200 ? 'var(--fk-primary)' : '#ef4444' }}>{v || '---'}</Text>
+      render: (v) => <Text strong style={{ color: v === 200 ? 'var(--fk-primary)' : 'var(--fk-danger)' }}>{v || '---'}</Text>
     },
     {
       title: 'TIMESTAMP',
@@ -157,8 +157,8 @@ export default function WebhookLogs() {
 
                {selectedLog.lastError && (
                  <div style={{ marginTop: 24 }}>
-                    <div style={{ fontSize: 11, fontWeight: 900, color: '#ef4444', marginBottom: 12, letterSpacing: '0.5px' }}>ERROR DETAILS</div>
-                    <div style={{ padding: '16px', background: 'rgba(239, 68, 68, 0.05)', border: '1px solid rgba(239, 68, 68, 0.1)', borderRadius: 10, color: '#ef4444', fontSize: 12, fontFamily: 'var(--fk-font-mono)' }}>
+                    <div style={{ fontSize: 11, fontWeight: 900, color: 'var(--fk-danger)', marginBottom: 12, letterSpacing: '0.5px' }}>ERROR DETAILS</div>
+                    <div style={{ padding: '16px', background: 'rgba(239, 68, 68, 0.05)', border: '1px solid rgba(239, 68, 68, 0.1)', borderRadius: 10, color: 'var(--fk-danger)', fontSize: 12, fontFamily: 'var(--fk-font-mono)' }}>
                        {selectedLog.lastError}
                     </div>
                  </div>

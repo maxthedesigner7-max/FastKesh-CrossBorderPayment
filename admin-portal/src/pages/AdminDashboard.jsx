@@ -121,7 +121,7 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
             <h1 style={{ fontSize: 20, fontWeight: 700, color: 'var(--fk-text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
               Command Center
             </h1>
-            <Badge status="success" text={<span style={{ fontSize: 11, color: '#00b853', fontWeight: 500 }}>Live Updates</span>} />
+            <Badge status="success" text={<span style={{ fontSize: 11, color: 'var(--fk-success)', fontWeight: 500 }}>Live Updates</span>} />
           </div>
           <p style={{ fontSize: 12.5, color: 'var(--fk-text-muted)', margin: 0 }}>
             Overview of platform activity and key performance indicators.
@@ -141,13 +141,13 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
       {/* ══ SECTION 2 — KPI Row ══ */}
       <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
         {[
-          { label: 'Net Profit Balance',   icon: Wallet,     color: '#00b853', bg: 'rgba(0,184,83,0.1)',
+          { label: 'Net Profit Balance',   icon: Wallet,     color: 'var(--fk-success)', bg: 'var(--fk-success-soft)',
             main: `$${fmt(stats?.platformBalanceUsd)}`, sub: fmtBDT(usdToBdt(stats?.platformBalanceUsd)) },
-          { label: 'Gross Volume (7D)',    icon: TrendingUp, color: '#3b82f6', bg: 'rgba(59,130,246,0.1)',
+          { label: 'Gross Volume (7D)',    icon: TrendingUp, color: 'var(--fk-info)', bg: 'rgba(59,130,246,0.1)',
             main: `৳${fmtNum(stats?.grossVolume7d_bdt)}`, sub: fmtUSD(bdtToUsd(stats?.grossVolume7d_bdt)) },
           { label: 'Partner Commissions (7D)', icon: Users,  color: '#6366f1', bg: 'rgba(99,102,241,0.1)',
             main: `$${fmt(stats?.partnerCommissions7d)}`, sub: fmtBDT(usdToBdt(stats?.partnerCommissions7d)) },
-          { label: 'Net Revenue (7D)',     icon: Activity,   color: '#f59e0b', bg: 'rgba(245,158,11,0.1)',
+          { label: 'Net Revenue (7D)',     icon: Activity,   color: 'var(--fk-warning)', bg: 'rgba(245,158,11,0.1)',
             main: `$${fmt(stats?.netRevenue7d)}`, sub: fmtBDT(usdToBdt(stats?.netRevenue7d)) },
         ].map(k => (
           <Col span={6} key={k.label}>
@@ -187,15 +187,15 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
                     <AreaChart data={chartData} margin={{ top: 5, right: 10, left: -25, bottom: 0 }}>
                       <defs>
                         <linearGradient id="gradVol" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.2} />
-                          <stop offset="100%" stopColor="#3b82f6" stopOpacity={0.0} />
+                          <stop offset="0%" stopColor="var(--fk-info)" stopOpacity={0.2} />
+                          <stop offset="100%" stopColor="var(--fk-info)" stopOpacity={0.0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--fk-surface-2)" />
                       <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} dy={5} />
                       <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} tickFormatter={v => `৳${v/1000}k`} />
                       <RTooltip content={<CustomTooltip />} />
-                      <Area type="monotone" dataKey="volume" stroke="#3b82f6" strokeWidth={2.5} fill="url(#gradVol)" activeDot={{ r: 4, fill: '#3b82f6', stroke: '#fff', strokeWidth: 2 }} />
+                      <Area type="monotone" dataKey="volume" stroke="var(--fk-info)" strokeWidth={2.5} fill="url(#gradVol)" activeDot={{ r: 4, fill: 'var(--fk-info)', stroke: '#fff', strokeWidth: 2 }} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>

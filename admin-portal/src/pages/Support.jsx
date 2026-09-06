@@ -239,7 +239,7 @@ export default function Support() {
             <div style={{ flex: 1, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: 20 }}>
                {/* Initial Message */}
                <div style={{ alignSelf: 'flex-start', maxWidth: '85%' }}>
-                  <div style={{ background: '#f1f5f9', padding: '12px 16px', borderRadius: '0 12px 12px 12px', color: 'var(--fk-text-primary)', fontSize: 14 }}>
+                  <div style={{ background: 'var(--fk-surface-2)', padding: '12px 16px', borderRadius: '0 12px 12px 12px', color: 'var(--fk-text-primary)', fontSize: 14 }}>
                     {selectedTicket.message}
                   </div>
                   <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', marginTop: 4 }}>{dayjs(selectedTicket.createdAt).format('MMM D, HH:mm')}</div>
@@ -248,7 +248,7 @@ export default function Support() {
                {selectedTicket.responses.map(res => (
                  <div key={res.id} style={{ alignSelf: res.isFromAdmin ? 'flex-end' : 'flex-start', maxWidth: '85%' }}>
                     <div style={{ 
-                      background: res.isFromAdmin ? '#6366f1' : '#f1f5f9', 
+                      background: res.isFromAdmin ? '#6366f1' : 'var(--fk-surface-2)', 
                       color: res.isFromAdmin ? '#fff' : '#1e293b', 
                       padding: '12px 16px', 
                       borderRadius: res.isFromAdmin ? '12px 12px 0 12px' : '0 12px 12px 12px',
@@ -291,8 +291,8 @@ export default function Support() {
       </Drawer>
 
       <style dangerouslySetInnerHTML={{ __html: `
-        .fk-table-premium .ant-table-thead > tr > th { background: #f8fafc; font-weight: 700; color: #64748b; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid #f1f5f9; }
-        .ant-table-row:hover { background: #f8fafc !important; }
+        .fk-table-premium .ant-table-thead > tr > th { background: var(--fk-surface-2); font-weight: 700; color: #64748b; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--fk-surface-2); }
+        .ant-table-row:hover { background: var(--fk-surface-2) !important; }
       `}} />
     </div>
   );

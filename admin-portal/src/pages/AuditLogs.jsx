@@ -31,7 +31,7 @@ function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
     <div className="fk-card" style={{ padding: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 4 }}>
             {title}
           </div>
           <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{value}</div>
@@ -95,7 +95,7 @@ export default function AuditLogs() {
       key: 'performerEmail',
       render: (email) => (
         <Space>
-          <div style={{ width: 28, height: 28, borderRadius: 6, background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: 28, height: 28, borderRadius: 6, background: 'var(--fk-surface-2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
              <User size={14} color="#64748b" />
           </div>
           <Text style={{ fontWeight: 600, color: 'var(--fk-text-primary)' }}>{email}</Text>
@@ -172,9 +172,9 @@ export default function AuditLogs() {
       </div>
 
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col span={8}><KpiCard title="Total Audit Events" value={logs.length} icon={ShieldAlert} iconBg="#fef2f2" iconColor="#ef4444" /></Col>
-        <Col span={8}><KpiCard title="Events Today" value={logs.filter(l => dayjs(l.timestamp).isSame(dayjs(), 'day')).length} icon={Activity} iconBg="#eff6ff" iconColor="#3b82f6" /></Col>
-        <Col span={8}><KpiCard title="System Agents" value={new Set(logs.map(l => l.performerEmail)).size} icon={Terminal} iconBg="#f8fafc" iconColor="#475569" /></Col>
+        <Col span={8}><KpiCard title="Total Audit Events" value={logs.length} icon={ShieldAlert} iconBg="#fef2f2" iconColor="var(--fk-danger)" /></Col>
+        <Col span={8}><KpiCard title="Events Today" value={logs.filter(l => dayjs(l.timestamp).isSame(dayjs(), 'day')).length} icon={Activity} iconBg="#eff6ff" iconColor="var(--fk-info)" /></Col>
+        <Col span={8}><KpiCard title="System Agents" value={new Set(logs.map(l => l.performerEmail)).size} icon={Terminal} iconBg="var(--fk-surface-2)" iconColor="#475569" /></Col>
       </Row>
 
       <div className="fk-card" style={{ padding: 0 }}>

@@ -153,8 +153,8 @@ export default function AgentDeposits() {
       <Row gutter={[20, 20]}>
         {[
           { label: 'Total Deployed', value: fmtUSD(totalSettled), icon: Wallet, color: 'var(--fk-primary)', bg: 'var(--fk-primary-bg)' },
-          { label: 'Pending Audit',  value: pendingCount, icon: Clock, color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.1)' },
-          { label: 'Network Health', value: '100%', icon: Activity, color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.1)' },
+          { label: 'Pending Audit',  value: pendingCount, icon: Clock, color: 'var(--fk-warning)', bg: 'rgba(245, 158, 11, 0.1)' },
+          { label: 'Network Health', value: '100%', icon: Activity, color: 'var(--fk-info)', bg: 'rgba(59, 130, 246, 0.1)' },
           { label: 'Settlement Sync', value: 'Active', icon: RefreshCw, color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.1)' },
         ].map((s, i) => (
           <Col span={6} key={i}>
@@ -316,7 +316,7 @@ export default function AgentDeposits() {
                         </span>
                       </div>
                       {selectedTxn.status === 'APPROVED' && (
-                        <Tag style={{ borderRadius: 4, fontSize: 9, fontWeight: 800, background: '#dcfce7', color: '#166534', border: 'none' }}>
+                        <Tag style={{ borderRadius: 4, fontSize: 9, fontWeight: 800, background: 'var(--fk-success-soft)', color: '#166534', border: 'none' }}>
                            FUNDS DEPLOYED
                         </Tag>
                       )}

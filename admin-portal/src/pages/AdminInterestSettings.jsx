@@ -209,7 +209,7 @@ export default function AdminInterestSettings() {
         <Row justify="space-between" align="middle">
           <Col>
             <Title level={4} style={{ margin: 0 }}>
-              <Space><Percent size={20} color="#00b853" />Interest &amp; Commission Control</Space>
+              <Space><Percent size={20} color="var(--fk-success)" />Interest &amp; Commission Control</Space>
             </Title>
             <Text type="secondary">Configure how spread and fees are split across the network. Every change is proposed, then approved here.</Text>
           </Col>
@@ -221,11 +221,11 @@ export default function AdminInterestSettings() {
 
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col span={8}><Card variant="borderless" className="fk-stat-card">
-          <Statistic title="Default merchant split" value="90.0" suffix="%" prefix={<Store size={16} />} valueStyle={{ color: '#00b853' }} />
+          <Statistic title="Default merchant split" value="90.0" suffix="%" prefix={<Store size={16} />} valueStyle={{ color: 'var(--fk-success)' }} />
           <Text type="secondary" style={{ fontSize: 11 }}>Spread earned by merchants unless overridden.</Text>
         </Card></Col>
         <Col span={8}><Card variant="borderless" className="fk-stat-card">
-          <Statistic title="Default agent split" value="3.0" suffix="%" prefix={<UserCheck size={16} />} valueStyle={{ color: '#f59e0b' }} />
+          <Statistic title="Default agent split" value="3.0" suffix="%" prefix={<UserCheck size={16} />} valueStyle={{ color: 'var(--fk-warning)' }} />
           <Text type="secondary" style={{ fontSize: 11 }}>Spread earned by agents unless overridden.</Text>
         </Card></Col>
         <Col span={8}><Card variant="borderless" className="fk-stat-card">

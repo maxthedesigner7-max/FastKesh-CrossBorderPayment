@@ -21,9 +21,9 @@ function getPasswordStrength(password) {
   if (/[A-Z]/.test(password)) score += 20;
   if (/[0-9]/.test(password)) score += 20;
   if (/[^A-Za-z0-9]/.test(password)) score += 30;
-  if (score < 30)  return { score, label: 'Weak',   color: '#ef4444' };
-  if (score < 60)  return { score, label: 'Fair',   color: '#f59e0b' };
-  if (score < 80)  return { score, label: 'Good',   color: '#3b82f6' };
+  if (score < 30)  return { score, label: 'Weak',   color: 'var(--fk-danger)' };
+  if (score < 60)  return { score, label: 'Fair',   color: 'var(--fk-warning)' };
+  if (score < 80)  return { score, label: 'Good',   color: 'var(--fk-info)' };
   return             { score, label: 'Strong', color: '#10b981' };
 }
 
@@ -104,9 +104,9 @@ export default function Security() {
         <Space>
           <div style={{
             width: 36, height: 36, borderRadius: 10,
-            background: record.current ? '#f0fdf4' : '#f8fafc',
+            background: record.current ? 'var(--fk-success-soft)' : 'var(--fk-surface-2)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            border: `1px solid ${record.current ? '#86efac' : '#f1f5f9'}`,
+            border: `1px solid ${record.current ? '#86efac' : 'var(--fk-surface-2)'}`,
           }}>
             <Monitor size={17} color={record.current ? '#10b981' : '#94a3b8'} />
           </div>
@@ -150,7 +150,7 @@ export default function Security() {
             <Button size="small" danger icon={<LogOut size={13} />} style={{ fontWeight: 600, borderRadius: 6 }}>Revoke</Button>
           </Popconfirm>
         ) : (
-          <Tag style={{ color: '#10b981', borderColor: '#86efac', background: '#f0fdf4', fontWeight: 600 }}>Active</Tag>
+          <Tag style={{ color: '#10b981', borderColor: '#86efac', background: 'var(--fk-success-soft)', fontWeight: 600 }}>Active</Tag>
         ),
     },
   ];
@@ -173,7 +173,7 @@ export default function Security() {
           <div className="fk-card" style={{ padding: 28, height: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
               <div style={{ width: 42, height: 42, borderRadius: 12, background: '#eff6ff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Lock size={20} color="#3b82f6" />
+                <Lock size={20} color="var(--fk-info)" />
               </div>
               <div>
                 <Title level={5} style={{ margin: 0, color: 'var(--fk-text-primary)', fontWeight: 700 }}>Change Password</Title>
@@ -208,7 +208,7 @@ export default function Security() {
                     <Text style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>Password strength</Text>
                     <Text style={{ fontSize: 12, fontWeight: 700, color: strength.color }}>{strength.label}</Text>
                   </div>
-                  <Progress percent={strength.score} showInfo={false} strokeColor={strength.color} trailColor="#f1f5f9" size={['100%', 6]} />
+                  <Progress percent={strength.score} showInfo={false} strokeColor={strength.color} trailColor="var(--fk-surface-2)" size={['100%', 6]} />
                   <div style={{ display: 'flex', gap: 12, marginTop: 8 }}>
                     {[
                       { ok: newPw.length >= 8,         label: '8+ chars' },
@@ -253,7 +253,7 @@ export default function Security() {
         <Col xs={24} lg={12}>
           <div className="fk-card" style={{ padding: 28, height: '100%' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-              <div style={{ width: 42, height: 42, borderRadius: 12, background: '#f0fdf4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: 42, height: 42, borderRadius: 12, background: 'var(--fk-success-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Smartphone size={20} color="#10b981" />
               </div>
               <div>
@@ -278,7 +278,7 @@ export default function Security() {
             </div>
 
             {twoFA && (
-              <div style={{ padding: '16px', background: '#f0fdf4', borderRadius: 8, border: '1px solid #86efac', marginBottom: 16 }}>
+              <div style={{ padding: '16px', background: 'var(--fk-success-soft)', borderRadius: 8, border: '1px solid #86efac', marginBottom: 16 }}>
                 <Text style={{ fontSize: 13, color: '#166534', fontWeight: 500 }}>
                   ✅ TOTP is active. Use your authenticator app to generate codes when prompted at login.
                 </Text>

@@ -217,22 +217,22 @@ export default function MerchantDashboard({ user }) {
           <Col xs={24} sm={12} lg={6}>
             <div className="fk-kpi-card" style={{ 
               padding: '24px', position: 'relative', overflow: 'hidden',
-              background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
+              background: 'linear-gradient(135deg, #ffffff 0%, var(--fk-surface-2) 100%)',
               border: '1px solid var(--fk-border)'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
                 <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(59,130,246,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Wallet size={16} color="#3b82f6" />
+                  <Wallet size={16} color="var(--fk-info)" />
                 </div>
                 <span className="fk-kpi-label" style={{ color: 'var(--fk-text-muted)' }}>AVAILABLE SETTLEMENT</span>
               </div>
               <div className="fk-kpi-value" style={{ color: 'var(--fk-text-primary)', marginBottom: 2 }}>${fmt(data?.availableBalance)}</div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#3b82f6', marginBottom: 8 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--fk-info)', marginBottom: 8 }}>
                 ≈ {fmtBDT(usdToBdt(data?.availableBalance))}
               </div>
               {renderSparkline('rgba(59,130,246,0.5)')}
-              <div style={{ fontSize: 10, color: '#3b82f6', fontWeight: 800, marginTop: 8, display: 'flex', alignItems: 'center', gap: 4 }}>
-                <Badge status="processing" color="#3b82f6" /> LIVE SYNC ACTIVE
+              <div style={{ fontSize: 10, color: 'var(--fk-info)', fontWeight: 800, marginTop: 8, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <Badge status="processing" color="var(--fk-info)" /> LIVE SYNC ACTIVE
               </div>
             </div>
           </Col>
@@ -240,7 +240,7 @@ export default function MerchantDashboard({ user }) {
           <Col xs={24} sm={12} lg={6}>
             <div className="fk-kpi-card" style={{ 
               padding: '24px', position: 'relative', overflow: 'hidden',
-              background: 'linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%)',
+              background: 'linear-gradient(135deg, #ffffff 0%, var(--fk-success-soft) 100%)',
               border: '1px solid rgba(34,197,94,0.2)'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
@@ -268,16 +268,16 @@ export default function MerchantDashboard({ user }) {
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
                 <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Banknote size={16} color="#f59e0b" />
+                  <Banknote size={16} color="var(--fk-warning)" />
                 </div>
                 <span className="fk-kpi-label" style={{ color: '#9a3412' }}>TOTAL CUSTOMER PAYOUTS</span>
               </div>
               <div className="fk-kpi-value" style={{ color: '#9a3412', marginBottom: 2 }}>${fmt(data?.totalWithdrawals)}</div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#f59e0b', marginBottom: 8 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--fk-warning)', marginBottom: 8 }}>
                 ≈ {fmtBDT(usdToBdt(data?.totalWithdrawals))}
               </div>
               {renderSparkline('rgba(245,158,11,0.5)')}
-              <div style={{ fontSize: 10, color: '#f59e0b', fontWeight: 800, marginTop: 8, display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ fontSize: 10, color: 'var(--fk-warning)', fontWeight: 800, marginTop: 8, display: 'flex', alignItems: 'center', gap: 4 }}>
                 <ShieldCheck size={10} /> AUDITED & VERIFIED
               </div>
             </div>
@@ -334,7 +334,7 @@ export default function MerchantDashboard({ user }) {
             <div className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
               <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <ArrowUpRight size={16} color="#ef4444" />
+                    <ArrowUpRight size={16} color="var(--fk-danger)" />
                     <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fk-text-main)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Recent Customer Withdrawals</span>
                  </div>
               </div>

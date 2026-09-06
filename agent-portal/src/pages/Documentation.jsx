@@ -28,13 +28,13 @@ export default function Documentation() {
           width: 60, 
           height: 60, 
           borderRadius: 16, 
-          background: 'rgba(0, 184, 83, 0.1)', 
+          background: 'var(--fk-success-soft)', 
           display: 'flex', 
           alignItems: 'center', 
           justifyContent: 'center', 
           margin: '0 auto 16px' 
         }}>
-          <Award size={32} color="#00b853" />
+          <Award size={32} color="var(--fk-success)" />
         </div>
         <Title level={1} style={{ fontWeight: 800, margin: 0, letterSpacing: '-0.03em' }}>Agent Partner Hub</Title>
         <Paragraph style={{ fontSize: 16, color: 'var(--fk-text-muted)', marginTop: 8 }}>
@@ -84,7 +84,7 @@ export default function Documentation() {
             {/* Section: Role */}
             <section id="role">
               <Title level={2} style={{ fontWeight: 800, marginBottom: 20 }}>
-                <Users size={24} style={{ marginRight: 12, verticalAlign: 'middle', color: '#00b853' }} />
+                <Users size={24} style={{ marginRight: 12, verticalAlign: 'middle', color: 'var(--fk-success)' }} />
                 The Agent Role
               </Title>
               <Paragraph style={{ fontSize: 15, lineHeight: 1.8 }}>
@@ -103,7 +103,7 @@ export default function Documentation() {
             {/* Section: Float */}
             <section id="float">
               <Title level={2} style={{ fontWeight: 800, marginBottom: 20 }}>
-                <Coins size={24} style={{ marginRight: 12, verticalAlign: 'middle', color: '#f59e0b' }} />
+                <Coins size={24} style={{ marginRight: 12, verticalAlign: 'middle', color: 'var(--fk-warning)' }} />
                 Managing Liquidity (Float)
               </Title>
               <Paragraph>
@@ -128,7 +128,7 @@ export default function Documentation() {
             {/* Section: Processing */}
             <section id="processing">
               <Title level={2} style={{ fontWeight: 800, marginBottom: 20 }}>
-                <Zap size={24} style={{ marginRight: 12, verticalAlign: 'middle', color: '#ef4444' }} />
+                <Zap size={24} style={{ marginRight: 12, verticalAlign: 'middle', color: 'var(--fk-danger)' }} />
                 Processing Swaps
               </Title>
               <Paragraph>
@@ -168,9 +168,9 @@ export default function Documentation() {
                 <Row gutter={32} align="middle">
                   <Col span={12}>
                     <div style={{ marginBottom: 8, fontWeight: 600 }}>Response Speed</div>
-                    <Progress percent={98} size="small" strokeColor="#00b853" />
+                    <Progress percent={98} size="small" strokeColor="var(--fk-success)" />
                     <div style={{ marginTop: 16, marginBottom: 8, fontWeight: 600 }}>Verification Accuracy</div>
-                    <Progress percent={100} size="small" strokeColor="#00b853" />
+                    <Progress percent={100} size="small" strokeColor="var(--fk-success)" />
                   </Col>
                   <Col span={12}>
                     <List size="small" dataSource={[
@@ -195,8 +195,8 @@ export default function Documentation() {
 
       <style dangerouslySetInnerHTML={{ __html: `
         .doc-nav-item:hover {
-          background: #f1f5f9;
-          color: #00b853;
+          background: var(--fk-surface-2);
+          color: var(--fk-success);
         }
       `}} />
     </div>

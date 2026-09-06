@@ -46,7 +46,7 @@ export default function Earnings() {
       key: 'amount',
       render: (amt) => (
         <div>
-          <div style={{ color: '#00b853', fontWeight: 800 }}>+{fmtUSD(amt)}</div>
+          <div style={{ color: 'var(--fk-success)', fontWeight: 800 }}>+{fmtUSD(amt)}</div>
           <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtBDT(usdToBdt(amt))}</div>
         </div>
       )
@@ -70,7 +70,7 @@ export default function Earnings() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
           <Title level={2} style={{ margin: 0, fontWeight: 800, color: 'var(--fk-text-primary)', display: 'flex', alignItems: 'center', gap: 12 }}>
-            <Wallet size={24} color="#00b853" /> Earnings Hub
+            <Wallet size={24} color="var(--fk-success)" /> Earnings Hub
           </Title>
           <Text style={{ color: 'var(--fk-text-muted)' }}>Track your commissions and financial performance.</Text>
         </div>
@@ -82,7 +82,7 @@ export default function Earnings() {
 
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col span={8}>
-          <Card className="fk-card" style={{ background: 'linear-gradient(135deg, #00b853 0%, #008f40 100%)', border: 'none' }}>
+          <Card className="fk-card" style={{ background: 'linear-gradient(135deg, var(--fk-success) 0%, #008f40 100%)', border: 'none' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                <Statistic 
                 title={<span style={{ color: 'rgba(255,255,255,0.8)' }}>Total Earnings</span>} 
@@ -113,7 +113,7 @@ export default function Earnings() {
             />
             <div style={{ marginTop: 8 }}>
                <Text type="secondary" style={{ fontSize: 12 }}>Monthly Target: $500.00</Text>
-               <Progress percent={Math.round((data.totalEarned / 500) * 100)} size="small" status="active" strokeColor="#00b853" />
+               <Progress percent={Math.round((data.totalEarned / 500) * 100)} size="small" status="active" strokeColor="var(--fk-success)" />
             </div>
           </Card>
         </Col>
@@ -156,9 +156,9 @@ export default function Earnings() {
               <List
                 size="small"
                 dataSource={[
-                  { label: 'USD → BDT', value: 65, color: '#00b853' },
-                  { label: 'USD → INR', value: 20, color: '#3b82f6' },
-                  { label: 'USD → PKR', value: 15, color: '#f59e0b' },
+                  { label: 'USD → BDT', value: 65, color: 'var(--fk-success)' },
+                  { label: 'USD → INR', value: 20, color: 'var(--fk-info)' },
+                  { label: 'USD → PKR', value: 15, color: 'var(--fk-warning)' },
                 ]}
                 renderItem={item => (
                   <List.Item style={{ padding: '12px 0' }}>
@@ -176,7 +176,7 @@ export default function Earnings() {
 
            <Card className="fk-card" style={{ marginTop: 16 }}>
               <div style={{ textAlign: 'center', padding: '12px 0' }}>
-                 <DollarSign size={32} color="#00b853" style={{ marginBottom: 12 }} />
+                 <DollarSign size={32} color="var(--fk-success)" style={{ marginBottom: 12 }} />
                  <Title level={4} style={{ margin: 0 }}>Instant Payouts</Title>
                  <Text type="secondary" style={{ fontSize: 12 }}>Settled daily at 00:00 UTC</Text>
                  <Button block type="primary" ghost style={{ marginTop: 16, borderRadius: 8 }}>View Settlement Log</Button>

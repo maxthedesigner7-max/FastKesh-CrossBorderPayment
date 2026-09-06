@@ -12,7 +12,7 @@ function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
     <div className="fk-card" style={{ padding: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 4 }}>
             {title}
           </div>
           <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{value}</div>
@@ -103,7 +103,7 @@ export default function Disputes() {
       key: 'reason',
       render: (r) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <AlertTriangle size={14} color={r?.toLowerCase().includes('fraud') ? '#ef4444' : '#f59e0b'} />
+          <AlertTriangle size={14} color={r?.toLowerCase().includes('fraud') ? 'var(--fk-danger)' : 'var(--fk-warning)'} />
           <span style={{ fontSize: 13, color: 'var(--fk-text-secondary)' }}>{r}</span>
         </div>
       )
@@ -157,9 +157,9 @@ export default function Disputes() {
 
       {/* ── Stats Row ── */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col span={8}><KpiCard title="Active Disputes" value={pendingDisputes} icon={ShieldAlert} iconBg="rgba(239,68,68,0.1)" iconColor="#ef4444" /></Col>
-        <Col span={8}><KpiCard title="Resolved Cases" value={resolvedDisputes} icon={CheckCircle2} iconBg="rgba(0,184,83,0.1)" iconColor="#00b853" /></Col>
-        <Col span={8}><KpiCard title="Total Historic" value={totalDisputes} icon={Clock} iconBg="#f1f5f9" iconColor="#64748b" /></Col>
+        <Col span={8}><KpiCard title="Active Disputes" value={pendingDisputes} icon={ShieldAlert} iconBg="rgba(239,68,68,0.1)" iconColor="var(--fk-danger)" /></Col>
+        <Col span={8}><KpiCard title="Resolved Cases" value={resolvedDisputes} icon={CheckCircle2} iconBg="var(--fk-success-soft)" iconColor="var(--fk-success)" /></Col>
+        <Col span={8}><KpiCard title="Total Historic" value={totalDisputes} icon={Clock} iconBg="var(--fk-surface-2)" iconColor="#64748b" /></Col>
       </Row>
 
       {/* ── Data Table ── */}
@@ -186,7 +186,7 @@ export default function Disputes() {
 
       {/* ── Resolution Drawer ── */}
       <Drawer
-        title={<span style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}><Gavel size={18} color="#3b82f6" /> Case Arbitration</span>}
+        title={<span style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}><Gavel size={18} color="var(--fk-info)" /> Case Arbitration</span>}
         placement="right"
         width={550}
         onClose={() => setResolveDrawer(null)}

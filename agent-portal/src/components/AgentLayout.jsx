@@ -10,14 +10,14 @@ import {
 export const NAV = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
   {
-    label: 'LIQUIDITY',
+    label: 'Liquidity',
     children: [
       { path: '/deposits',    label: 'Float Top-up',  icon: ArrowUpCircle },
       { path: '/withdrawals', label: 'Float Cashout', icon: ArrowDownCircle },
     ],
   },
   {
-    label: 'OPERATIONS',
+    label: 'Operations',
     children: [
       { path: '/operations/deposits',    label: 'Customer Deposits',   icon: ArrowUpCircle },
       { path: '/operations/withdrawals', label: 'Merchant Payouts',    icon: ArrowDownCircle },
@@ -27,7 +27,7 @@ export const NAV = [
     ],
   },
   {
-    label: 'SETTINGS',
+    label: 'Settings',
     children: [
       { path: '/forwarder', label: 'SMS Forwarder', icon: Smartphone },
       { path: '/profile',   label: 'Profile',       icon: User },

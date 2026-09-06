@@ -3,33 +3,42 @@ import { theme } from 'antd';
 /**
  * makeAntTheme(mode) — Ant Design ConfigProvider theme for the FastKesh portals.
  * `mode` is 'light' | 'dark' (the *resolved* mode, not 'system').
+ * Institutional / bank-grade: deep-blue accent, cool slate neutrals.
  * Values are kept in sync with shared/src/styles/tokens.css.
  */
-const GREEN = '#00b853';
-const GREEN_DARK = '#22c55e';
+const BLUE = '#2457d6';
+const BLUE_DARK = '#5b8def';
 
 const light = {
-  colorPrimary: GREEN,
-  colorBgLayout: '#f6f8fa',
+  colorPrimary: BLUE,
+  colorInfo: BLUE,
+  colorSuccess: '#16a34a',
+  colorWarning: '#d97706',
+  colorError: '#dc2626',
+  colorBgLayout: '#f7f8fa',
   colorBgContainer: '#ffffff',
   colorBgElevated: '#ffffff',
-  colorBorder: '#e5e7eb',
-  colorBorderSecondary: '#eef0f2',
-  colorText: '#1a1f26',
-  colorTextSecondary: '#55606d',
-  colorTextTertiary: '#8a94a1',
+  colorBorder: '#e2e8f0',
+  colorBorderSecondary: '#edf1f5',
+  colorText: '#0f172a',
+  colorTextSecondary: '#475569',
+  colorTextTertiary: '#94a3b8',
 };
 
 const dark = {
-  colorPrimary: GREEN_DARK,
-  colorBgLayout: '#0b0f14',
-  colorBgContainer: '#12171e',
-  colorBgElevated: '#161c24',
-  colorBorder: '#262d38',
-  colorBorderSecondary: '#1e242e',
-  colorText: '#e6edf3',
-  colorTextSecondary: '#9aa7b4',
-  colorTextTertiary: '#6b7885',
+  colorPrimary: BLUE_DARK,
+  colorInfo: BLUE_DARK,
+  colorSuccess: '#3dd07e',
+  colorWarning: '#e0982f',
+  colorError: '#ef5b5b',
+  colorBgLayout: '#0d111a',
+  colorBgContainer: '#151a24',
+  colorBgElevated: '#1b2230',
+  colorBorder: '#293241',
+  colorBorderSecondary: '#212936',
+  colorText: '#e6edf5',
+  colorTextSecondary: '#9fb0c3',
+  colorTextTertiary: '#6b7a8d',
 };
 
 export function makeAntTheme(mode = 'light') {
@@ -42,26 +51,28 @@ export function makeAntTheme(mode = 'light') {
       borderRadius: 8,
       borderRadiusLG: 12,
       borderRadiusSM: 6,
-      fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-      fontSize: 13.5,
-      controlHeight: 34,
+      fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      fontSize: 14,
+      controlHeight: 36,
       wireframe: false,
     },
     components: {
       Table: {
         borderColor: p.colorBorderSecondary,
-        headerBg: isDark ? '#171d26' : '#f7f8fa',
-        rowHoverBg: isDark ? '#171d26' : '#f7f8fa',
-        headerColor: p.colorTextTertiary,
+        headerBg: isDark ? '#1b2230' : '#f1f4f8',
+        rowHoverBg: isDark ? '#1b2230' : '#f4f6f9',
+        headerColor: p.colorTextSecondary,
         headerSplitColor: 'transparent',
+        cellPaddingBlock: 12,
       },
       Card: { borderRadiusLG: 12 },
       Modal: { borderRadiusLG: 14 },
-      Button: { borderRadius: 8, fontWeight: 600, primaryShadow: 'none' },
-      Tag: { borderRadiusSM: 4, fontWeight: 700 },
-      Input: { borderRadius: 8, activeShadow: `0 0 0 3px ${isDark ? 'rgba(34,197,94,0.22)' : 'rgba(0,184,83,0.16)'}` },
+      Button: { borderRadius: 8, fontWeight: 500, primaryShadow: 'none' },
+      Tag: { borderRadiusSM: 6, fontWeight: 600 },
+      Input: { borderRadius: 8, activeShadow: `0 0 0 3px ${isDark ? 'rgba(91,141,239,0.24)' : 'rgba(36,87,214,0.16)'}` },
       Select: { borderRadius: 8 },
       Segmented: { borderRadius: 8 },
+      Alert: { borderRadiusLG: 10 },
     },
   };
 }

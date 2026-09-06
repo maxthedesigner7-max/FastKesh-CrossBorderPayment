@@ -10,7 +10,7 @@ function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
     <div className="fk-card" style={{ padding: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 4 }}>
             {title}
           </div>
           <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{value}</div>
@@ -119,7 +119,7 @@ export default function Merchants() {
           title: 'Temporary Password Issued',
           content: <div style={{ marginTop: 16 }}>
             <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 8 }}>Relay this to the merchant securely. They must change it on first sign-in.</div>
-            <code style={{ background: '#f1f5f9', padding: '8px 12px', borderRadius: 6, fontSize: 14, wordBreak: 'break-all' }}>{res.tempPassword}</code>
+            <code style={{ background: 'var(--fk-surface-2)', padding: '8px 12px', borderRadius: 6, fontSize: 14, wordBreak: 'break-all' }}>{res.tempPassword}</code>
           </div>,
           width: 500
         });
@@ -130,7 +130,7 @@ export default function Merchants() {
            title: 'API Key Regenerated',
            content: <div style={{marginTop: 16}}>
              <div style={{color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 8}}>Please provide this key to the merchant securely. It will not be shown again.</div>
-             <code style={{background: '#f1f5f9', padding: '8px 12px', borderRadius: 6, fontSize: 14, wordBreak: 'break-all'}}>{res.apiKey}</code>
+             <code style={{background: 'var(--fk-surface-2)', padding: '8px 12px', borderRadius: 6, fontSize: 14, wordBreak: 'break-all'}}>{res.apiKey}</code>
            </div>,
            width: 500
         });
@@ -294,9 +294,9 @@ export default function Merchants() {
 
       {/* ── Stats Row ── */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col span={8}><KpiCard title="Total Merchants" value={totalMerchants} icon={Store} iconBg="#f1f5f9" iconColor="#64748b" /></Col>
-        <Col span={8}><KpiCard title="Active Partners" value={activeMerchants} icon={CheckCircle} iconBg="rgba(0,184,83,0.1)" iconColor="#00b853" /></Col>
-        <Col span={8}><KpiCard title="Suspended / Pending" value={suspendedMerchants} icon={AlertCircle} iconBg="rgba(239,68,68,0.1)" iconColor="#ef4444" /></Col>
+        <Col span={8}><KpiCard title="Total Merchants" value={totalMerchants} icon={Store} iconBg="var(--fk-surface-2)" iconColor="#64748b" /></Col>
+        <Col span={8}><KpiCard title="Active Partners" value={activeMerchants} icon={CheckCircle} iconBg="var(--fk-success-soft)" iconColor="var(--fk-success)" /></Col>
+        <Col span={8}><KpiCard title="Suspended / Pending" value={suspendedMerchants} icon={AlertCircle} iconBg="rgba(239,68,68,0.1)" iconColor="var(--fk-danger)" /></Col>
       </Row>
 
       {/* ── Data Table ── */}

@@ -32,7 +32,7 @@ const { Text, Title } = Typography;
 // fmt, fmtUSD, fmtBDT imported from shared utils
 
 const STATE_CONFIG = {
-  COMPLETED: { color: 'success', label: 'SETTLED', bg: '#f0fdf4' },
+  COMPLETED: { color: 'success', label: 'SETTLED', bg: 'var(--fk-success-soft)' },
   APPROVED: { color: 'processing', label: 'PROCESSING', bg: '#eff6ff' },
   PENDING: { color: 'warning', label: 'QUEUED', bg: '#fffbeb' },
   REJECTED: { color: 'error', label: 'REJECTED', bg: '#fef2f2' },
@@ -81,7 +81,7 @@ export default function Withdrawals() {
       render: (_, r) => (
         <Space size={14}>
           <div style={{ width: 36, height: 36, background: 'var(--fk-bg)', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--fk-border)' }}>
-            <TrendingDown size={16} color="#ef4444" />
+            <TrendingDown size={16} color="var(--fk-danger)" />
           </div>
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-main)', letterSpacing: '0.2px', fontFamily: 'var(--fk-font-mono)' }}>{r.id?.substring(0, 12).toUpperCase()}</div>
@@ -96,7 +96,7 @@ export default function Withdrawals() {
       align: 'right',
       render: (v) => (
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: 15, fontWeight: 900, color: '#ef4444', letterSpacing: '-0.5px' }}>{fmtUSD(v)}</div>
+          <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--fk-danger)', letterSpacing: '-0.5px' }}>{fmtUSD(v)}</div>
           <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 700 }}>≈ {fmtBDT(usdToBdt(v))}</div>
         </div>
       ),
@@ -106,8 +106,8 @@ export default function Withdrawals() {
       key: 'destination',
       render: (_, r) => (
         <Space size={12}>
-          <Tag color="default" style={{ border: 'none', borderRadius: 4, fontSize: 9, fontWeight: 900, background: '#f1f5f9', color: 'var(--fk-text-secondary)' }}>{r.currency || 'USD'}</Tag>
-          <ArrowDownRight size={12} color="#ef4444" strokeWidth={3} />
+          <Tag color="default" style={{ border: 'none', borderRadius: 4, fontSize: 9, fontWeight: 900, background: 'var(--fk-surface-2)', color: 'var(--fk-text-secondary)' }}>{r.currency || 'USD'}</Tag>
+          <ArrowDownRight size={12} color="var(--fk-danger)" strokeWidth={3} />
           <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--fk-text-main)' }}>{r.bankName}</div>
         </Space>
       ),
@@ -173,10 +173,10 @@ export default function Withdrawals() {
       {/* Insight Bar */}
       <Row gutter={[20, 20]} style={{ marginBottom: 24 }}>
         {[
-          { label: 'TOTAL WITHDRAWN', value: fmtUSD(stats.volume), icon: DollarSign, color: '#ef4444', sub: `≈ ${fmtBDT(usdToBdt(stats.volume))}` },
-          { label: 'WITHDRAWAL COUNT', value: stats.total, icon: Activity, color: '#3b82f6', sub: 'Customer withdrawal requests' },
+          { label: 'TOTAL WITHDRAWN', value: fmtUSD(stats.volume), icon: DollarSign, color: 'var(--fk-danger)', sub: `≈ ${fmtBDT(usdToBdt(stats.volume))}` },
+          { label: 'WITHDRAWAL COUNT', value: stats.total, icon: Activity, color: 'var(--fk-info)', sub: 'Customer withdrawal requests' },
           { label: 'SETTLED', value: stats.completed, icon: ShieldCheck, color: '#22c55e', sub: 'Completed withdrawals' },
-          { label: 'PENDING', value: stats.pending, icon: Clock, color: '#f59e0b', sub: 'In processing' },
+          { label: 'PENDING', value: stats.pending, icon: Clock, color: 'var(--fk-warning)', sub: 'In processing' },
         ].map((s, i) => (
           <Col span={6} key={i}>
             <div className="fk-card" style={{ padding: '24px', display: 'flex', alignItems: 'center', gap: 16, height: '100%' }}>
@@ -249,7 +249,7 @@ export default function Withdrawals() {
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <div style={{ width: 44, height: 44, borderRadius: 12, background: 'rgba(239, 68, 68, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <TrendingDown size={22} color="#ef4444" />
+              <TrendingDown size={22} color="var(--fk-danger)" />
             </div>
             <div>
               <div style={{ fontSize: 18, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-0.5px' }}>Withdrawal Record</div>
@@ -261,8 +261,8 @@ export default function Withdrawals() {
         {detail && (
           <Space direction="vertical" size={32} style={{ width: '100%' }}>
             <div style={{ padding: '32px', background: 'rgba(239, 68, 68, 0.05)', borderRadius: 20, border: '1px solid rgba(239, 68, 68, 0.2)', textAlign: 'center' }}>
-              <Text style={{ fontSize: 10, fontWeight: 900, color: '#ef4444', textTransform: 'uppercase', letterSpacing: '1.5px', display: 'block', marginBottom: 12 }}>Amount Withdrawn</Text>
-              <div style={{ fontSize: 36, fontWeight: 900, color: '#ef4444', letterSpacing: '-1.5px' }}>${fmt(detail.amount)}</div>
+              <Text style={{ fontSize: 10, fontWeight: 900, color: 'var(--fk-danger)', textTransform: 'uppercase', letterSpacing: '1.5px', display: 'block', marginBottom: 12 }}>Amount Withdrawn</Text>
+              <div style={{ fontSize: 36, fontWeight: 900, color: 'var(--fk-danger)', letterSpacing: '-1.5px' }}>${fmt(detail.amount)}</div>
               <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--fk-text-muted)', marginTop: 4 }}>
                 ≈ {fmtBDT(usdToBdt(detail.amount))}
               </div>

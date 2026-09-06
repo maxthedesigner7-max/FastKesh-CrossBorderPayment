@@ -4,7 +4,7 @@ import { RefreshCw, Activity, Clock, CheckCircle2, XCircle } from 'lucide-react'
 import PageHeader from '@fastkesh/shared/PageHeader.jsx';
 import { getPaymentRails } from '../api';
 
-const BRAND = { bKash: '#e2136e', Nagad: '#ec1c24', Rocket: '#8c3494', 'Agent SMS': '#00b853' };
+const BRAND = { bKash: '#e2136e', Nagad: '#ec1c24', Rocket: '#8c3494', 'Agent SMS': 'var(--fk-success)' };
 const STATUS_COLOR = {
   OFF: 'default', MOCK: 'blue', SANDBOX: 'gold', LIVE: 'green', ACTIVE: 'green', IDLE: 'default',
 };
@@ -33,7 +33,7 @@ function RailCard({ r }) {
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--fk-text-muted)' }}>
         {r.enabled
-          ? <><CheckCircle2 size={14} color="#00b853" /> enabled</>
+          ? <><CheckCircle2 size={14} color="var(--fk-success)" /> enabled</>
           : <><XCircle size={14} color="var(--fk-text-muted)" /> disabled</>}
         <span style={{ opacity: 0.4 }}>·</span>
         <span style={{ fontFamily: 'var(--fk-font-mono, monospace)' }}>{r.mode}</span>

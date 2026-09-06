@@ -38,13 +38,13 @@ export default function OpsHealthPanel() {
   const hotKnown = snap && Object.prototype.hasOwnProperty.call(snap, 'hotWalletUsdt') && snap.hotWalletUsdt != null;
 
   const tiles = [
-    { label: 'Match latency (mean)', value: ms(lat.meanMs), sub: `${num(lat.count)} matched`, icon: Timer, accent: '#3b82f6' },
-    { label: 'Match latency (max)', value: ms(lat.maxMs), sub: 'sighting → completed', icon: Gauge, accent: '#3b82f6' },
-    { label: 'Unmatched sightings', value: num(snap?.sightingsUnmatched), sub: `oldest ${num(snap?.sightingsUnmatchedOldestMinutes)} min`, icon: Layers, accent: (snap?.sightingsUnmatchedOldestMinutes ?? 0) >= 15 ? '#f59e0b' : '#00b853' },
-    { label: 'Settlements pending', value: num(snap?.settlementsPendingApproval), sub: 'awaiting approval', icon: AlertTriangle, accent: (snap?.settlementsPendingApproval ?? 0) > 0 ? '#f59e0b' : '#00b853' },
+    { label: 'Match latency (mean)', value: ms(lat.meanMs), sub: `${num(lat.count)} matched`, icon: Timer, accent: 'var(--fk-info)' },
+    { label: 'Match latency (max)', value: ms(lat.maxMs), sub: 'sighting → completed', icon: Gauge, accent: 'var(--fk-info)' },
+    { label: 'Unmatched sightings', value: num(snap?.sightingsUnmatched), sub: `oldest ${num(snap?.sightingsUnmatchedOldestMinutes)} min`, icon: Layers, accent: (snap?.sightingsUnmatchedOldestMinutes ?? 0) >= 15 ? 'var(--fk-warning)' : 'var(--fk-success)' },
+    { label: 'Settlements pending', value: num(snap?.settlementsPendingApproval), sub: 'awaiting approval', icon: AlertTriangle, accent: (snap?.settlementsPendingApproval ?? 0) > 0 ? 'var(--fk-warning)' : 'var(--fk-success)' },
     { label: 'In-flight USDT', value: usd(snap?.settlementsInFlightUsdt), sub: 'broadcast, unconfirmed', icon: Coins, accent: '#6366f1' },
-    { label: 'Failed settlements (24h)', value: num(snap?.settlementsFailedLast24h), sub: 'failed + rejected', icon: XCircle, accent: (snap?.settlementsFailedLast24h ?? 0) > 0 ? '#ef4444' : '#00b853' },
-    { label: 'Hot wallet USDT', value: hotKnown ? usd(snap.hotWalletUsdt) : '—', sub: hotKnown ? 'on-chain balance' : 'unknown (mock / unset)', icon: Wallet, accent: '#00b853' },
+    { label: 'Failed settlements (24h)', value: num(snap?.settlementsFailedLast24h), sub: 'failed + rejected', icon: XCircle, accent: (snap?.settlementsFailedLast24h ?? 0) > 0 ? 'var(--fk-danger)' : 'var(--fk-success)' },
+    { label: 'Hot wallet USDT', value: hotKnown ? usd(snap.hotWalletUsdt) : '—', sub: hotKnown ? 'on-chain balance' : 'unknown (mock / unset)', icon: Wallet, accent: 'var(--fk-success)' },
   ];
 
   return (

@@ -205,7 +205,7 @@ export default function Profile() {
                 </Form.Item>
               </Col>
             </Row>
-            <Button type="primary" htmlType="submit" loading={saving} size="large" style={{ marginTop: 20, borderRadius: 8, background: '#00b853', borderColor: '#00b853', fontWeight: 700 }}>
+            <Button type="primary" htmlType="submit" loading={saving} size="large" style={{ marginTop: 20, borderRadius: 8, background: 'var(--fk-success)', borderColor: 'var(--fk-success)', fontWeight: 700 }}>
               Save Profile
             </Button>
           </Form>
@@ -221,7 +221,7 @@ export default function Profile() {
             <Row align="middle" gutter={24}>
               <Col span={18}>
                 <Title level={5} style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Lock size={18} color="#00b853" />
+                  <Lock size={18} color="var(--fk-success)" />
                   Two-Factor Authentication (2FA)
                 </Title>
                 <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>
@@ -232,7 +232,7 @@ export default function Profile() {
                 {profile?.twoFactorEnabled ? (
                   <Button type="primary" danger onClick={handleDisableMfa} style={{ borderRadius: 8 }}>Disable 2FA</Button>
                 ) : (
-                  <Button type="primary" onClick={handleSetupMfa} loading={mfaLoading} style={{ borderRadius: 8, background: '#00b853', borderColor: '#00b853' }}>Setup 2FA</Button>
+                  <Button type="primary" onClick={handleSetupMfa} loading={mfaLoading} style={{ borderRadius: 8, background: 'var(--fk-success)', borderColor: 'var(--fk-success)' }}>Setup 2FA</Button>
                 )}
               </Col>
             </Row>
@@ -264,7 +264,7 @@ export default function Profile() {
                 title: 'Device / IP',
                 render: (_, r) => (
                   <Space>
-                    <div style={{ padding: 8, background: '#f1f5f9', borderRadius: 8 }}>
+                    <div style={{ padding: 8, background: 'var(--fk-surface-2)', borderRadius: 8 }}>
                       <Laptop size={16} color="#64748b" />
                     </div>
                     <div>
@@ -343,7 +343,7 @@ export default function Profile() {
                 <Avatar
                   size={100}
                   src={avatarDataUri(profile?.fullName || 'Admin')}
-                  style={{ border: '4px solid #f0fdf4', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: 16 }}
+                  style={{ border: '4px solid var(--fk-success-soft)', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginBottom: 16 }}
                 />
                 <Title level={4} style={{ margin: '0 0 4px', fontWeight: 800 }}>{profile?.fullName}</Title>
                 <Tag color="success" style={{ borderRadius: 12, fontWeight: 600 }}>{profile?.role}</Tag>
@@ -365,7 +365,7 @@ export default function Profile() {
           </Row>
 
           <Modal
-            title={<Space><Shield color="#00b853" size={20}/>Setup Two-Factor Authentication</Space>}
+            title={<Space><Shield color="var(--fk-success)" size={20}/>Setup Two-Factor Authentication</Space>}
             open={mfaModalVisible}
             onCancel={() => setMfaModalVisible(false)}
             footer={null}
@@ -423,7 +423,7 @@ export default function Profile() {
                   size="large" 
                   onClick={handleVerifyMfa}
                   loading={mfaLoading}
-                  style={{ marginTop: 16, borderRadius: 12, height: 50, background: '#00b853', fontWeight: 700 }}
+                  style={{ marginTop: 16, borderRadius: 12, height: 50, background: 'var(--fk-success)', fontWeight: 700 }}
                 >
                   Verify & Activate
                 </Button>

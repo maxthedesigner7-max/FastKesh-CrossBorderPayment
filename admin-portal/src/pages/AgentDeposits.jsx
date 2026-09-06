@@ -13,7 +13,7 @@ function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
     <div className="fk-card" style={{ padding: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 4 }}>
             {title}
           </div>
           <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{value}</div>
@@ -204,17 +204,17 @@ export default function AgentDeposits() {
             <div>
               <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Total Approved Inflow</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                <span style={{ fontSize: 20, fontWeight: 800, color: '#00b853' }}>{fmtBDT(data.reduce((acc, curr) => acc + (curr.status === 'APPROVED' ? (curr.currency === 'BDT' ? parseFloat(curr.amount) : usdToBdt(curr.amount)) : 0), 0))}</span>
+                <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-success)' }}>{fmtBDT(data.reduce((acc, curr) => acc + (curr.status === 'APPROVED' ? (curr.currency === 'BDT' ? parseFloat(curr.amount) : usdToBdt(curr.amount)) : 0), 0))}</span>
                 <span style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {fmtUSD(data.reduce((acc, curr) => acc + (curr.status === 'APPROVED' ? (curr.currency === 'BDT' ? bdtToUsd(curr.amount) : parseFloat(curr.amount)) : 0), 0))}</span>
               </div>
             </div>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: '#f0fdf4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <ArrowDownToLine size={20} color="#00b853" />
+            <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--fk-success-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <ArrowDownToLine size={20} color="var(--fk-success)" />
             </div>
           </div>
         </Col>
-        <Col span={8}><KpiCard title="Pending Review" value={pendingCount} icon={Clock} iconBg="rgba(245,158,11,0.1)" iconColor="#f59e0b" /></Col>
-        <Col span={8}><KpiCard title="Auto-Matched" value={autoMatchedCount} icon={CheckCircle2} iconBg="#eff6ff" iconColor="#3b82f6" /></Col>
+        <Col span={8}><KpiCard title="Pending Review" value={pendingCount} icon={Clock} iconBg="rgba(245,158,11,0.1)" iconColor="var(--fk-warning)" /></Col>
+        <Col span={8}><KpiCard title="Auto-Matched" value={autoMatchedCount} icon={CheckCircle2} iconBg="#eff6ff" iconColor="var(--fk-info)" /></Col>
       </Row>
 
       {/* ── Data Table ── */}
@@ -241,7 +241,7 @@ export default function AgentDeposits() {
 
       {/* ── Review Drawer ── */}
       <Drawer
-        title={<span style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}><Info size={18} color="#3b82f6" /> Deposit Verification</span>}
+        title={<span style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}><Info size={18} color="var(--fk-info)" /> Deposit Verification</span>}
         placement="right"
         width={500}
         onClose={() => setIsDrawerOpen(false)}
@@ -254,7 +254,7 @@ export default function AgentDeposits() {
                  <Descriptions.Item label="Agent Reference"><span style={{ fontWeight: 700 }}>{selectedTx.agentReference}</span></Descriptions.Item>
                  <Descriptions.Item label="Bank Txn ID"><span style={{ fontFamily: 'var(--fk-font-mono)' }}>{selectedTx.bankTxnId || 'N/A'}</span></Descriptions.Item>
                  <Descriptions.Item label="Amount">
-                   <span style={{ fontWeight: 800, color: '#00b853', fontSize: 16 }}>
+                   <span style={{ fontWeight: 800, color: 'var(--fk-success)', fontSize: 16 }}>
                      {new Intl.NumberFormat('en-US', { style: 'currency', currency: selectedTx.currency || 'USD' }).format(selectedTx.amount)}
                    </span>
                  </Descriptions.Item>
@@ -270,7 +270,7 @@ export default function AgentDeposits() {
             {selectedTx.status === 'PENDING' && (
               <div>
                 <div style={{ padding: '16px', background: '#eff6ff', borderRadius: 8, border: '1px solid #bfdbfe', display: 'flex', gap: 12, marginBottom: 24 }}>
-                  <AlertTriangle color="#3b82f6" size={24} style={{ flexShrink: 0 }} />
+                  <AlertTriangle color="var(--fk-info)" size={24} style={{ flexShrink: 0 }} />
                   <div>
                     <Text strong style={{ color: '#1e3a8a', fontSize: 14 }}>Ledger Impact</Text>
                     <div style={{ fontSize: 13, color: '#1d4ed8', marginTop: 4 }}>

@@ -24,9 +24,9 @@ function getPasswordStrength(password) {
   if (/[A-Z]/.test(password)) score += 20;
   if (/[0-9]/.test(password)) score += 20;
   if (/[^A-Za-z0-9]/.test(password)) score += 30;
-  if (score < 30)  return { score, label: 'Weak',   color: '#ef4444' };
-  if (score < 60)  return { score, label: 'Fair',   color: '#f59e0b' };
-  if (score < 80)  return { score, label: 'Good',   color: '#3b82f6' };
+  if (score < 30)  return { score, label: 'Weak',   color: 'var(--fk-danger)' };
+  if (score < 60)  return { score, label: 'Fair',   color: 'var(--fk-warning)' };
+  if (score < 80)  return { score, label: 'Good',   color: 'var(--fk-info)' };
   return             { score, label: 'Strong', color: '#10b981' };
 }
 
@@ -225,9 +225,9 @@ export default function Security() {
               <div className="fk-card" style={{ padding: '32px', height: '100%' }}>
                 <Title level={4}>Multi-Factor (2FA)</Title>
                 {twoFA ? (
-                   <div style={{ padding: 24, background: '#f0fdf4', borderRadius: 16, border: '1px solid #bbf7d0', marginBottom: 24 }}>
+                   <div style={{ padding: 24, background: 'var(--fk-success-soft)', borderRadius: 16, border: '1px solid #bbf7d0', marginBottom: 24 }}>
                       <Space align="start" size={16}>
-                        <ShieldCheck size={24} color="#00b853" />
+                        <ShieldCheck size={24} color="var(--fk-success)" />
                         <div>
                           <div style={{ fontWeight: 800, color: '#166534' }}>MFA PROTECTED</div>
                           <div style={{ fontSize: 12, color: '#15803d' }}>Your terminal is fortified with TOTP verification.</div>
@@ -236,9 +236,9 @@ export default function Security() {
                       </Space>
                    </div>
                 ) : (
-                   <div style={{ padding: 24, background: '#fffbeb', borderRadius: 16, border: '1px solid #fef3c7', marginBottom: 24 }}>
+                   <div style={{ padding: 24, background: '#fffbeb', borderRadius: 16, border: '1px solid var(--fk-warning-soft)', marginBottom: 24 }}>
                       <Space align="start" size={16}>
-                        <ShieldAlert size={24} color="#f59e0b" />
+                        <ShieldAlert size={24} color="var(--fk-warning)" />
                         <div>
                           <div style={{ fontWeight: 800, color: '#92400e' }}>MFA INACTIVE</div>
                           <div style={{ fontSize: 12, color: '#b45309' }}>Enable 2FA to prevent unauthorized terminal access.</div>

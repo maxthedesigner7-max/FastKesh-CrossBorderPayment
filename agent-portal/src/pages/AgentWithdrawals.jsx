@@ -104,7 +104,7 @@ export default function AgentWithdrawals() {
       key: 'amount',
       render: (amount) => (
         <div style={{ textAlign: 'left' }}>
-           <div style={{ fontSize: 15, fontWeight: 900, color: '#ef4444' }}>-{fmtUSD(amount)}</div>
+           <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--fk-danger)' }}>-{fmtUSD(amount)}</div>
            <div style={{ fontSize: 9, color: 'var(--fk-text-muted)', fontWeight: 700 }}>≈ {fmtBDT(usdToBdt(amount))}</div>
         </div>
       )
@@ -173,7 +173,7 @@ export default function AgentWithdrawals() {
           type="primary" 
           icon={<MinusCircle size={16} />} 
           onClick={() => setIsModalOpen(true)}
-          style={{ height: 42, borderRadius: 10, background: '#ef4444', border: 'none', padding: '0 24px', fontWeight: 700, fontSize: 13 }}
+          style={{ height: 42, borderRadius: 10, background: 'var(--fk-danger)', border: 'none', padding: '0 24px', fontWeight: 700, fontSize: 13 }}
         >
           Request Payout
         </Button>
@@ -183,8 +183,8 @@ export default function AgentWithdrawals() {
       <Row gutter={[20, 20]}>
         {[
           { label: 'Available to Withdraw', value: fmtUSD(balance), bdtValue: fmtBDT(usdToBdt(balance)), icon: Wallet, color: 'var(--fk-primary)', bg: 'var(--fk-primary-bg)', highlight: true },
-          { label: 'Pending Payouts', value: fmtUSD(data.filter(d => d.status === 'PENDING').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0)), bdtValue: fmtBDT(usdToBdt(data.filter(d => d.status === 'PENDING').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0))), icon: Clock, color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.1)' },
-          { label: 'Total Withdrawn', value: fmtUSD(data.filter(d => d.status === 'COMPLETED').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0)), bdtValue: fmtBDT(usdToBdt(data.filter(d => d.status === 'COMPLETED').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0))), icon: CheckCircle2, color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.1)' },
+          { label: 'Pending Payouts', value: fmtUSD(data.filter(d => d.status === 'PENDING').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0)), bdtValue: fmtBDT(usdToBdt(data.filter(d => d.status === 'PENDING').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0))), icon: Clock, color: 'var(--fk-warning)', bg: 'rgba(245, 158, 11, 0.1)' },
+          { label: 'Total Withdrawn', value: fmtUSD(data.filter(d => d.status === 'COMPLETED').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0)), bdtValue: fmtBDT(usdToBdt(data.filter(d => d.status === 'COMPLETED').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0))), icon: CheckCircle2, color: 'var(--fk-info)', bg: 'rgba(59, 130, 246, 0.1)' },
         ].map((s, i) => (
           <Col xs={24} sm={8} key={i}>
             <div className="fk-card" style={{ padding: '24px' }}>
@@ -207,7 +207,7 @@ export default function AgentWithdrawals() {
       <div className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
         <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', background: 'var(--fk-bg)' }}>
            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <ArrowDownCircle size={16} color="#ef4444" />
+              <ArrowDownCircle size={16} color="var(--fk-danger)" />
               <span style={{ fontWeight: 800, fontSize: 12, color: 'var(--fk-text-main)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Withdrawal Ledger</span>
            </div>
         </div>
@@ -231,7 +231,7 @@ export default function AgentWithdrawals() {
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(239, 68, 68, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Building size={18} color="#ef4444" />
+              <Building size={18} color="var(--fk-danger)" />
             </div>
             <div>
               <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--fk-text-main)' }}>Initialize Payout</div>
@@ -245,7 +245,7 @@ export default function AgentWithdrawals() {
         okText="Submit Payout Request"
         width={500}
         centered
-        okButtonProps={{ style: { background: '#ef4444', border: 'none', height: 40, borderRadius: 8, fontWeight: 700 } }}
+        okButtonProps={{ style: { background: 'var(--fk-danger)', border: 'none', height: 40, borderRadius: 8, fontWeight: 700 } }}
         cancelButtonProps={{ style: { height: 40, borderRadius: 8, fontWeight: 600 } }}
         forceRender
       >
@@ -331,7 +331,7 @@ export default function AgentWithdrawals() {
                    </div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                       <div>
-                         <div style={{ fontSize: 28, fontWeight: 900, color: '#ef4444', letterSpacing: '-1px' }}>
+                         <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--fk-danger)', letterSpacing: '-1px' }}>
                             -{fmtUSD(selectedTxn.amount)}
                          </div>
                          <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Commission Withdrawal (USD)</div>

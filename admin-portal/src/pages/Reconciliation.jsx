@@ -96,7 +96,7 @@ export default function Reconciliation() {
       />
 
       <Row gutter={[16, 16]} style={{ marginBottom: 18 }}>
-        <Col xs={24} sm={12} md={8}><StatTile label="Awaiting review" value={rows.length} icon={AlertTriangle} accent={rows.length ? '#f59e0b' : '#00b853'} /></Col>
+        <Col xs={24} sm={12} md={8}><StatTile label="Awaiting review" value={rows.length} icon={AlertTriangle} accent={rows.length ? 'var(--fk-warning)' : 'var(--fk-success)'} /></Col>
       </Row>
 
       <div className="fk-card">

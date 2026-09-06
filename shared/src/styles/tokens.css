@@ -1,76 +1,77 @@
 /* ============================================================
    FastKesh — Design tokens (shared by admin / merchant / agent)
-   Light is the default on :root. Dark is applied when
-   <html data-theme="dark"> (set by FKThemeProvider), and also
-   honoured for `system` preference before JS runs.
+   Institutional / bank-grade: cool slate neutrals, one deep-blue
+   accent, green reserved for success. Light is the default on
+   :root; dark applies on <html data-theme="dark"> (set by
+   FKThemeProvider) and is honoured for `system` before JS runs.
    ============================================================ */
 
 :root {
-  /* Brand — the single accent. Used only for primary actions,
-     active nav, links, focus rings and positive deltas. */
-  --fk-primary:        #00b853;
-  --fk-primary-dark:   #009944;
-  --fk-primary-light:  #e6f9ef;
-  --fk-primary-soft:   rgba(0, 184, 83, 0.08);
+  /* Brand — the single accent. Primary actions, active nav, links,
+     focus rings, "info". Green is success only, never the accent. */
+  --fk-primary:        #2457d6;
+  --fk-primary-dark:   #1e49b8;
+  --fk-primary-light:  #eaf0fe;
+  --fk-primary-soft:   rgba(36, 87, 214, 0.07);
   --fk-on-primary:     #ffffff;
 
   /* Surfaces */
-  --fk-bg:             #f6f8fa;   /* app canvas */
+  --fk-bg:             #f7f8fa;   /* app canvas */
   --fk-surface:        #ffffff;   /* cards, sidebar, header */
-  --fk-surface-2:      #f7f8fa;   /* subtle raised: table head, inputs, chips */
-  --fk-surface-hover:  #f2f4f7;
+  --fk-surface-2:      #f1f4f8;   /* table head, inputs, chips */
+  --fk-surface-hover:  #f4f6f9;
 
-  /* Text ramp */
-  --fk-text-primary:   #1a1f26;
-  --fk-text-secondary: #55606d;
-  --fk-text-muted:     #8a94a1;
+  /* Text ramp (slate) */
+  --fk-text-primary:   #0f172a;
+  --fk-text-secondary: #475569;
+  --fk-text-muted:     #94a3b8;
   /* legacy aliases used by page components */
   --fk-text-main:      var(--fk-text-primary);
   --fk-text-sub:       var(--fk-text-secondary);
   --fk-primary-bg:     var(--fk-primary-soft);
 
   /* Hairlines */
-  --fk-border:         #e5e7eb;
-  --fk-border-light:   #eef0f2;
+  --fk-border:         #e2e8f0;
+  --fk-border-light:   #edf1f5;
 
   /* Sidebar */
   --fk-sidebar-bg:          var(--fk-surface);
   --fk-sidebar-border:      var(--fk-border-light);
-  --fk-sidebar-text:        #5b6674;
+  --fk-sidebar-text:        #475569;
   --fk-sidebar-text-active: var(--fk-primary);
   --fk-sidebar-hover-bg:    var(--fk-surface-2);
   --fk-sidebar-hover-text:  var(--fk-text-primary);
-  --fk-sidebar-active-bg:   var(--fk-primary-soft);
-  --fk-sidebar-label:       #9aa4b0;
-  --fk-sidebar-width:       240px;
+  --fk-sidebar-active-bg:   var(--fk-primary-light);
+  --fk-sidebar-label:       #94a3b8;
+  --fk-sidebar-width:       248px;
   --fk-sidebar-width-collapsed: 60px;
 
   /* Header */
   --fk-header-bg:      var(--fk-surface);
   --fk-header-border:  var(--fk-border-light);
-  --fk-header-height:  56px;
+  --fk-header-height:  60px;
 
   /* Controls */
   --fk-input-bg:       var(--fk-surface-2);
   --fk-input-border:   var(--fk-border);
-  --fk-focus-ring:     rgba(0, 184, 83, 0.16);
-  --fk-scrollbar:      #d7dbe0;
+  --fk-focus-ring:     rgba(36, 87, 214, 0.16);
+  --fk-scrollbar:      #cbd5e1;
 
   /* Status */
-  --fk-success:  #12a150;
+  --fk-success:  #16a34a;
   --fk-warning:  #d97706;
-  --fk-danger:   #e5484d;
-  --fk-info:     #3b82f6;
-  --fk-success-soft: rgba(18, 161, 80, 0.10);
+  --fk-danger:   #dc2626;
+  --fk-info:     #2457d6;
+  --fk-success-soft: rgba(22, 163, 74, 0.10);
   --fk-warning-soft: rgba(217, 119, 6, 0.10);
-  --fk-danger-soft:  rgba(229, 72, 77, 0.10);
-  --fk-info-soft:    rgba(59, 130, 246, 0.10);
+  --fk-danger-soft:  rgba(220, 38, 38, 0.10);
+  --fk-info-soft:    rgba(36, 87, 214, 0.10);
 
-  /* Elevation — minimal, borders do most of the work */
-  --fk-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
-  --fk-shadow-md: 0 2px 8px rgba(16, 24, 40, 0.06);
-  --fk-shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.10);
-  --fk-shadow-pop: 0 8px 24px rgba(16, 24, 40, 0.12);
+  /* Elevation — soft, cool. Cards lean on shadow, not borders. */
+  --fk-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --fk-shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+  --fk-shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.12);
+  --fk-shadow-pop: 0 10px 28px rgba(15, 23, 42, 0.14);
 
   /* Radius */
   --fk-radius-sm: 6px;
@@ -78,61 +79,61 @@
   --fk-radius-lg: 12px;
 
   /* Type */
-  --fk-font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --fk-font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --fk-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   color-scheme: light;
 }
 
-/* ---- Dark ---- */
+/* ---- Dark (institutional cool) ---- */
 :root[data-theme="dark"] {
-  --fk-primary:        #22c55e;
-  --fk-primary-dark:   #16a34a;
-  --fk-primary-light:  rgba(34, 197, 94, 0.16);
-  --fk-primary-soft:   rgba(34, 197, 94, 0.14);
-  --fk-on-primary:     #08130c;
+  --fk-primary:        #5b8def;
+  --fk-primary-dark:   #4c7df0;
+  --fk-primary-light:  rgba(91, 141, 239, 0.16);
+  --fk-primary-soft:   rgba(91, 141, 239, 0.12);
+  --fk-on-primary:     #0a0e17;
 
-  --fk-bg:             #0b0f14;
-  --fk-surface:        #12171e;
-  --fk-surface-2:      #171d26;
-  --fk-surface-hover:  #1c232d;
+  --fk-bg:             #0d111a;
+  --fk-surface:        #151a24;
+  --fk-surface-2:      #1b2230;
+  --fk-surface-hover:  #202836;
 
-  --fk-text-primary:   #e6edf3;
-  --fk-text-secondary: #9aa7b4;
-  --fk-text-muted:     #6b7885;
+  --fk-text-primary:   #e6edf5;
+  --fk-text-secondary: #9fb0c3;
+  --fk-text-muted:     #6b7a8d;
 
-  --fk-border:         #262d38;
-  --fk-border-light:   #1e242e;
+  --fk-border:         #293241;
+  --fk-border-light:   #212936;
 
-  --fk-sidebar-bg:          #0e1218;
-  --fk-sidebar-border:      #1e242e;
-  --fk-sidebar-text:        #8b96a3;
-  --fk-sidebar-hover-bg:    #171d26;
-  --fk-sidebar-hover-text:  #e6edf3;
-  --fk-sidebar-active-bg:   rgba(34, 197, 94, 0.14);
-  --fk-sidebar-label:       #5b6672;
+  --fk-sidebar-bg:          #10151e;
+  --fk-sidebar-border:      #212936;
+  --fk-sidebar-text:        #8a99ac;
+  --fk-sidebar-hover-bg:    #1b2230;
+  --fk-sidebar-hover-text:  #e6edf5;
+  --fk-sidebar-active-bg:   rgba(91, 141, 239, 0.14);
+  --fk-sidebar-label:       #5a6675;
 
-  --fk-header-bg:      #0e1218;
-  --fk-header-border:  #1e242e;
+  --fk-header-bg:      #10151e;
+  --fk-header-border:  #212936;
 
-  --fk-input-bg:       #171d26;
-  --fk-input-border:   #2b333f;
-  --fk-focus-ring:     rgba(34, 197, 94, 0.22);
-  --fk-scrollbar:      #2b333f;
+  --fk-input-bg:       #1b2230;
+  --fk-input-border:   #2e3949;
+  --fk-focus-ring:     rgba(91, 141, 239, 0.24);
+  --fk-scrollbar:      #2e3949;
 
-  --fk-success:  #3fce74;
-  --fk-warning:  #f0a83c;
-  --fk-danger:   #f2555a;
-  --fk-info:     #5b9bff;
-  --fk-success-soft: rgba(63, 206, 116, 0.14);
-  --fk-warning-soft: rgba(240, 168, 60, 0.14);
-  --fk-danger-soft:  rgba(242, 85, 90, 0.14);
-  --fk-info-soft:    rgba(91, 155, 255, 0.14);
+  --fk-success:  #3dd07e;
+  --fk-warning:  #e0982f;
+  --fk-danger:   #ef5b5b;
+  --fk-info:     #5b8def;
+  --fk-success-soft: rgba(61, 208, 126, 0.14);
+  --fk-warning-soft: rgba(224, 152, 47, 0.14);
+  --fk-danger-soft:  rgba(239, 91, 91, 0.14);
+  --fk-info-soft:    rgba(91, 141, 239, 0.14);
 
-  --fk-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
-  --fk-shadow-md: 0 2px 10px rgba(0, 0, 0, 0.35);
-  --fk-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.50);
-  --fk-shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.55);
+  --fk-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --fk-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.40);
+  --fk-shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.55);
+  --fk-shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.55);
 
   color-scheme: dark;
 }
@@ -140,19 +141,25 @@
 /* Honour OS preference until the toggle stamps data-theme */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-theme="dark"]) {
-    --fk-primary: #22c55e; --fk-primary-dark: #16a34a;
-    --fk-primary-light: rgba(34,197,94,0.16); --fk-primary-soft: rgba(34,197,94,0.14);
-    --fk-on-primary: #08130c;
-    --fk-bg: #0b0f14; --fk-surface: #12171e; --fk-surface-2: #171d26; --fk-surface-hover: #1c232d;
-    --fk-text-primary: #e6edf3; --fk-text-secondary: #9aa7b4; --fk-text-muted: #6b7885;
-    --fk-border: #262d38; --fk-border-light: #1e242e;
-    --fk-sidebar-bg: #0e1218; --fk-sidebar-border: #1e242e; --fk-sidebar-text: #8b96a3;
-    --fk-sidebar-hover-bg: #171d26; --fk-sidebar-hover-text: #e6edf3;
-    --fk-sidebar-active-bg: rgba(34,197,94,0.14); --fk-sidebar-label: #5b6672;
-    --fk-header-bg: #0e1218; --fk-header-border: #1e242e;
-    --fk-input-bg: #171d26; --fk-input-border: #2b333f;
-    --fk-focus-ring: rgba(34,197,94,0.22); --fk-scrollbar: #2b333f;
-    --fk-success: #3fce74; --fk-warning: #f0a83c; --fk-danger: #f2555a; --fk-info: #5b9bff;
+    --fk-primary: #5b8def; --fk-primary-dark: #4c7df0;
+    --fk-primary-light: rgba(91,141,239,0.16); --fk-primary-soft: rgba(91,141,239,0.12);
+    --fk-on-primary: #0a0e17;
+    --fk-bg: #0d111a; --fk-surface: #151a24; --fk-surface-2: #1b2230; --fk-surface-hover: #202836;
+    --fk-text-primary: #e6edf5; --fk-text-secondary: #9fb0c3; --fk-text-muted: #6b7a8d;
+    --fk-border: #293241; --fk-border-light: #212936;
+    --fk-sidebar-bg: #10151e; --fk-sidebar-border: #212936; --fk-sidebar-text: #8a99ac;
+    --fk-sidebar-hover-bg: #1b2230; --fk-sidebar-hover-text: #e6edf5;
+    --fk-sidebar-active-bg: rgba(91,141,239,0.14); --fk-sidebar-label: #5a6675;
+    --fk-header-bg: #10151e; --fk-header-border: #212936;
+    --fk-input-bg: #1b2230; --fk-input-border: #2e3949;
+    --fk-focus-ring: rgba(91,141,239,0.24); --fk-scrollbar: #2e3949;
+    --fk-success: #3dd07e; --fk-warning: #e0982f; --fk-danger: #ef5b5b; --fk-info: #5b8def;
+    --fk-success-soft: rgba(61,208,126,0.14); --fk-warning-soft: rgba(224,152,47,0.14);
+    --fk-danger-soft: rgba(239,91,91,0.14); --fk-info-soft: rgba(91,141,239,0.14);
+    --fk-shadow-sm: 0 1px 2px rgba(0,0,0,0.30), 0 1px 3px rgba(0,0,0,0.35);
+    --fk-shadow-md: 0 4px 16px rgba(0,0,0,0.40);
+    --fk-shadow-lg: 0 18px 44px rgba(0,0,0,0.55);
+    --fk-shadow-pop: 0 12px 32px rgba(0,0,0,0.55);
     color-scheme: dark;
   }
 }

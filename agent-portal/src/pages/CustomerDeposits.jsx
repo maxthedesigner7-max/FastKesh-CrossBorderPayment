@@ -90,7 +90,7 @@ export default function CustomerDeposits() {
               </div>
             </div>
             <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Clock size={20} color="#f59e0b" />
+              <Clock size={20} color="var(--fk-warning)" />
             </div>
           </div>
         </Col>
@@ -99,7 +99,7 @@ export default function CustomerDeposits() {
             title="Success Rate" 
             value={`${successRate}%`} 
             icon={FileSpreadsheet} 
-            iconColor="#3b82f6" 
+            iconColor="var(--fk-info)" 
             iconBg="rgba(59, 130, 246, 0.1)" 
             trend="+Stable" 
           />
@@ -130,7 +130,7 @@ export default function CustomerDeposits() {
             <Input placeholder="Customer Number" style={{ width: 200, borderRadius: 8, height: 40 }} />
           </Space>
           <Space>
-            <Button type="primary" style={{ background: '#00b853', borderRadius: 6, fontWeight: 600, height: 40, padding: '0 24px' }}>Apply</Button>
+            <Button type="primary" style={{ background: 'var(--fk-success)', borderRadius: 6, fontWeight: 600, height: 40, padding: '0 24px' }}>Apply</Button>
             <Button type="text" style={{ fontWeight: 600, height: 40 }}>Reset</Button>
           </Space>
         </div>
@@ -139,7 +139,7 @@ export default function CustomerDeposits() {
               <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', height: 28, color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }} icon={<Filter size={12} />}>Payment Method</Button>
               <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', height: 28, color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }}>Status</Button>
               <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', height: 28, color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }}>Date</Button>
-              <Button type="link" size="small" style={{ fontSize: 12, color: '#3b82f6' }}>More filters</Button>
+              <Button type="link" size="small" style={{ fontSize: 12, color: 'var(--fk-info)' }}>More filters</Button>
            </Space>
         </div>
         <List 
@@ -160,7 +160,7 @@ export default function CustomerDeposits() {
                 padding: '10px 20px', 
                 borderBottom: '1px solid var(--fk-border)', 
                 background: isAssigned ? '#fffbeb' : 'transparent',
-                borderLeft: isAssigned ? '3px solid #f59e0b' : '3px solid transparent',
+                borderLeft: isAssigned ? '3px solid var(--fk-warning)' : '3px solid transparent',
                 transition: 'all 0.2s ease',
                 cursor: 'pointer'
               }} 
@@ -217,7 +217,7 @@ export default function CustomerDeposits() {
           )}}
         />
         <style dangerouslySetInnerHTML={{ __html: `
-          .terminal-row:hover { background: #f8fafc !important; transform: translateX(2px); }
+          .terminal-row:hover { background: var(--fk-surface-2) !important; transform: translateX(2px); }
         `}} />
       </div>
 
@@ -298,7 +298,7 @@ export default function CustomerDeposits() {
                 <div style={{ padding: '0 4px' }}>
                    <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Exchange Logistics</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <Zap size={14} color="#f59e0b" />
+                      <Zap size={14} color="var(--fk-warning)" />
                       <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>1 USD = {selectedTxn.fxRate || (selectedTxn.usdAmount > 0 ? ((selectedTxn.localAmount || selectedTxn.amount) / selectedTxn.usdAmount).toFixed(4) : 'N/A')}</span>
                    </div>
                 </div>
