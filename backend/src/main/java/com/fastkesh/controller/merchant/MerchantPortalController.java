@@ -156,7 +156,8 @@ public class MerchantPortalController {
         @GetMapping("/transactions")
         public ResponseEntity<?> getTransactions() {
                 Merchant merchant = getAuthenticatedMerchant();
-                return ResponseEntity.ok(txnRepo.findByMerchantIdOrderByCreatedAtDesc(merchant.getId()));
+                return ResponseEntity.ok(txnRepo.findByMerchantIdOrderByCreatedAtDesc(merchant.getId())
+                                .stream().map(this::txnRow).toList());
         }
 
         @PostMapping("/transactions/initiate")
@@ -178,7 +179,30 @@ public class MerchantPortalController {
                 auditService.log("TRANSACTION_INITIATED", "TRANSACTION", txn.getId().toString(),
                                 "Amount: " + usdAmount + " USD for " + targetCurrency);
 
-                return ResponseEntity.ok(txn);
+                return ResponseEntity.ok(txnRow(txn));
+        }
+
+        /** Shape a transaction for the merchant portal — the fields the pages read, plus the hosted-checkout URL. */
+        private Map<String, Object> txnRow(Transaction txn) {
+                Map<String, Object> m = new HashMap<>();
+                m.put("id", txn.getId());
+                m.put("paymentId", txn.getId());
+                m.put("externalId", txn.getExternalId());
+                m.put("state", txn.getState());
+                m.put("usdAmount", txn.getUsdAmount());
+                m.put("localAmount", txn.getLocalAmount());
+                m.put("targetCurrency", txn.getTargetCurrency());
+                m.put("fxRate", txn.getFxRate());
+                m.put("provider", txn.getProvider());
+                m.put("customerTrxId", txn.getCustomerTrxId());
+                m.put("failureReason", txn.getFailureReason());
+                m.put("redirectUrl", txn.getRedirectUrl());
+                m.put("paymentPageToken", txn.getPaymentPageToken());
+                m.put("paymentPageUrl", orchestrator.getPaymentPageUrl(txn));
+                m.put("expiresAt", txn.getExpiresAt());
+                m.put("createdAt", txn.getCreatedAt());
+                m.put("completedAt", txn.getCompletedAt());
+                return m;
         }
 
         @GetMapping("/settlements")

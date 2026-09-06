@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, LayoutDashboard, ArrowDownLeft, ArrowDownToLine, ShieldAlert, Wallet, Terminal, History as HistoryIcon, User, Lock, Contact, FileText } from 'lucide-react';
+import { AlertTriangle, LayoutDashboard, ArrowDownLeft, ArrowDownToLine, ShieldAlert, Wallet, Terminal, History as HistoryIcon, User, Lock, Contact, FileText, CreditCard } from 'lucide-react';
 import PortalLayout from '@fastkesh/shared/PortalLayout.jsx';
 import NotificationCenter from '@fastkesh/shared/NotificationCenter.jsx';
 import FastKeshLogo from './FastKeshLogo';
@@ -13,6 +13,7 @@ export const NAV = [
   {
     label: 'OPERATIONS',
     children: [
+      { path: '/payments',    label: 'Payments',    icon: CreditCard },
       { path: '/deposits',    label: 'Deposits',    icon: ArrowDownLeft },
       { path: '/withdrawals', label: 'Withdrawals', icon: ArrowDownToLine },
       { path: '/disputes',    label: 'Disputes',    icon: ShieldAlert },
@@ -47,6 +48,7 @@ export const ROUTE_META = {
   __profilePath: '/settings/profile',
   __securityPath: '/settings/security',
   '/':                  { label: 'Dashboard' },
+  '/payments':          { label: 'Payments',     section: 'Operations' },
   '/deposits':          { label: 'Deposits',     section: 'Operations' },
   '/withdrawals':       { label: 'Withdrawals',  section: 'Operations' },
   '/disputes':          { label: 'Disputes',     section: 'Operations' },

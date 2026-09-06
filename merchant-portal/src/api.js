@@ -32,6 +32,7 @@ export const getWebhookLogs = () => api('/api/merchant/webhooks/logs');
 export const createDispute = (data) => api('/api/merchant/disputes', { method: 'POST', body: JSON.stringify(data) });
 
 export const getTransactions = () => api('/api/merchant/transactions');
+export const createPayment   = (data) => api('/api/merchant/transactions/initiate', { method: 'POST', body: JSON.stringify(data) });
 
 // API Config APIs (Merchant)
 export const getMerchantApiConfig = () => api('/api/merchant/api-config');

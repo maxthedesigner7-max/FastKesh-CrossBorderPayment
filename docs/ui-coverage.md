@@ -55,7 +55,7 @@ by design (not a gap).
 |---|---|---|---|
 | Dashboard | `MerchantPortalController` `/dashboard` | `MerchantDashboard.jsx` | ✅ |
 | Transactions list | `/transactions` | `Transactions.jsx` | ✅ |
-| **Create a payment / checkout link from the portal** | `POST /api/merchant/transactions/initiate` | — | ❌ **no page, no `api.js` fn** — payments can only be created via the public API |
+| Create a payment / checkout link from the portal | `POST /api/merchant/transactions/initiate` | `Payments.jsx` (`/payments`, nav → Operations) | ✅ **closed** — "New payment" form → hosted `paymentPageUrl` with copy/open + a payments table (per-row copy-link for open payments) |
 | Crypto settlement: balance + withdraw to USDT + payout-address config | `MerchantSettlementController` (`/settlement-balance`, `/crypto-settlements[/config]`) | `Balances.jsx` | ✅ |
 | Fiat-withdrawal history ("Settlements") | `MerchantPortalController` `/settlements` | `Settlements.jsx` (`/settlements`) | ⚠️ overlaps `Balances`; legacy after crypto-only pivot |
 | Deposits | `MerchantPortalController` | `Deposits.jsx` | ✅ |
@@ -94,11 +94,12 @@ by design (not a gap).
 
 ## Gaps — ranked
 
-1. **Merchant "create a payment" UI.** `POST /api/merchant/transactions/initiate`
-   exists; no page or `api.js` function. For a payment aggregator, being unable to
-   mint a checkout link from the dashboard is the most visible gap. Add a "New
-   Payment" form (amount, currency, external id, redirect/callback) → show the
-   hosted `paymentPageUrl` + a copy button, and list recent links.
+1. ~~**Merchant "create a payment" UI.**~~ ✅ **Done.** `Payments.jsx` (`/payments`,
+   Operations nav) — "New payment" form (amount, currency, reference,
+   redirect/webhook URL, metadata) → result card with the hosted `paymentPageUrl`
+   (copy / open) + a payments table with a per-row copy-link for open payments.
+   `MerchantPortalController.getTransactions` / `initiate` now return a
+   `paymentPageUrl` per row.
 2. **Admin "Payment Rails" page.** bKash / Nagad / Rocket are configured entirely
    through `app.provider.*` env vars; nothing in the UI shows which are enabled,
    which mode (`mock` / `sandbox` / `live`), or last-callback health. A read-only

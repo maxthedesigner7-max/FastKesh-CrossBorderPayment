@@ -17,6 +17,7 @@ import Checkout from './pages/Checkout';
 // Route-level code-splitting: everything past the landing view loads on demand.
 const Withdrawals = lazy(() => import('./pages/Withdrawals'));
 const Deposits = lazy(() => import('./pages/Deposits'));
+const Payments = lazy(() => import('./pages/Payments'));
 const Settlements = lazy(() => import('./pages/Settlements'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Security = lazy(() => import('./pages/Security'));
@@ -68,6 +69,7 @@ function AppShell() {
               <Suspense fallback={<RouteFallback />}>
               <Routes>
                 <Route path="/" element={<Dashboard />} />
+                <Route path="/payments" element={<Payments />} />
                 <Route path="/deposits" element={<Deposits />} />
                 <Route path="/withdrawals" element={<Withdrawals />} />
                 <Route path="/settlements" element={<Settlements />} />
