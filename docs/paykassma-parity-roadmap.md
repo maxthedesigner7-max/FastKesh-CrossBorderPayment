@@ -125,12 +125,15 @@ The checkout shows this exact figure. The matcher then matches on `amount == loc
   follow-up). API: `POST /api/v1/settlements`, `GET /api/v1/balance`,
   `PUT /api/v1/settlements/config`, `GET/POST /api/admin/settlements/**`.
   Webhooks `payout.completed` / `payout.failed`. `V28__crypto_settlement.sql`.
-  **To go live — manual pay-out (`cc0fb40`, chosen):** set
+  **To go live — manual pay-out (`cc0fb40` + `2b49103`, chosen):** set
   `SETTLEMENT_MODE=manual`. The job stops broadcasting APPROVED payouts; the
   operator sends USDT from their own wallet and records it via
   **`POST /api/admin/settlements/{id}/mark-paid`** (admin Settlements page →
-  *Mark as paid*, tx-hash modal) → CONFIRMED + `payout.completed`. No hot wallet,
-  no crypto library. **Or automated pay-out (not done):** provision a funded Tron
+  *Mark as paid*, tx-hash modal) → CONFIRMED + `payout.completed`. `/balance`
+  responses carry `mode`, and the merchant Balances page shows a "how settlements
+  are paid" note plus friendly status labels ("Under review" / "Approved —
+  sending your USDT" / "Completed"). No hot wallet, no crypto library.
+  **Or automated pay-out (not done):** provision a funded Tron
   hot wallet, set `TRON_HOT_KEY` / `TRON_HOT_ADDRESS` / `TRON_USDT_CONTRACT` /
   `TRON_MODE=live`, and implement `TronGridClient.submitUsdtTransfer` (needs
   `org.tron:trident` or a secp256k1 signer — not on the classpath).
