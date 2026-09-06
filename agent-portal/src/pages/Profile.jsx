@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Typography, Space, Row, Col, Avatar, Tag, Divider,
-  Form, Input, Button, Select, message, Spin, Tooltip
+  Space, Row, Col, Avatar, Tag,
+  Form, Input, Button, Select, message, Spin
 } from 'antd';
-import { User, Mail, ShieldCheck, Smartphone, Globe, Clock, Calendar, Edit3 } from 'lucide-react';
+import { User, Mail, ShieldCheck, Smartphone, Globe, Calendar, Edit3 } from 'lucide-react';
 import { getProfile, updateProfile } from '../api';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
-
-const { Title, Text } = Typography;
 
 const TIMEZONES = [
   'UTC', 'America/New_York', 'America/Chicago', 'America/Los_Angeles',
@@ -38,7 +36,6 @@ export default function Profile() {
   const loadProfile = () => {
     getProfile()
       .then((data) => {
-        setProfile(data);
         setProfile(data);
         form.setFieldsValue({
           fullName: data.fullName,
@@ -78,9 +75,9 @@ export default function Profile() {
         const parsed = JSON.parse(saved);
         localStorage.setItem('fk_admin_user', JSON.stringify({ ...parsed, fullName: updated.fullName }));
       }
-      message.success('Profile updated successfully!');
+      message.success('Profile updated.');
     } catch (err) {
-      message.error('Failed to update profile. Please try again.');
+      message.error("Couldn't update your profile");
     } finally {
       setSaving(false);
     }
@@ -91,69 +88,67 @@ export default function Profile() {
       {loading ? (
         <div style={{ textAlign: 'center', padding: 100 }}>
           <Spin size="large" />
-          <div style={{ marginTop: 16, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Syncing Account Identity...</div>
+          <div style={{ marginTop: 16, color: 'var(--fk-text-muted)' }}>Loading your profile…</div>
         </div>
       ) : (
         <>
           {/* Header */}
           <div style={{ marginBottom: 4 }}>
-            <h2 className="fk-page-title" style={{ margin: 0 }}>Account Identity</h2>
-            <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Global agent profile and regional preferences management</div>
+            <h2 className="fk-page-title" style={{ margin: 0 }}>Profile</h2>
+            <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Your name, contact details and regional preferences</div>
           </div>
 
           <Row gutter={[24, 24]}>
-            {/* Left: ID Card */}
+            {/* Left: summary card */}
             <Col xs={24} md={8}>
               <div className="fk-card" style={{ padding: '40px 24px', textAlign: 'center', height: '100%' }}>
                 <div style={{ position: 'relative', display: 'inline-block', marginBottom: 24 }}>
                   <Avatar
                     size={120}
                     src={avatarDataUri(profile?.fullName || 'Agent')}
-                    style={{ border: '4px solid #fff', boxShadow: '0 8px 30px rgba(0,0,0,0.08)' }}
+                    style={{ border: '4px solid var(--fk-surface)', boxShadow: 'var(--fk-shadow-md)' }}
                   />
                   <div style={{
                     position: 'absolute', bottom: 4, right: 4,
                     width: 32, height: 32, borderRadius: '50%',
-                    background: 'var(--fk-primary)', border: '3px solid #fff',
+                    background: 'var(--fk-primary)', border: '3px solid var(--fk-surface)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    boxShadow: '0 4px 10px rgba(0,0,0,0.1)'
+                    boxShadow: 'var(--fk-shadow-sm)'
                   }}>
-                    <ShieldCheck size={14} color="#fff" />
+                    <ShieldCheck size={14} color="var(--fk-on-primary)" />
                   </div>
                 </div>
 
-                <h3 style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-main)', margin: '0 0 4px' }}>
-                  {profile?.fullName || 'Agent User'}
+                <h3 style={{ fontSize: 20, fontWeight: 600, color: 'var(--fk-text-primary)', margin: '0 0 4px' }}>
+                  {profile?.fullName || 'Agent'}
                 </h3>
-                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-sub)', letterSpacing: '1px', marginBottom: 20 }}>
-                  {profile?.role?.replace('_', ' ') || 'Global Agent Node'}
+                <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--fk-text-muted)', marginBottom: 20 }}>
+                  {profile?.role?.replace('_', ' ') || 'Agent'}
                 </div>
 
-                <Tag color="success" style={{ borderRadius: 20, padding: '4px 16px', border: 'none', background: 'var(--fk-primary-bg)', color: 'var(--fk-primary)', fontWeight: 800, fontSize: 10 }}>
-                  TERMINAL ACTIVE
-                </Tag>
+                <Tag color="success">Active</Tag>
 
-                <div style={{ margin: '32px 0', height: '1px', background: 'linear-gradient(to right, transparent, var(--fk-border), transparent)' }}></div>
+                <div style={{ margin: '32px 0', height: '1px', background: 'var(--fk-border)' }}></div>
 
                 <Space direction="vertical" size={16} style={{ width: '100%', textAlign: 'left' }}>
-                  <InfoRow icon={<Mail size={16} />} label="Network Email" value={profile?.email} />
-                  <InfoRow icon={<Smartphone size={16} />} label="Encrypted Phone" value={profile?.phone || '—'} />
-                  <InfoRow icon={<Globe size={16} />} label="Operating Zone" value={profile?.timezone || 'UTC'} />
-                  <InfoRow icon={<Calendar size={16} />} label="Onboarded" value={formatDate(profile?.createdAt)} />
+                  <InfoRow icon={<Mail size={16} />} label="Email" value={profile?.email} />
+                  <InfoRow icon={<Smartphone size={16} />} label="Phone" value={profile?.phone || '—'} />
+                  <InfoRow icon={<Globe size={16} />} label="Timezone" value={profile?.timezone || 'UTC'} />
+                  <InfoRow icon={<Calendar size={16} />} label="Joined" value={formatDate(profile?.createdAt)} />
                 </Space>
               </div>
             </Col>
 
-            {/* Right: Edit Form */}
+            {/* Right: edit form */}
             <Col xs={24} md={16}>
               <div className="fk-card" style={{ padding: '32px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 32 }}>
-                   <div style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--fk-bg)', border: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                   <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--fk-bg)', border: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <Edit3 size={18} color="var(--fk-primary)" />
                    </div>
                    <div>
-                      <h4 style={{ margin: 0, fontSize: 16, fontWeight: 900, color: 'var(--fk-text-main)' }}>Personal Information</h4>
-                      <div style={{ fontSize: 12, color: 'var(--fk-text-sub)', fontWeight: 500 }}>Update your display identity and regional localization</div>
+                      <h4 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--fk-text-primary)' }}>Personal information</h4>
+                      <div style={{ fontSize: 12, color: 'var(--fk-text-secondary)', fontWeight: 500 }}>Update your name and regional settings</div>
                    </div>
                 </div>
 
@@ -166,28 +161,28 @@ export default function Profile() {
                   <Row gutter={24}>
                     <Col span={12}>
                       <Form.Item
-                        label={<span style={{ fontWeight: 700, fontSize: 11, color: 'var(--fk-text-sub)' }}>FULL NAME</span>}
+                        label="Full name"
                         name="fullName"
                         rules={[{ required: true, message: 'Required' }]}
                       >
                         <Input
-                          prefix={<User size={16} color="var(--fk-border)" />}
-                          placeholder="Enter legal name"
+                          prefix={<User size={16} color="var(--fk-text-muted)" />}
+                          placeholder="Your full name"
                           size="large"
-                          style={{ height: 44, borderRadius: 10 }}
+                          style={{ height: 40, borderRadius: 8 }}
                         />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
                       <Form.Item
-                        label={<span style={{ fontWeight: 700, fontSize: 11, color: 'var(--fk-text-sub)' }}>EMAIL ADDRESS (READ-ONLY)</span>}
+                        label="Email"
                         name="email"
                       >
                         <Input
-                          prefix={<Mail size={16} color="var(--fk-border)" />}
+                          prefix={<Mail size={16} color="var(--fk-text-muted)" />}
                           disabled
                           size="large"
-                          style={{ height: 44, borderRadius: 10, background: 'var(--fk-bg)' }}
+                          style={{ height: 40, borderRadius: 8, background: 'var(--fk-bg)' }}
                         />
                       </Form.Item>
                     </Col>
@@ -196,27 +191,25 @@ export default function Profile() {
                   <Row gutter={24}>
                     <Col span={12}>
                       <Form.Item
-                        label={<span style={{ fontWeight: 700, fontSize: 11, color: 'var(--fk-text-sub)' }}>PHONE NUMBER</span>}
+                        label="Phone"
                         name="phone"
                       >
                         <Input
-                          prefix={<Smartphone size={16} color="var(--fk-border)" />}
+                          prefix={<Smartphone size={16} color="var(--fk-text-muted)" />}
                           placeholder="+971 50 000 0000"
                           size="large"
-                          style={{ height: 44, borderRadius: 10 }}
+                          style={{ height: 40, borderRadius: 8 }}
                         />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        label={<span style={{ fontWeight: 700, fontSize: 11, color: 'var(--fk-text-sub)' }}>SYSTEM ROLE</span>}
-                      >
+                      <Form.Item label="Role">
                         <Input
-                          prefix={<ShieldCheck size={16} color="var(--fk-border)" />}
-                          value={profile?.role?.replace('_', ' ') || 'AGENT'}
+                          prefix={<ShieldCheck size={16} color="var(--fk-text-muted)" />}
+                          value={profile?.role?.replace('_', ' ') || 'Agent'}
                           disabled
                           size="large"
-                          style={{ height: 44, borderRadius: 10, background: 'var(--fk-bg)' }}
+                          style={{ height: 40, borderRadius: 8, background: 'var(--fk-bg)' }}
                         />
                       </Form.Item>
                     </Col>
@@ -224,26 +217,20 @@ export default function Profile() {
 
                   <Row gutter={24}>
                     <Col span={12}>
-                      <Form.Item
-                        label={<span style={{ fontWeight: 700, fontSize: 11, color: 'var(--fk-text-sub)' }}>TIMEZONE</span>}
-                        name="timezone"
-                      >
+                      <Form.Item label="Timezone" name="timezone">
                         <Select
                           size="large"
-                          style={{ height: 44 }}
+                          style={{ height: 40 }}
                           options={TIMEZONES.map(tz => ({ value: tz, label: tz }))}
                           showSearch
                         />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        label={<span style={{ fontWeight: 700, fontSize: 11, color: 'var(--fk-text-sub)' }}>SYSTEM LANGUAGE</span>}
-                        name="language"
-                      >
+                      <Form.Item label="Language" name="language">
                         <Select
                           size="large"
-                          style={{ height: 44 }}
+                          style={{ height: 40 }}
                           options={LANGUAGES}
                         />
                       </Form.Item>
@@ -256,18 +243,14 @@ export default function Profile() {
                       htmlType="submit"
                       loading={saving}
                       size="large"
-                      style={{
-                        background: 'var(--fk-text-main)', border: 'none',
-                        borderRadius: 10, fontWeight: 700, paddingInline: 32,
-                        height: 44, fontSize: 14
-                      }}
+                      style={{ borderRadius: 8, paddingInline: 32, height: 44, fontSize: 14 }}
                     >
-                      Save Profile Identity
+                      Save changes
                     </Button>
                     <Button
                       size="large"
                       onClick={() => loadProfile()}
-                      style={{ borderRadius: 10, fontWeight: 600, height: 44, color: 'var(--fk-text-sub)' }}
+                      style={{ borderRadius: 8, height: 44 }}
                     >
                       Reset
                     </Button>
@@ -289,8 +272,8 @@ function InfoRow({ icon, label, value }) {
         {React.cloneElement(icon, { size: 14, color: 'var(--fk-primary)' })}
       </div>
       <div>
-        <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-sub)', letterSpacing: '0.5px' }}>{label}</div>
-        <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-main)' }}>{value}</div>
+        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)' }}>{label}</div>
+        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-primary)' }}>{value}</div>
       </div>
     </div>
   );

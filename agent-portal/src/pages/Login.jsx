@@ -61,7 +61,7 @@ export default function Login() {
         </div>
 
         <div style={{
-          background: 'var(--fk-surface)', padding: '32px 28px', borderRadius: 16,
+          background: 'var(--fk-surface)', padding: '32px 28px', borderRadius: 12,
           border: '1px solid var(--fk-border)',
           boxShadow: 'var(--fk-shadow-lg, 0 12px 32px -8px rgba(0, 0, 0, 0.12))',
         }}>
@@ -83,7 +83,7 @@ export default function Login() {
                     prefix={<Mail size={14} style={{ color: 'var(--fk-text-muted)', marginRight: 4 }} />}
                     placeholder="you@company.com"
                     autoComplete="username"
-                    style={{ height: 44, borderRadius: 10 }}
+                    style={{ height: 44, borderRadius: 8 }}
                   />
                 </Form.Item>
 
@@ -97,7 +97,7 @@ export default function Login() {
                     prefix={<Lock size={14} style={{ color: 'var(--fk-text-muted)', marginRight: 4 }} />}
                     placeholder="••••••••"
                     autoComplete="current-password"
-                    style={{ height: 44, borderRadius: 10 }}
+                    style={{ height: 44, borderRadius: 8 }}
                   />
                 </Form.Item>
 
@@ -108,7 +108,7 @@ export default function Login() {
             ) : (
               <Form.Item
                 name="mfaCode"
-                label={<span style={{ fontWeight: 700, fontSize: 11, color: 'var(--fk-primary)', letterSpacing: '0.5px' }}>AUTHENTICATION CODE</span>}
+                label={<span style={{ fontWeight: 600, fontSize: 12, color: 'var(--fk-text-muted)' }}>Authentication code</span>}
                 rules={[{ required: true, len: 6, message: 'Enter the 6-digit code' }]}
                 style={{ marginBottom: 20 }}
               >
@@ -118,7 +118,7 @@ export default function Login() {
                   autoFocus
                   inputMode="numeric"
                   maxLength={6}
-                  style={{ height: 52, borderRadius: 12, fontSize: 22, fontWeight: 700, textAlign: 'center', letterSpacing: '8px' }}
+                  style={{ height: 52, borderRadius: 8, fontSize: 22, fontWeight: 700, textAlign: 'center', letterSpacing: '8px' }}
                 />
               </Form.Item>
             )}
@@ -128,7 +128,7 @@ export default function Login() {
               htmlType="submit"
               loading={loading}
               block
-              style={{ height: 46, borderRadius: 10, fontSize: 15, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+              style={{ height: 46, borderRadius: 8, fontSize: 15, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
             >
               {requiresMfa ? 'Verify' : 'Sign in'} <ArrowRight size={16} />
             </Button>

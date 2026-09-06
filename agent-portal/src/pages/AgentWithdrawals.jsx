@@ -1,47 +1,25 @@
 import React, { useEffect, useState } from 'react';
-import { 
-  Typography, Space, Row, Col, Table, Tag, Button, 
-  Card, Statistic, Modal, Form, Input, message, Badge, InputNumber, Select, Divider
+import {
+  Typography, Space, Row, Col, Table, Tag, Button,
+  Modal, Form, Input, message, InputNumber, Select, Divider
 } from 'antd';
-import { 
-  PlusCircle, 
-  Wallet, 
-  Banknote,
-  History as HistoryIcon,
-  TrendingUp,
-  MapPin,
+import {
+  Wallet,
   ShieldCheck,
-  Zap,
-  ArrowDownLeft,
-  ArrowUpRight,
-  UserCheck,
-  Coins,
-  Smartphone,
   ChevronRight,
   Activity,
-  Award,
-  Calendar,
   Clock,
-  ExternalLink,
-  Lock,
-  HelpCircle,
   Building,
   CheckCircle2,
   XCircle,
-  ArrowDownCircle, 
-  Search, 
-  Filter,
-  FileText,
-  Info,
-  TrendingDown,
-  MinusCircle,
-  CreditCard
+  ArrowDownCircle,
+  MinusCircle
 } from 'lucide-react';
 import { getWithdrawals, submitWithdrawalRequest, getAgentDashboard } from '../api';
-import { fmtUSD, fmtBDT, usdToBdt, fmt } from '@fastkesh/shared/utils.js';
+import { fmtUSD, fmtBDT, usdToBdt } from '@fastkesh/shared/utils.js';
 import dayjs from 'dayjs';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 export default function AgentWithdrawals() {
   const [loading, setLoading] = useState(true);
@@ -67,7 +45,7 @@ export default function AgentWithdrawals() {
       setData(withdrawals);
       setBalance(dashboard.currentBalance);
     } catch (e) {
-      message.error('Failed to load withdrawal data');
+      message.error("Couldn't load payouts");
     } finally {
       setLoading(false);
     }
@@ -82,12 +60,12 @@ export default function AgentWithdrawals() {
     }
     try {
       await submitWithdrawalRequest(values);
-      message.success('Withdrawal request submitted!');
+      message.success('Payout request submitted.');
       setIsModalOpen(false);
       form.resetFields();
       loadData();
     } catch (e) {
-      message.error('Failed to submit withdrawal request');
+      message.error("Couldn't submit your payout request");
     }
   };
 
@@ -96,7 +74,7 @@ export default function AgentWithdrawals() {
       title: 'Request ID',
       dataIndex: 'id',
       key: 'id',
-      render: (id) => <Text style={{ fontFamily: 'var(--fk-font-mono)', color: 'var(--fk-text-sub)', fontSize: 11, fontWeight: 600 }}>{id.substring(0, 8).toUpperCase()}</Text>
+      render: (id) => <Text style={{ fontFamily: 'var(--fk-font-mono)', color: 'var(--fk-text-secondary)', fontSize: 11, fontWeight: 600 }}>{id.substring(0, 8).toUpperCase()}</Text>
     },
     {
       title: 'Amount',
@@ -104,8 +82,8 @@ export default function AgentWithdrawals() {
       key: 'amount',
       render: (amount) => (
         <div style={{ textAlign: 'left' }}>
-           <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--fk-danger)' }}>-{fmtUSD(amount)}</div>
-           <div style={{ fontSize: 9, color: 'var(--fk-text-muted)', fontWeight: 700 }}>≈ {fmtBDT(usdToBdt(amount))}</div>
+           <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--fk-danger)', fontVariantNumeric: 'tabular-nums' }}>-{fmtUSD(amount)}</div>
+           <div style={{ fontSize: 9, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtBDT(usdToBdt(amount))}</div>
         </div>
       )
     },
@@ -114,14 +92,14 @@ export default function AgentWithdrawals() {
       dataIndex: 'payoutMethod',
       key: 'payoutMethod',
       render: (method) => (
-        <Tag color="blue" style={{ borderRadius: 6, fontWeight: 800, fontSize: 10, border: 'none', padding: '2px 8px' }}>{method}</Tag>
+        <Tag color="blue" style={{ borderRadius: 6, fontWeight: 600, fontSize: 10, border: 'none', padding: '2px 8px' }}>{method}</Tag>
       )
     },
     {
       title: 'Account',
       dataIndex: 'accountDetails',
       key: 'accountDetails',
-      render: (text) => <Text ellipsis style={{ maxWidth: 150, color: 'var(--fk-text-main)', fontSize: 12, fontWeight: 500 }}>{text}</Text>
+      render: (text) => <Text ellipsis style={{ maxWidth: 150, color: 'var(--fk-text-primary)', fontSize: 12, fontWeight: 500 }}>{text}</Text>
     },
     {
       title: 'Date',
@@ -129,8 +107,8 @@ export default function AgentWithdrawals() {
       key: 'createdAt',
       render: (date) => (
         <Space size={6}>
-          <Clock size={12} color="var(--fk-text-sub)" />
-          <Text style={{ color: 'var(--fk-text-sub)', fontSize: 12, fontWeight: 500 }}>{dayjs(date).format('MMM DD, HH:mm')}</Text>
+          <Clock size={12} color="var(--fk-text-muted)" />
+          <Text style={{ color: 'var(--fk-text-secondary)', fontSize: 12, fontWeight: 500 }}>{dayjs(date).format('MMM DD, HH:mm')}</Text>
         </Space>
       )
     },
@@ -147,7 +125,7 @@ export default function AgentWithdrawals() {
         };
         const { color, icon, label } = config[status] || config.PENDING;
         return (
-          <Tag color={color} style={{ borderRadius: 6, fontWeight: 800, padding: '2px 8px', border: 'none', fontSize: 10 }}>
+          <Tag color={color} style={{ borderRadius: 6, fontWeight: 600, padding: '2px 8px', border: 'none', fontSize: 10 }}>
             <Space size={4}>{icon} {label}</Space>
           </Tag>
         );
@@ -166,25 +144,25 @@ export default function AgentWithdrawals() {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
         <div>
-          <h2 className="fk-page-title" style={{ margin: 0 }}>Payout Management</h2>
-          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Cash out your commissions and available float capacity</div>
+          <h2 className="fk-page-title" style={{ margin: 0 }}>Payouts</h2>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Withdraw your available commission balance</div>
         </div>
-        <Button 
-          type="primary" 
-          icon={<MinusCircle size={16} />} 
+        <Button
+          type="primary"
+          icon={<MinusCircle size={16} />}
           onClick={() => setIsModalOpen(true)}
-          style={{ height: 42, borderRadius: 10, background: 'var(--fk-danger)', border: 'none', padding: '0 24px', fontWeight: 700, fontSize: 13 }}
+          style={{ height: 42, borderRadius: 8, padding: '0 24px', fontWeight: 600, fontSize: 13 }}
         >
-          Request Payout
+          Request payout
         </Button>
       </div>
 
-      {/* Stats Grid */}
+      {/* Stats grid */}
       <Row gutter={[20, 20]}>
         {[
-          { label: 'Available to Withdraw', value: fmtUSD(balance), bdtValue: fmtBDT(usdToBdt(balance)), icon: Wallet, color: 'var(--fk-primary)', bg: 'var(--fk-primary-bg)', highlight: true },
-          { label: 'Pending Payouts', value: fmtUSD(data.filter(d => d.status === 'PENDING').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0)), bdtValue: fmtBDT(usdToBdt(data.filter(d => d.status === 'PENDING').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0))), icon: Clock, color: 'var(--fk-warning)', bg: 'rgba(245, 158, 11, 0.1)' },
-          { label: 'Total Withdrawn', value: fmtUSD(data.filter(d => d.status === 'COMPLETED').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0)), bdtValue: fmtBDT(usdToBdt(data.filter(d => d.status === 'COMPLETED').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0))), icon: CheckCircle2, color: 'var(--fk-info)', bg: 'rgba(59, 130, 246, 0.1)' },
+          { label: 'Available to withdraw', value: fmtUSD(balance), bdtValue: fmtBDT(usdToBdt(balance)), icon: Wallet, color: 'var(--fk-primary)', bg: 'var(--fk-primary-bg)', highlight: true },
+          { label: 'Pending payouts', value: fmtUSD(data.filter(d => d.status === 'PENDING').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0)), bdtValue: fmtBDT(usdToBdt(data.filter(d => d.status === 'PENDING').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0))), icon: Clock, color: 'var(--fk-warning)', bg: 'var(--fk-warning-soft)' },
+          { label: 'Total withdrawn', value: fmtUSD(data.filter(d => d.status === 'COMPLETED').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0)), bdtValue: fmtBDT(usdToBdt(data.filter(d => d.status === 'COMPLETED').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0))), icon: CheckCircle2, color: 'var(--fk-info)', bg: 'var(--fk-info-soft)' },
         ].map((s, i) => (
           <Col xs={24} sm={8} key={i}>
             <div className="fk-card" style={{ padding: '24px' }}>
@@ -192,10 +170,10 @@ export default function AgentWithdrawals() {
                  <div style={{ width: 32, height: 32, borderRadius: 8, background: s.bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                    <s.icon size={16} color={s.color} />
                  </div>
-                 <span style={{ fontSize: 10, fontWeight: 800, color: 'var(--fk-text-sub)', letterSpacing: '0.5px' }}>{s.label.toUpperCase()}</span>
+                 <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-muted)' }}>{s.label}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                <div style={{ fontSize: 26, fontWeight: 900, color: s.highlight ? 'var(--fk-primary)' : 'var(--fk-text-main)', lineHeight: 1 }}>{s.value}</div>
+                <div style={{ fontSize: 23, fontWeight: 700, color: s.highlight ? 'var(--fk-primary)' : 'var(--fk-text-primary)', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{s.value}</div>
                 <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {s.bdtValue}</div>
               </div>
             </div>
@@ -203,18 +181,18 @@ export default function AgentWithdrawals() {
         ))}
       </Row>
 
-      {/* Main Table */}
+      {/* Main table */}
       <div className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
         <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', background: 'var(--fk-bg)' }}>
            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <ArrowDownCircle size={16} color="var(--fk-danger)" />
-              <span style={{ fontWeight: 800, fontSize: 12, color: 'var(--fk-text-main)', letterSpacing: '0.5px' }}>Withdrawal Ledger</span>
+              <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--fk-text-primary)' }}>Payout history</span>
            </div>
         </div>
-        <Table 
-          columns={columns} 
-          dataSource={data} 
-          loading={loading} 
+        <Table
+          columns={columns}
+          dataSource={data}
+          loading={loading}
           rowKey="id"
           pagination={{ pageSize: 8, position: ['bottomRight'] }}
           className="fk-table-refined"
@@ -226,80 +204,80 @@ export default function AgentWithdrawals() {
         />
       </div>
 
-      {/* Withdrawal Request Modal */}
+      {/* Payout request modal */}
       <Modal
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(239, 68, 68, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--fk-danger-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Building size={18} color="var(--fk-danger)" />
             </div>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--fk-text-main)' }}>Initialize Payout</div>
-              <div style={{ fontSize: 11, color: 'var(--fk-text-sub)', fontWeight: 500 }}>Transfer terminal funds to your external accounts</div>
+              <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--fk-text-primary)' }}>Request a payout</div>
+              <div style={{ fontSize: 11, color: 'var(--fk-text-secondary)' }}>Send your available balance to an external account</div>
             </div>
           </div>
         }
         open={isModalOpen}
         onCancel={() => setIsModalOpen(false)}
         onOk={() => form.submit()}
-        okText="Submit Payout Request"
+        okText="Submit request"
         width={500}
         centered
-        okButtonProps={{ style: { background: 'var(--fk-danger)', border: 'none', height: 40, borderRadius: 8, fontWeight: 700 } }}
-        cancelButtonProps={{ style: { height: 40, borderRadius: 8, fontWeight: 600 } }}
+        okButtonProps={{ style: { height: 40, borderRadius: 8 } }}
+        cancelButtonProps={{ style: { height: 40, borderRadius: 8 } }}
         forceRender
       >
-        <div style={{ padding: '16px 0', color: 'var(--fk-text-sub)', fontSize: 13, marginBottom: 20 }}>
-          Provision payout for your available balance. Requests are typically audited and processed within 24 hours.
+        <div style={{ padding: '16px 0', color: 'var(--fk-text-secondary)', fontSize: 13, marginBottom: 20 }}>
+          Withdraw from your available balance. Requests are usually reviewed within 24 hours.
         </div>
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
-          <Form.Item 
-            name="amount" 
-            label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-sub)' }}>WITHDRAWAL AMOUNT (USD)</span>} 
+          <Form.Item
+            name="amount"
+            label="Amount (USD)"
             rules={[
               { required: true, message: 'Required' },
               { type: 'number', max: balance, message: 'Insufficient balance' }
             ]}
           >
             <InputNumber
-              style={{ width: '100%', height: 44, borderRadius: 10, fontSize: 16 }}
-              prefix={<span style={{ color: 'var(--fk-text-sub)' }}>$</span>}
+              style={{ width: '100%', height: 40, borderRadius: 8, fontSize: 15 }}
+              prefix={<span style={{ color: 'var(--fk-text-muted)' }}>$</span>}
               min={1}
             />
           </Form.Item>
-          
-          <Form.Item 
-            name="payoutMethod" 
-            label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-sub)' }}>SETTLEMENT RAIL</span>} 
+
+          <Form.Item
+            name="payoutMethod"
+            label="Payout method"
             rules={[{ required: true }]}
             initialValue="BANK"
           >
-            <Select size="large" style={{ height: 44 }}>
-              <Select.Option value="BANK">SWIFT/Wire Transfer</Select.Option>
-              <Select.Option value="BKASH">bKash (Bangladesh)</Select.Option>
+            <Select size="large" style={{ height: 40 }}>
+              <Select.Option value="BANK">SWIFT / wire transfer</Select.Option>
+              <Select.Option value="BKASH">bKash</Select.Option>
             </Select>
           </Form.Item>
 
-          <Form.Item 
-            name="accountDetails" 
-            label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-sub)' }}>DESTINATION ACCOUNT DETAILS</span>} 
+          <Form.Item
+            name="accountDetails"
+            label="Destination account details"
             rules={[{ required: true, message: 'Required' }]}
           >
-            <Input.TextArea rows={3} placeholder="Bank Name, IBAN/Account Number, SWIFT/IFSC, etc." style={{ borderRadius: 10 }} />
+            <Input.TextArea rows={3} placeholder="Bank name, IBAN / account number, SWIFT / IFSC, etc." style={{ borderRadius: 8 }} />
           </Form.Item>
         </Form>
       </Modal>
 
-      {/* Detail Modal */}
+      {/* Detail modal */}
       <Modal
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--fk-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--fk-border)' }}>
-              <Activity size={18} color="var(--fk-text-main)" />
+              <Activity size={18} color="var(--fk-text-secondary)" />
             </div>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--fk-text-main)' }}>Payout Details</div>
-              <div style={{ fontSize: 11, color: 'var(--fk-text-sub)', fontWeight: 500 }}>
+              <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--fk-text-primary)' }}>Payout details</div>
+              <div style={{ fontSize: 11, color: 'var(--fk-text-secondary)', fontFamily: 'var(--fk-font-mono)' }}>
                 {selectedTxn?.id?.toUpperCase() || 'WD-N/A'}
               </div>
             </div>
@@ -311,7 +289,7 @@ export default function AgentWithdrawals() {
           setSelectedTxn(null);
         }}
         footer={[
-          <Button key="close" type="primary" onClick={() => setIsDetailModalOpen(false)} style={{ background: 'var(--fk-text-main)', border: 'none', height: 40, borderRadius: 8, fontWeight: 700, paddingInline: 24 }}>
+          <Button key="close" type="primary" onClick={() => setIsDetailModalOpen(false)} style={{ height: 40, borderRadius: 8, paddingInline: 24 }}>
             Done
           </Button>
         ]}
@@ -322,25 +300,25 @@ export default function AgentWithdrawals() {
           <div style={{ marginTop: 24 }}>
             <Row gutter={[24, 24]}>
               <Col span={24}>
-                <div style={{ background: 'var(--fk-surface-2)', borderRadius: 16, padding: 20, border: '1px solid var(--fk-border-light)' }}>
+                <div style={{ background: 'var(--fk-surface-2)', borderRadius: 12, padding: 20, border: '1px solid var(--fk-border-light)' }}>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)' }}>Payout Status</span>
-                      <Tag color={['COMPLETED', 'APPROVED'].includes(selectedTxn.status) ? 'success' : (selectedTxn.status === 'REJECTED' ? 'error' : 'warning')} style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 800, padding: '4px 10px', border: 'none' }}>
-                        {(selectedTxn.status || 'UNKNOWN').toUpperCase()}
+                      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-muted)' }}>Status</span>
+                      <Tag color={['COMPLETED', 'APPROVED'].includes(selectedTxn.status) ? 'success' : (selectedTxn.status === 'REJECTED' ? 'error' : 'warning')} style={{ margin: 0, borderRadius: 6, fontSize: 11, fontWeight: 600, padding: '4px 10px', border: 'none' }}>
+                        {selectedTxn.status || 'Unknown'}
                       </Tag>
                    </div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                       <div>
-                         <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--fk-danger)', letterSpacing: '-1px' }}>
+                         <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--fk-danger)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
                             -{fmtUSD(selectedTxn.amount)}
                          </div>
-                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Commission Withdrawal (USD)</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Payout amount (USD)</div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                         <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--fk-text-muted)' }}>
+                         <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-secondary)' }}>
                             {selectedTxn.payoutMethod}
                          </div>
-                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Settlement Rail</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Payout method</div>
                       </div>
                    </div>
                 </div>
@@ -348,18 +326,18 @@ export default function AgentWithdrawals() {
 
               <Col span={24}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Destination Account</div>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedTxn.accountDetails || 'N/A'}</div>
+                   <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Destination account</div>
+                   <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-primary)' }}>{selectedTxn.accountDetails || 'N/A'}</div>
                 </div>
               </Col>
 
               <Col span={24}><Divider style={{ margin: '8px 0' }} /></Col>
 
               <Col span={24}>
-                <div style={{ padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px solid var(--fk-border-light)' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 8 }}>Timeline</div>
+                <div style={{ padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 10, border: '1px solid var(--fk-border-light)' }}>
+                   <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)', marginBottom: 8 }}>Timeline</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <Clock size={14} color="#94a3b8" />
+                      <Clock size={14} color="var(--fk-text-muted)" />
                       <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-secondary)' }}>
                          {dayjs(selectedTxn.createdAt).format('MMM D, YYYY HH:mm:ss')}
                       </span>
@@ -370,8 +348,8 @@ export default function AgentWithdrawals() {
               <Col span={24}>
                 <div style={{ display: 'flex', gap: 16, marginTop: 8 }}>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <ShieldCheck size={14} color="#10b981" />
-                      <span style={{ fontSize: 11, color: '#10b981', fontWeight: 700 }}>Verified Audit Trail</span>
+                      <ShieldCheck size={14} color="var(--fk-success)" />
+                      <span style={{ fontSize: 11, color: 'var(--fk-success)', fontWeight: 600 }}>Audit trail recorded</span>
                    </div>
                 </div>
               </Col>
