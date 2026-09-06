@@ -123,7 +123,7 @@ export default function ApiConfig() {
   return (
     <Card style={{ marginBottom: 24 }} variant="borderless">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <h2 style={{ color: 'var(--fk-text-primary)', margin: 0, fontSize: '1.5rem', fontWeight: 600 }}>API configuration</h2>
+        <h2 style={{ color: 'var(--fk-text-primary)', margin: 0, fontSize: '1.5rem', fontWeight: 600 }}>API keys</h2>
         <Button 
           type="primary" 
           onClick={handleCreateKey}

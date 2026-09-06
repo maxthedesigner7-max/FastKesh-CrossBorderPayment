@@ -8,7 +8,7 @@ import React from 'react';
  */
 export default function KpiCard({ title, value, icon: Icon, iconBg, iconColor = 'var(--fk-primary)' }) {
   return (
-    <div className="fk-card" style={{ padding: 20 }}>
+    <div className="fk-card" style={{ padding: 20, height: '100%' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 4 }}>{title}</div>

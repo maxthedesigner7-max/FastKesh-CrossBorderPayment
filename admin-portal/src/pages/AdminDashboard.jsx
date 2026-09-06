@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Row, Col, Table, Tag, Avatar, Button, Space, Badge, Empty } from 'antd';
+import { Row, Col, Table, Tag, Avatar, Button, Space, Empty } from 'antd';
 import { TrendingUp, Users, Wallet, Activity, RefreshCw, ArrowRight } from 'lucide-react';
 import {
   AreaChart, Area,
@@ -8,6 +8,7 @@ import {
 } from 'recharts';
 import { fmt, fmtUSD, fmtBDT, bdtToUsd, usdToBdt, fmtCount } from '@fastkesh/shared/utils.js';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
+import KpiCard from '@fastkesh/shared/KpiCard.jsx';
 import OpsHealthPanel from '../components/OpsHealthPanel';
 
 /* ── Helpers ──────────────────────────────────────────── */
@@ -114,51 +115,31 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
 
   return (
     <div className="fade-in">
-      {/* ══ SECTION 1 — Page Header ══ */}
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 24 }}>
+      {/* ══ SECTION 1 — Page header ══ */}
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 24, gap: 16 }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 3 }}>
-            <h1 style={{ fontSize: 20, fontWeight: 700, color: 'var(--fk-text-primary)', margin: 0, letterSpacing: '-0.02em' }}>Dashboard</h1>
-            <Badge status="success" text={<span style={{ fontSize: 11, color: 'var(--fk-success)', fontWeight: 500 }}>Live Updates</span>} />
-          </div>
+          <h1 className="fk-page-title" style={{ margin: 0 }}>Dashboard</h1>
           <p style={{ fontSize: 12.5, color: 'var(--fk-text-muted)', margin: 0 }}>
             Overview of platform activity and key performance indicators.
           </p>
         </div>
-        <Button
-          icon={<RefreshCw size={13} style={{ marginRight: 4 }} />}
-          size="small"
-          style={{ fontSize: 12, fontWeight: 600, borderRadius: 8, borderColor: 'var(--fk-border)', color: 'var(--fk-text-muted)' }}
-          onClick={handleRefresh}
-          loading={refreshing}
-        >Refresh</Button>
+        <Button icon={<RefreshCw size={14} />} onClick={handleRefresh} loading={refreshing}>Refresh</Button>
       </div>
 
-      {/* ══ SECTION 2 — KPI Row ══ */}
+      {/* ══ SECTION 2 — KPI row ══ */}
       <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
         {[
-          { label: 'Net Profit Balance',   icon: Wallet,     color: 'var(--fk-success)', bg: 'var(--fk-success-soft)',
+          { label: 'Net profit balance',   icon: Wallet,     color: 'var(--fk-success)', bg: 'var(--fk-success-soft)',
             main: `$${fmt(stats?.platformBalanceUsd)}`, sub: fmtBDT(usdToBdt(stats?.platformBalanceUsd)) },
-          { label: 'Gross Volume (7D)',    icon: TrendingUp, color: 'var(--fk-info)', bg: 'var(--fk-info-soft)',
+          { label: 'Gross volume (7d)',    icon: TrendingUp, color: 'var(--fk-info)', bg: 'var(--fk-info-soft)',
             main: `৳${fmtNum(stats?.grossVolume7d_bdt)}`, sub: fmtUSD(bdtToUsd(stats?.grossVolume7d_bdt)) },
-          { label: 'Partner Commissions (7D)', icon: Users,  color: 'var(--fk-info)', bg: 'var(--fk-info-soft)',
+          { label: 'Partner commissions (7d)', icon: Users,  color: 'var(--fk-info)', bg: 'var(--fk-info-soft)',
             main: `$${fmt(stats?.partnerCommissions7d)}`, sub: fmtBDT(usdToBdt(stats?.partnerCommissions7d)) },
-          { label: 'Net Revenue (7D)',     icon: Activity,   color: 'var(--fk-warning)', bg: 'var(--fk-warning-soft)',
+          { label: 'Net revenue (7d)',     icon: Activity,   color: 'var(--fk-warning)', bg: 'var(--fk-warning-soft)',
             main: `$${fmt(stats?.netRevenue7d)}`, sub: fmtBDT(usdToBdt(stats?.netRevenue7d)) },
         ].map(k => (
-          <Col span={6} key={k.label}>
-            <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '100%' }}>
-              <div>
-                <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, marginBottom: 4 }}>{k.label}</div>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                  <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{k.main}</span>
-                  <span style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {k.sub}</span>
-                </div>
-              </div>
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: k.bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <k.icon size={20} color={k.color} />
-              </div>
-            </div>
+          <Col xs={24} sm={12} lg={6} key={k.label}>
+            <KpiCard title={k.label} value={k.main} subValue={`/ ${k.sub}`} icon={k.icon} iconColor={k.color} iconBg={k.bg} />
           </Col>
         ))}
       </Row>
@@ -172,7 +153,7 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
           <div className="fk-card" style={{ height: '100%' }}>
             <div className="fk-card-header">
               <div>
-                <div className="fk-card-title" style={{ fontSize: 13 }}>Settlement Volume Trends</div>
+                <div className="fk-card-title" style={{ fontSize: 13 }}>Settlement volume</div>
                 <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', marginTop: 2 }}>Daily transaction volume over the last 7 days</div>
               </div>
             </div>
@@ -191,7 +172,7 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
                       <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: 'var(--fk-text-muted)', fontSize: 10 }} dy={5} />
                       <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--fk-text-muted)', fontSize: 10 }} tickFormatter={v => `৳${v/1000}k`} />
                       <RTooltip content={<CustomTooltip />} />
-                      <Area type="monotone" dataKey="volume" stroke="var(--fk-info)" strokeWidth={2.5} fill="url(#gradVol)" activeDot={{ r: 4, fill: 'var(--fk-info)', stroke: '#fff', strokeWidth: 2 }} />
+                      <Area type="monotone" dataKey="volume" stroke="var(--fk-info)" strokeWidth={2.5} fill="url(#gradVol)" activeDot={{ r: 4, fill: 'var(--fk-info)', stroke: 'var(--fk-surface)', strokeWidth: 2 }} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -210,8 +191,8 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
         <Col span={24}>
           <div className="fk-card">
             <div className="fk-card-header">
-              <div className="fk-card-title">Recent Transactions</div>
-              <Button type="link" size="small" style={{ fontSize: 12 }}>View All</Button>
+              <div className="fk-card-title">Recent transactions</div>
+              <Button type="link" size="small" style={{ fontSize: 12 }}>View all</Button>
             </div>
             <Table
               dataSource={recentTxns}

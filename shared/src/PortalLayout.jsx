@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Avatar, Breadcrumb, Button, Dropdown, Popover, List, Tooltip } from 'antd';
 import {
   ChevronDown, LogOut, User, Settings, HelpCircle, Sun, Moon,
-  PanelLeftClose, PanelLeftOpen, Activity, Globe,
+  PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react';
 import { avatarDataUri } from './InitialsAvatar.jsx';
 import { useFKTheme } from './ThemeProvider.jsx';
@@ -76,18 +76,10 @@ export default function PortalLayout({
     try { return localStorage.getItem('fk-sidebar-collapsed') === '1'; } catch { return false; }
   });
   const [cmdkOpen, setCmdkOpen] = useState(false);
-  const [utc, setUtc] = useState('');
 
   const setCollapsedPersist = useCallback((v) => {
     setCollapsed(v);
     try { localStorage.setItem('fk-sidebar-collapsed', v ? '1' : '0'); } catch { /* ignore */ }
-  }, []);
-
-  useEffect(() => {
-    const tick = () => setUtc(new Date().toUTCString().replace(' GMT', ' UTC').slice(0, -4));
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
   }, []);
 
   useEffect(() => {
@@ -128,7 +120,7 @@ export default function PortalLayout({
   const helpContent = helpItems && (
     <div style={{ width: 320, padding: '8px 4px' }}>
       <div style={{ padding: '8px 12px 14px', borderBottom: '1px solid var(--fk-border-light)', marginBottom: 6 }}>
-        <div style={{ fontWeight: 800, fontSize: 14 }}>Knowledge Center</div>
+        <div style={{ fontWeight: 600, fontSize: 14 }}>Help</div>
         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', marginTop: 2 }}>Guides for this portal</div>
       </div>
       <List
@@ -136,7 +128,7 @@ export default function PortalLayout({
         renderItem={(it) => (
           <Popover
             content={<div style={{ width: 280, fontSize: 12, lineHeight: 1.6, color: 'var(--fk-text-secondary)' }}>{it.content}</div>}
-            title={<span style={{ fontWeight: 800, fontSize: 13 }}>{it.title}</span>}
+            title={<span style={{ fontWeight: 600, fontSize: 13 }}>{it.title}</span>}
             placement="right"
           >
             <div className="fk-cmdk-item" style={{ alignItems: 'flex-start' }}>
@@ -246,18 +238,11 @@ export default function PortalLayout({
 
           <footer className="fk-footer">
             <div className="fk-footer-left">
-              <Globe size={12} />
               <span>{appName}</span>
               <span className="fk-footer-dot">·</span>
               <span>v1.0.0</span>
               <span className="fk-footer-dot">·</span>
               <span className="fk-footer-env">{env}</span>
-            </div>
-            <div className="fk-footer-center">
-              <Activity size={11} color="var(--fk-success)" />
-              <span style={{ color: 'var(--fk-success)', fontWeight: 500 }}>All systems operational</span>
-              <span className="fk-footer-dot">·</span>
-              <span>{utc}</span>
             </div>
             <div className="fk-footer-right">
               <span>© {new Date().getFullYear()} FastKesh Ltd.</span>

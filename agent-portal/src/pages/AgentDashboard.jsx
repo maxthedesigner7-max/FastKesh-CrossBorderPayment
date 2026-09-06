@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Typography, Space, Row, Col, Tag, Progress, Button, List,
-  App, Divider, Badge, Modal, Form, InputNumber, Select, Input,
+  App, Divider, Modal, Form, InputNumber, Select, Input,
   Tooltip, Spin
 } from 'antd';
 import {
@@ -128,6 +128,8 @@ export default function AgentDashboard({ user }) {
     .filter(d => d.status === 'PENDING')
     .reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0);
 
+  const lowFloat = data?.floatLimit > 0 && (data?.currentBalance / data.floatLimit) < 0.15;
+
   const isInitialLoading = loading && !data;
 
   return (
@@ -140,133 +142,101 @@ export default function AgentDashboard({ user }) {
       ) : (
         <>
 
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 24 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 24, gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 3 }}>
-            <h1 className="fk-page-title" style={{ margin: 0 }}>Dashboard</h1>
-            <Badge status="success" text={<span style={{ fontSize: 11.5, color: 'var(--fk-success)', fontWeight: 500 }}>Online</span>} />
-          </div>
+          <h1 className="fk-page-title" style={{ margin: 0 }}>Dashboard</h1>
           <p className="fk-page-subtitle" style={{ margin: 0 }}>
-            Your operating float, plus live customer deposits and withdrawals
+            Your operating float, plus recent customer deposits and withdrawals
           </p>
         </div>
+        <Button
+          type="primary"
+          icon={<PlusCircle size={14} />}
+          onClick={() => setIsDepositModalOpen(true)}
+          style={{ borderRadius: 8, height: 38, paddingInline: 18 }}
+        >
+          Add funds
+        </Button>
       </div>
 
       <Row gutter={[16, 16]}>
-        <Col xs={24} lg={12}>
-           <div className="fk-card" style={{
-             background: 'var(--fk-surface)',
-             padding: '24px',
-             border: '1px solid var(--fk-border)',
-             borderRadius: 12,
-             height: '100%',
-             display: 'flex',
-             flexDirection: 'column',
-             justifyContent: 'space-between'
-           }}>
-             <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--fk-success-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                         <Wallet size={14} color="var(--fk-success)" />
-                      </div>
-                      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-muted)' }}>Available float</span>
-                   </div>
-                   <Button
-                    type="primary"
-                    size="small"
-                    icon={<PlusCircle size={14} />}
-                    onClick={() => setIsDepositModalOpen(true)}
-                    style={{ borderRadius: 8, height: 30, paddingInline: 16 }}
-                   >
-                     Add funds
-                   </Button>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 4 }}>
-                  <span style={{ fontSize: 30, fontWeight: 700, color: 'var(--fk-text-primary)', letterSpacing: '-0.02em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
-                    ${fmt(data?.currentBalance)}
-                  </span>
-                  <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--fk-text-muted)' }}>USD</span>
-                </div>
-                <div style={{ fontSize: 12, color: 'var(--fk-text-secondary)', fontWeight: 600, marginBottom: 8 }}>
-                  ≈ {fmtBDT(usdToBdt(data?.currentBalance))}
-                </div>
-                <div style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>Available for customer payouts</div>
-             </div>
-
-             <div style={{ marginTop: 24, padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 10, border: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between' }}>
-                <div>
-                   <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)', marginBottom: 4 }}>In flight (pending)</div>
-                    <div style={{ color: 'var(--fk-text-primary)', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
-                      ${fmt(inFlightAmount)}
-                      <span style={{ fontSize: 10, color: 'var(--fk-text-muted)', marginLeft: 4 }}>/ {fmtBDT(usdToBdt(inFlightAmount))}</span>
-                    </div>
-                </div>
-                <Divider type="vertical" style={{ height: 30, borderColor: 'var(--fk-border)', margin: '0 20px' }} />
-                <div style={{ flex: 1 }}>
-                   <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)', marginBottom: 4 }}>Daily float limit</div>
-                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{ color: (data?.floatLimit > 0 && (data?.currentBalance / data.floatLimit) < 0.15) ? 'var(--fk-danger)' : 'var(--fk-text-primary)', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>${fmt(data?.floatLimit || 0)}</div>
-                      <Progress
-                        percent={data?.floatLimit > 0 ? (data?.currentBalance / data.floatLimit) * 100 : 0}
-                        showInfo={false}
-                        strokeColor={(data?.floatLimit > 0 && (data?.currentBalance / data.floatLimit) < 0.15) ? 'var(--fk-danger)' : 'var(--fk-success)'}
-                        trailColor="var(--fk-border)"
-                        size={[null, 4]}
-                        style={{ flex: 1 }}
-                      />
-                   </div>
-                </div>
-             </div>
-           </div>
+        <Col flex="1 1 180px">
+          <KpiCard
+            title="Available float"
+            value={`$${fmt(data?.currentBalance)}`}
+            icon={Wallet}
+            iconBg="var(--fk-success-soft)"
+            iconColor="var(--fk-success)"
+            subValue={`≈ ${fmtBDT(usdToBdt(data?.currentBalance))}`}
+          />
         </Col>
-
-        <Col xs={24} lg={12}>
-           <Row gutter={[16, 16]}>
-              <Col span={12}>
-                 <KpiCard
-                   title="7-day volume forecast"
-                   value={fmtBDT(forecast?.projectedNextWeek)}
-                   icon={Coins}
-                   iconBg="var(--fk-primary-soft)"
-                   iconColor="var(--fk-primary)"
-                   subValue={`≈ ${fmtUSD(bdtToUsd(forecast?.projectedNextWeek))}`}
-                 />
-              </Col>
-              <Col span={12}>
-                 <KpiCard
-                   title="This week's earnings"
-                   value={fmtUSD(data?.weekCommission)}
-                   icon={Calendar}
-                   iconBg="var(--fk-info-soft)"
-                   iconColor="var(--fk-info)"
-                   subValue={`≈ ${fmtBDT(usdToBdt(data?.weekCommission))}`}
-                 />
-              </Col>
-              <Col span={12}>
-                 <KpiCard
-                   title="Today's commission"
-                   value={fmtUSD(data?.todayCommission)}
-                   icon={TrendingUp}
-                   iconBg="var(--fk-success-soft)"
-                   iconColor="var(--fk-success)"
-                   subValue={`≈ ${fmtBDT(usdToBdt(data?.todayCommission))}`}
-                 />
-              </Col>
-              <Col span={12}>
-                 <KpiCard
-                   title="Customers served"
-                   value={data?.todayCustomers || 0}
-                   icon={UserCheck}
-                   iconBg="var(--fk-info-soft)"
-                   iconColor="var(--fk-info)"
-                   subValue="today"
-                 />
-              </Col>
-           </Row>
+        <Col flex="1 1 180px">
+          <KpiCard
+            title="7-day volume forecast"
+            value={fmtBDT(forecast?.projectedNextWeek)}
+            icon={Coins}
+            iconBg="var(--fk-primary-soft)"
+            iconColor="var(--fk-primary)"
+            subValue={`≈ ${fmtUSD(bdtToUsd(forecast?.projectedNextWeek))}`}
+          />
+        </Col>
+        <Col flex="1 1 180px">
+          <KpiCard
+            title="This week's earnings"
+            value={fmtUSD(data?.weekCommission)}
+            icon={Calendar}
+            iconBg="var(--fk-info-soft)"
+            iconColor="var(--fk-info)"
+            subValue={`≈ ${fmtBDT(usdToBdt(data?.weekCommission))}`}
+          />
+        </Col>
+        <Col flex="1 1 180px">
+          <KpiCard
+            title="Today's commission"
+            value={fmtUSD(data?.todayCommission)}
+            icon={TrendingUp}
+            iconBg="var(--fk-success-soft)"
+            iconColor="var(--fk-success)"
+            subValue={`≈ ${fmtBDT(usdToBdt(data?.todayCommission))}`}
+          />
+        </Col>
+        <Col flex="1 1 180px">
+          <KpiCard
+            title="Customers served"
+            value={data?.todayCustomers || 0}
+            icon={UserCheck}
+            iconBg="var(--fk-info-soft)"
+            iconColor="var(--fk-info)"
+            subValue="today"
+          />
         </Col>
       </Row>
+
+      {/* Float detail strip */}
+      <div className="fk-card" style={{ padding: '14px 20px', display: 'flex', alignItems: 'center', gap: 32, flexWrap: 'wrap' }}>
+        <div>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)', marginBottom: 2 }}>In flight (pending)</div>
+          <div style={{ color: 'var(--fk-text-primary)', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+            ${fmt(inFlightAmount)}
+            <span style={{ fontSize: 10, color: 'var(--fk-text-muted)', marginLeft: 4 }}>/ {fmtBDT(usdToBdt(inFlightAmount))}</span>
+          </div>
+        </div>
+        <Divider type="vertical" style={{ height: 34, borderColor: 'var(--fk-border)', margin: 0 }} />
+        <div style={{ flex: 1, minWidth: 220 }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)', marginBottom: 2 }}>Daily float limit</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ color: lowFloat ? 'var(--fk-danger)' : 'var(--fk-text-primary)', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>${fmt(data?.floatLimit || 0)}</div>
+            <Progress
+              percent={data?.floatLimit > 0 ? (data?.currentBalance / data.floatLimit) * 100 : 0}
+              showInfo={false}
+              strokeColor={lowFloat ? 'var(--fk-danger)' : 'var(--fk-success)'}
+              trailColor="var(--fk-border)"
+              size={[null, 4]}
+              style={{ flex: 1, maxWidth: 320 }}
+            />
+          </div>
+        </div>
+      </div>
 
       <Row gutter={[20, 20]}>
         {/* Recent deposits */}
@@ -276,10 +246,6 @@ export default function AgentDashboard({ user }) {
                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <ArrowDownLeft size={16} color="var(--fk-success)" />
                   <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-primary)' }}>Recent deposits</span>
-               </div>
-               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--fk-success)', animation: 'pulse 1.5s infinite' }}></div>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-success)' }}>Live</span>
                </div>
             </div>
 
@@ -386,10 +352,6 @@ export default function AgentDashboard({ user }) {
                   <ArrowUpRight size={16} color="var(--fk-info)" />
                   <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-primary)' }}>Recent withdrawals</span>
                </div>
-               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--fk-info)', animation: 'pulse 1.5s infinite' }}></div>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-info)' }}>Live</span>
-               </div>
             </div>
 
             <List
@@ -460,11 +422,6 @@ export default function AgentDashboard({ user }) {
 
       <style dangerouslySetInnerHTML={{ __html: `
         .terminal-row:hover { background: var(--fk-surface-2) !important; }
-        @keyframes pulse {
-          0% { transform: scale(1); opacity: 1; }
-          50% { transform: scale(1.3); opacity: 0.5; }
-          100% { transform: scale(1); opacity: 1; }
-        }
       `}} />
         </>
       )}

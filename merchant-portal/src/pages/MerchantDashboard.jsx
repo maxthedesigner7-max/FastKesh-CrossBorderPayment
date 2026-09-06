@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Space, Row, Col, Tag, Button, Avatar, App, Badge, Table, Typography, Spin } from 'antd';
+import { Space, Row, Col, Tag, Button, Avatar, App, Table, Typography, Spin } from 'antd';
 import {
-  Wallet, Banknote, TrendingUp, ShieldCheck, Zap, CheckCircle,
+  Wallet, Banknote, TrendingUp, CheckCircle,
   ArrowDownLeft, ArrowUpRight, UserCheck, CreditCard, RefreshCw,
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import { ResponsiveContainer, AreaChart, Area } from 'recharts';
-import { getDashboard, getTransactions, getWithdrawals, getForecast } from '../api';
+import { getDashboard, getTransactions, getWithdrawals } from '../api';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 import { fmtBDT, usdToBdt, fmt } from '@fastkesh/shared/utils.js';
 
@@ -17,7 +16,6 @@ const { Text } = Typography;
 
 export default function MerchantDashboard() {
   const [data, setData] = useState(null);
-  const [analytics, setAnalytics] = useState(null);
   const [txns, setTxns] = useState([]);
   const [withdrawals, setWithdrawals] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -26,11 +24,10 @@ export default function MerchantDashboard() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [dashboard, transactions, withdrawalsData, forecastData] = await Promise.all([
-        getDashboard(), getTransactions(), getWithdrawals(), getForecast(),
+      const [dashboard, transactions, withdrawalsData] = await Promise.all([
+        getDashboard(), getTransactions(), getWithdrawals(),
       ]);
       setData(dashboard);
-      setAnalytics(forecastData);
       setTxns(transactions.slice(0, 5));
       setWithdrawals(withdrawalsData.slice(0, 5));
     } catch {
@@ -118,40 +115,27 @@ export default function MerchantDashboard() {
     },
   ];
 
-  const sparkData = Object.entries(analytics?.volumeTrends || {}).map(([, amount]) => ({ amount })).slice(-7);
-  if (sparkData.length === 0) sparkData.push({ amount: 0 }, { amount: 0 });
-
-  const sparkline = (color) => (
-    <div style={{ height: 32, width: '100%', marginTop: 8, overflow: 'hidden' }}>
-      <ResponsiveContainer width="99%" height={32}>
-        <AreaChart data={sparkData}>
-          <Area type="monotone" dataKey="amount" stroke={color} fill={color} fillOpacity={0.12} strokeWidth={1.5} isAnimationActive={false} />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
-  );
-
   const tiles = [
     {
       label: 'Available settlement', accent: 'var(--fk-info)',
       value: `$${fmt(data?.availableBalance)}`, sub: `≈ ${fmtBDT(usdToBdt(data?.availableBalance))}`,
-      icon: Wallet, foot: <><Badge status="processing" color="var(--fk-info)" /> Live</>,
+      icon: Wallet,
     },
     {
       label: 'Total earnings', accent: 'var(--fk-success)',
       value: `$${fmt(data?.totalEarnings)}`, sub: `≈ ${fmtBDT(usdToBdt(data?.totalEarnings))}`,
-      icon: TrendingUp, foot: null,
+      icon: TrendingUp,
     },
     {
       label: 'Customer payouts', accent: 'var(--fk-warning)',
       value: `$${fmt(data?.totalWithdrawals)}`, sub: `≈ ${fmtBDT(usdToBdt(data?.totalWithdrawals))}`,
-      icon: Banknote, foot: <><ShieldCheck size={11} /> Audited</>,
+      icon: Banknote,
     },
     {
       label: 'Successful deposits', accent: 'var(--fk-primary)',
       value: `${data?.successfulTransactions || 0}`,
       sub: `of ${Math.max(data?.successfulTransactions || 0, txns?.length || 0)} attempts`,
-      icon: CheckCircle, foot: <><Zap size={11} /> Atomic settlement</>,
+      icon: CheckCircle,
     },
   ];
 
@@ -161,8 +145,6 @@ export default function MerchantDashboard() {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 4, flexWrap: 'wrap' }}>
             <h1 className="fk-page-title" style={{ margin: 0 }}>Dashboard</h1>
-            <Badge status="processing" color="var(--fk-primary)" text={<span style={{ fontSize: 11.5, color: 'var(--fk-primary)', fontWeight: 500 }}>Gateway active</span>} />
-            <Badge status="processing" color="var(--fk-success)" text={<span style={{ fontSize: 11.5, color: 'var(--fk-success)', fontWeight: 500 }}>SMS auto-verify</span>} />
             {data?.kycStatus === 'VERIFIED' && (
               <Tag color="success" icon={<UserCheck size={12} />}>KYC verified</Tag>
             )}
@@ -177,21 +159,15 @@ export default function MerchantDashboard() {
       <Row gutter={[16, 16]}>
         {tiles.map((t) => (
           <Col xs={24} sm={12} lg={6} key={t.label}>
-            <div className="fk-kpi-card" style={{ padding: 20 }}>
+            <div className="fk-kpi-card" style={{ padding: 20, height: '100%' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-                <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `color-mix(in srgb, ${t.accent} 12%, transparent)` }}>
+                <div style={{ width: 32, height: 32, borderRadius: 8, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `color-mix(in srgb, ${t.accent} 12%, transparent)` }}>
                   <t.icon size={16} color={t.accent} />
                 </div>
                 <span className="fk-kpi-label">{t.label}</span>
               </div>
               <div className="fk-kpi-value">{t.value}</div>
               <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', marginTop: 4 }}>{t.sub}</div>
-              {sparkline(t.accent)}
-              {t.foot && (
-                <div style={{ fontSize: 10.5, color: t.accent, fontWeight: 500, marginTop: 8, display: 'flex', alignItems: 'center', gap: 5 }}>
-                  {t.foot}
-                </div>
-              )}
             </div>
           </Col>
         ))}

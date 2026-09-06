@@ -9,9 +9,9 @@ export const KpiCard = ({ title, value, icon: Icon, iconBg, iconColor, subValue,
   const themeBg    = iconBg    || (isPositive ? 'var(--fk-success-soft)' : 'var(--fk-danger-soft)');
 
   return (
-    <div className="fk-kpi-card" style={{ position: 'relative', overflow: 'hidden' }}>
+    <div className="fk-kpi-card" style={{ position: 'relative', overflow: 'hidden', height: '100%' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-        <div style={{ width: 32, height: 32, borderRadius: 8, background: themeBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ width: 32, height: 32, borderRadius: 8, background: themeBg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <Icon size={14} color={themeColor} />
         </div>
         <span className="fk-kpi-label" style={{ marginBottom: 0 }}>{title}</span>
@@ -20,7 +20,7 @@ export const KpiCard = ({ title, value, icon: Icon, iconBg, iconColor, subValue,
       {(subValue || trend) && (
         <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
           {trend && (
-            <span style={{ color: themeColor, fontSize: 11, fontWeight: 800, background: themeBg, padding: '2px 6px', borderRadius: 4 }}>
+            <span style={{ color: themeColor, fontSize: 11, fontWeight: 700, background: themeBg, padding: '2px 6px', borderRadius: 4 }}>
               {trend}
             </span>
           )}
