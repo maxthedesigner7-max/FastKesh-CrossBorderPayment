@@ -102,7 +102,7 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
       title: '',
       key: 'action',
       align: 'right',
-      render: () => <Button type="text" size="small" icon={<ArrowRight size={14} color="#94a3b8" />} />
+      render: () => <Button type="text" size="small" icon={<ArrowRight size={14} color="var(--fk-text-muted)" />} />
     }
   ];
 
@@ -118,9 +118,7 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 24 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 3 }}>
-            <h1 style={{ fontSize: 20, fontWeight: 700, color: 'var(--fk-text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
-              Command Center
-            </h1>
+            <h1 style={{ fontSize: 20, fontWeight: 700, color: 'var(--fk-text-primary)', margin: 0, letterSpacing: '-0.02em' }}>Dashboard</h1>
             <Badge status="success" text={<span style={{ fontSize: 11, color: 'var(--fk-success)', fontWeight: 500 }}>Live Updates</span>} />
           </div>
           <p style={{ fontSize: 12.5, color: 'var(--fk-text-muted)', margin: 0 }}>
@@ -133,9 +131,7 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
           style={{ fontSize: 12, fontWeight: 600, borderRadius: 8, borderColor: 'var(--fk-border)', color: 'var(--fk-text-muted)' }}
           onClick={handleRefresh}
           loading={refreshing}
-        >
-          Refresh Data
-        </Button>
+        >Refresh</Button>
       </div>
 
       {/* ══ SECTION 2 — KPI Row ══ */}
@@ -143,11 +139,11 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
         {[
           { label: 'Net Profit Balance',   icon: Wallet,     color: 'var(--fk-success)', bg: 'var(--fk-success-soft)',
             main: `$${fmt(stats?.platformBalanceUsd)}`, sub: fmtBDT(usdToBdt(stats?.platformBalanceUsd)) },
-          { label: 'Gross Volume (7D)',    icon: TrendingUp, color: 'var(--fk-info)', bg: 'rgba(59,130,246,0.1)',
+          { label: 'Gross Volume (7D)',    icon: TrendingUp, color: 'var(--fk-info)', bg: 'var(--fk-info-soft)',
             main: `৳${fmtNum(stats?.grossVolume7d_bdt)}`, sub: fmtUSD(bdtToUsd(stats?.grossVolume7d_bdt)) },
-          { label: 'Partner Commissions (7D)', icon: Users,  color: '#6366f1', bg: 'rgba(99,102,241,0.1)',
+          { label: 'Partner Commissions (7D)', icon: Users,  color: 'var(--fk-info)', bg: 'var(--fk-info-soft)',
             main: `$${fmt(stats?.partnerCommissions7d)}`, sub: fmtBDT(usdToBdt(stats?.partnerCommissions7d)) },
-          { label: 'Net Revenue (7D)',     icon: Activity,   color: 'var(--fk-warning)', bg: 'rgba(245,158,11,0.1)',
+          { label: 'Net Revenue (7D)',     icon: Activity,   color: 'var(--fk-warning)', bg: 'var(--fk-warning-soft)',
             main: `$${fmt(stats?.netRevenue7d)}`, sub: fmtBDT(usdToBdt(stats?.netRevenue7d)) },
         ].map(k => (
           <Col span={6} key={k.label}>
@@ -192,8 +188,8 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--fk-surface-2)" />
-                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} dy={5} />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} tickFormatter={v => `৳${v/1000}k`} />
+                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: 'var(--fk-text-muted)', fontSize: 10 }} dy={5} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--fk-text-muted)', fontSize: 10 }} tickFormatter={v => `৳${v/1000}k`} />
                       <RTooltip content={<CustomTooltip />} />
                       <Area type="monotone" dataKey="volume" stroke="var(--fk-info)" strokeWidth={2.5} fill="url(#gradVol)" activeDot={{ r: 4, fill: 'var(--fk-info)', stroke: '#fff', strokeWidth: 2 }} />
                     </AreaChart>
