@@ -10,34 +10,49 @@ import com.fastkesh.service.LedgerService;
 import com.fastkesh.service.MerchantService;
 import com.fastkesh.service.NotificationService;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 /**
- * PayoutController — Merchant-facing API for customer cash-out (withdrawal/payout).
+ * PayoutController — merchant-facing API for fiat customer cash-out (merchant →
+ * FastKesh agent → BDT to the end-customer's mobile wallet).
  *
- * This is the other side of the FastKesh payment gateway:
- *   Merchant FastKesh Agent BDT cash to end-customer's mobile wallet
+ * <p><b>DEPRECATED.</b> FastKesh settles merchants in crypto only (USDT TRC20 via
+ * {@code /api/v1/settlements}); fiat disbursement to a merchant's own customers is
+ * out of scope. These endpoints are <b>disabled by default</b> and return
+ * {@code 410 Gone}. Set {@code app.payouts.fiat-enabled=true} only if an operator
+ * deliberately reinstates the fiat-payout product. Scheduled for removal.
  *
- * Auth: API key in X-Api-Key header (processed by ApiKeyAuthFilter)
+ * <p>Auth: API key ({@code Authorization: Bearer sk_live_...}), merchantId set by
+ * {@code ApiKeyAuthFilter}.
  */
+@Deprecated
 @RestController
 @RequestMapping("/api/v1/payouts")
 public class PayoutController {
 
     private static final Logger log = LoggerFactory.getLogger(PayoutController.class);
+
+    @Value("${app.payouts.fiat-enabled:false}")
+    private boolean fiatPayoutsEnabled;
+
+    /** @return a 410 response when the deprecated fiat-payout API is disabled (the default), else null. */
+    private ResponseEntity<?> gone() {
+        if (fiatPayoutsEnabled) return null;
+        return ResponseEntity.status(HttpStatus.GONE).body(Map.of(
+                "error", "The fiat customer-payout API is deprecated and disabled.",
+                "successor", "/api/v1/settlements",
+                "detail", "FastKesh settles merchants in crypto (USDT TRC20) only."));
+    }
 
     private final MerchantService merchantService;
     private final MerchantRepository merchantRepo;
@@ -86,6 +101,9 @@ public class PayoutController {
     @PostMapping("/initiate")
     public ResponseEntity<?> initiatePayout(@RequestBody Map<String, Object> body,
                                              HttpServletRequest httpRequest) {
+        ResponseEntity<?> deprecated = gone();
+        if (deprecated != null) return deprecated;
+
         // ── Extract & validate merchant identity ─────────────────────────────
         String merchantIdStr = (String) httpRequest.getAttribute("merchantId");
         if (merchantIdStr == null) {
@@ -213,6 +231,9 @@ public class PayoutController {
      */
     @GetMapping("/{payoutId}/status")
     public ResponseEntity<?> getPayoutStatus(@PathVariable UUID payoutId, HttpServletRequest httpRequest) {
+        ResponseEntity<?> deprecated = gone();
+        if (deprecated != null) return deprecated;
+
         String merchantIdStr = (String) httpRequest.getAttribute("merchantId");
         if (merchantIdStr == null) return ResponseEntity.status(401).build();
 
@@ -239,8 +260,13 @@ public class PayoutController {
      * Batch payout — initiates multiple customer cash-outs in one API call.
      */
     @PostMapping("/bulk")
-    public ResponseEntity<?> createBulkPayout(@Valid @RequestBody BulkPayoutRequest req,
+    public ResponseEntity<?> createBulkPayout(@RequestBody BulkPayoutRequest req,
                                                HttpServletRequest httpRequest) {
+        // @Valid removed: the endpoint is deprecated/disabled, so the 410 must fire
+        // regardless of body shape. Re-enabling it is an operator decision — validate then.
+        ResponseEntity<?> deprecated = gone();
+        if (deprecated != null) return deprecated;
+
         UUID merchantId = UUID.fromString((String) httpRequest.getAttribute("merchantId"));
 
         List<MerchantWithdrawal> withdrawals = merchantService.processBulkWithdrawals(merchantId, req);

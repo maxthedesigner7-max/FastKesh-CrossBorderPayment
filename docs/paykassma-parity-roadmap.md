@@ -10,7 +10,7 @@ analysis; this is the build plan for the scoped-down version.
 | 1 | **Compliance-ready aggregator**, real merchant KYB, `prohibited_categories` gate (no gambling/betting/adult where illegal in BD). Not the grey-zone model. | Manual merchant approval; sanctions check on merchant + payout address; velocity + AML flag queue. **Separate legal question — a lawyer, not code — is whether BDT->crypto settlement can be operated from within Bangladesh at all (Bangladesh Bank has warned against crypto). Software is built compliance-ready; operation is the founder's call.** |
 | 2 | **Bangladesh only.** bKash / Nagad / Rocket. | No multi-country abstraction. Method layer stays a small enum + config, not a plugin framework. |
 | 3 | **Self-custody crypto.** | Hot/cold split, capped hot wallet, manual approval above a threshold. Biggest operational risk for a solo operator — flagged at every step. |
-| 4 | **Crypto-only merchant settlement** (USDT TRC20 primary, BTC optional). No fiat merchant payout, no card acquiring. | Removes FX-beyond-BDT, card rails, fiat-payout reconciliation. Merchant withdrawal == on-chain send. |
+| 4 | **Crypto-only merchant settlement** (USDT TRC20 primary, BTC optional). No fiat merchant payout, no card acquiring. | Removes FX-beyond-BDT, card rails, fiat-payout reconciliation. Merchant withdrawal == on-chain send. The pre-existing fiat customer-payout API (`/api/v1/payouts/**`) is now `@Deprecated` + disabled (`app.payouts.fiat-enabled=false` → `410 Gone`); use `/api/v1/settlements`. |
 | 5 | **FastKesh-native API** (not byte-compatible with Paykassma). | Less surface to build; no Paykassma merchants to migrate. |
 | 6 | **Solo, no team.** | 6-month plan is cut to ~8 weeks of focused work. Scope is ruthless. |
 

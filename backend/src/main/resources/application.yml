@@ -66,6 +66,12 @@ app:
     # if no real payment sighting matches. Sandbox only — keep false in production.
     trust-customer-confirm: ${PAYMENTS_TRUST_CUSTOMER_CONFIRM:false}
 
+  payouts:
+    # DEPRECATED fiat customer-payout API (POST /api/v1/payouts/**). FastKesh
+    # settles merchants in crypto only; leave this false. When false the
+    # endpoints return 410 Gone.
+    fiat-enabled: ${FIAT_PAYOUTS_ENABLED:false}
+
   agents:
     # An agent whose forwarder hasn't pinged within this window can still take a
     # payment but is ranked below live agents by the matcher.

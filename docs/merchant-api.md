@@ -210,9 +210,11 @@ If you build your own page, drive it from these same endpoints.
 ## Crypto settlement
 
 Your collected balance is held in **USD**. Withdrawing it sends **USDT on TRON
-(TRC20)** to an address you control (self-custody). This is separate from
-`/api/v1/payouts` (fiat disbursement to *your customers*), which is not covered
-by this guide.
+(TRC20)** to an address you control (self-custody).
+
+> The old `/api/v1/payouts/**` API (fiat disbursement to *your* customers via an
+> agent) is **deprecated and disabled** — those endpoints return `410 Gone`.
+> FastKesh settles in crypto only.
 
 ### Check balance
 

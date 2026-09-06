@@ -65,7 +65,7 @@ by design (not a gap).
 | Reports + analytics + forecast | `/analytics*` | `Reports.jsx` | ✅ |
 | Developer Hub: API-key regen, webhook URL, IP allowlist, sandbox toggle, fire-test-webhook | `MerchantPortalController` `/api-config`, `/api-key/regenerate`, `/webhook`, `/security/ips`, `/sandbox/toggle`, `/fire-test-webhook` | `ApiConfig.jsx` | ✅ |
 | Webhook logs | `/webhooks/logs` | `WebhookLogs.jsx` | ✅ |
-| **Customer payouts (fiat disbursement): initiate + bulk** | `PayoutController` `/api/v1/payouts/initiate`, `/bulk` | — | ❌ no UI — **also a scope decision**: keep or drop after the crypto-only pivot |
+| ~~Customer payouts (fiat disbursement): initiate + bulk~~ | `PayoutController` `/api/v1/payouts/**` | — | 🚫 **deprecated** — `@Deprecated`, disabled by default (`app.payouts.fiat-enabled=false` → `410 Gone`). No UI by design. |
 | Profile / Security / MFA | `UserProfileController` | `Profile.jsx`, `Security.jsx` | ✅ |
 | Hosted checkout page | `PaymentPageController` + `static/pay/index.html` | backend static page | ✅ (see `Checkout.jsx` note below) |
 | Notifications | `NotificationController` | `NotificationCenter` | ✅ |
@@ -120,10 +120,11 @@ by design (not a gap).
    now expandable → **corridor overrides** for that merchant: add (→ proposal),
    delete (immediate). The "Save" buttons are relabelled "Propose" and the
    footer note explains the maker-checker flow.
-5. **Merchant fiat customer payouts.** `PayoutController` (`/api/v1/payouts/initiate`,
-   `/bulk`) is API-only. **Decide first**: after the crypto-only-settlement pivot,
-   is fiat customer disbursement still in scope? If yes → a "Send Payout" +
-   "Bulk Payout (CSV)" page. If no → deprecate the controller.
+5. ~~**Merchant fiat customer payouts.**~~ 🚫 **Deprecated** (decision: out of
+   scope after the crypto-only pivot). `PayoutController` is `@Deprecated` and
+   disabled by default — `/api/v1/payouts/**` returns `410 Gone` with a pointer
+   to `/api/v1/settlements`. Re-enable only via `app.payouts.fiat-enabled=true`.
+   Scheduled for removal. No UI.
 6. **Admin reconciliation review screen.** Bank-statement *upload* is wired inside
    Agent Deposits; `/api/admin/reconciliation/pending` (unmatched rows awaiting a
    human) has no dedicated queue.
