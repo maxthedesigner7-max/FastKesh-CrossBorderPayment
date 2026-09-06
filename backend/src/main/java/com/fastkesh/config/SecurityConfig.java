@@ -63,6 +63,8 @@ public class SecurityConfig {
                 // WebSocket requires authentication (JWT validated by JwtAuthFilter before upgrade)
                 .requestMatchers("/ws/**").authenticated()
                 .requestMatchers("/actuator/health").permitAll()
+                // Metrics and every other actuator endpoint: admin roles only (never a merchant API key)
+                .requestMatchers("/actuator/**").hasAnyAuthority("ROLE_SUPER_ADMIN", "ROLE_ADMIN")
                 .anyRequest().authenticated()
             )
             .authenticationProvider(localDaoAuthProvider())

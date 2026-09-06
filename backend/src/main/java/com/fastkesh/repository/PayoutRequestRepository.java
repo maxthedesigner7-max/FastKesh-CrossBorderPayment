@@ -29,4 +29,15 @@ public interface PayoutRequestRepository extends JpaRepository<PayoutRequest, UU
         "SELECT COALESCE(SUM(p.amountUsd), 0) FROM PayoutRequest p " +
         "WHERE p.merchantId = :merchantId AND p.status IN ('REQUESTED','APPROVED','SUBMITTED')")
     BigDecimal reservedForMerchant(UUID merchantId);
+
+    // ── Observability ───────────────────────────────────────────────────────
+
+    long countByStatus(PayoutStatus status);
+
+    long countByStatusInAndUpdatedAtAfter(Collection<PayoutStatus> statuses, java.time.LocalDateTime after);
+
+    /** USDT already broadcast and awaiting confirmation — the platform's live on-chain exposure. */
+    @org.springframework.data.jpa.repository.Query(
+        "SELECT COALESCE(SUM(p.amountToken), 0) FROM PayoutRequest p WHERE p.status = 'SUBMITTED'")
+    BigDecimal inFlightTokenAmount();
 }

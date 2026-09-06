@@ -89,6 +89,12 @@ app:
     # Business categories this platform will not onboard (comma-separated).
     prohibited-categories: ${PROHIBITED_CATEGORIES:gambling,betting,casino,lottery,adult,forex,binary-options,crypto-exchange,unlicensed-lending}
 
+  observability:
+    # Raise a dashboard alert when the oldest unmatched wallet sighting is at least this old.
+    unmatched-age-alert-minutes: ${OBS_UNMATCHED_AGE_ALERT_MINUTES:15}
+    # Raise a dashboard alert when the Tron hot wallet holds less than this much USDT.
+    hot-wallet-low-usdt: ${OBS_HOT_WALLET_LOW_USDT:500}
+
   provider:
     bkash:
       # mock  = local pay-now page, no credentials
@@ -115,10 +121,16 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics  # metrics is admin-only (see SecurityConfig)
   endpoint:
     health:
       show-details: never  # Don't leak DB/Redis details publicly
+  metrics:
+    distribution:
+      percentiles-histogram:
+        fastkesh.match.latency: true
+      percentiles:
+        fastkesh.match.latency: 0.5, 0.95, 0.99
 
 logging:
   level:

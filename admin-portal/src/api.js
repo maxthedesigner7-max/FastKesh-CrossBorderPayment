@@ -13,6 +13,7 @@ export const approveSettlement    = (id) => api(`/api/admin/settlements/${id}/ap
 export const rejectSettlement     = (id, reason) => api(`/api/admin/settlements/${id}/reject`, { method: 'POST', body: JSON.stringify({ reason }) });
 export const getSightings         = (status) => api(`/api/admin/sightings${status ? `?status=${status}` : ''}`);
 export const getSightingStats     = () => api('/api/admin/sightings/stats');
+export const getObservability     = () => api('/api/admin/observability');
 
 // New nav sections
 export const getBalances        = () => api('/api/admin/balances');

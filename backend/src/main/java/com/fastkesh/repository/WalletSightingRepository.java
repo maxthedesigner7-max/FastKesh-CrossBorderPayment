@@ -29,4 +29,9 @@ public interface WalletSightingRepository extends JpaRepository<WalletSighting, 
     List<WalletSighting> findTop200ByOrderBySightedAtDesc();
 
     List<WalletSighting> findTop200ByStatusOrderBySightedAtDesc(SightingStatus status);
+
+    /** Observability gauges. */
+    long countByStatus(SightingStatus status);
+
+    Optional<WalletSighting> findFirstByStatusOrderBySightedAtAsc(SightingStatus status);
 }

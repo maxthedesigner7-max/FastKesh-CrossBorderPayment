@@ -1,6 +1,7 @@
 package com.fastkesh.crypto;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 /**
  * Minimal Tron interface the payout pipeline needs: broadcast a USDT (TRC20)
@@ -21,6 +22,15 @@ public interface TronClient {
 
     /** Current on-chain status of a previously submitted transfer. */
     TxStatus getStatus(String txHash);
+
+    /**
+     * USDT (TRC20) balance of the platform hot wallet, for the low-balance alert.
+     * {@code Optional.empty()} when the client cannot answer (mock, or no hot
+     * address / contract configured) — the caller treats that as "unknown", not zero.
+     */
+    default Optional<BigDecimal> hotWalletUsdtBalance() {
+        return Optional.empty();
+    }
 
     enum Confirmation { PENDING, CONFIRMED, FAILED }
 

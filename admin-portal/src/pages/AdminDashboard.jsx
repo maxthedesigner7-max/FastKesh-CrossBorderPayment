@@ -8,6 +8,7 @@ import {
 } from 'recharts';
 import { fmt, fmtUSD, fmtBDT, bdtToUsd, usdToBdt, fmtCount } from '@fastkesh/shared/utils.js';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
+import OpsHealthPanel from '../components/OpsHealthPanel';
 
 /* ── Helpers ──────────────────────────────────────────── */
 const fmtNum = fmtCount;
@@ -165,6 +166,9 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
           </Col>
         ))}
       </Row>
+
+      {/* ══ SECTION 2.5 — Ops health (confirmation engine + settlement pipeline) ══ */}
+      <OpsHealthPanel />
 
       {/* ══ SECTION 3 — Volume Trend ══ */}
       <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>

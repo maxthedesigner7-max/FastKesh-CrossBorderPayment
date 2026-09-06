@@ -8,7 +8,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Live Tron via TronGrid.
@@ -32,13 +34,19 @@ public class TronGridClient implements TronClient {
     private final RestTemplate http;
     private final String gridUrl;
     private final int confirmationsRequired;
+    private final String hotAddress;
+    private final String usdtContract;
 
     public TronGridClient(RestTemplate http,
                           @Value("${app.crypto.tron.grid-url}") String gridUrl,
-                          @Value("${app.crypto.tron.confirmations-required:19}") int confirmationsRequired) {
+                          @Value("${app.crypto.tron.confirmations-required:19}") int confirmationsRequired,
+                          @Value("${app.crypto.tron.hot-address:}") String hotAddress,
+                          @Value("${app.crypto.tron.usdt-contract:}") String usdtContract) {
         this.http = http;
         this.gridUrl = gridUrl.replaceAll("/+$", "");
         this.confirmationsRequired = confirmationsRequired;
+        this.hotAddress = hotAddress == null ? "" : hotAddress.trim();
+        this.usdtContract = usdtContract == null ? "" : usdtContract.trim();
     }
 
     @Override
@@ -74,6 +82,40 @@ public class TronGridClient implements TronClient {
         } catch (RuntimeException e) {
             log.warn("[TronGrid] getStatus({}) failed: {}", txHash, e.getMessage());
             return TxStatus.pending(0);
+        }
+    }
+
+    /**
+     * TRC20 USDT balance of the hot wallet via TronGrid's account endpoint
+     * ({@code GET /v1/accounts/{address}} → {@code data[0].trc20}). USDT has 6
+     * decimals. Returns empty when the hot address / contract is unset or the
+     * call fails — the caller reports "unknown", not a spurious zero.
+     */
+    @Override
+    @SuppressWarnings("unchecked")
+    public Optional<BigDecimal> hotWalletUsdtBalance() {
+        if (hotAddress.isBlank() || usdtContract.isBlank()) return Optional.empty();
+        try {
+            ResponseEntity<Map> resp = http.getForEntity(gridUrl + "/v1/accounts/" + hotAddress, Map.class);
+            Map<String, Object> body = resp.getBody();
+            Object data = body == null ? null : body.get("data");
+            if (!(data instanceof List<?> rows) || rows.isEmpty() || !(rows.get(0) instanceof Map<?, ?> acct)) {
+                return Optional.empty();
+            }
+            Object trc20 = acct.get("trc20");
+            if (!(trc20 instanceof List<?> balances)) return Optional.of(BigDecimal.ZERO);
+            for (Object entry : balances) {
+                if (entry instanceof Map<?, ?> m) {
+                    Object raw = m.get(usdtContract);
+                    if (raw != null) {
+                        return Optional.of(new BigDecimal(String.valueOf(raw)).movePointLeft(6));
+                    }
+                }
+            }
+            return Optional.of(BigDecimal.ZERO); // account exists, holds no USDT
+        } catch (RuntimeException e) {
+            log.warn("[TronGrid] hotWalletUsdtBalance() failed: {}", e.getMessage());
+            return Optional.empty();
         }
     }
 

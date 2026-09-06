@@ -5,6 +5,7 @@ import com.fastkesh.entity.SightingStatus;
 import com.fastkesh.entity.Transaction;
 import com.fastkesh.entity.TransactionState;
 import com.fastkesh.entity.WalletSighting;
+import com.fastkesh.observability.OpsMetrics;
 import com.fastkesh.repository.AgentProfileRepository;
 import com.fastkesh.repository.TransactionRepository;
 import com.fastkesh.repository.WalletSightingRepository;
@@ -45,6 +46,7 @@ public class MatchingEngine {
     private final WalletSightingRepository sightingRepo;
     private final AgentProfileRepository agentRepo;
     private final TransactionOrchestrator orchestrator;
+    private final OpsMetrics metrics;
 
     // ── Ingest ────────────────────────────────────────────────────────────────
 
@@ -94,7 +96,9 @@ public class MatchingEngine {
         }
 
         try {
-            return sightingRepo.save(s);
+            WalletSighting saved = sightingRepo.save(s);
+            metrics.sightingRecorded(source);
+            return saved;
         } catch (DataIntegrityViolationException race) {
             // Concurrent insert of the same (provider, trxId) — return the winner.
             return sightingRepo.findByProviderAndTrxId(provider, trxId).orElseThrow(() -> race);
@@ -125,6 +129,7 @@ public class MatchingEngine {
             if (!amountWithinTolerance(t, s)) {
                 log.warn("[Matching] API sighting {} reference={} amount {} != expected {} — NOT completing",
                         s.getId(), s.getReference(), s.getAmount(), t.getLocalAmount());
+                metrics.sightingRejected("amount_mismatch");
                 return false; // stays UNMATCHED — visible in the sightings monitor for an operator
             }
             return complete(t, s);
@@ -190,6 +195,8 @@ public class MatchingEngine {
         try {
             orchestrator.verifyPayment(t.getId(), s.getTrxId(),
                     "SMS".equals(s.getSource()) ? "SMS_AUTO" : s.getSource());
+            metrics.recordMatchLatency(s);
+            metrics.sightingMatched(s.getSource());
             log.info("[Matching] MATCHED sighting {} -> txn {} (amount={} trxId={})",
                     s.getId(), t.getId(), s.getAmount(), s.getTrxId());
             return true;
