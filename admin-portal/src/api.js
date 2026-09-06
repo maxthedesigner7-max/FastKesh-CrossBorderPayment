@@ -66,7 +66,6 @@ export const updateWebhookUrl = (id, webhookUrl) => api(`/api/admin/merchants/${
 export const getDeposits     = () => api('/api/admin/finance/deposits');
 export const approveDeposit  = (id) => api(`/api/admin/finance/deposits/${id}/approve`, { method: 'POST' });
 export const rejectDeposit   = (id, reason) => api(`/api/admin/finance/deposits/${id}/reject`, { method: 'POST', body: JSON.stringify({ reason }) });
-export const getUserDeposits = () => api('/api/admin/deposits');
 
 // Finance — Withdrawals (Agent)
 export const getAllAgentWithdrawals = () => api('/api/admin/finance/agent-withdrawals');

@@ -12,13 +12,11 @@ import { useAuth } from './context/AuthContext';
 import MerchantLayout from './components/MerchantLayout';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
-import Checkout from './pages/Checkout';
 
 // Route-level code-splitting: everything past the landing view loads on demand.
 const Withdrawals = lazy(() => import('./pages/Withdrawals'));
 const Deposits = lazy(() => import('./pages/Deposits'));
 const Payments = lazy(() => import('./pages/Payments'));
-const Settlements = lazy(() => import('./pages/Settlements'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Security = lazy(() => import('./pages/Security'));
 const Disputes = lazy(() => import('./pages/Disputes'));
@@ -60,7 +58,6 @@ function AppShell() {
 
   return (
     <Routes>
-      <Route path="/pay/:token" element={<Checkout />} />
       <Route path="/login" element={<Login />} />
       <Route path="/*" element={
         <ErrorBoundary>
@@ -72,7 +69,6 @@ function AppShell() {
                 <Route path="/payments" element={<Payments />} />
                 <Route path="/deposits" element={<Deposits />} />
                 <Route path="/withdrawals" element={<Withdrawals />} />
-                <Route path="/settlements" element={<Settlements />} />
                 <Route path="/balances" element={<Balances />} />
                 <Route path="/customers" element={<Customers />} />
                 <Route path="/reports" element={<Reports />} />

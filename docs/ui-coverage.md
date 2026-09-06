@@ -144,19 +144,25 @@ by design (not a gap).
    `/api-config` → `/settings/webhooks`). Merchant/agent portals pass no
    `onSearch`, so they're unchanged.
 
-## Cleanup / confusion
+## Cleanup / confusion — all resolved
 
-- **Merchant `Settlements.jsx` vs `Balances.jsx`** — two settlement-ish pages in
-  the nav. `Balances` is the real USDT withdraw; `Settlements` is the legacy fiat
-  view. Merge, or rename to "Payout History".
-- **`admin-portal/src/pages/UserDeposits.jsx`** — orphaned (not routed, not in
-  nav). Delete or wire up.
-- **`merchant-portal/src/pages/Checkout.jsx`** — a React checkout at `/pay/:token`,
-  but the live hosted checkout is the backend's `static/pay/index.html` (the one
-  with the bKash/Nagad/Rocket buttons). `Checkout.jsx` looks divergent — confirm
-  which is canonical and remove the other.
-- **Admin nav label** — the entry that renders `Transactions.jsx` (manual
-  verify / force complete) is labelled "Deposits". Rename to "Transactions".
+All done in one pass:
+
+- ~~**Merchant `Settlements.jsx` vs `Balances.jsx`.**~~ `Settlements.jsx` deleted
+  (nav + route + `getMerchantSettlements`) — it read the never-written `settlements`
+  table and duplicated the withdrawal form. `Balances` (USDT withdraw) and
+  `Withdrawals` (fiat requests) stay. The dead backend `GET /api/merchant/settlements`
+  + `Settlement` entity + `settlements` table remain unused, harmless.
+- ~~**`admin-portal/src/pages/UserDeposits.jsx`.**~~ Deleted (orphan) with its
+  unused `getUserDeposits` api fn.
+- ~~**`merchant-portal/src/pages/Checkout.jsx`.**~~ Deleted — it was a
+  `setTimeout` mock ("Simulate fetching transaction by token", hardcoded fake
+  data), never called the API, no provider integration. The real hosted checkout
+  is `backend/.../static/pay/index.html`. The `/pay/:token` merchant route is
+  gone too.
+- ~~**Admin nav "Deposits" label.**~~ Renamed to "Transactions" (NAV +
+  `ROUTE_META` for `/deposits` and `/operations/transactions`); the page it opens
+  is the customer-payment ledger with manual verify / force-complete.
 
 ## API-only by design (not gaps)
 

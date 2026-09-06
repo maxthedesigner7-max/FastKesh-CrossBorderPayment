@@ -24,8 +24,6 @@ export const getForecast  = () => api('/api/merchant/analytics/forecast');
 export const getWithdrawals    = () => api('/api/merchant/withdrawals');
 export const requestWithdrawal = (data) => api('/api/merchant/withdrawals', { method: 'POST', body: JSON.stringify(data) });
 
-// Finance — Settlements (Merchant Payouts from Admin)
-export const getMerchantSettlements = () => api('/api/merchant/settlements');
 
 export const getDisputes = () => api('/api/merchant/disputes');
 export const getWebhookLogs = () => api('/api/merchant/webhooks/logs');

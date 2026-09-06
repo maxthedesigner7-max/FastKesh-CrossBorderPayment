@@ -23,7 +23,6 @@ export const NAV = [
     label: 'MONEY',
     children: [
       { path: '/balances',    label: 'Balances',    icon: Wallet },
-      { path: '/settlements', label: 'Settlements', icon: Wallet },
       { path: '/customers',   label: 'Customers',   icon: Contact },
       { path: '/reports',     label: 'Reports',     icon: FileText },
     ],
@@ -53,7 +52,6 @@ export const ROUTE_META = {
   '/withdrawals':       { label: 'Withdrawals',  section: 'Operations' },
   '/disputes':          { label: 'Disputes',     section: 'Operations' },
   '/balances':          { label: 'Balances',     section: 'Money' },
-  '/settlements':       { label: 'Settlements',  section: 'Money' },
   '/customers':         { label: 'Customers',    section: 'Money' },
   '/reports':           { label: 'Reports',      section: 'Money' },
   '/settings/api':      { label: 'Developer Hub', section: 'Developer' },
