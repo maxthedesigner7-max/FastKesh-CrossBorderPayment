@@ -3,25 +3,8 @@ import { Table, Button, Space, Tag, Avatar, Input, InputNumber, Select, Switch, 
 import { Plus, Search, MoreHorizontal, Store, Globe, CheckCircle, XCircle, Mail, Phone, Activity, RefreshCw, AlertCircle, Key, KeyRound, ShieldCheck, Link2, Eye, Pencil } from 'lucide-react';
 import { getMerchants, createMerchant, updateMerchant, activateMerchant, resetMerchantPassword, approveKyc, suspendMerchant, regenApiKey, getMerchant, updateWebhookUrl, getMerchantWebhookLogs } from '../api';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
+import KpiCard from '@fastkesh/shared/KpiCard.jsx';
 
-/* ── KPI Card Component ── */
-function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
-  return (
-    <div className="fk-card" style={{ padding: '20px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div>
-          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 4 }}>
-            {title}
-          </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{value}</div>
-        </div>
-        <div style={{ width: 44, height: 44, borderRadius: 12, background: iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon size={22} color={iconColor} />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function Merchants() {
   const { message } = App.useApp();

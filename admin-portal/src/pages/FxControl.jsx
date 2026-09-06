@@ -2,28 +2,11 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Row, Col, Typography, Button, Tag, InputNumber, Select, Drawer, Space, App } from 'antd';
 import { RefreshCw, TrendingUp, TrendingDown, Landmark, Calculator, Info, ShieldCheck, Activity, ArrowRightLeft } from 'lucide-react';
 import { getFxRates, updateFxRate } from '../api';
+import KpiCard from '@fastkesh/shared/KpiCard.jsx';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
 
-/* ── KPI Card Component ── */
-function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
-  return (
-    <div className="fk-card" style={{ padding: '20px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div>
-          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 4 }}>
-            {title}
-          </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{value}</div>
-        </div>
-        <div style={{ width: 44, height: 44, borderRadius: 12, background: iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon size={22} color={iconColor} />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /* ── Currency Row Component ── */
 const CurrencyRow = ({ currency, name, flag, via, base, spread, trend }) => {
@@ -266,7 +249,7 @@ export default function FxControl() {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 4 }}>SPREAD VALUE</div>
+                <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 4 }}>Spread value</div>
                 <InputNumber 
                   style={{ width: '100%' }}
                   value={rate.spread}
@@ -276,7 +259,7 @@ export default function FxControl() {
                 />
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 4 }}>MARGIN</div>
+                <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 4 }}>Margin</div>
                 <div style={{ fontWeight: 800, color: 'var(--fk-success)' }}>
                   { (parseFloat(rate.baseRate) > 0) ? ((rate.spread / rate.baseRate) * 100).toFixed(2) : '0.00' }%
                 </div>

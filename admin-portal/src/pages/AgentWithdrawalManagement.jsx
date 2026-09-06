@@ -5,27 +5,10 @@ import { getAllAgentWithdrawals, approveAgentWithdrawal, completeAgentWithdrawal
 import { fmtUSD, fmtBDT, usdToBdt } from '@fastkesh/shared/utils.js';
 import dayjs from 'dayjs';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
+import KpiCard from '@fastkesh/shared/KpiCard.jsx';
 
 const { Title, Text } = Typography;
 
-/* ── KPI Card Component ── */
-function KpiCard({ title, value, icon: Icon, iconBg, iconColor }) {
-  return (
-    <div className="fk-card" style={{ padding: '20px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div>
-          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 4 }}>
-            {title}
-          </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{value}</div>
-        </div>
-        <div style={{ width: 44, height: 44, borderRadius: 12, background: iconBg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon size={22} color={iconColor} />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function AgentWithdrawalManagement() {
   const { message } = App.useApp();
