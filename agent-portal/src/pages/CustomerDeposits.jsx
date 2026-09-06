@@ -66,21 +66,21 @@ export default function CustomerDeposits() {
         <Col xs={24} sm={12} lg={6}>
           <KpiCard
             title="Total deposits"
-            value={fmtBDT(totalDeposits)}
+            value={fmtUSD(bdtToUsd(totalDeposits))}
             icon={ArrowDownToLine}
             iconColor="var(--fk-success)"
             iconBg="var(--fk-success-soft)"
-            subValue={`≈ ${fmtUSD(bdtToUsd(totalDeposits))}`}
+            subValue={`≈ ${fmtBDT(totalDeposits)}`}
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
           <KpiCard
             title="Pending review"
-            value={fmtBDT(pendingDeposits)}
+            value={fmtUSD(bdtToUsd(pendingDeposits))}
             icon={Clock}
             iconColor="var(--fk-warning)"
             iconBg="var(--fk-warning-soft)"
-            subValue={`≈ ${fmtUSD(bdtToUsd(pendingDeposits))}`}
+            subValue={`≈ ${fmtBDT(pendingDeposits)}`}
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
@@ -174,8 +174,8 @@ export default function CustomerDeposits() {
                     </div>
                   </Space>
                   <div style={{ textAlign: 'right' }}>
-                     <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>{fmtBDT(item.localAmount)}</div>
-                     <div style={{ fontSize: 9, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtUSD(item.usdAmount)}</div>
+                     <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>{fmtUSD(item.usdAmount)}</div>
+                     <div style={{ fontSize: 9, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtBDT(item.localAmount)}</div>
                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end', marginTop: 4 }}>
                        {item.commission > 0 && (
                          <Tooltip title="Your commission">
@@ -250,15 +250,15 @@ export default function CustomerDeposits() {
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                       <div>
                          <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--fk-text-primary)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
-                            {fmtBDT(selectedTxn.localAmount)}
+                            {fmtUSD(selectedTxn.usdAmount ?? bdtToUsd(selectedTxn.localAmount))}
                          </div>
-                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Local payout (BDT)</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Amount (USD)</div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
                          <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--fk-text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
-                            {fmtUSD(selectedTxn.usdAmount)}
+                            ≈ {fmtBDT(selectedTxn.localAmount)}
                          </div>
-                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Amount (USD)</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Local payout (BDT)</div>
                       </div>
                    </div>
                 </div>

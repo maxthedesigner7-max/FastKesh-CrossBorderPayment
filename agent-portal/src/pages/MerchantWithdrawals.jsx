@@ -64,21 +64,21 @@ export default function MerchantWithdrawals() {
         <Col xs={24} sm={12} lg={6}>
           <KpiCard
             title="Total withdrawals"
-            value={fmtBDT(totalWithdrawals)}
+            value={fmtUSD(bdtToUsd(totalWithdrawals))}
             icon={ArrowUpFromLine}
             iconColor="var(--fk-primary)"
             iconBg="var(--fk-primary-soft)"
-            subValue={`≈ ${fmtUSD(bdtToUsd(totalWithdrawals))}`}
+            subValue={`≈ ${fmtBDT(totalWithdrawals)}`}
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
           <KpiCard
             title="Pending review"
-            value={fmtBDT(pendingWithdrawals)}
+            value={fmtUSD(bdtToUsd(pendingWithdrawals))}
             icon={Clock}
             iconColor="var(--fk-warning)"
             iconBg="var(--fk-warning-soft)"
-            subValue={`≈ ${fmtUSD(bdtToUsd(pendingWithdrawals))}`}
+            subValue={`≈ ${fmtBDT(pendingWithdrawals)}`}
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
@@ -173,8 +173,8 @@ export default function MerchantWithdrawals() {
                     </div>
                   </Space>
                   <div style={{ textAlign: 'right' }}>
-                     <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>{fmtBDT(item.amount)}</div>
-                     <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtUSD(bdtToUsd(item.amount))}</div>
+                     <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>{fmtUSD(bdtToUsd(item.amount))}</div>
+                     <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtBDT(item.amount)}</div>
                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end', marginTop: 4 }}>
                        <Tag color={['COMPLETED', 'APPROVED'].includes(item.status) ? 'success' : (item.status === 'PENDING' ? 'warning' : 'default')} style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 600, border: 'none', padding: '2px 8px' }}>
                          {item.status}
@@ -231,9 +231,11 @@ export default function MerchantWithdrawals() {
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                       <div>
                          <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--fk-text-primary)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
-                            {fmtBDT(selectedTxn.amount)}
+                            {fmtUSD(bdtToUsd(selectedTxn.amount))}
                          </div>
-                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Cash payout ({selectedTxn.currency})</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>
+                            ≈ {fmtBDT(selectedTxn.amount)} cash payout ({selectedTxn.currency})
+                         </div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
                          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-secondary)' }}>

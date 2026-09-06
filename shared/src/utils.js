@@ -3,6 +3,15 @@
  *
  * Single source of truth for all currency display across Admin, Merchant, and Agent portals.
  * Import via: import { fmtUSD, fmtBDT, ... } from '@fastkesh/shared/utils.js'
+ *
+ * DISPLAY CONVENTION — USD first, BDT second, everywhere.
+ * Wherever a monetary value is shown, USD ($) is the primary figure and the local
+ * currency (৳ BDT) is the secondary "≈ ৳…" hint beneath or beside it. Use
+ * `usdWithBdtHint()` for the canonical pairing. In labelled two-column layouts the
+ * USD column comes first. The only exception is a value that is genuinely native to
+ * the local currency (e.g. an agent's operational cash float, a raw wallet-SMS
+ * sighting) — those show ৳ primary with an `≈ $` hint, and their column still
+ * follows any USD column.
  */
 
 /**

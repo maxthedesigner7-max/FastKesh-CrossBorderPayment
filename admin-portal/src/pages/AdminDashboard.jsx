@@ -34,7 +34,7 @@ const CustomTooltip = ({ active, payload, label }) => {
       {payload.map((p, i) => (
         <div key={i} style={{ fontSize: 12.5, fontWeight: 600, color: p.color, display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ width: 8, height: 8, borderRadius: 2, background: p.color || p.payload.fill, display: 'inline-block' }} />
-          {p.name}: {p.name === 'Count' ? fmtNum(p.value) : `৳${fmtNum(p.value)}`}
+          {p.name}: {p.name === 'Count' ? fmtNum(p.value) : `$${fmt(p.value)}`}
         </div>
       ))}
     </div>
@@ -51,7 +51,7 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
   /* Map the real API payload into chart/table shapes */
   const chartData = (stats?.volumeTrends || []).map(v => ({
     date:   v.date?.split('-').slice(1).join('/') ?? v.date,
-    volume: parseFloat(v.value) || 0,
+    volume: bdtToUsd(parseFloat(v.value) || 0),
   }));
 
   const recentTxns = (stats?.recentTransactions || []).slice(0, 5);
@@ -69,16 +69,16 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
       ),
     },
     {
+      title: 'Amount (USD)',
+      dataIndex: 'usdAmount',
+      align: 'right',
+      render: (v) => <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>${fmt(v)}</span>,
+    },
+    {
       title: 'Local (BDT)',
       dataIndex: 'bdtAmount',
       align: 'right',
-      render: (v) => <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--fk-primary)' }}>৳{fmt(v)}</span>,
-    },
-    {
-      title: 'Settlement (USDT)',
-      dataIndex: 'usdAmount',
-      align: 'right',
-      render: (v) => <span style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--fk-text-muted)' }}>${fmt(v)}</span>,
+      render: (v) => <span style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--fk-text-muted)', fontVariantNumeric: 'tabular-nums' }}>৳{fmt(v)}</span>,
     },
     {
       title: 'Status',
@@ -132,7 +132,7 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
           { label: 'Net profit balance',   icon: Wallet,     color: 'var(--fk-success)', bg: 'var(--fk-success-soft)',
             main: `$${fmt(stats?.platformBalanceUsd)}`, sub: fmtBDT(usdToBdt(stats?.platformBalanceUsd)) },
           { label: 'Gross volume (7d)',    icon: TrendingUp, color: 'var(--fk-info)', bg: 'var(--fk-info-soft)',
-            main: `৳${fmtNum(stats?.grossVolume7d_bdt)}`, sub: fmtUSD(bdtToUsd(stats?.grossVolume7d_bdt)) },
+            main: fmtUSD(bdtToUsd(stats?.grossVolume7d_bdt)), sub: fmtBDT(stats?.grossVolume7d_bdt) },
           { label: 'Partner commissions (7d)', icon: Users,  color: 'var(--fk-info)', bg: 'var(--fk-info-soft)',
             main: `$${fmt(stats?.partnerCommissions7d)}`, sub: fmtBDT(usdToBdt(stats?.partnerCommissions7d)) },
           { label: 'Net revenue (7d)',     icon: Activity,   color: 'var(--fk-warning)', bg: 'var(--fk-warning-soft)',
@@ -170,7 +170,7 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--fk-surface-2)" />
                       <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: 'var(--fk-text-muted)', fontSize: 10 }} dy={5} />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--fk-text-muted)', fontSize: 10 }} tickFormatter={v => `৳${v/1000}k`} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--fk-text-muted)', fontSize: 10 }} tickFormatter={v => `$${(v/1000).toFixed(1)}k`} />
                       <RTooltip content={<CustomTooltip />} />
                       <Area type="monotone" dataKey="volume" stroke="var(--fk-info)" strokeWidth={2.5} fill="url(#gradVol)" activeDot={{ r: 4, fill: 'var(--fk-info)', stroke: 'var(--fk-surface)', strokeWidth: 2 }} />
                     </AreaChart>

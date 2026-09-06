@@ -77,8 +77,8 @@ export default function MerchantDashboard() {
       align: 'right',
       render: (v, record) => (
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>৳{fmt(record.localAmount)}</div>
-          <div style={{ fontSize: 10.5, color: 'var(--fk-text-muted)' }}>${fmt(v)} USD</div>
+          <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>${fmt(v)}</div>
+          <div style={{ fontSize: 10.5, color: 'var(--fk-text-muted)' }}>≈ ৳{fmt(record.localAmount)}</div>
         </div>
       ),
     },

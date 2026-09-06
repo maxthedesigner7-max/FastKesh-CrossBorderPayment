@@ -64,10 +64,10 @@ export default function Withdrawals() {
       render: (amt) => (
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>
-            {fmtBDT(amt)}
+            {fmtUSD(bdtToUsd(amt))}
           </div>
           <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 600 }}>
-            ≈ {fmtUSD(bdtToUsd(amt))}
+            ≈ {fmtBDT(amt)}
           </div>
         </div>
       ),
@@ -225,21 +225,21 @@ export default function Withdrawals() {
         <Col xs={24} sm={12} lg={6}>
           <KpiCard
             title="Total dispatched"
-            value={fmtBDT(totalDispatched)}
+            value={fmtUSD(bdtToUsd(totalDispatched))}
             icon={ArrowDownLeft}
             iconBg="var(--fk-info-soft)"
             iconColor="var(--fk-info)"
-            subValue={`≈ ${fmtUSD(bdtToUsd(totalDispatched))}`}
+            subValue={`≈ ${fmtBDT(totalDispatched)}`}
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
           <KpiCard
             title="Pending review"
-            value={fmtBDT(pendingAmount)}
+            value={fmtUSD(bdtToUsd(pendingAmount))}
             icon={Clock}
             iconBg="var(--fk-warning-soft)"
             iconColor="var(--fk-warning)"
-            subValue={`≈ ${fmtUSD(bdtToUsd(pendingAmount))}`}
+            subValue={`≈ ${fmtBDT(pendingAmount)}`}
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>

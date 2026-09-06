@@ -183,11 +183,11 @@ export default function AgentDeposits() {
         <Col xs={24} sm={8}>
           <KpiCard
             title="Approved inflow"
-            value={fmtBDT(approvedBdt)}
+            value={fmtUSD(approvedUsd)}
             icon={ArrowDownToLine}
             iconBg="var(--fk-success-soft)"
             iconColor="var(--fk-success)"
-            subValue={`≈ ${fmtUSD(approvedUsd)}`}
+            subValue={`≈ ${fmtBDT(approvedBdt)}`}
           />
         </Col>
         <Col xs={24} sm={8}><KpiCard title="Pending review" value={pendingCount} icon={Clock} iconBg="var(--fk-warning-soft)" iconColor="var(--fk-warning)" /></Col>

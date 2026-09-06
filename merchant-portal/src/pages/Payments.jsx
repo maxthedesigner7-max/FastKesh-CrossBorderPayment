@@ -73,10 +73,13 @@ export default function Payments() {
       ),
     },
     {
-      title: 'Customer pays', dataIndex: 'localAmount', align: 'right',
-      render: (v, r) => <span style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>৳{fmt(v)} <span style={{ color: 'var(--fk-text-muted)', fontWeight: 400 }}>{r.targetCurrency}</span></span>,
+      title: 'Amount (USD)', dataIndex: 'usdAmount', align: 'right',
+      render: (v) => <span style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>${fmt(v)}</span>,
     },
-    { title: 'USD', dataIndex: 'usdAmount', align: 'right', render: (v) => <span style={{ color: 'var(--fk-text-muted)' }}>${fmt(v)}</span> },
+    {
+      title: 'Customer pays', dataIndex: 'localAmount', align: 'right',
+      render: (v, r) => <span style={{ color: 'var(--fk-text-muted)', fontVariantNumeric: 'tabular-nums' }}>৳{fmt(v)} {r.targetCurrency}</span>,
+    },
     { title: 'State', dataIndex: 'state', render: (s) => <Tag color={STATE_COLOR[s] || 'default'}>{s}</Tag> },
     { title: 'Created', dataIndex: 'createdAt', render: (v) => <span style={{ fontSize: 11, color: 'var(--fk-text-muted)' }}>{v ? dayjs(v).format('DD MMM, HH:mm') : '—'}</span> },
     {

@@ -50,20 +50,20 @@ export default function Transactions() {
       render: (id) => <Text style={{ fontSize: 12, color: 'var(--fk-text-primary)', fontWeight: 500 }}>{id?.substring(0, 8)}…</Text>,
     },
     {
-      title: 'Local amount',
-      dataIndex: 'localAmount',
+      title: 'Amount (USD)',
+      dataIndex: 'usdAmount',
       render: (amt) => (
         <div style={{ fontWeight: 700, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>
-           {fmtBDT(amt)}
+           {fmtUSD(amt)}
         </div>
       ),
     },
     {
-      title: 'Settlement (USD)',
-      dataIndex: 'usdAmount',
+      title: 'Local amount',
+      dataIndex: 'localAmount',
       render: (amt) => (
-        <div style={{ fontWeight: 600, color: 'var(--fk-text-muted)' }}>
-           {fmtUSD(amt)}
+        <div style={{ fontWeight: 600, color: 'var(--fk-text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+           {fmtBDT(amt)}
         </div>
       ),
     },
@@ -183,21 +183,21 @@ export default function Transactions() {
         <Col xs={24} sm={12} lg={6}>
           <KpiCard
             title="Total volume"
-            value={fmtBDT(totalVolume)}
+            value={fmtUSD(bdtToUsd(totalVolume))}
             icon={ArrowUpRight}
             iconBg="var(--fk-success-soft)"
             iconColor="var(--fk-success)"
-            subValue={`≈ ${fmtUSD(bdtToUsd(totalVolume))}`}
+            subValue={`≈ ${fmtBDT(totalVolume)}`}
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
           <KpiCard
             title="Pending"
-            value={fmtBDT(pendingVolume)}
+            value={fmtUSD(bdtToUsd(pendingVolume))}
             icon={Clock}
             iconBg="var(--fk-warning-soft)"
             iconColor="var(--fk-warning)"
-            subValue={`≈ ${fmtUSD(bdtToUsd(pendingVolume))}`}
+            subValue={`≈ ${fmtBDT(pendingVolume)}`}
           />
         </Col>
         <Col xs={24} sm={12} lg={6}><KpiCard title="Success rate" value={`${successRate}%`} icon={CheckCircle} iconBg="var(--fk-info-soft)" iconColor="var(--fk-info)" /></Col>

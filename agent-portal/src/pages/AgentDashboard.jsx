@@ -173,11 +173,11 @@ export default function AgentDashboard({ user }) {
         <Col flex="1 1 180px">
           <KpiCard
             title="7-day volume forecast"
-            value={fmtBDT(forecast?.projectedNextWeek)}
+            value={fmtUSD(bdtToUsd(forecast?.projectedNextWeek))}
             icon={Coins}
             iconBg="var(--fk-primary-soft)"
             iconColor="var(--fk-primary)"
-            subValue={`≈ ${fmtUSD(bdtToUsd(forecast?.projectedNextWeek))}`}
+            subValue={`≈ ${fmtBDT(forecast?.projectedNextWeek)}`}
           />
         </Col>
         <Col flex="1 1 180px">
@@ -289,8 +289,8 @@ export default function AgentDashboard({ user }) {
                         </div>
                       </Space>
                       <div style={{ textAlign: 'right' }}>
-                         <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>{fmtBDT(item.amount)}</div>
-                         <div style={{ fontSize: 9, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtUSD(bdtToUsd(item.amount))}</div>
+                         <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>{fmtUSD(bdtToUsd(item.amount))}</div>
+                         <div style={{ fontSize: 9, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtBDT(item.amount)}</div>
                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end', marginTop: 4 }}>
                            {item.commission > 0 && (
                              <Tooltip title="Your commission">
@@ -395,8 +395,8 @@ export default function AgentDashboard({ user }) {
                         </div>
                       </Space>
                       <div style={{ textAlign: 'right' }}>
-                         <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>{fmtBDT(item.amount)}</div>
-                         <div style={{ fontSize: 9, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtUSD(bdtToUsd(item.amount))}</div>
+                         <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>{fmtUSD(bdtToUsd(item.amount))}</div>
+                         <div style={{ fontSize: 9, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtBDT(item.amount)}</div>
                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end', marginTop: 4 }}>
                            <Tag color={['COMPLETED', 'APPROVED'].includes(item.status) ? 'success' : (item.status === 'PENDING' ? 'warning' : 'default')} style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 600, border: 'none', padding: '2px 8px' }}>
                              {item.status}
@@ -554,15 +554,15 @@ export default function AgentDashboard({ user }) {
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                       <div>
                          <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--fk-text-primary)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
-                            {fmtBDT(selectedTxn.amount)}
+                            {fmtUSD(selectedTxn.usdAmount ?? bdtToUsd(selectedTxn.amount))}
                          </div>
-                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Local payout (BDT)</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Amount (USD)</div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
                          <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--fk-text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
-                            {fmtUSD(selectedTxn.usdAmount)}
+                            ≈ {fmtBDT(selectedTxn.amount)}
                          </div>
-                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Amount (USD)</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Local payout (BDT)</div>
                       </div>
                    </div>
                 </div>
