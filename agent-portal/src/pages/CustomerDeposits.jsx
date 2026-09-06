@@ -69,7 +69,7 @@ export default function CustomerDeposits() {
         <Col span={6}>
           <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '100%' }}>
             <div>
-              <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Total Deposits</div>
+              <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, marginBottom: 4 }}>Total Deposits</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
                 <span style={{ fontSize: 18, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{fmtBDT(totalDeposits)}</span>
                 <span style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {fmtUSD(bdtToUsd(totalDeposits))}</span>
@@ -83,7 +83,7 @@ export default function CustomerDeposits() {
         <Col span={6}>
           <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '100%' }}>
             <div>
-              <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Pending Review</div>
+              <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, marginBottom: 4 }}>Pending Review</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
                 <span style={{ fontSize: 18, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{fmtBDT(pendingDeposits)}</span>
                 <span style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {fmtUSD(bdtToUsd(pendingDeposits))}</span>
@@ -130,7 +130,7 @@ export default function CustomerDeposits() {
             <Input placeholder="Customer Number" style={{ width: 200, borderRadius: 8, height: 40 }} />
           </Space>
           <Space>
-            <Button type="primary" style={{ background: 'var(--fk-success)', borderRadius: 6, fontWeight: 600, height: 40, padding: '0 24px' }}>Apply</Button>
+            <Button type="primary" style={{ borderRadius: 6, fontWeight: 600, height: 40, padding: '0 24px' }}>Apply</Button>
             <Button type="text" style={{ fontWeight: 600, height: 40 }}>Reset</Button>
           </Space>
         </div>
@@ -254,7 +254,7 @@ export default function CustomerDeposits() {
               <Col span={24}>
                 <div style={{ background: 'var(--fk-surface-2)', borderRadius: 16, padding: 20, border: '1px solid var(--fk-border-light)' }}>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>Fulfillment Status</span>
+                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)' }}>Fulfillment Status</span>
                       <Tag color={(selectedTxn.state === 'COMPLETED' || selectedTxn.status === 'COMPLETED') ? 'success' : (['ASSIGNED', 'VERIFIED', 'PENDING'].includes(selectedTxn.state || selectedTxn.status) ? 'warning' : 'default')} style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 800, padding: '4px 10px', border: 'none' }}>
                         {(selectedTxn.state || selectedTxn.status || 'UNKNOWN').toUpperCase()}
                       </Tag>
@@ -278,7 +278,7 @@ export default function CustomerDeposits() {
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Merchant Partner</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Merchant Partner</div>
                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedTxn.merchantName || 'External Partner'}</div>
                    <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 500 }}>M-ID: {selectedTxn.merchantId?.substring(0, 8) || 'N/A'}</div>
                 </div>
@@ -286,7 +286,7 @@ export default function CustomerDeposits() {
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Customer Account</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Customer Account</div>
                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedTxn.customer || 'Direct User'}</div>
                    <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Corridor: {selectedTxn.targetCurrency || selectedTxn.currency}</div>
                 </div>
@@ -296,7 +296,7 @@ export default function CustomerDeposits() {
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Exchange Logistics</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Exchange Logistics</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Zap size={14} color="var(--fk-warning)" />
                       <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>1 USD = {selectedTxn.fxRate || (selectedTxn.usdAmount > 0 ? ((selectedTxn.localAmount || selectedTxn.amount) / selectedTxn.usdAmount).toFixed(4) : 'N/A')}</span>
@@ -306,7 +306,7 @@ export default function CustomerDeposits() {
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Earning Yield</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Earning Yield</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Coins size={14} color="#10b981" />
                       <span style={{ fontSize: 13, fontWeight: 700, color: '#10b981' }}>+{fmtUSD(selectedTxn.commission)}</span>
@@ -316,7 +316,7 @@ export default function CustomerDeposits() {
 
               <Col span={24}>
                 <div style={{ padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px dashed var(--fk-border)' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Logistics Proof (External Reference)</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 8 }}>Logistics Proof (External Reference)</div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--fk-text-secondary)', fontFamily: 'var(--fk-font-mono)' }}>
                          {selectedTxn.providerReference || 'NO_PROOF_SUBMITTED'}

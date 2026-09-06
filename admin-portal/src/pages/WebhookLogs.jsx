@@ -254,7 +254,7 @@ export default function AdminWebhookLogs() {
             </div>
 
             <div>
-              <Text strong style={{ fontSize: 11, color: 'var(--fk-text-muted)', textTransform: 'uppercase', display: 'block', marginBottom: 12 }}>Transmission Payload</Text>
+              <Text strong style={{ fontSize: 11, color: 'var(--fk-text-muted)', display: 'block', marginBottom: 12 }}>Transmission Payload</Text>
               <pre style={{ background: '#0f172a', color: 'var(--fk-surface-2)', padding: '16px', borderRadius: 12, fontSize: 12, overflowX: 'auto' }}>
                 {(() => {
                   try {

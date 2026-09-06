@@ -202,7 +202,7 @@ export default function AgentDeposits() {
         <Col span={8}>
           <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Total Approved Inflow</div>
+              <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, marginBottom: 4 }}>Total Approved Inflow</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                 <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-success)' }}>{fmtBDT(data.reduce((acc, curr) => acc + (curr.status === 'APPROVED' ? (curr.currency === 'BDT' ? parseFloat(curr.amount) : usdToBdt(curr.amount)) : 0), 0))}</span>
                 <span style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {fmtUSD(data.reduce((acc, curr) => acc + (curr.status === 'APPROVED' ? (curr.currency === 'BDT' ? bdtToUsd(curr.amount) : parseFloat(curr.amount)) : 0), 0))}</span>
@@ -286,7 +286,7 @@ export default function AgentDeposits() {
                 </div>
 
                 <div style={{ borderTop: '1px solid var(--fk-border-light)', paddingTop: 24 }}>
-                  <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Reject Deposit</h3>
+                  <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-muted)', marginBottom: 12 }}>Reject Deposit</h3>
                   <Input.TextArea 
                     rows={3} 
                     placeholder="Provide a reason for rejecting this deposit (e.g. Reference mismatch)..." 
@@ -303,7 +303,7 @@ export default function AgentDeposits() {
             
             {selectedTx.status === 'REJECTED' && (
                <div style={{ padding: '16px', background: '#fef2f2', borderRadius: 8, border: '1px solid #fecaca' }}>
-                  <div style={{ fontSize: 12, color: '#b91c1c', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Rejection Reason</div>
+                  <div style={{ fontSize: 12, color: '#b91c1c', fontWeight: 700, marginBottom: 4 }}>Rejection Reason</div>
                   <div style={{ fontSize: 14, color: '#991b1b' }}>{selectedTx.rejectionReason || 'No reason provided.'}</div>
                </div>
             )}

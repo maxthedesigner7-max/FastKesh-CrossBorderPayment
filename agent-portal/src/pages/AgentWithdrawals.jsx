@@ -208,7 +208,7 @@ export default function AgentWithdrawals() {
         <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', background: 'var(--fk-bg)' }}>
            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <ArrowDownCircle size={16} color="var(--fk-danger)" />
-              <span style={{ fontWeight: 800, fontSize: 12, color: 'var(--fk-text-main)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Withdrawal Ledger</span>
+              <span style={{ fontWeight: 800, fontSize: 12, color: 'var(--fk-text-main)', letterSpacing: '0.5px' }}>Withdrawal Ledger</span>
            </div>
         </div>
         <Table 
@@ -324,7 +324,7 @@ export default function AgentWithdrawals() {
               <Col span={24}>
                 <div style={{ background: 'var(--fk-surface-2)', borderRadius: 16, padding: 20, border: '1px solid var(--fk-border-light)' }}>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>Payout Status</span>
+                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)' }}>Payout Status</span>
                       <Tag color={['COMPLETED', 'APPROVED'].includes(selectedTxn.status) ? 'success' : (selectedTxn.status === 'REJECTED' ? 'error' : 'warning')} style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 800, padding: '4px 10px', border: 'none' }}>
                         {(selectedTxn.status || 'UNKNOWN').toUpperCase()}
                       </Tag>
@@ -348,7 +348,7 @@ export default function AgentWithdrawals() {
 
               <Col span={24}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Destination Account</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Destination Account</div>
                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedTxn.accountDetails || 'N/A'}</div>
                 </div>
               </Col>
@@ -357,7 +357,7 @@ export default function AgentWithdrawals() {
 
               <Col span={24}>
                 <div style={{ padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px solid var(--fk-border-light)' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Timeline</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 8 }}>Timeline</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Clock size={14} color="#94a3b8" />
                       <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-secondary)' }}>

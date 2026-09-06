@@ -118,7 +118,7 @@ export default function ApiConfig() {
               <div style={{ padding: '24px', borderBottom: '1px solid var(--fk-border-light)', background: 'var(--fk-surface-2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Space>
                   <Key size={18} color="var(--fk-primary)" />
-                  <span style={{ fontWeight: 800, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Authentication Credentials</span>
+                  <span style={{ fontWeight: 800, fontSize: 13, letterSpacing: '0.5px' }}>Authentication Credentials</span>
                 </Space>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <Text strong style={{ fontSize: 12, color: config?.sandboxMode ? 'var(--fk-warning)' : 'var(--fk-success)' }}>
@@ -159,7 +159,7 @@ export default function ApiConfig() {
               <div style={{ padding: '24px', borderBottom: '1px solid var(--fk-border-light)', background: 'var(--fk-surface-2)' }}>
                 <Space>
                   <Globe size={18} color="var(--fk-primary)" />
-                  <span style={{ fontWeight: 800, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Webhook Notifications</span>
+                  <span style={{ fontWeight: 800, fontSize: 13, letterSpacing: '0.5px' }}>Webhook Notifications</span>
                 </Space>
               </div>
               <div style={{ padding: '28px' }}>
@@ -180,7 +180,7 @@ export default function ApiConfig() {
               <div style={{ padding: '24px', borderBottom: '1px solid var(--fk-border-light)', background: 'var(--fk-surface-2)' }}>
                 <Space>
                   <Lock size={18} color="var(--fk-primary)" />
-                  <span style={{ fontWeight: 800, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Access Control</span>
+                  <span style={{ fontWeight: 800, fontSize: 13, letterSpacing: '0.5px' }}>Access Control</span>
                 </Space>
               </div>
               <div style={{ padding: '28px' }}>
@@ -225,10 +225,10 @@ export default function ApiConfig() {
               </div>
 
               <Space direction="vertical" size={12} style={{ width: '100%' }}>
-                <Button block ghost style={{ borderColor: '#334155', color: '#fff', borderRadius: 12, height: 48, fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <Button block ghost style={{ borderColor: '#334155', color: '#fff', borderRadius: 12, height: 48, fontSize: 13, fontWeight: 800, letterSpacing: '0.5px' }}>
                   Full API Docs
                 </Button>
-                <Button block ghost style={{ borderColor: '#334155', color: '#fff', borderRadius: 12, height: 48, fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                <Button block ghost style={{ borderColor: '#334155', color: '#fff', borderRadius: 12, height: 48, fontSize: 13, fontWeight: 800, letterSpacing: '0.5px' }}>
                   Node.js SDK
                 </Button>
               </Space>

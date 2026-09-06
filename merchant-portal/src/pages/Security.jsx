@@ -137,7 +137,7 @@ export default function Security() {
             okButtonProps={{ danger: true, style: { borderRadius: 8, fontWeight: 700 } }}
             cancelButtonProps={{ style: { borderRadius: 8, fontWeight: 600 } }}
           >
-            <Button size="small" danger type="text" icon={<LogOut size={14} />} style={{ fontWeight: 800, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Terminate</Button>
+            <Button size="small" danger type="text" icon={<LogOut size={14} />} style={{ fontWeight: 800, fontSize: 11, letterSpacing: '0.5px' }}>Terminate</Button>
           </Popconfirm>
         ) : (
           <div style={{ color: 'var(--fk-primary)', fontSize: 10, fontWeight: 900, letterSpacing: '1px' }}>CURRENT_SHELL</div>
@@ -167,7 +167,7 @@ export default function Security() {
                 <Fingerprint size={22} color="var(--fk-primary)" />
               </div>
               <div>
-                <div style={{ fontSize: 10, fontWeight: 900, color: 'var(--fk-primary)', textTransform: 'uppercase', letterSpacing: '1.5px' }}>IDENTITY CONTROL</div>
+                <div style={{ fontSize: 10, fontWeight: 900, color: 'var(--fk-primary)', letterSpacing: '1.5px' }}>IDENTITY CONTROL</div>
                 <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--fk-text-main)' }}>Rotate Master Password</div>
               </div>
             </div>
@@ -234,7 +234,7 @@ export default function Security() {
                 </div>
               )}
 
-              <Button type="primary" htmlType="submit" loading={saving} size="large" block style={{ height: 54, borderRadius: 12, fontWeight: 900, fontSize: 14, textTransform: 'uppercase', letterSpacing: '1px' }}>
+              <Button type="primary" htmlType="submit" loading={saving} size="large" block style={{ height: 54, borderRadius: 12, fontWeight: 900, fontSize: 14, letterSpacing: '1px' }}>
                 Commit Credential Rotation
               </Button>
             </Form>
@@ -251,7 +251,7 @@ export default function Security() {
                   <Smartphone size={18} color="#6366f1" />
                 </div>
                 <div>
-                  <div style={{ fontSize: 10, fontWeight: 900, color: '#6366f1', textTransform: 'uppercase', letterSpacing: '1px' }}>MFA PROTOCOL</div>
+                  <div style={{ fontSize: 10, fontWeight: 900, color: '#6366f1', letterSpacing: '1px' }}>MFA PROTOCOL</div>
                   <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--fk-text-main)' }}>Multi-Factor Authentication</div>
                 </div>
               </div>
@@ -306,7 +306,7 @@ export default function Security() {
         <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Monitor size={16} color="var(--fk-text-main)" />
-            <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--fk-text-main)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Terminal Session Monitor</span>
+            <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--fk-text-main)', letterSpacing: '0.5px' }}>Terminal Session Monitor</span>
           </div>
           <Button size="small" type="link" onClick={loadSessions} style={{ fontWeight: 700 }}>Refresh Stream</Button>
         </div>

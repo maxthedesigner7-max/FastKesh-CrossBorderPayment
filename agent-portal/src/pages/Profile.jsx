@@ -125,7 +125,7 @@ export default function Profile() {
                 <h3 style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-main)', margin: '0 0 4px' }}>
                   {profile?.fullName || 'Agent User'}
                 </h3>
-                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-sub)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: 20 }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-sub)', letterSpacing: '1px', marginBottom: 20 }}>
                   {profile?.role?.replace('_', ' ') || 'Global Agent Node'}
                 </div>
 
@@ -289,7 +289,7 @@ function InfoRow({ icon, label, value }) {
         {React.cloneElement(icon, { size: 14, color: 'var(--fk-primary)' })}
       </div>
       <div>
-        <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-sub)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{label}</div>
+        <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-sub)', letterSpacing: '0.5px' }}>{label}</div>
         <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-main)' }}>{value}</div>
       </div>
     </div>

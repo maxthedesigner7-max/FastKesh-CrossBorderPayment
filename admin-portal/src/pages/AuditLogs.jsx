@@ -120,7 +120,7 @@ export default function AuditLogs() {
       key: 'target',
       render: (_, record) => (
         <Space direction="vertical" size={0}>
-          <Text style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>{record.targetType}</Text>
+          <Text style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)' }}>{record.targetType}</Text>
           <Text style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-secondary)' }}>{record.targetId || 'SYSTEM'}</Text>
         </Space>
       )
@@ -212,19 +212,19 @@ export default function AuditLogs() {
             <div style={{ padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 8, border: '1px solid var(--fk-border)', marginBottom: 24 }}>
                <Row gutter={[16, 16]}>
                  <Col span={12}>
-                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>Timestamp</div>
+                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', marginBottom: 4 }}>Timestamp</div>
                    <div style={{ fontSize: 14, color: 'var(--fk-text-primary)', fontWeight: 600 }}>{dayjs(selectedLog.timestamp).format('MMMM DD, YYYY HH:mm:ss')}</div>
                  </Col>
                  <Col span={12}>
-                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>Admin Signature</div>
+                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', marginBottom: 4 }}>Admin Signature</div>
                    <div style={{ fontSize: 14, color: 'var(--fk-text-primary)', fontWeight: 600 }}>{selectedLog.performerEmail}</div>
                  </Col>
                  <Col span={12}>
-                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>Action Performed</div>
+                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', marginBottom: 4 }}>Action Performed</div>
                    <Tag color="blue" style={{ margin: 0, fontWeight: 700 }}>{selectedLog.action}</Tag>
                  </Col>
                  <Col span={12}>
-                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>IP Address</div>
+                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', marginBottom: 4 }}>IP Address</div>
                    <div style={{ fontFamily: 'var(--fk-font-mono)', fontSize: 14, color: 'var(--fk-text-primary)' }}>{selectedLog.ipAddress || 'Unknown'}</div>
                  </Col>
                </Row>

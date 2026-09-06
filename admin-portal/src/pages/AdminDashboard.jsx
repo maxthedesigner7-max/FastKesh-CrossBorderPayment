@@ -153,7 +153,7 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
           <Col span={6} key={k.label}>
             <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '100%' }}>
               <div>
-                <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>{k.label}</div>
+                <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, marginBottom: 4 }}>{k.label}</div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
                   <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{k.main}</span>
                   <span style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {k.sub}</span>

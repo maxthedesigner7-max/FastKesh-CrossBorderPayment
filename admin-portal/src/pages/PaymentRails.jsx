@@ -41,14 +41,14 @@ function RailCard({ r }) {
 
       <div style={{ display: 'flex', gap: 20, fontSize: 12 }}>
         <div>
-          <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', letterSpacing: '.4px' }}>24h sightings</div>
+          <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--fk-text-muted)', letterSpacing: '.4px' }}>24h sightings</div>
           <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--fk-text-primary)' }}>
             {r.sightings24h}
             <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)', marginLeft: 6 }}>{r.matched24h} matched</span>
           </div>
         </div>
         <div>
-          <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', letterSpacing: '.4px' }}>last activity</div>
+          <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--fk-text-muted)', letterSpacing: '.4px' }}>last activity</div>
           <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--fk-text-primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
             <Clock size={14} color="var(--fk-text-muted)" />{ago(r.lastActivityAt)}
           </div>

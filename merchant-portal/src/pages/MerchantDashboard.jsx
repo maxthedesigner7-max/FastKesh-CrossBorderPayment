@@ -315,7 +315,7 @@ export default function MerchantDashboard({ user }) {
               <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <ArrowDownLeft size={16} color="#10b981" />
-                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fk-text-main)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Recent Customer Deposits</span>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fk-text-main)', letterSpacing: '0.5px' }}>Recent Customer Deposits</span>
                  </div>
               </div>
               <Table 
@@ -335,7 +335,7 @@ export default function MerchantDashboard({ user }) {
               <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <ArrowUpRight size={16} color="var(--fk-danger)" />
-                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fk-text-main)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Recent Customer Withdrawals</span>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fk-text-main)', letterSpacing: '0.5px' }}>Recent Customer Withdrawals</span>
                  </div>
               </div>
               <Table 

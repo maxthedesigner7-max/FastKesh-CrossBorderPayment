@@ -46,7 +46,7 @@ export default function Documentation() {
         
         <Col xs={24} lg={6}>
           <Card className="fk-card" style={{ position: 'sticky', top: 20 }}>
-            <div style={{ fontWeight: 800, fontSize: 12, color: 'var(--fk-text-muted)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: 16 }}>Agent Guides</div>
+            <div style={{ fontWeight: 800, fontSize: 12, color: 'var(--fk-text-muted)', letterSpacing: '1px', marginBottom: 16 }}>Agent Guides</div>
             <List
               size="small"
               dataSource={[

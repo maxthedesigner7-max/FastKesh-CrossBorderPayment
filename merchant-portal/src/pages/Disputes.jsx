@@ -105,7 +105,7 @@ export default function Disputes() {
         </div>
         <Button 
           icon={<LifeBuoy size={16} />} 
-          style={{ borderRadius: 12, height: 44, fontWeight: 800, border: '1px solid var(--fk-border)', fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.5px' }}
+          style={{ borderRadius: 12, height: 44, fontWeight: 800, border: '1px solid var(--fk-border)', fontSize: 12, letterSpacing: '0.5px' }}
         >
           Compliance Portal
         </Button>
@@ -118,7 +118,7 @@ export default function Disputes() {
                 <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(245, 158, 11, 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                    <ShieldAlert size={20} color="var(--fk-warning)" />
                 </div>
-                <div style={{ fontSize: 10, fontWeight: 900, color: 'var(--fk-text-sub)', letterSpacing: '1px', textTransform: 'uppercase' }}>Active Claims</div>
+                <div style={{ fontSize: 10, fontWeight: 900, color: 'var(--fk-text-sub)', letterSpacing: '1px' }}>Active Claims</div>
              </div>
              <div style={{ fontSize: 32, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-1px' }}>{activeCount}</div>
              <div style={{ fontSize: 11, color: 'var(--fk-warning)', fontWeight: 700, marginTop: 8 }}>Awaiting terminal response</div>
@@ -130,7 +130,7 @@ export default function Disputes() {
                 <div style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--fk-primary-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                    <CheckCircle2 size={20} color="var(--fk-primary)" />
                 </div>
-                <div style={{ fontSize: 10, fontWeight: 900, color: 'var(--fk-text-sub)', letterSpacing: '1px', textTransform: 'uppercase' }}>Resolved Pipeline</div>
+                <div style={{ fontSize: 10, fontWeight: 900, color: 'var(--fk-text-sub)', letterSpacing: '1px' }}>Resolved Pipeline</div>
              </div>
              <div style={{ fontSize: 32, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-1px' }}>{resolvedCount}</div>
              <div style={{ fontSize: 11, color: 'var(--fk-primary)', fontWeight: 700, marginTop: 8 }}>Settled in the last 30 days</div>
@@ -142,7 +142,7 @@ export default function Disputes() {
                 <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(59, 130, 246, 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                    <HistoryIcon size={20} color="var(--fk-info)" />
                 </div>
-                <div style={{ fontSize: 10, fontWeight: 900, color: 'var(--fk-text-sub)', letterSpacing: '1px', textTransform: 'uppercase' }}>Network Dispute Rate</div>
+                <div style={{ fontSize: 10, fontWeight: 900, color: 'var(--fk-text-sub)', letterSpacing: '1px' }}>Network Dispute Rate</div>
              </div>
              <div style={{ fontSize: 32, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-1px' }}>0.12<span style={{ fontSize: 16, opacity: 0.5 }}>%</span></div>
              <div style={{ fontSize: 11, color: 'var(--fk-primary)', fontWeight: 700, marginTop: 8 }}>Optimized vs industrial avg</div>
@@ -154,7 +154,7 @@ export default function Disputes() {
         <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--fk-bg)' }}>
            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <MessageSquare size={16} color="var(--fk-primary)" />
-              <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-main)', letterSpacing: '1px', textTransform: 'uppercase' }}>Dispute Audit Journal</span>
+              <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-main)', letterSpacing: '1px' }}>Dispute Audit Journal</span>
            </div>
            <Button size="small" type="text" style={{ fontSize: 10, fontWeight: 800, color: 'var(--fk-primary)', letterSpacing: '0.5px' }}>EXPORT COMPLIANCE LOG</Button>
         </div>

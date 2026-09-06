@@ -100,7 +100,7 @@ export default function WebhookLogs() {
         <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', background: 'var(--fk-surface-2)' }}>
           <Space>
             <Terminal size={16} color="var(--fk-text-sub)" />
-            <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--fk-text-sub)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Delivery Console</span>
+            <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--fk-text-sub)', letterSpacing: '0.5px' }}>Delivery Console</span>
           </Space>
         </div>
         <Table 

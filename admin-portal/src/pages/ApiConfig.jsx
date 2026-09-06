@@ -251,7 +251,7 @@ export default function ApiConfig() {
         
         <div style={{ background: 'var(--fk-surface-2)', padding: '24px', borderRadius: 12, border: '1px solid var(--fk-border)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <span style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Your Secret API Key</span>
+            <span style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Your Secret API Key</span>
             <Button 
               type="text" 
               size="small" 

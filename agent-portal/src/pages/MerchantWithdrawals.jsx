@@ -119,7 +119,7 @@ export default function MerchantWithdrawals() {
             <Input placeholder="Account Name" style={{ width: 200, borderRadius: 8, height: 40 }} />
           </Space>
           <Space>
-            <Button type="primary" style={{ background: 'var(--fk-success)', borderRadius: 6, fontWeight: 600, height: 40, padding: '0 24px' }}>Apply</Button>
+            <Button type="primary" style={{ borderRadius: 6, fontWeight: 600, height: 40, padding: '0 24px' }}>Apply</Button>
             <Button type="text" style={{ fontWeight: 600, height: 40 }}>Reset</Button>
           </Space>
         </div>
@@ -225,7 +225,7 @@ export default function MerchantWithdrawals() {
               <Col span={24}>
                 <div style={{ background: 'var(--fk-surface-2)', borderRadius: 16, padding: 20, border: '1px solid var(--fk-border-light)' }}>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>Payout Status</span>
+                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)' }}>Payout Status</span>
                       <Tag color={['COMPLETED', 'APPROVED'].includes(selectedTxn.status) ? 'success' : (selectedTxn.status === 'PENDING' ? 'warning' : 'default')} style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 800, padding: '4px 10px', border: 'none' }}>
                         {(selectedTxn.status || 'UNKNOWN').toUpperCase()}
                       </Tag>
@@ -249,7 +249,7 @@ export default function MerchantWithdrawals() {
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Merchant Partner</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Merchant Partner</div>
                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedTxn.merchantName || 'External Partner'}</div>
                    <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 500 }}>ID: {selectedTxn.merchantId?.substring(0, 8) || 'N/A'}</div>
                 </div>
@@ -257,7 +257,7 @@ export default function MerchantWithdrawals() {
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Customer Account</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Customer Account</div>
                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedTxn.accountName || 'N/A'}</div>
                    <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 500 }}>{selectedTxn.accountNumber}</div>
                 </div>
@@ -267,7 +267,7 @@ export default function MerchantWithdrawals() {
 
               <Col span={24}>
                 <div style={{ padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px dashed var(--fk-border)' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Payout Timeline</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 8 }}>Payout Timeline</div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <Clock size={14} color="#94a3b8" />

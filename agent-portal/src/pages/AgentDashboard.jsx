@@ -182,7 +182,7 @@ export default function AgentDashboard({ user }) {
                       <div style={{ width: 32, height: 32, borderRadius: 10, background: 'rgba(16, 185, 129, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                          <Wallet size={14} color="#10b981" />
                       </div>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Available Operating Float</span>
+                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)', letterSpacing: '0.5px' }}>Available Operating Float</span>
                    </div>
                    <Button 
                     type="primary" 
@@ -209,7 +209,7 @@ export default function AgentDashboard({ user }) {
 
              <div style={{ position: 'relative', zIndex: 1, marginTop: 24, padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between' }}>
                 <div>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 4, letterSpacing: '0.5px' }}>In Flight (Pending)</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 4, letterSpacing: '0.5px' }}>In Flight (Pending)</div>
                     <div style={{ color: 'var(--fk-text-primary)', fontSize: 14, fontWeight: 800 }}>
                       ${fmt(inFlightAmount)}
                       <span style={{ fontSize: 10, color: 'var(--fk-text-muted)', marginLeft: 4 }}>/ {fmtBDT(usdToBdt(inFlightAmount))}</span>
@@ -217,7 +217,7 @@ export default function AgentDashboard({ user }) {
                 </div>
                 <Divider type="vertical" style={{ height: 30, borderColor: 'var(--fk-border)', margin: '0 20px' }} />
                 <div style={{ flex: 1 }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 4, letterSpacing: '0.5px' }}>Daily Limit Usage</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 4, letterSpacing: '0.5px' }}>Daily Limit Usage</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       <div style={{ color: (data?.floatLimit > 0 && (data?.currentBalance / data.floatLimit) < 0.15) ? 'var(--fk-danger)' : '#0f172a', fontSize: 14, fontWeight: 800 }}>${fmt(data?.floatLimit || 0)}</div>
                       <Progress 
@@ -285,7 +285,7 @@ export default function AgentDashboard({ user }) {
             <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--fk-bg)' }}>
                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <ArrowDownLeft size={16} color="#10b981" />
-                  <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--fk-text-main)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Live Deposits Terminal</span>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--fk-text-main)', letterSpacing: '0.5px' }}>Live Deposits Terminal</span>
                </div>
                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981', animation: 'pulse 1.5s infinite' }}></div>
@@ -395,7 +395,7 @@ export default function AgentDashboard({ user }) {
             <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--fk-bg)' }}>
                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <ArrowUpRight size={16} color="var(--fk-info)" />
-                  <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--fk-text-main)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Live Withdrawals Terminal</span>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--fk-text-main)', letterSpacing: '0.5px' }}>Live Withdrawals Terminal</span>
                </div>
                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--fk-info)', animation: 'pulse 1.5s infinite' }}></div>
@@ -605,7 +605,7 @@ export default function AgentDashboard({ user }) {
               <Col span={24}>
                 <div style={{ background: 'var(--fk-surface-2)', borderRadius: 16, padding: 20, border: '1px solid var(--fk-border-light)' }}>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>Fulfillment Status</span>
+                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)' }}>Fulfillment Status</span>
                       <Tag color={(selectedTxn.status === 'COMPLETED' || selectedTxn.state === 'COMPLETED') ? 'success' : (['ASSIGNED', 'PENDING', 'VERIFIED'].includes(selectedTxn.status || selectedTxn.state) ? 'warning' : 'default')} style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 800, padding: '4px 10px', border: 'none' }}>
                         {(selectedTxn.status || selectedTxn.state || 'UNKNOWN').toUpperCase()}
                       </Tag>
@@ -629,7 +629,7 @@ export default function AgentDashboard({ user }) {
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Merchant Partner</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Merchant Partner</div>
                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedTxn.merchantName || 'External Partner'}</div>
                    <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 500, fontFamily: 'var(--fk-font-mono)' }}>M-ID: {selectedTxn.merchantId?.substring(0, 8) || 'N/A'}</div>
                 </div>
@@ -637,7 +637,7 @@ export default function AgentDashboard({ user }) {
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Customer Account</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Customer Account</div>
                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedTxn.customer || 'Direct User'}</div>
                    <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Corridor: {selectedTxn.currency}</div>
                 </div>
@@ -649,7 +649,7 @@ export default function AgentDashboard({ user }) {
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Exchange Logistics</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Exchange Logistics</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Zap size={14} color="var(--fk-warning)" />
                       <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)' }}>1 USD = {selectedTxn.fxRate || (selectedTxn.usdAmount > 0 ? (selectedTxn.amount / selectedTxn.usdAmount).toFixed(4) : 'N/A')} {selectedTxn.currency}</span>
@@ -659,7 +659,7 @@ export default function AgentDashboard({ user }) {
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Earning Yield</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Earning Yield</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Coins size={14} color="#10b981" />
                       <span style={{ fontSize: 13, fontWeight: 700, color: '#10b981' }}>+{fmtUSD(selectedTxn.commission)}</span>
@@ -669,7 +669,7 @@ export default function AgentDashboard({ user }) {
 
               <Col span={24}>
                 <div style={{ padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px dashed var(--fk-border)' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Logistics Proof (External Reference)</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 8 }}>Logistics Proof (External Reference)</div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--fk-text-secondary)', fontFamily: 'var(--fk-font-mono)' }}>
                          {selectedTxn.providerReference || 'NO_PROOF_SUBMITTED'}

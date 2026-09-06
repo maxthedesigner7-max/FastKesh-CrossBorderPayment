@@ -50,7 +50,7 @@ const CurrencyRow = ({ currency, name, flag, via, base, spread, trend }) => {
         <Col span={13}>
           <div style={{ display: 'flex', gap: 40, borderLeft: '1px solid var(--fk-border-light)', paddingLeft: 40 }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
                 <Landmark size={12} /> Base Rate
               </div>
               <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-primary)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -60,7 +60,7 @@ const CurrencyRow = ({ currency, name, flag, via, base, spread, trend }) => {
             </div>
             
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
                 Spread Margin
               </div>
               <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-warning)', marginTop: 4 }}>
@@ -69,7 +69,7 @@ const CurrencyRow = ({ currency, name, flag, via, base, spread, trend }) => {
             </div>
 
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
                 <ShieldCheck size={12} /> Effective Rate
               </div>
               <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-success)', marginTop: 4 }}>{effective.toFixed(4)}</div>
@@ -79,7 +79,7 @@ const CurrencyRow = ({ currency, name, flag, via, base, spread, trend }) => {
 
         <Col span={5} style={{ textAlign: 'right', borderLeft: '1px solid var(--fk-border-light)' }}>
            <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>$100.00 Yields</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)' }}>$100.00 Yields</div>
               <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--fk-text-primary)', marginTop: 4 }}>
                 {(100 * effective).toLocaleString(undefined, {minimumFractionDigits: 2})} {currency}
               </div>
@@ -166,7 +166,7 @@ export default function FxControl() {
              </div>
              
              <div style={{ marginBottom: 16 }}>
-               <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', textTransform: 'uppercase', fontWeight: 600, marginBottom: 8 }}>You Send (USD)</div>
+               <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 8 }}>You Send (USD)</div>
                <InputNumber 
                  style={{ width: '100%', borderRadius: 8, fontSize: 16 }} 
                  size="large" 
@@ -184,7 +184,7 @@ export default function FxControl() {
              </div>
 
              <div style={{ marginBottom: 24 }}>
-               <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', textTransform: 'uppercase', fontWeight: 600, marginBottom: 8 }}>Recipient Gets</div>
+               <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600, marginBottom: 8 }}>Recipient Gets</div>
                <div style={{ display: 'flex', gap: 8 }}>
                  <InputNumber 
                    style={{ width: '100%', borderRadius: 8, fontSize: 16, background: 'rgba(255,255,255,0.05)', border: 'none', color: 'var(--fk-success)' }} 

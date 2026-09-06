@@ -279,7 +279,7 @@ export default function Profile() {
               )}
 
               <div style={{ marginTop: 32 }}>
-                <div style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>Active Terminal Sessions</div>
+                <div style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-muted)', letterSpacing: 1, marginBottom: 16 }}>Active Terminal Sessions</div>
                 <Table
                   rowKey="id"
                   dataSource={sessions}

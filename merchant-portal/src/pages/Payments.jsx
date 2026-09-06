@@ -138,7 +138,7 @@ export default function Payments() {
             </div>
             <Descriptions column={1} size="small" style={{ marginTop: 20 }}
                           styles={{
-                            label: { width: 130, fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', letterSpacing: '.4px' },
+                            label: { width: 130, fontSize: 11, fontWeight: 700, color: 'var(--fk-text-muted)', letterSpacing: '.4px' },
                             content: { fontSize: 13, fontWeight: 600 },
                           }}>
               <Descriptions.Item label="Amount (USD)">${fmt(result.usdAmount)}</Descriptions.Item>

@@ -86,7 +86,7 @@ export default function AgentDeposits() {
       render: (_, r) => (
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--fk-text-main)' }}>{fmtUSD(r.amount)}</div>
-          <Text style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-sub)', textTransform: 'uppercase' }}>USD Equivalent</Text>
+          <Text style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-sub)' }}>USD Equivalent</Text>
         </div>
       )
     },
@@ -176,7 +176,7 @@ export default function AgentDeposits() {
         <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--fk-bg)' }}>
            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <Banknote size={16} color="var(--fk-primary)" />
-              <span style={{ fontWeight: 800, fontSize: 12, color: 'var(--fk-text-main)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Settlement Journal</span>
+              <span style={{ fontWeight: 800, fontSize: 12, color: 'var(--fk-text-main)', letterSpacing: '0.5px' }}>Settlement Journal</span>
            </div>
            <Space>
               <Button size="small" type="text" icon={<Filter size={14} />} style={{ fontSize: 11, fontWeight: 700, color: 'var(--fk-text-sub)' }}>Refine</Button>
@@ -274,7 +274,7 @@ export default function AgentDeposits() {
               <Col span={24}>
                 <div style={{ background: 'var(--fk-surface-2)', borderRadius: 16, padding: 20, border: '1px solid var(--fk-border-light)' }}>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase' }}>Audit Status</span>
+                      <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-muted)' }}>Audit Status</span>
                       <Tag color={selectedTxn.status === 'APPROVED' ? 'success' : (selectedTxn.status === 'PENDING' ? 'warning' : 'default')} style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 800, padding: '4px 10px', border: 'none' }}>
                         {(selectedTxn.status || 'UNKNOWN').toUpperCase()}
                       </Tag>
@@ -298,7 +298,7 @@ export default function AgentDeposits() {
 
               <Col span={24}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>Banking Proof / TXHASH</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Banking Proof / TXHASH</div>
                    <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)', fontFamily: 'var(--fk-font-mono)' }}>{selectedTxn.bankTxnId || 'WAITING FOR SETTLEMENT'}</div>
                 </div>
               </Col>
@@ -307,7 +307,7 @@ export default function AgentDeposits() {
 
               <Col span={24}>
                 <div style={{ padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px dashed var(--fk-border)' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 8 }}>Timeline</div>
+                   <div style={{ fontSize: 9, fontWeight: 800, color: 'var(--fk-text-muted)', marginBottom: 8 }}>Timeline</div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <Clock size={14} color="#94a3b8" />

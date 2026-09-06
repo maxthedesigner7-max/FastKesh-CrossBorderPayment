@@ -205,7 +205,7 @@ export default function Profile() {
                 </Form.Item>
               </Col>
             </Row>
-            <Button type="primary" htmlType="submit" loading={saving} size="large" style={{ marginTop: 20, borderRadius: 8, background: 'var(--fk-success)', borderColor: 'var(--fk-success)', fontWeight: 700 }}>
+            <Button type="primary" htmlType="submit" loading={saving} size="large" style={{ marginTop: 20, borderRadius: 8, fontWeight: 700 }}>
               Save Profile
             </Button>
           </Form>
@@ -232,7 +232,7 @@ export default function Profile() {
                 {profile?.twoFactorEnabled ? (
                   <Button type="primary" danger onClick={handleDisableMfa} style={{ borderRadius: 8 }}>Disable 2FA</Button>
                 ) : (
-                  <Button type="primary" onClick={handleSetupMfa} loading={mfaLoading} style={{ borderRadius: 8, background: 'var(--fk-success)', borderColor: 'var(--fk-success)' }}>Setup 2FA</Button>
+                  <Button type="primary" onClick={handleSetupMfa} loading={mfaLoading} style={{ borderRadius: 8 }}>Setup 2FA</Button>
                 )}
               </Col>
             </Row>
@@ -423,7 +423,7 @@ export default function Profile() {
                   size="large" 
                   onClick={handleVerifyMfa}
                   loading={mfaLoading}
-                  style={{ marginTop: 16, borderRadius: 12, height: 50, background: 'var(--fk-success)', fontWeight: 700 }}
+                  style={{ marginTop: 16, borderRadius: 12, height: 50, fontWeight: 700 }}
                 >
                   Verify & Activate
                 </Button>

@@ -92,7 +92,7 @@ export default function Earnings() {
                 prefix={<span style={{ color: 'rgba(255,255,255,0.6)', marginRight: 4 }}>$</span>} 
                />
                <div style={{ textAlign: 'right' }}>
-                 <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: 10, fontWeight: 800, textTransform: 'uppercase', marginBottom: 4 }}>BDT_VALUATION</div>
+                 <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: 10, fontWeight: 800, marginBottom: 4 }}>BDT_VALUATION</div>
                  <div style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>{fmtBDT(usdToBdt(data.totalEarned))}</div>
                </div>
             </div>

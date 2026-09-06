@@ -202,7 +202,7 @@ export default function AgentWithdrawalManagement() {
         <Col span={8}>
           <div className="fk-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div>
-              <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Total Dispatched</div>
+              <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, marginBottom: 4 }}>Total Dispatched</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
                 <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{fmtUSD(totalPayouts)}</span>
                 <span style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {fmtBDT(usdToBdt(totalPayouts))}</span>
@@ -301,7 +301,7 @@ export default function AgentWithdrawalManagement() {
                 </div>
 
                 <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
-                  <Button type="primary" style={{ flex: 1, height: 44, fontWeight: 700, borderRadius: 8, background: 'var(--fk-success)', borderColor: 'var(--fk-success)' }} onClick={handleComplete} loading={actionLoading}>
+                  <Button type="primary" style={{ flex: 1, height: 44, fontWeight: 700, borderRadius: 8 }} onClick={handleComplete} loading={actionLoading}>
                     Mark as Funds Sent
                   </Button>
                 </div>
@@ -310,7 +310,7 @@ export default function AgentWithdrawalManagement() {
 
             {(selectedTx.status === 'PENDING' || selectedTx.status === 'APPROVED') && (
                 <div style={{ borderTop: '1px solid var(--fk-border-light)', paddingTop: 24 }}>
-                  <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-muted)', textTransform: 'uppercase', marginBottom: 12 }}>Reject & Refund</h3>
+                  <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-muted)', marginBottom: 12 }}>Reject & Refund</h3>
                   <div style={{ fontSize: 13, color: 'var(--fk-text-muted)', marginBottom: 12 }}>Rejecting this withdrawal will immediately return the funds to the agent's float ledger.</div>
                   <Input.TextArea 
                     rows={3} 
@@ -327,7 +327,7 @@ export default function AgentWithdrawalManagement() {
             
             {selectedTx.status === 'REJECTED' && (
                <div style={{ padding: '16px', background: '#fef2f2', borderRadius: 8, border: '1px solid #fecaca' }}>
-                  <div style={{ fontSize: 12, color: '#b91c1c', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>Rejection Reason</div>
+                  <div style={{ fontSize: 12, color: '#b91c1c', fontWeight: 700, marginBottom: 4 }}>Rejection Reason</div>
                   <div style={{ fontSize: 14, color: '#991b1b' }}>{selectedTx.notes || 'No reason provided.'}</div>
                </div>
             )}
