@@ -1,28 +1,37 @@
-import React, { useState, useEffect } from 'react';
-import { Table, Tag, Button, Input, Space, Typography, Card, Badge, Drawer, Select, App } from 'antd';
-import { 
-  Terminal, 
-  RefreshCw, 
-  ChevronRight, 
-  CheckCircle2, 
-  AlertCircle, 
-  Clock,
-  Filter,
-  Search,
-  Code
+import React, { useState, useEffect, useCallback } from 'react';
+import { Table, Tag, Button, Input, Space, Typography, Card, Badge, Drawer, Select, App, Modal, Form, Switch, Popconfirm, Tooltip, Alert } from 'antd';
+import {
+  RefreshCw,
+  ChevronRight,
+  Plus,
+  Trash2,
+  Copy,
 } from 'lucide-react';
 import dayjs from 'dayjs';
 
-import { getWebhookLogs } from '../api';
+import {
+  getWebhookLogs,
+  getPlatformWebhooks, createPlatformWebhook, updatePlatformWebhook, deletePlatformWebhook,
+} from '../api';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
+
+const maskSecret = (s) => (s ? `${s.slice(0, 14)}…${s.slice(-4)}` : '—');
 
 export default function AdminWebhookLogs() {
   const { message } = App.useApp();
   const [loading, setLoading] = useState(false);
   const [logs, setLogs] = useState([]);
   const [selectedLog, setSelectedLog] = useState(null);
+
+  // Platform webhooks (global outbound endpoints)
+  const [hooks, setHooks] = useState([]);
+  const [hooksLoading, setHooksLoading] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [addForm] = Form.useForm();
+  const [adding, setAdding] = useState(false);
+  const [newSecret, setNewSecret] = useState(null);
 
   const loadLogs = async () => {
     setLoading(true);
@@ -36,9 +45,68 @@ export default function AdminWebhookLogs() {
     }
   };
 
+  const loadHooks = useCallback(async () => {
+    setHooksLoading(true);
+    try { setHooks(await getPlatformWebhooks()); }
+    catch { setHooks([]); }
+    finally { setHooksLoading(false); }
+  }, []);
+
   useEffect(() => {
     loadLogs();
-  }, []);
+    loadHooks();
+  }, [loadHooks]);
+
+  const addHook = async (v) => {
+    setAdding(true);
+    try {
+      const res = await createPlatformWebhook({ url: v.url.trim(), events: v.events?.trim() || null, active: true });
+      setNewSecret(res.secret || null);
+      setAddOpen(false);
+      addForm.resetFields();
+      loadHooks();
+      message.success('Platform webhook added');
+    } catch (e) {
+      message.error(e?.message || 'Could not add the webhook');
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const toggleHook = async (h) => {
+    try {
+      await updatePlatformWebhook(h.id, { url: h.url, events: h.events ?? null, active: !h.active });
+      loadHooks();
+    } catch (e) { message.error('Could not update the webhook'); }
+  };
+
+  const removeHook = async (id) => {
+    try { await deletePlatformWebhook(id); loadHooks(); message.success('Webhook removed'); }
+    catch { message.error('Could not remove the webhook'); }
+  };
+
+  const copySecret = async (s) => {
+    try { await navigator.clipboard.writeText(s); message.success('Secret copied'); }
+    catch { message.error('Copy failed'); }
+  };
+
+  const hookCols = [
+    { title: 'URL', dataIndex: 'url', render: (v) => <span style={{ fontFamily: 'var(--fk-font-mono, monospace)', fontSize: 12 }}>{v}</span> },
+    { title: 'Events', dataIndex: 'events', render: (v) => v ? <Space size={4} wrap>{v.split(',').map((e) => <Tag key={e}>{e.trim()}</Tag>)}</Space> : <Tag color="blue">all</Tag> },
+    { title: 'Secret', dataIndex: 'secret', render: (v) => (
+      <Space size={6}>
+        <span style={{ fontFamily: 'var(--fk-font-mono, monospace)', fontSize: 11 }}>{maskSecret(v)}</span>
+        {v && <Tooltip title="Copy secret"><Button size="small" type="text" icon={<Copy size={12} />} onClick={() => copySecret(v)} /></Tooltip>}
+      </Space>
+    ) },
+    { title: 'Active', dataIndex: 'active', align: 'center', render: (v, h) => <Switch size="small" checked={!!v} onChange={() => toggleHook(h)} /> },
+    { title: 'Created', dataIndex: 'createdAt', render: (v) => <span style={{ fontSize: 11, color: 'var(--fk-text-muted)' }}>{v ? dayjs(v).format('DD MMM, HH:mm') : '—'}</span> },
+    { title: '', key: 'del', align: 'right', render: (_, h) => (
+      <Popconfirm title="Remove this webhook?" okText="Remove" okButtonProps={{ danger: true }} onConfirm={() => removeHook(h.id)}>
+        <Button size="small" type="text" danger icon={<Trash2 size={13} />} />
+      </Popconfirm>
+    ) },
+  ];
 
   const columns = [
     {
@@ -98,19 +166,69 @@ export default function AdminWebhookLogs() {
             <Option value="all">All Merchants</Option>
             <Option value="active">Active Errors</Option>
           </Select>
-          <Button icon={<RefreshCw size={14} />} style={{ fontWeight: 700, borderRadius: 8 }}>Refresh Data</Button>
+          <Button icon={<RefreshCw size={14} />} style={{ fontWeight: 700, borderRadius: 8 }}
+                  onClick={() => { loadLogs(); loadHooks(); }}>Refresh Data</Button>
         </Space>
       </div>
 
+      {/* Platform webhooks — global outbound endpoints */}
+      <div className="fk-card" style={{ marginBottom: 20 }}>
+        <div className="fk-card-header">
+          <div>
+            <div className="fk-card-title">Platform webhooks</div>
+            <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', marginTop: 2 }}>
+              Every merchant payment / payout event is also delivered to these platform-wide endpoints, signed with each endpoint's own secret.
+            </div>
+          </div>
+          <Button type="primary" size="small" icon={<Plus size={13} />} onClick={() => { setNewSecret(null); setAddOpen(true); }}>Add endpoint</Button>
+        </div>
+        {newSecret && (
+          <Alert
+            type="success" showIcon closable onClose={() => setNewSecret(null)}
+            style={{ margin: '0 16px 12px' }}
+            message="Endpoint added — copy its signing secret now"
+            description={
+              <Space>
+                <code style={{ fontSize: 12 }}>{newSecret}</code>
+                <Button size="small" icon={<Copy size={12} />} onClick={() => copySecret(newSecret)}>Copy</Button>
+              </Space>
+            }
+          />
+        )}
+        <Table columns={hookCols} dataSource={hooks} rowKey="id" size="small" loading={hooksLoading}
+               pagination={false}
+               locale={{ emptyText: 'No platform webhooks. Add one to fan out every event to your own infrastructure.' }} />
+      </div>
+
       <div className="fk-card" style={{ padding: 0 }}>
-        <Table 
-          columns={columns} 
-          dataSource={logs} 
-          pagination={{ pageSize: 10 }} 
+        <Table
+          columns={columns}
+          dataSource={logs}
+          pagination={{ pageSize: 10 }}
           rowKey="id"
           size="middle"
         />
       </div>
+
+      <Modal
+        title="Add a platform webhook"
+        open={addOpen}
+        onCancel={() => setAddOpen(false)}
+        onOk={() => addForm.submit()}
+        okText="Add endpoint"
+        confirmLoading={adding}
+      >
+        <Form form={addForm} layout="vertical" onFinish={addHook} style={{ marginTop: 12 }}>
+          <Form.Item name="url" label="Endpoint URL"
+                     rules={[{ required: true, message: 'Enter a URL' }, { type: 'url', message: 'Must be a valid URL' }]}>
+            <Input placeholder="https://ops.example.com/hooks/fastkesh" />
+          </Form.Item>
+          <Form.Item name="events" label="Events (optional)"
+                     tooltip="Comma-separated event names. Leave blank to receive every event.">
+            <Input placeholder="payment.succeeded,payout.completed" />
+          </Form.Item>
+        </Form>
+      </Modal>
 
       <Drawer
         title={<span style={{ fontWeight: 800 }}>Signal Trace: {selectedLog?.id}</span>}

@@ -38,7 +38,7 @@ by design (not a gap).
 | Team & roles (system users) | `AdminUserController` | `Team.jsx` | ✅ |
 | Admin/service API keys | `AdminApiConfigController` `/api/admin/api-keys` | `ApiConfig.jsx` | ✅ |
 | Webhook delivery logs + manual retry | `AdminWebhookController` | `WebhookLogs.jsx` | ✅ |
-| **Platform webhooks: create / delete platform-wide outbound hooks** | `PlatformWebhookController` + `getPlatformWebhooks/create/delete` in `api.js` | — | ❌ **functions defined, no page uses them** |
+| Platform webhooks: list / add / toggle-active / delete platform-wide outbound hooks | `PlatformWebhookController` (+ new `PUT /{id}`) | `WebhookLogs.jsx` — "Platform webhooks" section | ✅ **closed** — add endpoint (URL + events, one-time secret reveal), per-row active `Switch` + delete |
 | Support tickets: list/detail/respond/status | `SupportController` | `Support.jsx` | ✅ |
 | Audit trail | `AdminAuditController` / `AdminLogController` | `AuditLogs.jsx` | ✅ |
 | Reports + CSV export + corridor/forecast analytics | `AdminDashboardController` `/reports/...`, `/analytics/*` | `Reports.jsx`, `RiskRadar.jsx` | ✅ |
@@ -106,10 +106,12 @@ by design (not a gap).
    enabled flag, 24h sighting + matched counts, last activity, base URL (live/
    sandbox only). Backed by `GET /api/admin/payment-rails`. Still env-configured;
    the page says so.
-3. **Admin platform-webhooks management.** `PlatformWebhookController` +
-   `getPlatformWebhooks` / `createPlatformWebhook` / `deletePlatformWebhook` are
-   in `api.js` but unused. Add a small section to `WebhookLogs.jsx` (or a new
-   Settings page): list URL + active flag, add, delete, rotate secret.
+3. ~~**Admin platform-webhooks management.**~~ ✅ **Done.** "Platform webhooks"
+   section at the top of `WebhookLogs.jsx` — list (URL, events, masked secret +
+   copy, active `Switch`, created), add endpoint (URL + optional events, secret
+   shown once), delete. Backend gains `PUT /api/admin/platform-webhooks/{id}`
+   for the active toggle; `DELETE` now returns a JSON body (the shared api client
+   parses every response as JSON — an empty `200` threw).
 4. **Admin interest-change approvals + corridor rates.** `/api/admin/interest/approvals`
    and `/merchants/{id}/corridors` have no UI. Add an approvals tab to
    `AdminInterestSettings.jsx` and a per-merchant corridor-override editor.

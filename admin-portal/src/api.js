@@ -57,6 +57,7 @@ export const approveKyc      = (id) => api(`/api/admin/merchants/${id}/approve-k
 export const suspendMerchant = (id) => api(`/api/admin/merchants/${id}/suspend`, { method: 'POST' });
 export const getPlatformWebhooks = () => api('/api/admin/platform-webhooks');
 export const createPlatformWebhook = (data) => api('/api/admin/platform-webhooks', { method: 'POST', body: JSON.stringify(data) });
+export const updatePlatformWebhook = (id, data) => api(`/api/admin/platform-webhooks/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 export const deletePlatformWebhook = (id) => api(`/api/admin/platform-webhooks/${id}`, { method: 'DELETE' });
 export const regenApiKey     = (id) => api(`/api/admin/merchants/${id}/regenerate-key`, { method: 'POST' });
 export const updateWebhookUrl = (id, webhookUrl) => api(`/api/admin/merchants/${id}/webhook`, { method: 'PUT', body: JSON.stringify({ webhookUrl }) });
