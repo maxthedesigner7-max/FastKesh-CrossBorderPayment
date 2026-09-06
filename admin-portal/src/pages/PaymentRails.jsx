@@ -26,9 +26,9 @@ function RailCard({ r }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ width: 10, height: 10, borderRadius: 999, background: brand, display: 'inline-block' }} />
-          <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{r.rail}</span>
+          <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{r.rail}</span>
         </div>
-        <Tag color={STATUS_COLOR[r.status] || 'default'} style={{ fontWeight: 800, marginInlineEnd: 0 }}>{r.status}</Tag>
+        <Tag color={STATUS_COLOR[r.status] || 'default'} style={{ fontWeight: 600, marginInlineEnd: 0 }}>{r.status}</Tag>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--fk-text-muted)' }}>
@@ -41,15 +41,15 @@ function RailCard({ r }) {
 
       <div style={{ display: 'flex', gap: 20, fontSize: 12 }}>
         <div>
-          <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--fk-text-muted)', letterSpacing: '.4px' }}>24h sightings</div>
-          <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--fk-text-primary)' }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)' }}>24h sightings</div>
+          <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>
             {r.sightings24h}
             <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)', marginLeft: 6 }}>{r.matched24h} matched</span>
           </div>
         </div>
         <div>
-          <div style={{ fontSize: 10, fontWeight: 800, color: 'var(--fk-text-muted)', letterSpacing: '.4px' }}>last activity</div>
-          <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--fk-text-primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)' }}>Last activity</div>
+          <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--fk-text-primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
             <Clock size={14} color="var(--fk-text-muted)" />{ago(r.lastActivityAt)}
           </div>
         </div>
@@ -85,7 +85,7 @@ export default function PaymentRails() {
   return (
     <div className="fade-in">
       <PageHeader
-        title="Payment Rails"
+        title="Payment rails"
         subtitle="Which rails are live, what mode they run in, and recent activity."
         actions={<Button icon={<RefreshCw size={14} />} onClick={load}>Refresh</Button>}
       />

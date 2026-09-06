@@ -1,24 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Space, Tag, Avatar, Input, InputNumber, Select, App, Modal, Drawer, Form, Dropdown, Row, Col, Badge, Descriptions, Popconfirm } from 'antd';
-import { Plus, Search, MoreHorizontal, Users, MapPin, Activity, CheckCircle, XCircle, Mail, Phone, Wallet, RefreshCw, AlertCircle, Edit3, KeyRound, Pencil, Smartphone } from 'lucide-react';
+import { Table, Button, Space, Tag, Avatar, Input, InputNumber, Select, App, Modal, Drawer, Form, Dropdown, Row, Col, Descriptions, Popconfirm } from 'antd';
+import { Plus, Search, MoreHorizontal, Users, MapPin, Activity, CheckCircle, XCircle, Mail, Phone, RefreshCw, AlertCircle, Edit3, KeyRound, Pencil, Smartphone } from 'lucide-react';
 import { getAgents, createAgent, updateAgent, activateAgent, suspendAgent, resetAgentPassword, getAgentLedger, getAgentDevices, revokeAgentDevice } from '../api';
 import { fmtUSD, fmtBDT, usdToBdt, bdtToUsd, fmt } from '@fastkesh/shared/utils.js';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 import KpiCard from '@fastkesh/shared/KpiCard.jsx';
-
 
 export default function Agents() {
   const { message } = App.useApp();
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  
-  // Modal State
+
+  // Modal state
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [addForm] = Form.useForm();
   const [adding, setAdding] = useState(false);
 
-  // Drawer State
+  // Drawer state
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedAgent, setSelectedAgent] = useState(null);
   const [ledgerData, setLedgerData] = useState(null);
@@ -26,7 +25,7 @@ export default function Agents() {
   const [devices, setDevices] = useState([]);
   const [devicesLoading, setDevicesLoading] = useState(false);
 
-  // Edit State
+  // Edit state
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editForm] = Form.useForm();
   const [editing, setEditing] = useState(false);
@@ -42,7 +41,7 @@ export default function Agents() {
       }));
       setData(normalizedData);
     } catch (e) {
-      message.error('Failed to load agents');
+      message.error("Couldn't load agents");
     } finally {
       setLoading(false);
     }
@@ -50,13 +49,11 @@ export default function Agents() {
 
   useEffect(() => { load(); }, []);
 
-  // Filtered Data
-  const filteredData = data.filter(d => 
-    d.fullName?.toLowerCase().includes(search.toLowerCase()) || 
+  const filteredData = data.filter(d =>
+    d.fullName?.toLowerCase().includes(search.toLowerCase()) ||
     d.email?.toLowerCase().includes(search.toLowerCase())
   );
 
-  // Stats
   const totalAgents = data.length;
   const activeAgents = data.filter(d => d.status === 'ACTIVE').length;
   const inactiveAgents = totalAgents - activeAgents;
@@ -75,7 +72,7 @@ export default function Agents() {
         content: (
           <div style={{ marginTop: 16 }}>
             <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 8 }}>
-              Relay this temporary portal password to the agent securely. It is shown only once
+              Share this temporary portal password with the agent securely. It's shown only once
               and must be changed on first sign-in.
             </div>
             <code style={{ display: 'block', background: 'var(--fk-surface-2)', padding: '8px 12px', borderRadius: 6, fontSize: 13, wordBreak: 'break-all' }}>{res?.tempPassword || '—'}</code>
@@ -83,7 +80,7 @@ export default function Agents() {
         ),
       });
     } catch (e) {
-      message.error(e.message || 'Failed to create agent. Check required fields.');
+      message.error(e.message || "Couldn't create the agent — check the required fields");
     } finally {
       setAdding(false);
     }
@@ -98,7 +95,7 @@ export default function Agents() {
       setSelectedAgent(updated);
       load();
     } catch (e) {
-      message.error(e.message || 'Failed to update agent');
+      message.error(e.message || "Couldn't update the agent");
     } finally {
       setEditing(false);
     }
@@ -111,19 +108,19 @@ export default function Agents() {
       if (action === 'resetPassword') {
         const res = await resetAgentPassword(id);
         Modal.success({
-          title: 'Temporary Password Issued',
+          title: 'Temporary password issued',
           content: <div style={{ marginTop: 16 }}>
-            <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 8 }}>Relay this to the agent securely. They must change it on first sign-in.</div>
+            <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 8 }}>Share this with the agent securely. They must change it on first sign-in.</div>
             <code style={{ background: 'var(--fk-surface-2)', padding: '8px 12px', borderRadius: 6, fontSize: 14, wordBreak: 'break-all' }}>{res.tempPassword}</code>
           </div>,
           width: 500
         });
         return;
       }
-      message.success(`Agent ${action}d successfully`);
+      message.success(`Agent ${action}d`);
       load();
     } catch (e) {
-      message.error(e.message || `Failed to ${action} agent`);
+      message.error(e.message || `Couldn't ${action} the agent`);
     }
   };
 
@@ -138,7 +135,7 @@ export default function Agents() {
       setLedgerData(res);
     } catch (e) {
       setLedgerData(null);
-      message.error('Failed to load ledger');
+      message.error("Couldn't load the ledger");
     } finally {
       setLedgerLoading(false);
     }
@@ -163,7 +160,7 @@ export default function Agents() {
       message.success('Device revoked');
       loadDevices(selectedAgent.id);
     } catch (e) {
-      message.error(e.message || 'Failed to revoke device');
+      message.error(e.message || "Couldn't revoke that device");
     }
   };
 
@@ -189,7 +186,7 @@ export default function Agents() {
   /* ── Columns ── */
   const columns = [
     {
-      title: 'Agent Profile',
+      title: 'Agent',
       dataIndex: 'fullName',
       render: (t, r) => (
         <Space size={12}>
@@ -202,15 +199,15 @@ export default function Agents() {
       )
     },
     {
-      title: 'Location & Contact',
+      title: 'Location',
       dataIndex: 'countryCode',
       render: (t, r) => (
         <div>
           <div style={{ fontSize: 12, color: 'var(--fk-text-primary)', display: 'flex', alignItems: 'center', gap: 4, fontWeight: 600 }}>
-            <MapPin size={12} color="#94a3b8" /> {t || 'Global'} <span style={{ color: 'var(--fk-text-muted)', fontWeight: 400 }}>({r.supportedCurrency || 'USD'})</span>
+            <MapPin size={12} color="var(--fk-text-muted)" /> {t || 'Global'} <span style={{ color: 'var(--fk-text-muted)', fontWeight: 400 }}>({r.supportedCurrency || 'USD'})</span>
           </div>
           <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', display: 'flex', alignItems: 'center', gap: 4, marginTop: 4 }}>
-            <Phone size={12} color="#94a3b8" /> {r.phone || '—'}
+            <Phone size={12} color="var(--fk-text-muted)" /> {r.phone || '—'}
           </div>
         </div>
       )
@@ -221,7 +218,7 @@ export default function Agents() {
       render: (s) => {
         const isAct = s === 'ACTIVE';
         return (
-          <Tag color={isAct ? 'success' : 'default'} style={{ borderRadius: 4, fontWeight: 600 }}>
+          <Tag color={isAct ? 'success' : 'default'} style={{ borderRadius: 6, fontWeight: 600 }}>
              {isAct ? 'ACTIVE' : (s || 'INACTIVE')}
           </Tag>
         );
@@ -233,21 +230,21 @@ export default function Agents() {
       render: (_, record) => (
         <Dropdown menu={{
           items: [
-            { key: 'ledger', label: 'View Ledger', icon: <Activity size={14} />, onClick: () => openDrawer(record) },
-            { key: 'edit', label: 'Edit Details', icon: <Pencil size={14} />, onClick: () => openEditModal(record) },
-            { key: 'resetPassword', label: 'Reset Portal Password', icon: <KeyRound size={14} />, onClick: () => handleStatusChange(record.id, 'resetPassword') },
+            { key: 'ledger', label: 'View ledger', icon: <Activity size={14} />, onClick: () => openDrawer(record) },
+            { key: 'edit', label: 'Edit', icon: <Pencil size={14} />, onClick: () => openEditModal(record) },
+            { key: 'resetPassword', label: 'Reset password', icon: <KeyRound size={14} />, onClick: () => handleStatusChange(record.id, 'resetPassword') },
             { type: 'divider' },
-            record.status !== 'ACTIVE' && { key: 'activate', label: 'Activate Agent', icon: <CheckCircle size={14} />, onClick: () => handleStatusChange(record.id, 'activate') },
-            record.status === 'ACTIVE' && { key: 'suspend', label: 'Suspend Agent', icon: <XCircle size={14} />, danger: true, onClick: () => handleStatusChange(record.id, 'suspend') },
+            record.status !== 'ACTIVE' && { key: 'activate', label: 'Activate', icon: <CheckCircle size={14} />, onClick: () => handleStatusChange(record.id, 'activate') },
+            record.status === 'ACTIVE' && { key: 'suspend', label: 'Suspend', icon: <XCircle size={14} />, danger: true, onClick: () => handleStatusChange(record.id, 'suspend') },
           ].filter(Boolean)
         }} trigger={['click']}>
-          <Button type="text" icon={<MoreHorizontal size={18} color="#94a3b8" />} />
+          <Button type="text" icon={<MoreHorizontal size={18} color="var(--fk-text-muted)" />} />
         </Dropdown>
       )
     }
   ];
 
-  /* ── Ledger Columns ── */
+  /* ── Ledger columns ── */
   const ledgerCols = [
     { title: 'Type', dataIndex: 'type', render: t => <Tag>{t}</Tag> },
     { title: 'Amount', dataIndex: 'amount', align: 'right', render: (v, r) => <span style={{ fontWeight: 600 }}>{r.currency === 'BDT' ? fmtBDT(v) : fmtUSD(v)}</span> },
@@ -259,109 +256,109 @@ export default function Agents() {
       {/* ── Header ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-primary)', margin: 0 }}>Agent Network</h1>
+          <h1 className="fk-page-title" style={{ margin: 0 }}>Agents</h1>
           <p style={{ color: 'var(--fk-text-muted)', margin: 0, fontSize: 13 }}>Manage liquidity providers and view ledger activity.</p>
         </div>
         <Space>
           <Button icon={<RefreshCw size={14} />} onClick={load} loading={loading}>Refresh</Button>
-          <Button type="primary" icon={<Plus size={14} />} onClick={() => setIsAddOpen(true)}>Add Agent</Button>
+          <Button type="primary" icon={<Plus size={14} />} onClick={() => setIsAddOpen(true)}>Add agent</Button>
         </Space>
       </div>
 
-      {/* ── Stats Row ── */}
+      {/* ── Stats row ── */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col span={8}><KpiCard title="Total Agents" value={totalAgents} icon={Users} iconBg="var(--fk-surface-2)" iconColor="#64748b" /></Col>
-        <Col span={8}><KpiCard title="Active Operations" value={activeAgents} icon={CheckCircle} iconBg="var(--fk-success-soft)" iconColor="var(--fk-success)" /></Col>
-        <Col span={8}><KpiCard title="Inactive / Pending" value={inactiveAgents} icon={AlertCircle} iconBg="rgba(245,158,11,0.1)" iconColor="var(--fk-warning)" /></Col>
+        <Col xs={24} sm={8}><KpiCard title="Total agents" value={totalAgents} icon={Users} iconBg="var(--fk-surface-2)" iconColor="var(--fk-text-secondary)" /></Col>
+        <Col xs={24} sm={8}><KpiCard title="Active" value={activeAgents} icon={CheckCircle} iconBg="var(--fk-success-soft)" iconColor="var(--fk-success)" /></Col>
+        <Col xs={24} sm={8}><KpiCard title="Inactive" value={inactiveAgents} icon={AlertCircle} iconBg="var(--fk-warning-soft)" iconColor="var(--fk-warning)" /></Col>
       </Row>
 
-      {/* ── Data Table ── */}
+      {/* ── Data table ── */}
       <div className="fk-card" style={{ padding: 0 }}>
         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between' }}>
-           <Input 
-             placeholder="Search by name or email..." 
-             prefix={<Search size={14} color="#94a3b8" />} 
+           <Input
+             placeholder="Search by name or email"
+             prefix={<Search size={14} color="var(--fk-text-muted)" />}
              style={{ width: 320, borderRadius: 8 }}
              value={search}
              onChange={e => setSearch(e.target.value)}
              allowClear
            />
         </div>
-        <Table 
-          columns={columns} 
-          dataSource={filteredData} 
+        <Table
+          columns={columns}
+          dataSource={filteredData}
           loading={loading}
           rowKey="id"
           pagination={{ pageSize: 10 }}
         />
       </div>
 
-      {/* ── Add Agent Modal ── */}
+      {/* ── Add agent modal ── */}
       <Modal
-        title="Register New Agent"
+        title="Add agent"
         open={isAddOpen}
         onCancel={() => { setIsAddOpen(false); addForm.resetFields(); }}
         onOk={() => addForm.submit()}
         confirmLoading={adding}
-        okText="Create Agent"
+        okText="Create"
         forceRender
       >
         <Form layout="vertical" form={addForm} onFinish={handleAddSubmit} style={{ marginTop: 20 }}>
-          <Form.Item name="fullName" label="Full Name" rules={[{ required: true }]}>
-             <Input placeholder="E.g. John Doe" />
+          <Form.Item name="fullName" label="Full name" rules={[{ required: true }]}>
+             <Input placeholder="e.g. John Doe" />
           </Form.Item>
-          <Form.Item name="email" label="Email Address" rules={[{ required: true, type: 'email' }]}>
-             <Input placeholder="E.g. agent@example.com" prefix={<Mail size={14} color="#94a3b8" />} />
+          <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email' }]}>
+             <Input placeholder="e.g. agent@example.com" prefix={<Mail size={14} color="var(--fk-text-muted)" />} />
           </Form.Item>
-          <Form.Item name="phone" label="Phone Number">
-             <Input placeholder="E.g. +1 555 123 4567" prefix={<Phone size={14} color="#94a3b8" />} />
+          <Form.Item name="phone" label="Phone">
+             <Input placeholder="e.g. +1 555 123 4567" prefix={<Phone size={14} color="var(--fk-text-muted)" />} />
           </Form.Item>
-          <Form.Item name="bkashNumber" label="bKash Number (Bangladesh)">
-            <Input placeholder="E.g. +88017..." />
+          <Form.Item name="bkashNumber" label="bKash number">
+            <Input placeholder="e.g. +88017…" />
           </Form.Item>
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item name="countryCode" label="Country Code" rules={[{ required: true }]}>
-                <Input placeholder="E.g. BD" maxLength={2} style={{ textTransform: 'uppercase' }} />
+              <Form.Item name="countryCode" label="Country code" rules={[{ required: true }]}>
+                <Input placeholder="e.g. BD" maxLength={2} style={{ textTransform: 'uppercase' }} />
               </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item name="supportedCurrency" label="Currency" rules={[{ required: true }]}>
-                <Input placeholder="E.g. BDT" maxLength={3} style={{ textTransform: 'uppercase' }} />
+                <Input placeholder="e.g. BDT" maxLength={3} style={{ textTransform: 'uppercase' }} />
               </Form.Item>
             </Col>
           </Row>
         </Form>
       </Modal>
 
-      {/* ── Edit Agent Modal ── */}
+      {/* ── Edit agent modal ── */}
       <Modal
-        title={`Edit Agent${selectedAgent ? ` — ${selectedAgent.fullName}` : ''}`}
+        title={`Edit agent${selectedAgent ? ` — ${selectedAgent.fullName}` : ''}`}
         open={isEditModalOpen}
         onCancel={() => { setIsEditModalOpen(false); editForm.resetFields(); }}
         onOk={() => editForm.submit()}
         confirmLoading={editing}
-        okText="Save Changes"
+        okText="Save changes"
         width={560}
         forceRender
       >
         <Form layout="vertical" form={editForm} onFinish={handleEditSubmit} style={{ marginTop: 16 }}>
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item name="fullName" label="Full Name" rules={[{ required: true }]}>
+              <Form.Item name="fullName" label="Full name" rules={[{ required: true }]}>
                 <Input />
               </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item name="email" label="Email (portal login)" rules={[{ required: true, type: 'email' }]}>
-                <Input prefix={<Mail size={14} color="#94a3b8" />} />
+                <Input prefix={<Mail size={14} color="var(--fk-text-muted)" />} />
               </Form.Item>
             </Col>
           </Row>
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item name="phone" label="Phone">
-                <Input prefix={<Phone size={14} color="#94a3b8" />} />
+                <Input prefix={<Phone size={14} color="var(--fk-text-muted)" />} />
               </Form.Item>
             </Col>
             <Col span={6}>
@@ -377,12 +374,12 @@ export default function Agents() {
           </Row>
           <Row gutter={16}>
             <Col span={8}>
-              <Form.Item name="floatLimitUsd" label="Float Limit (USD)" rules={[{ required: true }]}>
+              <Form.Item name="floatLimitUsd" label="Float limit (USD)" rules={[{ required: true }]}>
                 <InputNumber min={0} step={100} style={{ width: '100%' }} prefix="$" />
               </Form.Item>
             </Col>
             <Col span={8}>
-              <Form.Item name="commissionRate" label="Commission Rate (%)">
+              <Form.Item name="commissionRate" label="Commission rate (%)">
                 <InputNumber min={0} max={100} step={0.5} style={{ width: '100%' }} />
               </Form.Item>
             </Col>
@@ -394,8 +391,8 @@ export default function Agents() {
           </Row>
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item name="bkashNumber" label="bKash Number">
-                <Input placeholder="E.g. +880 1711 223344" />
+              <Form.Item name="bkashNumber" label="bKash number">
+                <Input placeholder="e.g. +880 1711 223344" />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -407,16 +404,16 @@ export default function Agents() {
         </Form>
       </Modal>
 
-      {/* ── Activity Drawer ── */}
+      {/* ── Activity drawer ── */}
       <Drawer
-        title={<span style={{ fontWeight: 700 }}>Agent Profile & Ledger</span>}
+        title={<span style={{ fontWeight: 600 }}>Agent details</span>}
         placement="right"
         width={500}
         onClose={() => setIsDrawerOpen(false)}
         open={isDrawerOpen}
         extra={
           <Button icon={<Edit3 size={14} />} onClick={() => openEditModal(selectedAgent)} size="small">
-            Edit Details
+            Edit
           </Button>
         }
       >
@@ -425,7 +422,7 @@ export default function Agents() {
             <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 24, padding: 16, background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px solid var(--fk-border-light)' }}>
               <Avatar size={56} src={avatarDataUri(selectedAgent.fullName)} style={{ borderRadius: 12 }} />
               <div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedAgent.fullName}</div>
+                <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--fk-text-primary)' }}>{selectedAgent.fullName}</div>
                 <div style={{ fontSize: 13, color: 'var(--fk-text-muted)' }}>{selectedAgent.email}</div>
                 <Tag color={selectedAgent.status === 'ACTIVE' ? 'success' : 'default'} style={{ marginTop: 8 }}>
                   {selectedAgent.status || 'INACTIVE'}
@@ -433,31 +430,31 @@ export default function Agents() {
               </div>
             </div>
 
-            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Agent Configuration</h3>
+            <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Configuration</h3>
             <Descriptions column={1} size="small" bordered style={{ marginBottom: 24 }}>
-               <Descriptions.Item label="Settlement Float (USD)">
+               <Descriptions.Item label="Settlement float (USD)">
                  <div>
-                   <div style={{ fontWeight: 800, color: 'var(--fk-text-primary)' }}>{fmtUSD(selectedAgent.currentBalance)}</div>
-                   <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 700 }}>≈ {fmtBDT(usdToBdt(selectedAgent.currentBalance))}</div>
+                   <div style={{ fontWeight: 700, color: 'var(--fk-text-primary)' }}>{fmtUSD(selectedAgent.currentBalance)}</div>
+                   <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtBDT(usdToBdt(selectedAgent.currentBalance))}</div>
                  </div>
                </Descriptions.Item>
-               <Descriptions.Item label="Operational Float (BDT)">
+               <Descriptions.Item label="Operational float (BDT)">
                  <div>
-                   <div style={{ fontWeight: 800, color: 'var(--fk-primary)' }}>{fmtBDT(ledgerData?.balances?.BDT)}</div>
-                   <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 700 }}>≈ {fmtUSD(bdtToUsd(ledgerData?.balances?.BDT))}</div>
+                   <div style={{ fontWeight: 700, color: 'var(--fk-primary)' }}>{fmtBDT(ledgerData?.balances?.BDT)}</div>
+                   <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtUSD(bdtToUsd(ledgerData?.balances?.BDT))}</div>
                  </div>
                </Descriptions.Item>
-               <Descriptions.Item label="Float Limit (USD)">
+               <Descriptions.Item label="Float limit (USD)">
                  <span style={{ fontWeight: 600 }}>{fmtUSD(selectedAgent.floatLimitUsd)}</span>
                </Descriptions.Item>
-               <Descriptions.Item label="Unique Reference">{selectedAgent.uniqueReference || 'N/A'}</Descriptions.Item>
-               <Descriptions.Item label="bKash No.">{selectedAgent.bkashNumber || 'Not set'}</Descriptions.Item>
-               <Descriptions.Item label="Commission Rate">
+               <Descriptions.Item label="Unique reference">{selectedAgent.uniqueReference || 'N/A'}</Descriptions.Item>
+               <Descriptions.Item label="bKash no.">{selectedAgent.bkashNumber || 'Not set'}</Descriptions.Item>
+               <Descriptions.Item label="Commission rate">
                  <Tag color="orange">{selectedAgent.commissionRate || 3.00}%</Tag>
                </Descriptions.Item>
             </Descriptions>
 
-            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Recent Ledger Activity</h3>
+            <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Recent ledger activity</h3>
             <Table
                dataSource={ledgerData?.transactions || []}
                columns={ledgerCols}
@@ -467,8 +464,8 @@ export default function Agents() {
                rowKey="id"
             />
 
-            <h3 style={{ fontSize: 14, fontWeight: 700, margin: '28px 0 16px', borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Smartphone size={15} /> SMS Forwarder Devices
+            <h3 style={{ fontSize: 14, fontWeight: 600, margin: '28px 0 16px', borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Smartphone size={15} /> SMS forwarder devices
             </h3>
             <Table
                dataSource={devices}

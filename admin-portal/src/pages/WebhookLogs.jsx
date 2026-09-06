@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Table, Tag, Button, Input, Space, Typography, Card, Badge, Drawer, Select, App, Modal, Form, Switch, Popconfirm, Tooltip, Alert } from 'antd';
+import { Table, Tag, Button, Input, Space, Typography, Badge, Drawer, Select, App, Modal, Form, Switch, Popconfirm, Tooltip, Alert } from 'antd';
 import {
   RefreshCw,
   ChevronRight,
@@ -14,7 +14,7 @@ import {
   getPlatformWebhooks, createPlatformWebhook, updatePlatformWebhook, deletePlatformWebhook,
 } from '../api';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 const { Option } = Select;
 
 const maskSecret = (s) => (s ? `${s.slice(0, 14)}…${s.slice(-4)}` : '—');
@@ -39,7 +39,7 @@ export default function AdminWebhookLogs() {
       const data = await getWebhookLogs();
       setLogs(data);
     } catch (e) {
-      message.error('Failed to load global audit logs');
+      message.error("Couldn't load webhook logs");
     } finally {
       setLoading(false);
     }
@@ -117,7 +117,7 @@ export default function AdminWebhookLogs() {
     {
       title: 'Event',
       dataIndex: 'eventType',
-      render: (t) => <Tag color="blue" style={{ borderRadius: 4, fontWeight: 700 }}>{(t || 'event').toUpperCase()}</Tag>
+      render: (t) => <Tag color="blue" style={{ borderRadius: 6, fontWeight: 600 }}>{t || 'event'}</Tag>
     },
     {
       title: 'Status',
@@ -127,14 +127,14 @@ export default function AdminWebhookLogs() {
         if (s === 'DELIVERED') color = 'success';
         if (s === 'RETRYING') color = 'warning';
         if (s === 'FAILED') color = 'error';
-        return <Tag color={color} style={{ fontWeight: 800 }}>{s}</Tag>;
+        return <Tag color={color} style={{ fontWeight: 600 }}>{s}</Tag>;
       }
     },
     {
       title: 'Attempts',
       dataIndex: 'attempts',
       align: 'center',
-      render: (v) => <Badge count={v} color={v > 1 ? 'var(--fk-warning)' : '#10b981'} />
+      render: (v) => <Badge count={v} color={v > 1 ? 'var(--fk-warning)' : 'var(--fk-success)'} />
     },
     {
       title: 'Timestamp',
@@ -145,9 +145,9 @@ export default function AdminWebhookLogs() {
       title: '',
       key: 'action',
       render: (_, record) => (
-        <Button 
-          type="text" 
-          icon={<ChevronRight size={16} />} 
+        <Button
+          type="text"
+          icon={<ChevronRight size={16} />}
           onClick={() => setSelectedLog(record)}
         />
       )
@@ -158,16 +158,16 @@ export default function AdminWebhookLogs() {
     <div className="fade-in">
       <div style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <div>
-          <Title level={2} style={{ fontWeight: 900, color: 'var(--fk-text-primary)', margin: 0 }}>Global Webhook Audit</Title>
-          <Text style={{ color: 'var(--fk-text-muted)' }}>Network-wide monitoring of all merchant notification signals.</Text>
+          <h1 className="fk-page-title" style={{ margin: 0 }}>Webhook logs</h1>
+          <Text style={{ color: 'var(--fk-text-muted)' }}>Delivery status for every merchant notification.</Text>
         </div>
         <Space>
           <Select defaultValue="all" style={{ width: 150 }}>
-            <Option value="all">All Merchants</Option>
-            <Option value="active">Active Errors</Option>
+            <Option value="all">All merchants</Option>
+            <Option value="active">Errors only</Option>
           </Select>
-          <Button icon={<RefreshCw size={14} />} style={{ fontWeight: 700, borderRadius: 8 }}
-                  onClick={() => { loadLogs(); loadHooks(); }}>Refresh Data</Button>
+          <Button icon={<RefreshCw size={14} />} style={{ borderRadius: 8 }}
+                  onClick={() => { loadLogs(); loadHooks(); }}>Refresh</Button>
         </Space>
       </div>
 
@@ -204,6 +204,7 @@ export default function AdminWebhookLogs() {
         <Table
           columns={columns}
           dataSource={logs}
+          loading={loading}
           pagination={{ pageSize: 10 }}
           rowKey="id"
           size="middle"
@@ -231,7 +232,7 @@ export default function AdminWebhookLogs() {
       </Modal>
 
       <Drawer
-        title={<span style={{ fontWeight: 800 }}>Signal Trace: {selectedLog?.id}</span>}
+        title={<span style={{ fontWeight: 600 }}>Webhook: {selectedLog?.id}</span>}
         width={500}
         onClose={() => setSelectedLog(null)}
         open={!!selectedLog}
@@ -248,14 +249,14 @@ export default function AdminWebhookLogs() {
                   <Text strong style={{ fontSize: 12 }}>{selectedLog.url}</Text>
                </div>
                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Text type="secondary">Last Response</Text>
+                  <Text type="secondary">Last response</Text>
                   <Tag color={(selectedLog.responseCode === 200 || selectedLog.code === 200) ? 'success' : 'error'}>HTTP {selectedLog.responseCode || selectedLog.code || '???'}</Tag>
                </div>
             </div>
 
             <div>
-              <Text strong style={{ fontSize: 11, color: 'var(--fk-text-muted)', display: 'block', marginBottom: 12 }}>Transmission Payload</Text>
-              <pre style={{ background: '#0f172a', color: 'var(--fk-surface-2)', padding: '16px', borderRadius: 12, fontSize: 12, overflowX: 'auto' }}>
+              <Text strong style={{ fontSize: 11, color: 'var(--fk-text-muted)', display: 'block', marginBottom: 12 }}>Payload</Text>
+              <pre style={{ background: 'var(--fk-surface-2)', color: 'var(--fk-text-primary)', padding: '16px', borderRadius: 12, fontSize: 12, overflowX: 'auto', border: '1px solid var(--fk-border)' }}>
                 {(() => {
                   try {
                     const p = typeof selectedLog.payload === 'string' ? JSON.parse(selectedLog.payload) : selectedLog.payload;
@@ -266,9 +267,9 @@ export default function AdminWebhookLogs() {
                 })()}
               </pre>
             </div>
-            
-            <Button block type="primary" icon={<RefreshCw size={14} />} style={{ background: 'var(--fk-primary)', borderColor: 'var(--fk-primary)', fontWeight: 800 }}>
-              Manual Trigger Redelivery
+
+            <Button block type="primary" icon={<RefreshCw size={14} />} style={{ fontWeight: 600 }}>
+              Redeliver
             </Button>
           </div>
         )}

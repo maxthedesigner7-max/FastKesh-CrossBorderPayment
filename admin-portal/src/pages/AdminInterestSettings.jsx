@@ -136,7 +136,7 @@ export default function AdminInterestSettings() {
   );
 
   const merchantColumns = [
-    { title: 'Merchant', dataIndex: 'businessName', render: (t) => <Space><Store size={14} color="#64748b" /><Text strong>{t}</Text></Space> },
+    { title: 'Merchant', dataIndex: 'businessName', render: (t) => <Space><Store size={14} color="var(--fk-text-muted)" /><Text strong>{t}</Text></Space> },
     { title: 'Transaction commission', dataIndex: 'commissionRate', render: (_, r) => rateInput(100, merchants, setMerchants, r, 'commissionRate') },
     { title: 'Payout fee', dataIndex: 'payoutFeeRate', render: (_, r) => rateInput(10, merchants, setMerchants, r, 'payoutFeeRate') },
     { title: '', key: 'action', align: 'right', render: (_, r) => (
@@ -145,7 +145,7 @@ export default function AdminInterestSettings() {
   ];
 
   const agentColumns = [
-    { title: 'Agent', dataIndex: 'fullName', render: (t) => <Space><UserCheck size={14} color="#64748b" /><Text strong>{t}</Text></Space> },
+    { title: 'Agent', dataIndex: 'fullName', render: (t) => <Space><UserCheck size={14} color="var(--fk-text-muted)" /><Text strong>{t}</Text></Space> },
     { title: 'Transaction commission', dataIndex: 'commissionRate', render: (_, r) => rateInput(100, agents, setAgents, r, 'commissionRate') },
     { title: '', key: 'action', align: 'right', render: (_, r) => (
       <Button type="primary" icon={<Save size={14} />} loading={updating === r.id} onClick={() => proposeAgent(r)}>Propose</Button>
@@ -229,7 +229,7 @@ export default function AdminInterestSettings() {
           <Text type="secondary" style={{ fontSize: 11 }}>Spread earned by agents unless overridden.</Text>
         </Card></Col>
         <Col span={8}><Card variant="borderless" className="fk-stat-card">
-          <Statistic title="Platform share" value="7.0" suffix="%" prefix={<ShieldCheck size={16} />} valueStyle={{ color: '#6366f1' }} />
+          <Statistic title="Platform share" value="7.0" suffix="%" prefix={<ShieldCheck size={16} />} valueStyle={{ color: 'var(--fk-info)' }} />
           <Text type="secondary" style={{ fontSize: 11 }}>Remaining spread retained as platform revenue.</Text>
         </Card></Col>
       </Row>

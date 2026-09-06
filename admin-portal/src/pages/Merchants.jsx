@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Table, Button, Space, Tag, Avatar, Input, InputNumber, Select, Switch, App, Modal, Drawer, Form, Dropdown, Row, Col, Descriptions, Badge } from 'antd';
-import { Plus, Search, MoreHorizontal, Store, Globe, CheckCircle, XCircle, Mail, Phone, Activity, RefreshCw, AlertCircle, Key, KeyRound, ShieldCheck, Link2, Eye, Pencil } from 'lucide-react';
+import { Plus, Search, MoreHorizontal, Store, Globe, CheckCircle, XCircle, Mail, Phone, RefreshCw, AlertCircle, Key, KeyRound, ShieldCheck, Link2, Eye, Pencil } from 'lucide-react';
 import { getMerchants, createMerchant, updateMerchant, activateMerchant, resetMerchantPassword, approveKyc, suspendMerchant, regenApiKey, getMerchant, updateWebhookUrl, getMerchantWebhookLogs } from '../api';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 import KpiCard from '@fastkesh/shared/KpiCard.jsx';
-
 
 export default function Merchants() {
   const { message } = App.useApp();
@@ -12,24 +11,24 @@ export default function Merchants() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
-  // Modal State
+  // Modal state
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [addForm] = Form.useForm();
   const [adding, setAdding] = useState(false);
 
-  // Edit State
+  // Edit state
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editForm] = Form.useForm();
   const [editing, setEditing] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
 
-  // Drawer State
+  // Drawer state
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedMerchant, setSelectedMerchant] = useState(null);
   const [merchantDetails, setMerchantDetails] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
-  
-  // Webhook State
+
+  // Webhook state
   const [webhookEdit, setWebhookEdit] = useState('');
   const [webhookSaving, setWebhookSaving] = useState(false);
   const [webhookLogs, setWebhookLogs] = useState([]);
@@ -41,7 +40,7 @@ export default function Merchants() {
       const res = await getMerchants();
       setData(Array.isArray(res) ? res : []);
     } catch (e) {
-      message.error('Failed to load merchants');
+      message.error("Couldn't load merchants");
     } finally {
       setLoading(false);
     }
@@ -49,13 +48,11 @@ export default function Merchants() {
 
   useEffect(() => { load(); }, []);
 
-  // Filtered Data
-  const filteredData = data.filter(d => 
-    d.businessName?.toLowerCase().includes(search.toLowerCase()) || 
+  const filteredData = data.filter(d =>
+    d.businessName?.toLowerCase().includes(search.toLowerCase()) ||
     d.contactEmail?.toLowerCase().includes(search.toLowerCase())
   );
 
-  // Stats
   const totalMerchants = data.length;
   const activeMerchants = data.filter(d => d.isActive || d.status === 'ACTIVE').length;
   const suspendedMerchants = totalMerchants - activeMerchants;
@@ -74,18 +71,18 @@ export default function Merchants() {
         content: (
           <div style={{ marginTop: 16 }}>
             <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 12 }}>
-              Relay these to the merchant securely. Neither is shown again — the portal password
+              Share these with the merchant securely. Neither is shown again — the portal password
               must be changed on first sign-in.
             </div>
-            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>API key</div>
+            <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>API key</div>
             <code style={{ display: 'block', background: 'var(--fk-surface-2)', padding: '8px 12px', borderRadius: 6, fontSize: 13, wordBreak: 'break-all', marginBottom: 12 }}>{res?.apiKey || '—'}</code>
-            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Temporary portal password</div>
+            <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Temporary portal password</div>
             <code style={{ display: 'block', background: 'var(--fk-surface-2)', padding: '8px 12px', borderRadius: 6, fontSize: 13, wordBreak: 'break-all' }}>{res?.tempPassword || '—'}</code>
           </div>
         ),
       });
     } catch (e) {
-      message.error(e.message || 'Failed to create merchant. Check required fields.');
+      message.error(e.message || "Couldn't create the merchant — check the required fields");
     } finally {
       setAdding(false);
     }
@@ -99,9 +96,9 @@ export default function Merchants() {
       if (actionType === 'resetPassword') {
         const res = await resetMerchantPassword(id);
         Modal.success({
-          title: 'Temporary Password Issued',
+          title: 'Temporary password issued',
           content: <div style={{ marginTop: 16 }}>
-            <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 8 }}>Relay this to the merchant securely. They must change it on first sign-in.</div>
+            <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 8 }}>Share this with the merchant securely. They must change it on first sign-in.</div>
             <code style={{ background: 'var(--fk-surface-2)', padding: '8px 12px', borderRadius: 6, fontSize: 14, wordBreak: 'break-all' }}>{res.tempPassword}</code>
           </div>,
           width: 500
@@ -110,21 +107,21 @@ export default function Merchants() {
       if (actionType === 'regenKey') {
         const res = await regenApiKey(id);
         Modal.success({
-           title: 'API Key Regenerated',
+           title: 'API key regenerated',
            content: <div style={{marginTop: 16}}>
-             <div style={{color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 8}}>Please provide this key to the merchant securely. It will not be shown again.</div>
+             <div style={{color: 'var(--fk-text-muted)', fontSize: 13, marginBottom: 8}}>Share this key with the merchant securely. It won't be shown again.</div>
              <code style={{background: 'var(--fk-surface-2)', padding: '8px 12px', borderRadius: 6, fontSize: 14, wordBreak: 'break-all'}}>{res.apiKey}</code>
            </div>,
            width: 500
         });
       }
-      message.success(`Action completed successfully`);
+      message.success('Done');
       if (isDrawerOpen && selectedMerchant?.id === id) {
          openDrawer(selectedMerchant); // Refresh drawer
       }
       load();
     } catch (e) {
-      message.error(e.message || `Action failed`);
+      message.error(e.message || 'That action failed');
     }
   };
 
@@ -157,7 +154,7 @@ export default function Merchants() {
       if (isDrawerOpen && selectedMerchant?.id === editTarget.id) openDrawer(editTarget);
       load();
     } catch (e) {
-      message.error(e.message || 'Failed to update merchant');
+      message.error(e.message || "Couldn't update the merchant");
     } finally {
       setEditing(false);
     }
@@ -171,7 +168,7 @@ export default function Merchants() {
       message.success('Webhook URL updated');
       openDrawer(selectedMerchant); // Refresh details
     } catch (e) {
-      message.error('Failed to update Webhook URL');
+      message.error("Couldn't update the webhook URL");
     } finally {
       setWebhookSaving(false);
     }
@@ -186,13 +183,13 @@ export default function Merchants() {
       const res = await getMerchant(merchant.id);
       setMerchantDetails(res);
       setWebhookEdit(res?.webhookUrl || '');
-      
+
       const logs = await getMerchantWebhookLogs(merchant.id);
       setWebhookLogs(Array.isArray(logs) ? logs : []);
     } catch (e) {
       setMerchantDetails(null);
       setWebhookLogs([]);
-      message.error('Failed to load details');
+      message.error("Couldn't load the details");
     } finally {
       setDetailLoading(false);
       setWebhookLogsLoading(false);
@@ -202,7 +199,7 @@ export default function Merchants() {
   /* ── Columns ── */
   const columns = [
     {
-      title: 'Merchant Partner',
+      title: 'Merchant',
       dataIndex: 'businessName',
       render: (t, r) => (
         <Space size={12}>
@@ -217,7 +214,7 @@ export default function Merchants() {
     {
       title: 'Sector',
       dataIndex: 'website',
-      render: (t) => <Tag style={{ borderRadius: 4, fontWeight: 600 }}>{t ? 'ONLINE' : 'GENERAL'}</Tag>
+      render: (t) => <Tag style={{ borderRadius: 6, fontWeight: 600 }}>{t ? 'Online' : 'General'}</Tag>
     },
     {
       title: 'Status',
@@ -225,7 +222,7 @@ export default function Merchants() {
       render: (s) => {
         const active = s === 'ACTIVE';
         return (
-          <Tag color={active ? 'success' : 'error'} style={{ borderRadius: 4, fontWeight: 600 }}>
+          <Tag color={active ? 'success' : 'error'} style={{ borderRadius: 6, fontWeight: 600 }}>
             {active ? 'ACTIVE' : 'SUSPENDED'}
           </Tag>
         )
@@ -237,24 +234,24 @@ export default function Merchants() {
       render: (_, record) => (
         <Dropdown menu={{
           items: [
-            { key: 'view', label: 'View Profile', icon: <Store size={14} />, onClick: () => openDrawer(record) },
-            { key: 'edit', label: 'Edit Details', icon: <Pencil size={14} />, onClick: () => openEdit(record) },
+            { key: 'view', label: 'View', icon: <Store size={14} />, onClick: () => openDrawer(record) },
+            { key: 'edit', label: 'Edit', icon: <Pencil size={14} />, onClick: () => openEdit(record) },
             { type: 'divider' },
             !record.kycVerified && { key: 'approveKyc', label: 'Approve KYC', icon: <ShieldCheck size={14} />, onClick: () => handleAction(record.id, 'approveKyc') },
-            record.status !== 'ACTIVE' && { key: 'activate', label: 'Activate Merchant', icon: <CheckCircle size={14} />, onClick: () => handleAction(record.id, 'activate') },
-            { key: 'regenKey', label: 'Regenerate API Key', icon: <Key size={14} />, onClick: () => handleAction(record.id, 'regenKey') },
-            { key: 'resetPassword', label: 'Reset Portal Password', icon: <KeyRound size={14} />, onClick: () => handleAction(record.id, 'resetPassword') },
+            record.status !== 'ACTIVE' && { key: 'activate', label: 'Activate', icon: <CheckCircle size={14} />, onClick: () => handleAction(record.id, 'activate') },
+            { key: 'regenKey', label: 'Regenerate API key', icon: <Key size={14} />, onClick: () => handleAction(record.id, 'regenKey') },
+            { key: 'resetPassword', label: 'Reset password', icon: <KeyRound size={14} />, onClick: () => handleAction(record.id, 'resetPassword') },
             { type: 'divider' },
-            (record.isActive || record.status === 'ACTIVE') && { key: 'suspend', label: 'Suspend Merchant', icon: <XCircle size={14} />, danger: true, onClick: () => handleAction(record.id, 'suspend') },
+            (record.isActive || record.status === 'ACTIVE') && { key: 'suspend', label: 'Suspend', icon: <XCircle size={14} />, danger: true, onClick: () => handleAction(record.id, 'suspend') },
           ].filter(Boolean)
         }} trigger={['click']}>
-          <Button type="text" icon={<MoreHorizontal size={18} color="#94a3b8" />} />
+          <Button type="text" icon={<MoreHorizontal size={18} color="var(--fk-text-muted)" />} />
         </Dropdown>
       )
     }
   ];
 
-  /* ── Webhook Logs Columns ── */
+  /* ── Webhook logs columns ── */
   const webhookCols = [
     { title: 'Status', dataIndex: 'status', render: s => <Tag color={s === 'DELIVERED' ? 'success' : s === 'FAILED' ? 'error' : 'default'}>{s}</Tag> },
     { title: 'Attempt', dataIndex: 'attempts', align: 'center', render: v => <span style={{ fontSize: 12 }}>{v}/5</span> },
@@ -266,102 +263,102 @@ export default function Merchants() {
       {/* ── Header ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-primary)', margin: 0 }}>Merchant Registry</h1>
-          <p style={{ color: 'var(--fk-text-muted)', margin: 0, fontSize: 13 }}>Manage global business partners and corridors.</p>
+          <h1 className="fk-page-title" style={{ margin: 0 }}>Merchants</h1>
+          <p style={{ color: 'var(--fk-text-muted)', margin: 0, fontSize: 13 }}>Manage business partners and corridors.</p>
         </div>
         <Space>
           <Button icon={<RefreshCw size={14} />} onClick={load} loading={loading}>Refresh</Button>
-          <Button type="primary" icon={<Plus size={14} />} onClick={() => setIsAddOpen(true)}>Add Merchant</Button>
+          <Button type="primary" icon={<Plus size={14} />} onClick={() => setIsAddOpen(true)}>Add merchant</Button>
         </Space>
       </div>
 
-      {/* ── Stats Row ── */}
+      {/* ── Stats row ── */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col span={8}><KpiCard title="Total Merchants" value={totalMerchants} icon={Store} iconBg="var(--fk-surface-2)" iconColor="#64748b" /></Col>
-        <Col span={8}><KpiCard title="Active Partners" value={activeMerchants} icon={CheckCircle} iconBg="var(--fk-success-soft)" iconColor="var(--fk-success)" /></Col>
-        <Col span={8}><KpiCard title="Suspended / Pending" value={suspendedMerchants} icon={AlertCircle} iconBg="rgba(239,68,68,0.1)" iconColor="var(--fk-danger)" /></Col>
+        <Col xs={24} sm={8}><KpiCard title="Total merchants" value={totalMerchants} icon={Store} iconBg="var(--fk-surface-2)" iconColor="var(--fk-text-secondary)" /></Col>
+        <Col xs={24} sm={8}><KpiCard title="Active" value={activeMerchants} icon={CheckCircle} iconBg="var(--fk-success-soft)" iconColor="var(--fk-success)" /></Col>
+        <Col xs={24} sm={8}><KpiCard title="Suspended" value={suspendedMerchants} icon={AlertCircle} iconBg="var(--fk-danger-soft)" iconColor="var(--fk-danger)" /></Col>
       </Row>
 
-      {/* ── Data Table ── */}
+      {/* ── Data table ── */}
       <div className="fk-card" style={{ padding: 0 }}>
         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between' }}>
-           <Input 
-             placeholder="Search by business name or email..." 
-             prefix={<Search size={14} color="#94a3b8" />} 
+           <Input
+             placeholder="Search by business name or email"
+             prefix={<Search size={14} color="var(--fk-text-muted)" />}
              style={{ width: 320, borderRadius: 8 }}
              value={search}
              onChange={e => setSearch(e.target.value)}
              allowClear
            />
         </div>
-        <Table 
-          columns={columns} 
-          dataSource={filteredData} 
+        <Table
+          columns={columns}
+          dataSource={filteredData}
           loading={loading}
           rowKey="id"
           pagination={{ pageSize: 10 }}
         />
       </div>
 
-      {/* ── Add Merchant Modal ── */}
+      {/* ── Add merchant modal ── */}
       <Modal
-        title="Register New Merchant"
+        title="Add merchant"
         open={isAddOpen}
         onCancel={() => { setIsAddOpen(false); addForm.resetFields(); }}
         onOk={() => addForm.submit()}
         confirmLoading={adding}
-        okText="Create Merchant"
+        okText="Create"
         forceRender
       >
         <Form layout="vertical" form={addForm} onFinish={handleAddSubmit} style={{ marginTop: 20 }}>
-          <Form.Item name="businessName" label="Business Name" rules={[{ required: true }]}>
-             <Input placeholder="E.g. Acme Corp" />
+          <Form.Item name="businessName" label="Business name" rules={[{ required: true }]}>
+             <Input placeholder="e.g. Acme Corp" />
           </Form.Item>
-          <Form.Item name="contactEmail" label="Contact Email" rules={[{ required: true, type: 'email' }]}>
-             <Input placeholder="E.g. billing@acmecorp.com" prefix={<Mail size={14} color="#94a3b8" />} />
+          <Form.Item name="contactEmail" label="Email" rules={[{ required: true, type: 'email' }]}>
+             <Input placeholder="e.g. billing@acmecorp.com" prefix={<Mail size={14} color="var(--fk-text-muted)" />} />
           </Form.Item>
-          <Form.Item name="contactPhone" label="Contact Phone">
-             <Input placeholder="E.g. +44 20 7946 0958" prefix={<Phone size={14} color="#94a3b8" />} />
+          <Form.Item name="contactPhone" label="Phone">
+             <Input placeholder="e.g. +44 20 7946 0958" prefix={<Phone size={14} color="var(--fk-text-muted)" />} />
           </Form.Item>
-          <Form.Item name="countryCode" label="Operating Country Code">
-             <Input placeholder="E.g. GB, US" prefix={<Globe size={14} color="#94a3b8" />} maxLength={2} style={{ textTransform: 'uppercase' }} />
+          <Form.Item name="countryCode" label="Country code">
+             <Input placeholder="e.g. GB, US" prefix={<Globe size={14} color="var(--fk-text-muted)" />} maxLength={2} style={{ textTransform: 'uppercase' }} />
           </Form.Item>
         </Form>
       </Modal>
 
-      {/* ── Edit Merchant Modal ── */}
+      {/* ── Edit merchant modal ── */}
       <Modal
-        title={`Edit Merchant${editTarget ? ` — ${editTarget.businessName}` : ''}`}
+        title={`Edit merchant${editTarget ? ` — ${editTarget.businessName}` : ''}`}
         open={isEditOpen}
         onCancel={() => { setIsEditOpen(false); editForm.resetFields(); }}
         onOk={() => editForm.submit()}
         confirmLoading={editing}
-        okText="Save Changes"
+        okText="Save changes"
         width={560}
         forceRender
       >
         <Form layout="vertical" form={editForm} onFinish={handleEditSubmit} style={{ marginTop: 16 }}>
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item name="businessName" label="Business Name" rules={[{ required: true }]}>
+              <Form.Item name="businessName" label="Business name" rules={[{ required: true }]}>
                 <Input />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="contactEmail" label="Contact Email (portal login)" rules={[{ required: true, type: 'email' }]}>
-                <Input prefix={<Mail size={14} color="#94a3b8" />} />
+              <Form.Item name="contactEmail" label="Email (portal login)" rules={[{ required: true, type: 'email' }]}>
+                <Input prefix={<Mail size={14} color="var(--fk-text-muted)" />} />
               </Form.Item>
             </Col>
           </Row>
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item name="contactPhone" label="Contact Phone">
-                <Input prefix={<Phone size={14} color="#94a3b8" />} />
+              <Form.Item name="contactPhone" label="Phone">
+                <Input prefix={<Phone size={14} color="var(--fk-text-muted)" />} />
               </Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item name="website" label="Website">
-                <Input prefix={<Link2 size={14} color="#94a3b8" />} placeholder="https://" />
+                <Input prefix={<Link2 size={14} color="var(--fk-text-muted)" />} placeholder="https://" />
               </Form.Item>
             </Col>
           </Row>
@@ -372,7 +369,7 @@ export default function Merchants() {
               </Form.Item>
             </Col>
             <Col span={8}>
-              <Form.Item name="currency" label="Settlement Currency">
+              <Form.Item name="currency" label="Settlement currency">
                 <Select options={['USD', 'EUR', 'GBP'].map(v => ({ value: v, label: v }))} />
               </Form.Item>
             </Col>
@@ -384,12 +381,12 @@ export default function Merchants() {
           </Row>
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item name="commissionRate" label="Merchant Commission Share (%)">
+              <Form.Item name="commissionRate" label="Merchant commission share (%)">
                 <InputNumber min={0} max={100} step={0.5} style={{ width: '100%' }} />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="payoutFeeRate" label="Payout Fee Rate (%)">
+              <Form.Item name="payoutFeeRate" label="Payout fee rate (%)">
                 <InputNumber min={0} max={100} step={0.1} style={{ width: '100%' }} />
               </Form.Item>
             </Col>
@@ -398,25 +395,25 @@ export default function Merchants() {
             <Input.TextArea rows={2} placeholder="203.0.113.4, 198.51.100.0/24" />
           </Form.Item>
           <Space size={32}>
-            <Form.Item name="kycVerified" label="KYC Verified" valuePropName="checked" style={{ marginBottom: 0 }}>
+            <Form.Item name="kycVerified" label="KYC verified" valuePropName="checked" style={{ marginBottom: 0 }}>
               <Switch />
             </Form.Item>
-            <Form.Item name="sandboxMode" label="Sandbox Mode" valuePropName="checked" style={{ marginBottom: 0 }}>
+            <Form.Item name="sandboxMode" label="Sandbox mode" valuePropName="checked" style={{ marginBottom: 0 }}>
               <Switch />
             </Form.Item>
           </Space>
         </Form>
       </Modal>
 
-      {/* ── Activity & Detail Drawer ── */}
+      {/* ── Activity & detail drawer ── */}
       <Drawer
-        title={<span style={{ fontWeight: 700 }}>Merchant Profile</span>}
+        title={<span style={{ fontWeight: 600 }}>Merchant details</span>}
         placement="right"
         width={550}
         onClose={() => setIsDrawerOpen(false)}
         open={isDrawerOpen}
         extra={selectedMerchant && (
-          <Button icon={<Pencil size={14} />} size="small" onClick={() => openEdit(selectedMerchant)}>Edit Details</Button>
+          <Button icon={<Pencil size={14} />} size="small" onClick={() => openEdit(selectedMerchant)}>Edit</Button>
         )}
       >
         {selectedMerchant && (
@@ -424,7 +421,7 @@ export default function Merchants() {
             <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 24, padding: 16, background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px solid var(--fk-border-light)' }}>
               <Avatar size={56} src={avatarDataUri(selectedMerchant.businessName)} style={{ borderRadius: 12 }} />
               <div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{selectedMerchant.businessName}</div>
+                <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--fk-text-primary)' }}>{selectedMerchant.businessName}</div>
                 <div style={{ fontSize: 13, color: 'var(--fk-text-muted)' }}>{selectedMerchant.contactEmail}</div>
                 <Tag color={selectedMerchant.status === 'ACTIVE' ? 'success' : 'error'} style={{ marginTop: 8 }}>
                   {selectedMerchant.status || 'SUSPENDED'}
@@ -432,29 +429,29 @@ export default function Merchants() {
               </div>
             </div>
 
-            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Company Details</h3>
-            
+            <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Company details</h3>
+
             {detailLoading ? (
-               <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, padding: '20px 0' }}>Loading details...</div>
+               <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, padding: '20px 0' }}>Loading…</div>
             ) : merchantDetails ? (
                <>
                   <Descriptions column={1} size="small" bordered style={{ marginBottom: 24 }}>
-                    <Descriptions.Item label="Contact Phone">{merchantDetails.contactPhone || selectedMerchant.contactPhone || 'N/A'}</Descriptions.Item>
+                    <Descriptions.Item label="Phone">{merchantDetails.contactPhone || selectedMerchant.contactPhone || 'N/A'}</Descriptions.Item>
                     <Descriptions.Item label="Country">{merchantDetails.countryCode || selectedMerchant.countryCode || 'Global'}</Descriptions.Item>
-                    <Descriptions.Item label="KYC Status">
+                    <Descriptions.Item label="KYC status">
                       <Badge status={merchantDetails.kycVerified ? 'success' : 'warning'} text={merchantDetails.kycVerified ? 'VERIFIED' : 'PENDING'} />
                     </Descriptions.Item>
-                    <Descriptions.Item label="Commission Share">
+                    <Descriptions.Item label="Commission share">
                       <Tag color="blue">{merchantDetails.commissionRate || 90.00}%</Tag>
                     </Descriptions.Item>
-                    <Descriptions.Item label="Payout Fee">
+                    <Descriptions.Item label="Payout fee">
                       <Tag color="purple">{merchantDetails.payoutFeeRate || 0.00}%</Tag>
                     </Descriptions.Item>
                   </Descriptions>
 
                   {(merchantDetails.category || merchantDetails.kybStatus) && (
                     <>
-                      <h3 style={{ fontSize: 14, fontWeight: 700, margin: '4px 0 12px', borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Business / KYB</h3>
+                      <h3 style={{ fontSize: 14, fontWeight: 600, margin: '4px 0 12px', borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Business / KYB</h3>
                       <Descriptions column={1} size="small" bordered style={{ marginBottom: 16 }}>
                         <Descriptions.Item label="Category">{merchantDetails.category || '—'}</Descriptions.Item>
                         <Descriptions.Item label="Owner">{merchantDetails.ownerName || '—'}</Descriptions.Item>
@@ -477,15 +474,15 @@ export default function Merchants() {
                   )}
                </>
             ) : (
-               <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, padding: '20px 0' }}>Detailed information unavailable.</div>
+               <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, padding: '20px 0' }}>No details available.</div>
             )}
 
-            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Developer Configuration</h3>
-            <div style={{ padding: 16, background: 'var(--fk-surface-2)', borderRadius: 8, border: '1px dashed #cbd5e1', marginBottom: 24 }}>
-               <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', marginBottom: 8, fontWeight: 600 }}>Merchant Webhook URL</div>
+            <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Developer</h3>
+            <div style={{ padding: 16, background: 'var(--fk-surface-2)', borderRadius: 8, border: '1px dashed var(--fk-border)', marginBottom: 24 }}>
+               <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', marginBottom: 8, fontWeight: 600 }}>Webhook URL</div>
                <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-                 <Input 
-                   prefix={<Link2 size={14} color="#94a3b8" />} 
+                 <Input
+                   prefix={<Link2 size={14} color="var(--fk-text-muted)" />}
                    placeholder="https://api.merchant.com/webhook"
                    value={webhookEdit}
                    onChange={e => setWebhookEdit(e.target.value)}
@@ -493,19 +490,19 @@ export default function Merchants() {
                  <Button type="primary" onClick={handleWebhookSave} loading={webhookSaving}>Save</Button>
                </div>
 
-               <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', marginBottom: 8, fontWeight: 600 }}>API Credentials</div>
+               <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', marginBottom: 8, fontWeight: 600 }}>API key</div>
                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                 <code style={{ fontSize: 13, background: '#fff', padding: '4px 8px', borderRadius: 4, border: '1px solid var(--fk-border)', flex: 1 }}>
+                 <code style={{ fontSize: 13, background: 'var(--fk-surface)', padding: '4px 8px', borderRadius: 4, border: '1px solid var(--fk-border)', flex: 1 }}>
                    {merchantDetails?.apiKeyPrefix ? `${merchantDetails.apiKeyPrefix}••••••••` : 'Not generated yet'}
                  </code>
                  <Space>
                    {merchantDetails?.apiKey && (
-                     <Button 
-                       size="small" 
-                       icon={<Eye size={14} />} 
+                     <Button
+                       size="small"
+                       icon={<Eye size={14} />}
                        onClick={() => {
                          Modal.info({
-                           title: 'Merchant API Key',
+                           title: 'Merchant API key',
                            content: (
                              <div style={{ marginTop: 20 }}>
                                <p><strong>Merchant:</strong> {selectedMerchant.businessName}</p>
@@ -525,7 +522,7 @@ export default function Merchants() {
                </div>
             </div>
 
-            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Webhook Delivery History</h3>
+            <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Webhook deliveries</h3>
             <Table
                dataSource={webhookLogs}
                columns={webhookCols}

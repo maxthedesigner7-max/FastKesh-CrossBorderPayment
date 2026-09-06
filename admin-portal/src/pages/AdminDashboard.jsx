@@ -28,7 +28,7 @@ const timeAgo = (iso) => {
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{ background: '#fff', border: '1px solid var(--fk-border-light)', borderRadius: 8, padding: '10px 14px', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
+    <div style={{ background: 'var(--fk-surface)', border: '1px solid var(--fk-border)', borderRadius: 8, padding: '10px 14px', boxShadow: 'var(--fk-shadow-md)' }}>
       <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', marginBottom: 6 }}>{label}</div>
       {payload.map((p, i) => (
         <div key={i} style={{ fontSize: 12.5, fontWeight: 600, color: p.color, display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -151,7 +151,7 @@ export default function AdminDashboard({ data, loading, onRefresh }) {
               <div>
                 <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 700, marginBottom: 4 }}>{k.label}</div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                  <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--fk-text-primary)' }}>{k.main}</span>
+                  <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--fk-text-primary)' }}>{k.main}</span>
                   <span style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>/ {k.sub}</span>
                 </div>
               </div>

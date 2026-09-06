@@ -123,16 +123,14 @@ export default function ApiConfig() {
   return (
     <Card style={{ marginBottom: 24 }} variant="borderless">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <h2 style={{ color: 'var(--fk-text-primary)', margin: 0, fontSize: '1.5rem', fontWeight: 600 }}>API Configuration</h2>
+        <h2 style={{ color: 'var(--fk-text-primary)', margin: 0, fontSize: '1.5rem', fontWeight: 600 }}>API configuration</h2>
         <Button 
           type="primary" 
           onClick={handleCreateKey}
           loading={creating}
           icon={<Key size={16} />}
-          style={{ background: '#10b981', borderColor: '#10b981', borderRadius: 10 }}
-        >
-          Generate New Key
-        </Button>
+          style={{ borderRadius: 8 }}
+        >Generate key</Button>
       </div>
 
       {/* API Keys Management Section */}
@@ -196,7 +194,7 @@ export default function ApiConfig() {
 
       {/* Global Webhook Section */}
       <Card variant="borderless">
-        <h3 style={{ color: 'var(--fk-text-primary)', marginBottom: 16, fontSize: '1.25rem', fontWeight: 500 }}>Global Webhook Subscriptions</h3>
+        <h3 style={{ color: 'var(--fk-text-primary)', marginBottom: 16, fontSize: '1.25rem', fontWeight: 500 }}>Global webhook subscriptions</h3>
         <Form form={webhookForm} layout="vertical" onFinish={handleAddWebhook} style={{ background: 'var(--fk-surface-2)', padding: 20, borderRadius: 12, marginBottom: 24 }}>
           <div style={{ display: 'flex', gap: 16, alignItems: 'flex-end' }}>
             <Form.Item name="url" label="Endpoint URL" rules={[{ required: true }]} style={{ flex: 2, marginBottom: 0 }}>
@@ -205,9 +203,7 @@ export default function ApiConfig() {
             <Form.Item name="events" label="Events" style={{ flex: 1, marginBottom: 0 }} initialValue="payment.succeeded">
               <Input placeholder="payment.succeeded" />
             </Form.Item>
-            <Button type="primary" htmlType="submit" icon={<Globe size={16} />} style={{ background: '#10b981', borderColor: '#10b981', height: 38 }}>
-              Add Endpoint
-            </Button>
+            <Button type="primary" htmlType="submit" icon={<Globe size={16} />} style={{ height: 38 }}>Add endpoint</Button>
           </div>
         </Form>
         

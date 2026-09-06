@@ -1,25 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { Typography, Space, Table, Tag, Button, Modal, Form, Input, Select, Descriptions, Row, Col, Drawer, App } from 'antd';
-import { ShieldAlert, CheckCircle2, Clock, Search, Eye, Gavel, AlertTriangle, RefreshCw, XCircle } from 'lucide-react';
+import { Typography, Space, Table, Tag, Button, Form, Input, Select, Descriptions, Row, Col, Drawer, App } from 'antd';
+import { ShieldAlert, CheckCircle2, Clock, Search, Gavel, AlertTriangle, RefreshCw } from 'lucide-react';
 import { getAdminDisputes, resolveDispute } from '../api';
 import dayjs from 'dayjs';
 import KpiCard from '@fastkesh/shared/KpiCard.jsx';
 
-const { Title, Text } = Typography;
-
+const { Text } = Typography;
 
 export default function Disputes() {
   const { message } = App.useApp();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState([]);
   const [search, setSearch] = useState('');
-  
-  // Drawer/Modal State
+
+  // Drawer/Modal state
   const [resolveDrawer, setResolveDrawer] = useState(null);
   const [form] = Form.useForm();
   const [resolving, setResolving] = useState(false);
 
-  // Form Watcher for Warning Banner
+  // Form watcher for warning banner
   const statusValue = Form.useWatch('status', form);
 
   const loadData = async () => {
@@ -28,7 +27,7 @@ export default function Disputes() {
       const res = await getAdminDisputes();
       setData(Array.isArray(res) ? res : []);
     } catch (e) {
-      message.error('Failed to load disputes');
+      message.error("Couldn't load disputes");
     } finally {
       setLoading(false);
     }
@@ -36,13 +35,11 @@ export default function Disputes() {
 
   useEffect(() => { loadData(); }, []);
 
-  // Filtered Data
-  const filteredData = data.filter(d => 
-    d.merchantName?.toLowerCase().includes(search.toLowerCase()) || 
+  const filteredData = data.filter(d =>
+    d.merchantName?.toLowerCase().includes(search.toLowerCase()) ||
     d.transactionExternalId?.toLowerCase().includes(search.toLowerCase())
   );
 
-  // Stats
   const totalDisputes = data.length;
   const pendingDisputes = data.filter(d => d.status === 'PENDING' || d.status === 'INVESTIGATING').length;
   const resolvedDisputes = data.filter(d => d.status === 'RESOLVED' || d.status === 'REFUNDED').length;
@@ -51,12 +48,12 @@ export default function Disputes() {
     setResolving(true);
     try {
       await resolveDispute(resolveDrawer.id, values);
-      message.success('Dispute resolved successfully');
+      message.success('Dispute resolved');
       setResolveDrawer(null);
       form.resetFields();
       loadData();
     } catch (e) {
-      message.error('Failed to resolve dispute');
+      message.error("Couldn't resolve the dispute");
     } finally {
       setResolving(false);
     }
@@ -72,7 +69,7 @@ export default function Disputes() {
       title: 'Merchant',
       dataIndex: 'merchantName',
       key: 'merchantName',
-      render: (text) => <Text style={{ fontWeight: 700, color: 'var(--fk-text-primary)' }}>{text}</Text>
+      render: (text) => <Text style={{ fontWeight: 600, color: 'var(--fk-text-primary)' }}>{text}</Text>
     },
     {
       title: 'Trace ID',
@@ -81,7 +78,7 @@ export default function Disputes() {
       render: (ref) => <Text style={{ fontFamily: 'var(--fk-font-mono)', fontWeight: 600 }}>{ref?.toUpperCase()}</Text>
     },
     {
-      title: 'Severity / Reason',
+      title: 'Reason',
       dataIndex: 'reason',
       key: 'reason',
       render: (r) => (
@@ -104,11 +101,11 @@ export default function Disputes() {
           REJECTED: { color: 'error', label: 'Rejected' },
         };
         const { color, label } = config[status] || config.PENDING;
-        return <Tag color={color} style={{ borderRadius: 4, fontWeight: 700 }}>{label}</Tag>;
+        return <Tag color={color} style={{ borderRadius: 6, fontWeight: 600 }}>{label}</Tag>;
       }
     },
     {
-      title: 'Date Raised',
+      title: 'Raised',
       dataIndex: 'createdAt',
       key: 'createdAt',
       render: (date) => <span style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{dayjs(date).format('MMM DD, YYYY · HH:mm')}</span>
@@ -119,7 +116,7 @@ export default function Disputes() {
       key: 'actions',
       render: (_, r) => (
         <Button size="small" type="primary" ghost onClick={() => openDrawer(r)} style={{ borderRadius: 6, fontWeight: 600 }}>
-          Review Case
+          Review
         </Button>
       )
     }
@@ -130,46 +127,46 @@ export default function Disputes() {
       {/* ── Header ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <Title level={2} style={{ margin: 0, fontWeight: 800, color: 'var(--fk-text-primary)', letterSpacing: '-0.02em', fontSize: 20 }}>Compliance & Disputes</Title>
-          <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>Arbitrate claims, investigate fraud, and manage transaction reversals.</Text>
+          <h1 className="fk-page-title" style={{ margin: 0 }}>Disputes</h1>
+          <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>Review claims, investigate fraud and manage refunds.</Text>
         </div>
         <Space>
-          <Button icon={<RefreshCw size={14} />} onClick={loadData} loading={loading}>Refresh Queue</Button>
+          <Button icon={<RefreshCw size={14} />} onClick={loadData} loading={loading}>Refresh</Button>
         </Space>
       </div>
 
-      {/* ── Stats Row ── */}
+      {/* ── Stats row ── */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col span={8}><KpiCard title="Active Disputes" value={pendingDisputes} icon={ShieldAlert} iconBg="rgba(239,68,68,0.1)" iconColor="var(--fk-danger)" /></Col>
-        <Col span={8}><KpiCard title="Resolved Cases" value={resolvedDisputes} icon={CheckCircle2} iconBg="var(--fk-success-soft)" iconColor="var(--fk-success)" /></Col>
-        <Col span={8}><KpiCard title="Total Historic" value={totalDisputes} icon={Clock} iconBg="var(--fk-surface-2)" iconColor="#64748b" /></Col>
+        <Col xs={24} sm={8}><KpiCard title="Active" value={pendingDisputes} icon={ShieldAlert} iconBg="var(--fk-danger-soft)" iconColor="var(--fk-danger)" /></Col>
+        <Col xs={24} sm={8}><KpiCard title="Resolved" value={resolvedDisputes} icon={CheckCircle2} iconBg="var(--fk-success-soft)" iconColor="var(--fk-success)" /></Col>
+        <Col xs={24} sm={8}><KpiCard title="Total" value={totalDisputes} icon={Clock} iconBg="var(--fk-surface-2)" iconColor="var(--fk-text-secondary)" /></Col>
       </Row>
 
-      {/* ── Data Table ── */}
+      {/* ── Data table ── */}
       <div className="fk-card" style={{ padding: 0 }}>
         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--fk-border-light)' }}>
-           <Input 
-             placeholder="Search by Merchant or Trace ID..." 
-             prefix={<Search size={14} color="#94a3b8" />} 
+           <Input
+             placeholder="Search by merchant or trace ID"
+             prefix={<Search size={14} color="var(--fk-text-muted)" />}
              style={{ width: 340, borderRadius: 8 }}
              value={search}
              onChange={e => setSearch(e.target.value)}
              allowClear
            />
         </div>
-        <Table 
-          columns={columns} 
-          dataSource={filteredData} 
-          loading={loading} 
+        <Table
+          columns={columns}
+          dataSource={filteredData}
+          loading={loading}
           rowKey="id"
           pagination={{ pageSize: 15 }}
           size="small"
         />
       </div>
 
-      {/* ── Resolution Drawer ── */}
+      {/* ── Resolution drawer ── */}
       <Drawer
-        title={<span style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}><Gavel size={18} color="var(--fk-info)" /> Case Arbitration</span>}
+        title={<span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}><Gavel size={18} color="var(--fk-info)" /> Resolve dispute</span>}
         placement="right"
         width={550}
         onClose={() => setResolveDrawer(null)}
@@ -177,7 +174,7 @@ export default function Disputes() {
         extra={
           <Space>
             <Button onClick={() => setResolveDrawer(null)}>Cancel</Button>
-            <Button type="primary" onClick={() => form.submit()} loading={resolving}>Submit Verdict</Button>
+            <Button type="primary" onClick={() => form.submit()} loading={resolving}>Submit</Button>
           </Space>
         }
       >
@@ -191,27 +188,27 @@ export default function Disputes() {
                </Descriptions>
             </div>
 
-            <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16 }}>Arbitration Form</h3>
+            <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 16 }}>Resolution</h3>
             <Form form={form} layout="vertical" onFinish={handleResolve}>
-              <Form.Item name="status" label="Resolution Verdict" rules={[{ required: true }]}>
+              <Form.Item name="status" label="Outcome" rules={[{ required: true }]}>
                 <Select size="large" options={[
-                  { label: 'Investigating (Hold)', value: 'INVESTIGATING' },
-                  { label: 'Resolve in favor of Merchant (No Refund)', value: 'RESOLVED' },
-                  { label: 'Approve Refund (Revert Funds)', value: 'REFUNDED' },
-                  { label: 'Reject Dispute (Invalid Claim)', value: 'REJECTED' }
+                  { label: 'Keep investigating', value: 'INVESTIGATING' },
+                  { label: 'Resolve — no refund', value: 'RESOLVED' },
+                  { label: 'Approve refund', value: 'REFUNDED' },
+                  { label: 'Reject — invalid claim', value: 'REJECTED' }
                 ]} />
               </Form.Item>
-              <Form.Item name="notes" label="Investigator Notes" rules={[{ required: true }]}>
-                <Input.TextArea rows={5} placeholder="Detail the findings and reason for this verdict..." style={{ borderRadius: 8 }} />
+              <Form.Item name="notes" label="Notes" rules={[{ required: true }]}>
+                <Input.TextArea rows={5} placeholder="The findings and the reason for this outcome" style={{ borderRadius: 8 }} />
               </Form.Item>
-              
+
               {statusValue === 'REFUNDED' && (
-                <div style={{ padding: '16px', background: '#fff7ed', borderRadius: 8, border: '1px solid #ffedd5', display: 'flex', gap: 12, marginTop: 8 }}>
-                  <AlertTriangle color="#ea580c" size={24} style={{ flexShrink: 0 }} />
+                <div style={{ padding: '16px', background: 'var(--fk-warning-soft)', borderRadius: 8, display: 'flex', gap: 12, marginTop: 8 }}>
+                  <AlertTriangle color="var(--fk-warning)" size={24} style={{ flexShrink: 0 }} />
                   <div>
-                    <Text strong style={{ color: '#9a3412', fontSize: 14 }}>Critical: Financial Reversal</Text>
-                    <div style={{ fontSize: 13, color: '#c2410c', marginTop: 4 }}>
-                      Executing this refund will automatically reverse the ledger entries across the network. Commission clawbacks will apply.
+                    <Text strong style={{ color: 'var(--fk-warning)', fontSize: 14 }}>This refunds the customer</Text>
+                    <div style={{ fontSize: 13, color: 'var(--fk-text-secondary)', marginTop: 4 }}>
+                      It reverses the ledger entries across the network, and commission is clawed back.
                     </div>
                   </div>
                 </div>
