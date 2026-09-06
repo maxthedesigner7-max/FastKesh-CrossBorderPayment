@@ -39,9 +39,9 @@ will drift from `SmsParserService`.
 
 | | |
 |---|---|
-| **Auth** | Header `X-Internal-Secret: <SMS_GATEWAY_SECRET>` (shared). Timing-safe compared server-side. No JWT. *(Per-agent token is a required hardening — see Security.)* |
-| **Body** | `application/json` — `{ "sender": "bKash", "message": "<raw SMS text>", "agentPhone": "+8801811000000" }`. All three required. |
-| **`agentPhone`** | Must exactly equal the agent's `phone` on their FastKesh `AgentProfile` (that's how the sighting is attributed to an agent and their float/heartbeat). Store it in app config once at setup. |
+| **Auth** | **Preferred:** header `X-Agent-Token: sk_agtdev_…` — a per-agent device token (issue/revoke in the agent portal → *SMS Forwarder*). The agent is resolved from the token, so the body's `agentPhone` is not needed and is ignored. **Legacy pilot:** header `X-Internal-Secret: <SMS_GATEWAY_SECRET>` (shared, timing-safe) + a body `agentPhone`. Send one or the other. No JWT. |
+| **Body** | `application/json` — `{ "sender": "bKash", "message": "<raw SMS text>" }`, plus `"agentPhone": "+8801811000000"` **only** on the legacy shared-secret path. |
+| **`agentPhone`** | Legacy path only. Must exactly equal the agent's `phone` on their FastKesh `AgentProfile` (that's how the sighting is attributed to an agent and their float/heartbeat). With a device token the server supplies this itself. |
 | **`sender`** | The SMS originator display name / short code as the OS reports it (`bKash`, `NAGAD`, `Rocket`, `16216`, `DBBL`…). Forward it verbatim — the parser keys on it. |
 | **`message`** | The full SMS body, unaltered (newlines are fine — the server normalises them). |
 
@@ -52,12 +52,17 @@ will drift from `SmsParserService`.
 | `{ "status": "matched", "trxId", "sightingId" }` | Parsed **and** matched an open transaction. | Mark delivered. |
 | `{ "status": "recorded", "trxId", "sightingId" }` | Parsed, stored as `UNMATCHED` (customer hasn't confirmed yet, or amount not yet live). The 10 s sweep / arrival trigger will finish it. | Mark delivered. |
 | `{ "status": "skipped", "reason": "unrecognized_format" }` | Not an MFS credit SMS (OTP, promo, balance-only…). | Mark delivered — **never retry.** |
-| `403 "Unauthorized"` | Bad/missing `X-Internal-Secret`. | Stop, surface a config error. Do not retry in a loop. |
+| `403 "Unknown or revoked device token"` | `X-Agent-Token` not recognised or revoked. | Stop, tell the agent the device was revoked — they need a fresh token. Do not retry. |
+| `403 "Unauthorized"` | Legacy path: bad/missing `X-Internal-Secret`. | Stop, surface a config error. Do not retry in a loop. |
 | `400 "Missing required fields…"` | `sender` / `message` / `agentPhone` absent. | Bug in the app — log, drop. |
 | network error / `5xx` | Transient. | Retry with backoff (below). |
 
 **Idempotency:** the server dedupes on `(provider, trxId)` — re-sending the same
 SMS returns the same `sightingId` and is harmless. When in doubt, re-send.
+
+**`400 "Missing required fields: sender, message, agentPhone"`** — on the device-token
+path, `agentPhone` is filled in by the server, so this really means `sender` or
+`message` was blank.
 
 **Heartbeat:** every SMS that attributes to a known agent bumps that agent's
 `lastHeartbeat`, so an actively-forwarding phone stays "fresh" automatically (the
@@ -94,23 +99,26 @@ Rocket  Tk 300.00 has been credited to your A/C. TxnID: RKT55667788. …
 
 ## Security model
 
-**Today:** a single shared `X-Internal-Secret`. `agentPhone` in the body is
-**unauthenticated** — anyone with the secret can post sightings as any agent.
-Acceptable for a closed pilot with 1–3 trusted agents; **not** for scale.
+**Per-agent device token — built (V31, `agent_devices`).** This is the path to use.
 
-**Required hardening before rollout — per-agent device token:**
+- `agent_devices(id, agent_id, token_hash, label, revoked, last_seen_at, created_at)`.
+  Only the SHA-256 hex of the token is stored (`ApiKeyService.hashKey`); the
+  plaintext `sk_agtdev_…` is shown exactly once at creation.
+- **Agent portal** → *Settings ▸ SMS Forwarder*: `GET/POST /api/agent/devices`,
+  `POST /api/agent/devices/{id}/revoke`. Max 5 active devices per agent.
+- **Admin**: the Agents drawer lists an agent's devices and can revoke one
+  (`GET /api/admin/agents/{id}/devices`, `POST …/{deviceId}/revoke`) — for a
+  lost/compromised phone, without touching anyone else.
+- `SmsGatewayController` resolves `X-Agent-Token` → device → agent, fills in
+  `agentPhone` server-side, and bumps `last_seen_at` on every successful call.
+  A revoked token gets `403` immediately.
+- Both `CREATE_AGENT_DEVICE` and `REVOKE_AGENT_DEVICE` are written to the audit log.
 
-1. New column/table: reuse `AgentProfile.deviceId` (currently unused) or add
-   `agent_devices(agent_id, token_hash, label, last_seen, created_at, revoked)`.
-2. The agent (or an admin) generates a device token in the agent portal
-   (`POST /api/agent/devices` → returns the token once, stores only its hash).
-3. The app sends `X-Agent-Token: <token>` on every forward.
-4. `SmsGatewayController` resolves the token → agent, and **ignores the body's
-   `agentPhone`** (or rejects a mismatch). The shared `X-Internal-Secret` can
-   then be dropped, or kept as a coarse gate.
-5. Admin can revoke a lost phone's token without touching the shared secret.
+**Legacy shared `X-Internal-Secret`** still works (the endpoint accepts either
+header) for the existing 1–3 pilot phones. `agentPhone` on that path is
+**unauthenticated** — retire it once every agent is on a device token.
 
-Also: rate-limit per token, and alert on a token posting from many IPs.
+Still open: rate-limit per token, and alert on a token posting from many IPs.
 
 ---
 
@@ -127,7 +135,7 @@ Also: rate-limit per token, and alert on a token posting from many IPs.
 | **Battery** | Run a foreground `Service` with a low-priority persistent notification ("FastKesh forwarding — N delivered today"). On first run, prompt the user to allowlist the app from Doze / battery optimisation (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), and on OEM skins (Xiaomi/Oppo/Vivo/Samsung) link to the "Autostart" / "no restrictions" setting. |
 | **Clock** | Don't trust the phone clock for anything the server cares about — the server timestamps the sighting. Only used locally for the dedupe key and the retry schedule. |
 | **In-app status** | Show: connection OK, last SMS seen, last successful forward, pending count, any stuck item. This is the agent's only feedback that the rail is alive. |
-| **Setup** | One screen: base URL (prefilled), `X-Internal-Secret` (or paste device token), agent phone (or auto-read the SIM's `line1Number` and confirm). "Send test" button that POSTs a known sample and shows the `status`. |
+| **Setup** | One screen: base URL (prefilled) + paste the `sk_agtdev_…` device token from the agent portal. "Send test" button that POSTs a known sample and shows the `status`. (Legacy builds instead take `X-Internal-Secret` + agent phone.) |
 | **Privacy** | Only forward SMS from the allow-listed MFS senders. Never read/forward anything else. State this in the store listing and a first-run consent screen. |
 
 ---
@@ -160,9 +168,9 @@ class SmsReceiver : BroadcastReceiver() {
 ```
 Method:  POST
 URL:     https://<host>/api/internal/sms-gateway/forward
-Headers: X-Internal-Secret: <secret>
+Headers: X-Agent-Token: sk_agtdev_<token from the agent portal>
          Content-Type: application/json
-Body:    {"sender":"%SMSRF","message":"%SMSRB","agentPhone":"+8801811000000"}
+Body:    {"sender":"%SMSRF","message":"%SMSRB"}
 ```
 (Tasker vars: `%SMSRF` = sender, `%SMSRB` = body, from the *Received Text* event.)
 
@@ -170,9 +178,9 @@ Body:    {"sender":"%SMSRF","message":"%SMSRB","agentPhone":"+8801811000000"}
 
 ```bash
 curl -X POST https://<host>/api/internal/sms-gateway/forward \
-  -H "X-Internal-Secret: $SMS_GATEWAY_SECRET" \
+  -H "X-Agent-Token: sk_agtdev_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
-  -d '{"sender":"bKash","message":"You have received Tk 500.00 from 01712345678. TrxID ABC123DEF4","agentPhone":"+8801811000000"}'
+  -d '{"sender":"bKash","message":"You have received Tk 500.00 from 01712345678. TrxID ABC123DEF4"}'
 # → {"status":"recorded","trxId":"ABC123DEF4","sightingId":"…"}
 ```
 
@@ -196,21 +204,23 @@ curl -X POST https://<host>/api/internal/sms-gateway/forward \
 
 ## Rollout
 
-1. **Backend**: SecurityConfig now permits `POST /api/internal/sms-gateway/forward`
-   (done). Build the **per-agent device token** (Security section) before step 3.
-2. **Pilot** (option B): 1–3 agents on Tasker against staging. Confirm real bKash /
-   Nagad / Rocket wording parses (`status != skipped`) and that the swap completes.
-   Feed any unparsed formats back into `SmsParserService` + `SmsParserServiceTest`.
+1. **Backend**: `POST /api/internal/sms-gateway/forward` is permitted in
+   SecurityConfig and the **per-agent device token** is built (V31 + agent/admin
+   UI) — done.
+2. **Pilot** (option B): 1–3 agents on Tasker against staging, each with their own
+   `X-Agent-Token`. Confirm real bKash / Nagad / Rocket wording parses
+   (`status != skipped`) and that the swap completes. Feed any unparsed formats
+   back into `SmsParserService` + `SmsParserServiceTest`.
 3. **Ship app A** with the device-token auth. Onboard agents from the agent portal
-   (token + a QR/deep-link that pre-fills base URL + phone).
+   (token + a QR/deep-link that pre-fills base URL).
 4. **Monitor**: admin **Payment Rails** → *Agent SMS* row (24 h count, last
-   activity). Add a per-agent "last forwarded" view + a stale-forwarder alert.
+   activity); the agent's device list shows per-device "last forwarded". Add a
+   stale-forwarder alert.
 
 ## Open backend work (not in this spec's scope to build)
 
-- Per-agent device token (issue / verify / revoke) — **prerequisite for scale**.
-- `POST /api/agent/devices` in the agent portal + a "Forwarder setup" screen.
-- Admin: per-agent last-forwarded timestamp + alert when a normally-active
-  forwarder goes quiet.
+- Rate-limit per device token; alert on one token posting from many IPs.
+- Admin dashboard alert when a normally-active forwarder goes quiet (the raw
+  `last_seen_at` per device is already there).
 - Optional: accept a batch (`{ "messages": [ … ] }`) so a phone draining an
   offline backlog does it in one request.

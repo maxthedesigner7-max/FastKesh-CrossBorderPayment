@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, ArrowUpCircle, ArrowDownCircle, Coins, User, Lock, Contact, FileText } from 'lucide-react';
+import { LayoutDashboard, ArrowUpCircle, ArrowDownCircle, Coins, User, Lock, Contact, FileText, Smartphone } from 'lucide-react';
 import PortalLayout from '@fastkesh/shared/PortalLayout.jsx';
 import NotificationCenter from '@fastkesh/shared/NotificationCenter.jsx';
 import FastKeshLogo from './FastKeshLogo';
@@ -29,8 +29,9 @@ export const NAV = [
   {
     label: 'SETTINGS',
     children: [
-      { path: '/profile',  label: 'Profile',  icon: User },
-      { path: '/security', label: 'Security', icon: Lock },
+      { path: '/forwarder', label: 'SMS Forwarder', icon: Smartphone },
+      { path: '/profile',   label: 'Profile',       icon: User },
+      { path: '/security',  label: 'Security',      icon: Lock },
     ],
   },
 ];
@@ -46,6 +47,7 @@ export const ROUTE_META = {
   '/earnings':                { label: 'Earnings',        section: 'Operations' },
   '/customers':               { label: 'Customers',       section: 'Operations' },
   '/reports':                 { label: 'Reports',         section: 'Operations' },
+  '/forwarder':               { label: 'SMS Forwarder',   section: 'Settings' },
   '/profile':                 { label: 'Profile',         section: 'Settings' },
   '/security':                { label: 'Security',        section: 'Settings' },
   '/documentation':           { label: 'Documentation',   section: 'System' },

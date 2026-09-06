@@ -1,8 +1,10 @@
 package com.fastkesh.controller.admin;
 
 import com.fastkesh.dto.response.CredentialResetResponse;
+import com.fastkesh.entity.AgentDevice;
 import com.fastkesh.entity.AgentProfile;
 import com.fastkesh.entity.AgentStatus;
+import com.fastkesh.service.AgentDeviceService;
 import com.fastkesh.service.AgentService;
 import com.fastkesh.service.LedgerService;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,7 @@ public class AdminAgentController {
 
     private final AgentService agentService;
     private final LedgerService ledgerService;
+    private final AgentDeviceService agentDeviceService;
 
     @GetMapping
     public ResponseEntity<?> listAgents() {
@@ -80,6 +83,27 @@ public class AdminAgentController {
     public ResponseEntity<?> getAgentLedger(@PathVariable UUID id,
                                              @RequestParam(defaultValue = "USD") String currency) {
         return ResponseEntity.ok(ledgerService.getEntriesForAccount(id.toString(), currency));
+    }
+
+    /** SMS-forwarder devices registered for this agent (token hashes never exposed). */
+    @GetMapping("/{id}/devices")
+    public ResponseEntity<?> listDevices(@PathVariable UUID id) {
+        List<Map<String, Object>> out = agentDeviceService.list(id).stream().map(d -> {
+            Map<String, Object> m = new java.util.HashMap<>();
+            m.put("id", d.getId());
+            m.put("label", d.getLabel());
+            m.put("revoked", d.isRevoked());
+            m.put("lastSeenAt", d.getLastSeenAt() == null ? null : d.getLastSeenAt().toString());
+            m.put("createdAt", d.getCreatedAt() == null ? null : d.getCreatedAt().toString());
+            return m;
+        }).collect(Collectors.toList());
+        return ResponseEntity.ok(out);
+    }
+
+    @PostMapping("/{id}/devices/{deviceId}/revoke")
+    public ResponseEntity<?> revokeDevice(@PathVariable UUID id, @PathVariable UUID deviceId) {
+        agentDeviceService.revoke(deviceId, id);
+        return ResponseEntity.ok(Map.of("revoked", true));
     }
 
     @GetMapping("/stats")

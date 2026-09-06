@@ -46,6 +46,8 @@ export const activateAgent   = (id) => api(`/api/admin/agents/${id}/activate`, {
 export const suspendAgent    = (id) => api(`/api/admin/agents/${id}/suspend`, { method: 'POST' });
 export const resetAgentPassword = (id) => api(`/api/admin/agents/${id}/reset-password`, { method: 'POST' });
 export const getAgentLedger  = (id) => api(`/api/admin/agents/${id}/ledger`);
+export const getAgentDevices = (id) => api(`/api/admin/agents/${id}/devices`);
+export const revokeAgentDevice = (id, deviceId) => api(`/api/admin/agents/${id}/devices/${deviceId}/revoke`, { method: 'POST' });
 
 export const getMerchants    = () => api('/api/admin/merchants');
 export const getMerchant     = (id) => api(`/api/admin/merchants/${id}`);

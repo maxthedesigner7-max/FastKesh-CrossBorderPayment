@@ -90,6 +90,7 @@ by design (not a gap).
 | Customers | `/customers` | `Customers.jsx` | ✅ |
 | Reports / forecast | `/analytics/forecast` | `Reports.jsx` | ✅ |
 | Heartbeat | `/heartbeat` | — | ⚙️ posted by the SMS-forwarder app; no UI needed |
+| SMS-forwarder device tokens: list / issue / revoke | `AgentDeviceController` `/devices` (+ admin `/api/admin/agents/{id}/devices`) | `Forwarder.jsx` (`/forwarder`, Settings nav); admin Agents drawer | ✅ **closed** — one-time `sk_agtdev_…` token, max 5 active, per-device "last forwarded", audit-logged |
 | Public per-transaction confirm link | `/confirm/{token}` | shared link | ⚙️ |
 | Profile / Security | `UserProfileController` | `Profile.jsx`, `Security.jsx` | ✅ |
 | Notifications | `NotificationController` | `NotificationCenter` | ✅ |
@@ -171,5 +172,7 @@ All done in one pass:
 - Agent `/heartbeat` — the SMS-forwarder app posts it.
 - Provider callbacks (`/api/pay/{bkash,nagad,rocket}/callback`) — hit by the
   providers.
-- `/api/internal/**` (SMS gateway, bank-statement reconcile) — service-to-service
-  with `X-Internal-Secret` + admin JWT.
+- `/api/internal/**` (SMS gateway, bank-statement reconcile) — service-to-service.
+  The SMS gateway now prefers a per-agent `X-Agent-Token` (managed in the agent
+  portal / admin Agents drawer); the shared `X-Internal-Secret` is the legacy
+  pilot path.

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Table, Button, Space, Tag, Avatar, Input, InputNumber, Select, App, Modal, Drawer, Form, Dropdown, Row, Col, Badge, Descriptions } from 'antd';
-import { Plus, Search, MoreHorizontal, Users, MapPin, Activity, CheckCircle, XCircle, Mail, Phone, Wallet, RefreshCw, AlertCircle, Edit3, KeyRound, Pencil } from 'lucide-react';
-import { getAgents, createAgent, updateAgent, activateAgent, suspendAgent, resetAgentPassword, getAgentLedger } from '../api';
+import { Table, Button, Space, Tag, Avatar, Input, InputNumber, Select, App, Modal, Drawer, Form, Dropdown, Row, Col, Badge, Descriptions, Popconfirm } from 'antd';
+import { Plus, Search, MoreHorizontal, Users, MapPin, Activity, CheckCircle, XCircle, Mail, Phone, Wallet, RefreshCw, AlertCircle, Edit3, KeyRound, Pencil, Smartphone } from 'lucide-react';
+import { getAgents, createAgent, updateAgent, activateAgent, suspendAgent, resetAgentPassword, getAgentLedger, getAgentDevices, revokeAgentDevice } from '../api';
 import { fmtUSD, fmtBDT, usdToBdt, bdtToUsd, fmt } from '@fastkesh/shared/utils.js';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 
@@ -40,6 +40,8 @@ export default function Agents() {
   const [selectedAgent, setSelectedAgent] = useState(null);
   const [ledgerData, setLedgerData] = useState(null);
   const [ledgerLoading, setLedgerLoading] = useState(false);
+  const [devices, setDevices] = useState([]);
+  const [devicesLoading, setDevicesLoading] = useState(false);
 
   // Edit State
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -146,6 +148,8 @@ export default function Agents() {
     setSelectedAgent(agent);
     setIsDrawerOpen(true);
     setLedgerLoading(true);
+    setDevices([]);
+    loadDevices(agent.id);
     try {
       const res = await getAgentLedger(agent.id);
       setLedgerData(res);
@@ -154,6 +158,29 @@ export default function Agents() {
       message.error('Failed to load ledger');
     } finally {
       setLedgerLoading(false);
+    }
+  };
+
+  const loadDevices = async (agentId) => {
+    setDevicesLoading(true);
+    try {
+      const res = await getAgentDevices(agentId);
+      setDevices(Array.isArray(res) ? res : []);
+    } catch (e) {
+      setDevices([]);
+    } finally {
+      setDevicesLoading(false);
+    }
+  };
+
+  const revokeDevice = async (deviceId) => {
+    if (!selectedAgent) return;
+    try {
+      await revokeAgentDevice(selectedAgent.id, deviceId);
+      message.success('Device revoked');
+      loadDevices(selectedAgent.id);
+    } catch (e) {
+      message.error(e.message || 'Failed to revoke device');
     }
   };
 
@@ -455,6 +482,32 @@ export default function Agents() {
                size="small"
                pagination={false}
                rowKey="id"
+            />
+
+            <h3 style={{ fontSize: 14, fontWeight: 700, margin: '28px 0 16px', borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Smartphone size={15} /> SMS Forwarder Devices
+            </h3>
+            <Table
+               dataSource={devices}
+               loading={devicesLoading}
+               size="small"
+               pagination={false}
+               rowKey="id"
+               locale={{ emptyText: 'No forwarder devices registered.' }}
+               columns={[
+                 { title: 'Device', dataIndex: 'label', render: (v) => v || '—' },
+                 { title: 'Status', dataIndex: 'revoked', width: 90,
+                   render: (r) => r ? <Tag>Revoked</Tag> : <Tag color="success">Active</Tag> },
+                 { title: 'Last seen', dataIndex: 'lastSeenAt', width: 130,
+                   render: (v) => <span style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{v ? fmt(v) : 'never'}</span> },
+                 { title: '', key: 'act', width: 80, align: 'right',
+                   render: (_, r) => r.revoked ? null : (
+                     <Popconfirm title="Revoke this device?" description="Its token stops working immediately."
+                                 okText="Revoke" okButtonProps={{ danger: true }} onConfirm={() => revokeDevice(r.id)}>
+                       <Button size="small" type="text" danger>Revoke</Button>
+                     </Popconfirm>
+                   ) },
+               ]}
             />
           </div>
         )}

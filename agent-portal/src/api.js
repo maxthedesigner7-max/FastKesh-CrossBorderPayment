@@ -18,6 +18,11 @@ export const getForecast = () => api('/api/agent/analytics/forecast');
 
 export const verifyTransaction = (id, data = {}) => api(`/api/agent/transactions/${id}/verify`, { method: 'POST', body: JSON.stringify(data) });
 
+// SMS-forwarder device tokens
+export const getForwarderDevices   = () => api('/api/agent/devices');
+export const createForwarderDevice = (label) => api('/api/agent/devices', { method: 'POST', body: JSON.stringify({ label }) });
+export const revokeForwarderDevice = (id) => api(`/api/agent/devices/${id}/revoke`, { method: 'POST' });
+
 // Finance — Deposits (Agent Top-ups)
 export const getDeposits = () => api('/api/agent/finance/deposits');
 export const submitDepositRequest = (data) => api('/api/agent/finance/deposits', { method: 'POST', body: JSON.stringify(data) });

@@ -21,6 +21,7 @@ const AgentWithdrawals = lazy(() => import('./pages/AgentWithdrawals'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Security = lazy(() => import('./pages/Security'));
 const Earnings = lazy(() => import('./pages/Earnings'));
+const Forwarder = lazy(() => import('./pages/Forwarder'));
 const Documentation = lazy(() => import('./pages/Documentation'));
 const Reports = lazy(() => import('./pages/Reports'));
 const Customers = lazy(() => import('./pages/Customers'));
@@ -73,6 +74,7 @@ function AppShell() {
             <Route path="/customers" element={<Customers />} />
             <Route path="/deposits" element={<AgentDeposits />} />
             <Route path="/withdrawals" element={<AgentWithdrawals />} />
+            <Route path="/forwarder" element={<Forwarder />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/security" element={<Security />} />
             <Route path="/documentation" element={<Documentation />} />
