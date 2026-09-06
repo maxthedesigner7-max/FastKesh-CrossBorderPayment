@@ -41,8 +41,8 @@ const Apply = () => {
       }
 
       setSuccess(true);
-    } catch (err: any) {
-      setError(err.message || 'A network error occurred. Please try again.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'A network error occurred. Please try again.');
     } finally {
       setLoading(false);
     }

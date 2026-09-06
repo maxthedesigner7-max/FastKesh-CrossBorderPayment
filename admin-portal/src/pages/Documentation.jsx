@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Store, Users, Terminal } from 'lucide-react';
+import { BookOpen, Store, Users, Terminal, Settings2 } from 'lucide-react';
 import GuidesPage from '@fastkesh/shared/GuidesPage.jsx';
 
 export default function Documentation() {
@@ -12,6 +12,12 @@ export default function Documentation() {
           desc: 'The atomic swap, ledger, FX and fees, confirmation rails, settlement and disputes.',
           slug: 'platform-overview',
           icon: BookOpen,
+        },
+        {
+          title: 'Operations guide',
+          desc: 'Onboarding, the money-movement approval queues, FX & maker-checker, disputes, engine health.',
+          slug: 'admin-guide',
+          icon: Settings2,
         },
         {
           title: 'Merchant guide',
@@ -59,7 +65,6 @@ export default function Documentation() {
             'The Dashboard “Ops health” panel shows match latency, unmatched sightings and the settlement pipeline.',
         },
       ]}
-      note="A dedicated operations runbook is on the way; for now these guides plus the pages under Operations cover day-to-day tasks."
       supportEmail="support@fastkesh.com"
     />
   );

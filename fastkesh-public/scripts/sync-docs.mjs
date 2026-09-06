@@ -16,6 +16,7 @@ const DEST = join(here, '..', 'src', 'content', 'docs');
 // Which docs are published on the public site.
 const FILES = [
   'platform-overview.md',
+  'admin-guide.md',
   'merchant-guide.md',
   'agent-guide.md',
   'merchant-api.md',

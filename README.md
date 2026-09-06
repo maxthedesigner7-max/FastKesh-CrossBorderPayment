@@ -15,6 +15,7 @@
 | Doc | For |
 |-----|-----|
 | [docs/platform-overview.md](docs/platform-overview.md) | How the platform operates end to end — the atomic swap, FX and fees, the transaction lifecycle, confirmation rails, settlement, disputes. Start here. |
+| [docs/admin-guide.md](docs/admin-guide.md) | Operations runbook — merchant/agent onboarding, the money-movement approval queues, FX & maker-checker, disputes, and watching the confirmation engine. |
 | [docs/merchant-guide.md](docs/merchant-guide.md) | Merchant walkthrough — onboarding/KYB, taking payments, balances, settlement (USDT / BDT), webhooks, disputes, security. |
 | [docs/agent-guide.md](docs/agent-guide.md) | Agent walkthrough — float, matching, fulfilling deposits and payouts, the SMS forwarder, earnings, trust score. |
 | [docs/merchant-api.md](docs/merchant-api.md) | REST API reference — endpoints, fields, errors, webhook signatures, code samples. |

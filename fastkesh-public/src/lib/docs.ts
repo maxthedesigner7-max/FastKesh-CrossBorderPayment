@@ -33,6 +33,12 @@ export const DOC_ORDER: DocMeta[] = [
     group: 'Platform',
   },
   {
+    slug: 'admin-guide',
+    title: 'Operations guide',
+    blurb: 'For FastKesh Operations — onboarding, money-movement approvals, FX rates, disputes, and keeping the confirmation engine healthy.',
+    group: 'Platform',
+  },
+  {
     slug: 'merchant-guide',
     title: 'Merchant guide',
     blurb: 'Onboarding and KYB, taking payments, balances, settlement in USDT or BDT, webhooks, disputes, and security.',
