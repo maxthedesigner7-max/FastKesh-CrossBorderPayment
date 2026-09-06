@@ -30,8 +30,8 @@ export const NAV = [
   {
     label: 'Developer',
     children: [
-      { path: '/settings/api',      label: 'Developer Hub', icon: Terminal },
-      { path: '/settings/webhooks', label: 'Webhook Logs',  icon: HistoryIcon },
+      { path: '/settings/api',      label: 'API keys',      icon: Terminal },
+      { path: '/settings/webhooks', label: 'Webhook logs',  icon: HistoryIcon },
     ],
   },
   {
@@ -54,17 +54,17 @@ export const ROUTE_META = {
   '/balances':          { label: 'Balances',     section: 'Money' },
   '/customers':         { label: 'Customers',    section: 'Money' },
   '/reports':           { label: 'Reports',      section: 'Money' },
-  '/settings/api':      { label: 'Developer Hub', section: 'Developer' },
-  '/settings/webhooks': { label: 'Webhook Logs', section: 'Developer' },
+  '/settings/api':      { label: 'API keys',      section: 'Developer' },
+  '/settings/webhooks': { label: 'Webhook logs', section: 'Developer' },
   '/settings/profile':  { label: 'Profile',      section: 'Settings' },
   '/settings/security': { label: 'Security',     section: 'Settings' },
   '/documentation':     { label: 'Documentation', section: 'System' },
 };
 
 const HELP_GUIDES = [
-  { title: 'Integration Guide', desc: 'Connect via REST API.', content: 'Use the hosted Checkout or the headless API to initiate payments. Every request needs a valid API key from the Developer Hub.' },
-  { title: 'Payment Lifecycle', desc: 'Transaction states.', content: 'A payment moves INIT → ASSIGNED → VERIFIED → COMPLETED. The atomic swap settles your USD credit only once the agent confirms the local receipt.' },
-  { title: 'Webhook Security', desc: 'Verify notifications.', content: 'Check the X-FastKesh-Signature HMAC on every incoming webhook before trusting it.' },
+  { title: 'Integration guide', desc: 'Connect via REST API.', content: 'Use the hosted Checkout or the headless API to initiate payments. Every request needs a valid API key from the API keys page.' },
+  { title: 'Payment lifecycle', desc: 'Transaction states.', content: 'A payment moves INIT → ASSIGNED → VERIFIED → COMPLETED. Your USD credit is settled once the agent confirms the local receipt.' },
+  { title: 'Webhook security', desc: 'Verify notifications.', content: 'Check the X-FastKesh-Signature HMAC on every incoming webhook before trusting it.' },
 ];
 
 function SandboxBanner() {
