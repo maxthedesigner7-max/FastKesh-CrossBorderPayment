@@ -37,6 +37,7 @@ const Customers = lazy(() => import('./pages/Customers'));
 const Team = lazy(() => import('./pages/Team'));
 const Settlements = lazy(() => import('./pages/Settlements'));
 const Sightings = lazy(() => import('./pages/Sightings'));
+const PaymentRails = lazy(() => import('./pages/PaymentRails'));
 
 import { makeAntTheme } from './theme';
 
@@ -100,6 +101,7 @@ function AppShell() {
             <Route path="/finance/balances"          element={<Balances />} />
             <Route path="/finance/settlements"        element={<Settlements />} />
             <Route path="/operations/sightings"       element={<Sightings />} />
+            <Route path="/operations/payment-rails"   element={<PaymentRails />} />
             <Route path="/people/customers"          element={<Customers />} />
             <Route path="/reports"                   element={<Reports />} />
             <Route path="/settings/team"             element={<Team />} />

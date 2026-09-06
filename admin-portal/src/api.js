@@ -14,6 +14,7 @@ export const rejectSettlement     = (id, reason) => api(`/api/admin/settlements/
 export const getSightings         = (status) => api(`/api/admin/sightings${status ? `?status=${status}` : ''}`);
 export const getSightingStats     = () => api('/api/admin/sightings/stats');
 export const getObservability     = () => api('/api/admin/observability');
+export const getPaymentRails      = () => api('/api/admin/payment-rails');
 
 // New nav sections
 export const getBalances        = () => api('/api/admin/balances');

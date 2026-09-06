@@ -34,4 +34,11 @@ public interface WalletSightingRepository extends JpaRepository<WalletSighting, 
     long countByStatus(SightingStatus status);
 
     Optional<WalletSighting> findFirstByStatusOrderBySightedAtAsc(SightingStatus status);
+
+    /** Payment-rail status page: per-rail activity keyed on {@code source}. */
+    long countBySourceAndSightedAtAfter(String source, LocalDateTime after);
+
+    long countBySourceAndStatusAndSightedAtAfter(String source, SightingStatus status, LocalDateTime after);
+
+    Optional<WalletSighting> findFirstBySourceOrderBySightedAtDesc(String source);
 }

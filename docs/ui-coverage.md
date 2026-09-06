@@ -44,7 +44,7 @@ by design (not a gap).
 | Reports + CSV export + corridor/forecast analytics | `AdminDashboardController` `/reports/...`, `/analytics/*` | `Reports.jsx`, `RiskRadar.jsx` | ✅ |
 | **Global search** | `AdminSearchController` `/api/admin/search` | — | ❌ **dead** — `globalSearch()` in `api.js` has no caller; Cmd+K does client-side nav only |
 | **Reconciliation "pending review" queue** | `ReconciliationController` `/pending`; internal `/reconcile/pending-review` | — | 🟡 upload wired (in Agent Deposits); no review screen |
-| **Payment-rail control** (bKash / Nagad / Rocket enable, mode, health) | `app.provider.*` env vars | — | ❌ env-only; nothing in the UI shows which rails are live |
+| Payment-rail status (bKash / Nagad / Rocket / Agent SMS: enabled, mode, activity) | `AdminPaymentRailsController` `/api/admin/payment-rails` | `PaymentRails.jsx` (`/operations/payment-rails`, nav → Operations) | ✅ **closed (read-only)** — per-rail status/mode + 24h sighting counts + last activity; still env-configured |
 | Notifications | `NotificationController` | `NotificationCenter` bell (all portals) | ✅ |
 
 ---
@@ -100,11 +100,12 @@ by design (not a gap).
    (copy / open) + a payments table with a per-row copy-link for open payments.
    `MerchantPortalController.getTransactions` / `initiate` now return a
    `paymentPageUrl` per row.
-2. **Admin "Payment Rails" page.** bKash / Nagad / Rocket are configured entirely
-   through `app.provider.*` env vars; nothing in the UI shows which are enabled,
-   which mode (`mock` / `sandbox` / `live`), or last-callback health. A read-only
-   status panel (green/grey per rail, mode, `isEnabled()`), optionally with a
-   test-payment button, closes the operability gap.
+2. ~~**Admin "Payment Rails" page.**~~ ✅ **Done.** `PaymentRails.jsx`
+   (`/operations/payment-rails`, Operations nav) — read-only cards for bKash /
+   Nagad / Rocket / Agent SMS: status (OFF · MOCK · SANDBOX · LIVE), mode,
+   enabled flag, 24h sighting + matched counts, last activity, base URL (live/
+   sandbox only). Backed by `GET /api/admin/payment-rails`. Still env-configured;
+   the page says so.
 3. **Admin platform-webhooks management.** `PlatformWebhookController` +
    `getPlatformWebhooks` / `createPlatformWebhook` / `deletePlatformWebhook` are
    in `api.js` but unused. Add a small section to `WebhookLogs.jsx` (or a new
