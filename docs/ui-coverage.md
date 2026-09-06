@@ -1,0 +1,146 @@
+# UI coverage audit — backend features vs. portal management surface
+
+**Date:** 2026-09-06 · **Method:** every controller under
+`backend/src/main/java/com/fastkesh/controller/` cross-referenced against the
+three portals' routes (`*/src/App.jsx`), nav (`*/src/components/*Layout.jsx`),
+pages, and `*/src/api.js`.
+
+**Verdict:** the large majority of backend features have a management UI — every
+core money flow, people-management, and ops-monitoring surface is wired. **7 real
+gaps** and a handful of cleanup items remain (below).
+
+Legend: ✅ full · 🟡 partial · ❌ none · ⚠️ works but confusing/legacy · ⚙️ API-only
+by design (not a gap).
+
+---
+
+## Admin portal (`/api/admin/**`, `/api/auth`, `/api/notifications`)
+
+| Feature | Backend | UI | Status |
+|---|---|---|---|
+| Login / sessions | `AuthController` | `Login.jsx` | ✅ |
+| Dashboard KPIs, volume trend, risk alerts | `AdminDashboardController` `/dashboard`, `/risk/alerts` | `Dashboard.jsx` → `AdminDashboard.jsx` | ✅ |
+| Ops health (match latency, sighting backlog, in-flight/hot-wallet USDT, alerts) | `AdminObservabilityController` | `OpsHealthPanel` (embedded on Dashboard) | ✅ |
+| Agents: list/create/edit, activate/suspend, reset password, ledger, stats | `AdminAgentController` | `Agents.jsx` | ✅ |
+| Merchants: list/create/edit, KYB approve, activate/suspend, regen key, set webhook, reset password | `AdminMerchantController` | `Merchants.jsx` | ✅ |
+| Customers list | `AdminCustomerController` | `Customers.jsx` | ✅ |
+| Agent deposits: approve/reject + bank-statement upload | `AdminFinanceController` `/agent-...`, `ReconciliationController` `/upload` | `AgentDeposits.jsx` | ✅ |
+| Merchant withdrawals (fiat): approve/reject/complete | `AdminFinanceController` `/withdrawals` | `Withdrawals.jsx` | ✅ |
+| Agent withdrawals: approve/reject/complete | `AdminFinanceController` `/agent-withdrawals` | `AgentWithdrawalManagement.jsx` | ✅ |
+| Disputes: resolve | `AdminFinanceController` `/disputes` | `Disputes.jsx` | ✅ |
+| Crypto settlement queue: approve/reject | `AdminSettlementController` | `Settlements.jsx` (`/finance/settlements`) | ✅ |
+| Wallet sighting monitor + stats | `AdminSightingController` | `Sightings.jsx` | ✅ |
+| Balances (multi-currency) + ledger drill-down | `AdminBalanceController` | `Balances.jsx` | ✅ |
+| FX rates: edit / deactivate | `AdminFxController` | `FxControl.jsx` | ✅ |
+| Interest rates: merchant + agent flat rates | `AdminInterestController` `/merchants`, `/agents` | `AdminInterestSettings.jsx` | ✅ |
+| Interest rates: **change-approval queue + merchant corridor overrides** | `AdminInterestController` `/approvals`, `/approvals/{id}/approve\|reject`, `/merchants/{id}/corridors` | — | 🟡 **no UI** (`api.js` only has flat-rate fns) |
+| Transactions: list + manual verify + force complete | `AdminTransactionController` | `Transactions.jsx` | ✅ (nav mislabels it "Deposits") |
+| Team & roles (system users) | `AdminUserController` | `Team.jsx` | ✅ |
+| Admin/service API keys | `AdminApiConfigController` `/api/admin/api-keys` | `ApiConfig.jsx` | ✅ |
+| Webhook delivery logs + manual retry | `AdminWebhookController` | `WebhookLogs.jsx` | ✅ |
+| **Platform webhooks: create / delete platform-wide outbound hooks** | `PlatformWebhookController` + `getPlatformWebhooks/create/delete` in `api.js` | — | ❌ **functions defined, no page uses them** |
+| Support tickets: list/detail/respond/status | `SupportController` | `Support.jsx` | ✅ |
+| Audit trail | `AdminAuditController` / `AdminLogController` | `AuditLogs.jsx` | ✅ |
+| Reports + CSV export + corridor/forecast analytics | `AdminDashboardController` `/reports/...`, `/analytics/*` | `Reports.jsx`, `RiskRadar.jsx` | ✅ |
+| **Global search** | `AdminSearchController` `/api/admin/search` | — | ❌ **dead** — `globalSearch()` in `api.js` has no caller; Cmd+K does client-side nav only |
+| **Reconciliation "pending review" queue** | `ReconciliationController` `/pending`; internal `/reconcile/pending-review` | — | 🟡 upload wired (in Agent Deposits); no review screen |
+| **Payment-rail control** (bKash / Nagad / Rocket enable, mode, health) | `app.provider.*` env vars | — | ❌ env-only; nothing in the UI shows which rails are live |
+| Notifications | `NotificationController` | `NotificationCenter` bell (all portals) | ✅ |
+
+---
+
+## Merchant portal (`/api/merchant/**`, `/api/v1/**`)
+
+| Feature | Backend | UI | Status |
+|---|---|---|---|
+| Dashboard | `MerchantPortalController` `/dashboard` | `MerchantDashboard.jsx` | ✅ |
+| Transactions list | `/transactions` | `Transactions.jsx` | ✅ |
+| **Create a payment / checkout link from the portal** | `POST /api/merchant/transactions/initiate` | — | ❌ **no page, no `api.js` fn** — payments can only be created via the public API |
+| Crypto settlement: balance + withdraw to USDT + payout-address config | `MerchantSettlementController` (`/settlement-balance`, `/crypto-settlements[/config]`) | `Balances.jsx` | ✅ |
+| Fiat-withdrawal history ("Settlements") | `MerchantPortalController` `/settlements` | `Settlements.jsx` (`/settlements`) | ⚠️ overlaps `Balances`; legacy after crypto-only pivot |
+| Deposits | `MerchantPortalController` | `Deposits.jsx` | ✅ |
+| Withdrawals (fiat) | `/withdrawals` | `Withdrawals.jsx` | ✅ |
+| Disputes: raise / list | `/disputes` | `Disputes.jsx` | ✅ |
+| Customers | `/customers` | `Customers.jsx` | ✅ |
+| Reports + analytics + forecast | `/analytics*` | `Reports.jsx` | ✅ |
+| Developer Hub: API-key regen, webhook URL, IP allowlist, sandbox toggle, fire-test-webhook | `MerchantPortalController` `/api-config`, `/api-key/regenerate`, `/webhook`, `/security/ips`, `/sandbox/toggle`, `/fire-test-webhook` | `ApiConfig.jsx` | ✅ |
+| Webhook logs | `/webhooks/logs` | `WebhookLogs.jsx` | ✅ |
+| **Customer payouts (fiat disbursement): initiate + bulk** | `PayoutController` `/api/v1/payouts/initiate`, `/bulk` | — | ❌ no UI — **also a scope decision**: keep or drop after the crypto-only pivot |
+| Profile / Security / MFA | `UserProfileController` | `Profile.jsx`, `Security.jsx` | ✅ |
+| Hosted checkout page | `PaymentPageController` + `static/pay/index.html` | backend static page | ✅ (see `Checkout.jsx` note below) |
+| Notifications | `NotificationController` | `NotificationCenter` | ✅ |
+
+---
+
+## Agent portal (`/api/agent/**`)
+
+| Feature | Backend | UI | Status |
+|---|---|---|---|
+| Dashboard | `/dashboard` | `AgentDashboard.jsx` | ✅ |
+| Verify / fulfill a transaction (manual) | `/transactions/{id}/verify` | `AgentDashboard.jsx` fulfill modal | ✅ |
+| Transactions list | `/transactions` | Dashboard / `Customers.jsx` | ✅ |
+| Merchant withdrawals: list + confirm | `/merchant-withdrawals`, `/{id}/confirm` | `MerchantWithdrawals.jsx` | ✅ |
+| Earnings / commissions | `/commissions`, `/earnings` | `Earnings.jsx` | ✅ |
+| Agent deposit requests | `AgentFinanceController` `/deposits` | `AgentDeposits.jsx` | ✅ |
+| Agent withdrawal requests | `/withdrawals` | `AgentWithdrawals.jsx` | ✅ |
+| Customers | `/customers` | `Customers.jsx` | ✅ |
+| Reports / forecast | `/analytics/forecast` | `Reports.jsx` | ✅ |
+| Heartbeat | `/heartbeat` | — | ⚙️ posted by the SMS-forwarder app; no UI needed |
+| Public per-transaction confirm link | `/confirm/{token}` | shared link | ⚙️ |
+| Profile / Security | `UserProfileController` | `Profile.jsx`, `Security.jsx` | ✅ |
+| Notifications | `NotificationController` | `NotificationCenter` | ✅ |
+
+---
+
+## Gaps — ranked
+
+1. **Merchant "create a payment" UI.** `POST /api/merchant/transactions/initiate`
+   exists; no page or `api.js` function. For a payment aggregator, being unable to
+   mint a checkout link from the dashboard is the most visible gap. Add a "New
+   Payment" form (amount, currency, external id, redirect/callback) → show the
+   hosted `paymentPageUrl` + a copy button, and list recent links.
+2. **Admin "Payment Rails" page.** bKash / Nagad / Rocket are configured entirely
+   through `app.provider.*` env vars; nothing in the UI shows which are enabled,
+   which mode (`mock` / `sandbox` / `live`), or last-callback health. A read-only
+   status panel (green/grey per rail, mode, `isEnabled()`), optionally with a
+   test-payment button, closes the operability gap.
+3. **Admin platform-webhooks management.** `PlatformWebhookController` +
+   `getPlatformWebhooks` / `createPlatformWebhook` / `deletePlatformWebhook` are
+   in `api.js` but unused. Add a small section to `WebhookLogs.jsx` (or a new
+   Settings page): list URL + active flag, add, delete, rotate secret.
+4. **Admin interest-change approvals + corridor rates.** `/api/admin/interest/approvals`
+   and `/merchants/{id}/corridors` have no UI. Add an approvals tab to
+   `AdminInterestSettings.jsx` and a per-merchant corridor-override editor.
+5. **Merchant fiat customer payouts.** `PayoutController` (`/api/v1/payouts/initiate`,
+   `/bulk`) is API-only. **Decide first**: after the crypto-only-settlement pivot,
+   is fiat customer disbursement still in scope? If yes → a "Send Payout" +
+   "Bulk Payout (CSV)" page. If no → deprecate the controller.
+6. **Admin reconciliation review screen.** Bank-statement *upload* is wired inside
+   Agent Deposits; `/api/admin/reconciliation/pending` (unmatched rows awaiting a
+   human) has no dedicated queue.
+7. **Dead: `AdminSearchController` / `globalSearch()`.** Either wire it into the
+   Cmd+K palette (server-side results) or delete both.
+
+## Cleanup / confusion
+
+- **Merchant `Settlements.jsx` vs `Balances.jsx`** — two settlement-ish pages in
+  the nav. `Balances` is the real USDT withdraw; `Settlements` is the legacy fiat
+  view. Merge, or rename to "Payout History".
+- **`admin-portal/src/pages/UserDeposits.jsx`** — orphaned (not routed, not in
+  nav). Delete or wire up.
+- **`merchant-portal/src/pages/Checkout.jsx`** — a React checkout at `/pay/:token`,
+  but the live hosted checkout is the backend's `static/pay/index.html` (the one
+  with the bKash/Nagad/Rocket buttons). `Checkout.jsx` looks divergent — confirm
+  which is canonical and remove the other.
+- **Admin nav label** — the entry that renders `Transactions.jsx` (manual
+  verify / force complete) is labelled "Deposits". Rename to "Transactions".
+
+## API-only by design (not gaps)
+
+- Public payment API (`/api/v1/payments`, `/api/v1/settlements`, `/api/v1/events`)
+  — merchants integrate server-to-server; the portal is for oversight.
+- Agent `/heartbeat` — the SMS-forwarder app posts it.
+- Provider callbacks (`/api/pay/{bkash,nagad,rocket}/callback`) — hit by the
+  providers.
+- `/api/internal/**` (SMS gateway, bank-statement reconcile) — service-to-service
+  with `X-Internal-Secret` + admin JWT.
