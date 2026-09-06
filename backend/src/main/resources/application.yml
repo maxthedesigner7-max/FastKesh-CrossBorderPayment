@@ -76,6 +76,7 @@ app:
       # mock  = fabricate tx hashes, confirm after a few seconds (local / test)
       # live  = real reads via TronGrid; broadcasting needs TRON_HOT_KEY + a signer (follow-up)
       mode: ${TRON_MODE:mock}
+      mock-confirm-after-seconds: ${TRON_MOCK_CONFIRM_AFTER_SECONDS:6}  # mock mode: delay before a tx reports CONFIRMED
       grid-url: ${TRON_GRID_URL:https://api.shasta.trongrid.io}
       usdt-contract: ${TRON_USDT_CONTRACT:}
       hot-address: ${TRON_HOT_ADDRESS:}

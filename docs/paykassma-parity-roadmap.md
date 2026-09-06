@@ -174,9 +174,36 @@ merchant Balances rewritten with the withdraw flow.
   threshold `alerts[]`; admin Dashboard "Ops health" panel. `/actuator/metrics`
   exposed, admin-only.
 
+**End-to-end integration test** (`FullPaymentPipelineIT`): one real Spring context
+on a random port over real HTTP, against a throwaway `atomicswap_it` Postgres DB
+(dropped + recreated per JVM) and Redis logical DB 1. Three tests:
+- **happy path** — `POST /api/v1/payments` → wallet sighting matches → swap
+  `COMPLETED` + merchant USD credited → `POST /api/v1/settlements` auto-approved →
+  broadcast → confirm (`MockTronClient`, `mock-confirm-after-seconds=0`) →
+  `CONFIRMED`; both `payment.succeeded` and `payout.completed` webhooks delivered
+  to an in-context sink with a signature that verifies against the merchant secret.
+- **F1 guard** — an official-rail sighting for the wrong amount leaves the txn
+  open, the sighting `UNMATCHED`, and the merchant uncredited.
+- **customer-claim guard** — `POST /api/pay/{token}/confirm` with a bogus trx id
+  moves the txn to `PENDING_MATCH` and never credits the merchant.
+
+Runs under **`mvn verify`** (maven-failsafe-plugin); `mvn test` stays unit-only.
+`LocalInfraCondition` skips the whole class when Postgres/Redis aren't reachable,
+so `mvn verify` is green on a bare checkout too. The IT builds its schema from the
+JPA entities (`ddl-auto=create`), **not** from Flyway — see the migration-chain
+note below.
+
+> **Latent bug surfaced by the IT — the Flyway chain doesn't apply to an empty DB.**
+> `V14__seed_bangladesh_test_data.sql` inserts into `merchant_profiles.api_key_hash`,
+> a column no migration ever creates (the dev DB has it only from historical
+> Hibernate auto-DDL). A from-scratch `flyway:migrate` fails at V14. Needs a
+> repair migration for the entity/schema drift (`merchant_profiles`,
+> `agent_profiles`, `transactions` all have fields V1 doesn't create) and V14 made
+> clean-DB-safe. Tracked separately.
+
 Still open from the roadmap: W3-5 Nagad + Rocket rails and bKash sandbox-credential
-testing; live `TronGridClient.submitUsdtTransfer`; the agent SMS-forwarder app; an
-end-to-end integration test.
+testing; live `TronGridClient.submitUsdtTransfer`; the agent SMS-forwarder app;
+repair the Flyway migration chain (above).
 
 ## Acceptance for Week 1–3
 

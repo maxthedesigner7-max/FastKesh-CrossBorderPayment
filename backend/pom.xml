@@ -169,6 +169,26 @@
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
+            <!--
+              Surefire (`mvn test`) runs the fast unit tests: *Test.java.
+              Failsafe (`mvn verify`) runs *IT.java — the full-pipeline integration
+              test, which needs a local Postgres + Redis. It self-skips (see
+              LocalInfraCondition) when that stack isn't reachable, so `mvn verify`
+              stays green on a bare checkout.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>3.5.3</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 </project>

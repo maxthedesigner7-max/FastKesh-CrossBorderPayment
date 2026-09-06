@@ -1,6 +1,7 @@
 package com.fastkesh.crypto;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -25,7 +26,9 @@ public class MockTronClient implements TronClient {
     private final Map<String, Instant> submitted = new ConcurrentHashMap<>();
     private final SecureRandom rng = new SecureRandom();
 
-    private static final int CONFIRM_AFTER_SECONDS = 6;
+    /** Seconds after "broadcast" before the tx reports CONFIRMED. Set to 0 in tests. */
+    @Value("${app.crypto.tron.mock-confirm-after-seconds:6}")
+    private int confirmAfterSeconds;
 
     @Override
     public String submitUsdtTransfer(String toAddress, BigDecimal amountUsdt) {
@@ -44,6 +47,6 @@ public class MockTronClient implements TronClient {
         Instant at = submitted.get(txHash);
         if (at == null) return TxStatus.pending(0);
         long age = Instant.now().getEpochSecond() - at.getEpochSecond();
-        return age >= CONFIRM_AFTER_SECONDS ? TxStatus.confirmed(19) : TxStatus.pending((int) age);
+        return age >= confirmAfterSeconds ? TxStatus.confirmed(19) : TxStatus.pending((int) age);
     }
 }
