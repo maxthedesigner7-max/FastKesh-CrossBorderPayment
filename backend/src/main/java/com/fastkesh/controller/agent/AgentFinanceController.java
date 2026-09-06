@@ -6,6 +6,7 @@ import com.fastkesh.repository.AgentProfileRepository;
 import com.fastkesh.repository.AgentWithdrawalRepository;
 import com.fastkesh.repository.BankDepositRepository;
 import com.fastkesh.service.LedgerService;
+import com.fastkesh.service.NotificationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -24,17 +25,20 @@ public class AgentFinanceController {
     private final BankDepositRepository depositRepo;
     private final AgentWithdrawalRepository withdrawalRepo;
     private final LedgerService ledgerService;
+    private final NotificationService notificationService;
 
     public AgentFinanceController(SystemUserRepository userRepo,
                                   AgentProfileRepository agentRepo,
                                   BankDepositRepository depositRepo,
                                   AgentWithdrawalRepository withdrawalRepo,
-                                  LedgerService ledgerService) {
+                                  LedgerService ledgerService,
+                                  NotificationService notificationService) {
         this.userRepo = userRepo;
         this.agentRepo = agentRepo;
         this.depositRepo = depositRepo;
         this.withdrawalRepo = withdrawalRepo;
         this.ledgerService = ledgerService;
+        this.notificationService = notificationService;
     }
 
     @GetMapping("/deposits")
@@ -62,6 +66,10 @@ public class AgentFinanceController {
         deposit.setStatus(DepositStatus.PENDING);
 
         depositRepo.save(deposit);
+
+        notificationService.notifyAdmins("Agent float request",
+                agent.getFullName() + " requested a " + NotificationService.amt(amount) + " " + deposit.getCurrency() + " float top-up.",
+                Notification.NotificationType.INFO);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("message", "Deposit request submitted successfully"));
     }
@@ -92,6 +100,10 @@ public class AgentFinanceController {
         withdrawal.setAccountDetails(body.getOrDefault("accountDetails", "").toString());
         withdrawal.setStatus(WithdrawalStatus.PENDING);
         withdrawalRepo.save(withdrawal);
+
+        notificationService.notifyAdmins("Agent payout request",
+                agent.getFullName() + " requested a $" + NotificationService.amt(amount) + " commission payout.",
+                Notification.NotificationType.INFO);
 
         // NOTE: Do NOT post a ledger DEBIT here. The debit is posted once and only once
         // when admin calls approveAgentWithdrawal(). Posting it here would cause a

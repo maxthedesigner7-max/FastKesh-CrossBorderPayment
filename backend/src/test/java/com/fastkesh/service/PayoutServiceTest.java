@@ -5,6 +5,7 @@ import com.fastkesh.entity.AccountType;
 import com.fastkesh.entity.LedgerEntryType;
 import com.fastkesh.entity.PayoutRequest;
 import com.fastkesh.entity.PayoutStatus;
+import com.fastkesh.repository.MerchantRepository;
 import com.fastkesh.repository.MerchantSettlementConfigRepository;
 import com.fastkesh.repository.PayoutRequestRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,6 +40,8 @@ class PayoutServiceTest {
     @Mock MerchantSettlementConfigRepository configRepo;
     @Mock LedgerService ledgerService;
     @Mock MerchantService merchantService;
+    @Mock MerchantRepository merchantRepo;
+    @Mock NotificationService notificationService;
     @Mock TronClient tron;
 
     PayoutService service;
@@ -48,7 +51,8 @@ class PayoutServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PayoutService(payoutRepo, configRepo, ledgerService, merchantService, tron);
+        service = new PayoutService(payoutRepo, configRepo, ledgerService, merchantService,
+                merchantRepo, notificationService, tron);
     }
 
     private void stubSaveEchoesArgument() {

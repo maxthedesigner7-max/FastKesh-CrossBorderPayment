@@ -4,8 +4,10 @@ import com.fastkesh.crypto.TronClient;
 import com.fastkesh.entity.AccountType;
 import com.fastkesh.entity.LedgerEntryType;
 import com.fastkesh.entity.MerchantSettlementConfig;
+import com.fastkesh.entity.Notification;
 import com.fastkesh.entity.PayoutRequest;
 import com.fastkesh.entity.PayoutStatus;
+import com.fastkesh.repository.MerchantRepository;
 import com.fastkesh.repository.MerchantSettlementConfigRepository;
 import com.fastkesh.repository.PayoutRequestRepository;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +46,23 @@ public class PayoutService {
     private final MerchantSettlementConfigRepository configRepo;
     private final LedgerService ledgerService;
     private final MerchantService merchantService;
+    private final MerchantRepository merchantRepo;
+    private final NotificationService notificationService;
     private final TronClient tron;
+
+    /** In-app notification to the merchant's portal login. Never throws into the caller. */
+    private void notifyMerchant(PayoutRequest pr, String title, String message, Notification.NotificationType type) {
+        try {
+            merchantRepo.findById(pr.getMerchantId()).ifPresent(m ->
+                    notificationService.safeSend(m.getContactEmail(), title, message, type));
+        } catch (RuntimeException e) {
+            log.warn("[Payout] merchant notify failed for {}: {}", pr.getId(), e.getMessage());
+        }
+    }
+
+    private static String usd(BigDecimal v) {
+        return "$" + (v == null ? "0" : v.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString());
+    }
 
     @Value("${app.crypto.settlement.min-usd:10}")
     private BigDecimal minUsd;
@@ -122,6 +140,17 @@ public class PayoutService {
             return payoutRepo.findByMerchantIdAndIdempotencyKey(merchantId, idempotencyKey).orElseThrow(() -> race);
         }
         log.info("[Payout] {} created: {} USD -> {} ({})", pr.getId(), amountUsd, toAddress, pr.getStatus());
+
+        if (pr.getStatus() == PayoutStatus.REQUESTED) {
+            notificationService.notifyAdmins("Settlement request",
+                    usd(amountUsd) + " settlement is awaiting review.", Notification.NotificationType.INFO);
+            notifyMerchant(pr, "Settlement requested",
+                    "Your " + usd(amountUsd) + " settlement is under review.", Notification.NotificationType.INFO);
+        } else {
+            notifyMerchant(pr, "Settlement queued",
+                    "Your " + usd(amountUsd) + " settlement was auto-approved and is being sent.",
+                    Notification.NotificationType.INFO);
+        }
         return pr;
     }
 
@@ -136,7 +165,11 @@ public class PayoutService {
         pr.setStatus(PayoutStatus.APPROVED);
         pr.setApprovedBy(adminEmail);
         pr.setApprovedAt(LocalDateTime.now());
-        return payoutRepo.save(pr);
+        payoutRepo.save(pr);
+        notifyMerchant(pr, "Settlement approved",
+                "Your " + usd(pr.getAmountUsd()) + " settlement was approved and is being sent.",
+                Notification.NotificationType.SUCCESS);
+        return pr;
     }
 
     @Transactional
@@ -173,7 +206,15 @@ public class PayoutService {
         payoutRepo.save(pr);
         log.info("[Payout] {} CONFIRMED manually by {} tx={}", pr.getId(), adminEmail, pr.getTxHash());
         merchantService.notifyPayout(pr, "payout.completed");
+        notifyMerchant(pr, "Settlement paid",
+                usd(pr.getAmountUsd()) + " USDT has been sent to your wallet. Tx: " + shortHash(pr.getTxHash()),
+                Notification.NotificationType.SUCCESS);
         return pr;
+    }
+
+    private static String shortHash(String h) {
+        if (h == null || h.length() <= 14) return h;
+        return h.substring(0, 8) + "…" + h.substring(h.length() - 4);
     }
 
     // ── Jobs: broadcast APPROVED, confirm SUBMITTED ──────────────────────────
@@ -209,6 +250,9 @@ public class PayoutService {
                 payoutRepo.save(pr);
                 log.info("[Payout] {} CONFIRMED ({} confs)", pr.getId(), st.confirmations());
                 merchantService.notifyPayout(pr, "payout.completed");
+                notifyMerchant(pr, "Settlement paid",
+                        usd(pr.getAmountUsd()) + " USDT has been sent to your wallet. Tx: " + shortHash(pr.getTxHash()),
+                        Notification.NotificationType.SUCCESS);
             }
             case FAILED -> {
                 log.warn("[Payout] {} on-chain FAILED: {}", pr.getId(), st.detail());
@@ -263,5 +307,10 @@ public class PayoutService {
                 LedgerEntryType.CREDIT, AccountType.MERCHANT, "Settlement reversal (" + terminal + ")");
         log.info("[Payout] {} {} — reserve credited back: {}", pr.getId(), terminal, reason);
         merchantService.notifyPayout(pr, "payout.failed");
+        String verb = terminal == PayoutStatus.REJECTED ? "declined" : "failed";
+        notifyMerchant(pr, "Settlement " + verb,
+                "Your " + usd(pr.getAmountUsd()) + " settlement was " + verb
+                        + " and the amount is back in your available balance.",
+                Notification.NotificationType.WARNING);
     }
 }

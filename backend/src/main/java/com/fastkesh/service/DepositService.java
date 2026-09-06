@@ -1,8 +1,10 @@
 package com.fastkesh.service;
 
 import com.fastkesh.entity.Deposit;
+import com.fastkesh.entity.Notification;
 import com.fastkesh.entity.TransactionState;
 import com.fastkesh.repository.DepositRepository;
+import com.fastkesh.repository.MerchantRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -19,13 +21,18 @@ public class DepositService {
     private final DepositRepository depositRepo;
     private final LedgerService ledgerService;
     private final FxRateService fxRateService;
+    private final MerchantRepository merchantRepo;
+    private final NotificationService notificationService;
 
     private static final BigDecimal DEFAULT_FEE_RATE = new BigDecimal("5.50");
 
-    public DepositService(DepositRepository depositRepo, LedgerService ledgerService, FxRateService fxRateService) {
+    public DepositService(DepositRepository depositRepo, LedgerService ledgerService, FxRateService fxRateService,
+                          MerchantRepository merchantRepo, NotificationService notificationService) {
         this.depositRepo = depositRepo;
         this.ledgerService = ledgerService;
         this.fxRateService = fxRateService;
+        this.merchantRepo = merchantRepo;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -88,9 +95,20 @@ public class DepositService {
             "Collection Settlement: " + saved.getExternalId()
         );
 
-        log.info("[Settlement] Credited Merchant Ledger: +{} USD (converted from {} {})", 
+        log.info("[Settlement] Credited Merchant Ledger: +{} USD (converted from {} {})",
                 usdCredit, netLocal, saved.getCurrency());
-        
+
+        try {
+            merchantRepo.findById(saved.getMerchantId()).ifPresent(m ->
+                    notificationService.safeSend(m.getContactEmail(), "Payment received",
+                            "A customer payment of " + saved.getCurrency() + " " + saved.getAmount()
+                                    + " cleared — " + usdCredit.setScale(2, RoundingMode.HALF_UP)
+                                    + " USD added to your balance.",
+                            Notification.NotificationType.SUCCESS));
+        } catch (RuntimeException e) {
+            log.warn("[DepositService] merchant notify failed for {}: {}", saved.getExternalId(), e.getMessage());
+        }
+
         return saved;
     }
 }

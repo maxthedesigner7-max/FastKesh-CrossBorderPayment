@@ -99,8 +99,12 @@ public class AdminFinanceController {
             "Approved float deposit: " + deposit.getBankTxnId()
         );
 
-        auditService.log("APPROVE_BANK_DEPOSIT", "BANK_DEPOSIT", id.toString(), 
+        auditService.log("APPROVE_BANK_DEPOSIT", "BANK_DEPOSIT", id.toString(),
                 "Approved float deposit of " + deposit.getAmount() + " " + deposit.getCurrency() + " for agent: " + deposit.getMatchedAgentId());
+
+        notifyAgent(deposit.getMatchedAgentId(), "Float deposit approved",
+                NotificationService.amt(deposit.getAmount()) + " " + deposit.getCurrency() + " has been added to your float.",
+                Notification.NotificationType.SUCCESS);
 
         return ResponseEntity.ok(Map.of("message", "Deposit approved successfully"));
     }
@@ -112,7 +116,22 @@ public class AdminFinanceController {
         deposit.setRejectionReason(body.get("reason"));
         deposit.setProcessedAt(LocalDateTime.now());
         depositRepo.save(deposit);
+
+        notifyAgent(deposit.getMatchedAgentId(), "Float deposit rejected",
+                "Your " + NotificationService.amt(deposit.getAmount()) + " " + deposit.getCurrency() + " float top-up was rejected"
+                        + (body.get("reason") == null || body.get("reason").isBlank() ? "." : ": " + body.get("reason")),
+                Notification.NotificationType.WARNING);
+
         return ResponseEntity.ok(Map.of("message", "Deposit rejected"));
+    }
+
+    /** Best-effort in-app notification to an agent by profile id. */
+    private void notifyAgent(UUID agentId, String title, String message, Notification.NotificationType type) {
+        if (agentId == null) return;
+        try {
+            agentRepo.findById(agentId).ifPresent(a ->
+                    notificationService.safeSend(a.getEmail(), title, message, type));
+        } catch (RuntimeException ignored) { /* notification is best-effort */ }
     }
 
     // ── Merchant Withdrawals ────────────────────────────────────────────────
@@ -312,6 +331,11 @@ public class AdminFinanceController {
         withdrawal.setProcessedAt(LocalDateTime.now());
         agentWithdrawalRepo.save(withdrawal);
 
+        notifyAgent(withdrawal.getAgentId(), "Payout request declined",
+                "Your $" + NotificationService.amt(withdrawal.getAmount()) + " commission payout was declined"
+                        + (body.get("reason") == null || body.get("reason").isBlank() ? "." : ": " + body.get("reason")),
+                Notification.NotificationType.WARNING);
+
         return ResponseEntity.ok(Map.of("message", "Agent withdrawal rejected"));
     }
 
@@ -346,6 +370,12 @@ public class AdminFinanceController {
         withdrawal.setStatus(WithdrawalStatus.COMPLETED);
         withdrawal.setProcessedAt(LocalDateTime.now());
         withdrawalRepo.save(withdrawal);
+
+        merchantRepo.findById(withdrawal.getMerchantId()).ifPresent(m ->
+                notificationService.safeSend(m.getContactEmail(), "Payout completed",
+                        "Your payout to " + withdrawal.getAccountName() + " has been sent.",
+                        Notification.NotificationType.SUCCESS));
+
         return ResponseEntity.ok(Map.of("message", "Withdrawal marked as completed (funds sent)"));
     }
 
@@ -356,6 +386,11 @@ public class AdminFinanceController {
         withdrawal.setStatus(WithdrawalStatus.COMPLETED);
         withdrawal.setProcessedAt(LocalDateTime.now());
         agentWithdrawalRepo.save(withdrawal);
+
+        notifyAgent(withdrawal.getAgentId(), "Payout sent",
+                "Your $" + NotificationService.amt(withdrawal.getAmount()) + " commission payout has been sent.",
+                Notification.NotificationType.SUCCESS);
+
         return ResponseEntity.ok(Map.of("message", "Agent withdrawal marked as completed"));
     }
 }
