@@ -205,16 +205,24 @@ on a random port over real HTTP, against a throwaway `atomicswap_it` Postgres DB
 Runs under **`mvn verify`** (maven-failsafe-plugin); `mvn test` stays unit-only.
 `LocalInfraCondition` skips the whole class when Postgres/Redis aren't reachable,
 so `mvn verify` is green on a bare checkout too. The IT builds its schema from the
-JPA entities (`ddl-auto=create`), **not** from Flyway — see the migration-chain
-note below.
+JPA entities (`ddl-auto=create`), **not** from Flyway.
 
-> **Latent bug surfaced by the IT — the Flyway chain doesn't apply to an empty DB.**
-> `V14__seed_bangladesh_test_data.sql` inserts into `merchant_profiles.api_key_hash`,
-> a column no migration ever creates (the dev DB has it only from historical
-> Hibernate auto-DDL). A from-scratch `flyway:migrate` fails at V14. Needs a
-> repair migration for the entity/schema drift (`merchant_profiles`,
-> `agent_profiles`, `transactions` all have fields V1 doesn't create) and V14 made
-> clean-DB-safe. Tracked separately.
+> **Flyway migration-chain repair — DONE.** The chain had been retrofitted onto a
+> Hibernate-`ddl-auto` database, so several objects the entities rely on were
+> never captured as migrations: a from-scratch `flyway migrate` died at V14
+> (`merchant_profiles.api_key_hash`), then would have died at V25 (`user_sessions`
+> never created), then failed Hibernate `validate` on 14 more drifted columns
+> across 6 tables plus a `webhook_deliveries.id` uuid/varchar type mismatch.
+> **`V13_1__reconcile_seed_prerequisites.sql`** (runs before V14/V25, adds
+> `api_key_hash` + creates `user_sessions` with a legacy `token` column so V25's
+> transform still works) and **`V32__reconcile_entity_schema_drift.sql`** (the
+> remaining columns + the `webhook_deliveries.id` conversion) close it. All
+> statements are `IF [NOT] EXISTS`-guarded / DO-block-guarded so both files are
+> no-ops on an existing DB. `spring.flyway.out-of-order: true` lets V13.1 apply
+> retroactively. Verified: the app boots clean (33 migrations, `validate` passes)
+> against **both** an empty DB and a clone of the current dev DB; `mvn verify`
+> still green (30 unit + 3 IT). The derivation diffed a pure entity-generated
+> schema (the IT's `ddl-auto=create` DB) against a fresh Flyway run.
 
 **Agent SMS-forwarder (Rail 2) — spec + device token + forwarder app all built**
 ([agent-sms-forwarder.md](agent-sms-forwarder.md)).
@@ -244,7 +252,7 @@ Still open from the roadmap: sandbox credentials + live cutover for each of the
 three official rails; live `TronGridClient.submitUsdtTransfer` (funded hot
 wallet); **run the Rail 2 forwarder app on real hardware** + reconcile
 `SmsParserService` with real Nagad SMS (emulator `16216` test parsed as
-`ROCKET`); repair the Flyway migration chain (above).
+`ROCKET`).
 
 ## Acceptance for Week 1–3
 
