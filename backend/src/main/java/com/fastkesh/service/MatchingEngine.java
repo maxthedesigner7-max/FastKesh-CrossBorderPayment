@@ -112,13 +112,22 @@ public class MatchingEngine {
             return false;
         }
 
-        // Official-API rail: the provider echoed our merchantInvoiceNumber (== externalId),
-        // so the match is exact — no agent, no amount guessing.
+        // Official-API rail: the provider echoed our merchantInvoiceNumber (== externalId).
+        // The reference is authoritative for *which* transaction, but the amount the
+        // provider actually processed must still match what we asked for — a partial
+        // payment or a mis-set amount must not credit the merchant in full.
         if (s.getReference() != null && !s.getReference().isBlank()) {
             Transaction t = txnRepo.findByExternalId(s.getReference()).orElse(null);
-            if (t != null && isOpen(t)) return complete(t, s);
-            log.info("[Matching] API sighting {} reference={} has no open transaction", s.getId(), s.getReference());
-            return false;
+            if (t == null || !isOpen(t)) {
+                log.info("[Matching] API sighting {} reference={} has no open transaction", s.getId(), s.getReference());
+                return false;
+            }
+            if (!amountWithinTolerance(t, s)) {
+                log.warn("[Matching] API sighting {} reference={} amount {} != expected {} — NOT completing",
+                        s.getId(), s.getReference(), s.getAmount(), t.getLocalAmount());
+                return false; // stays UNMATCHED — visible in the sightings monitor for an operator
+            }
+            return complete(t, s);
         }
 
         List<Transaction> candidates = (s.getAgentId() != null)
@@ -200,6 +209,14 @@ public class MatchingEngine {
 
     private static boolean isLive(Transaction t) {
         return isOpen(t) && (t.getExpiresAt() == null || t.getExpiresAt().isAfter(LocalDateTime.now()));
+    }
+
+    /** Official rail: the provider should have processed exactly what we asked for; allow ≤1 unit for rounding. */
+    static final BigDecimal AMOUNT_TOLERANCE = new BigDecimal("1.00");
+
+    static boolean amountWithinTolerance(Transaction t, WalletSighting s) {
+        if (t.getLocalAmount() == null || s.getAmount() == null) return false;
+        return t.getLocalAmount().subtract(s.getAmount()).abs().compareTo(AMOUNT_TOLERANCE) <= 0;
     }
 
     private static boolean amountMatches(Transaction t, WalletSighting s) {

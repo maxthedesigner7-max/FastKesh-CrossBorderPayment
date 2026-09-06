@@ -37,6 +37,9 @@ public class ProviderPaymentController {
     @Value("${app.payment-page.base-url:http://localhost:8080/pay}")
     private String payBase;
 
+    @Value("${app.provider.bkash.mode:mock}")
+    private String bkashMode;
+
     private String origin() { return payBase.replaceAll("/pay/?$", ""); }
 
     @PostMapping("/{token}/bkash/create")
@@ -79,12 +82,14 @@ public class ProviderPaymentController {
         }
     }
 
-    /** Mock "pay now" page — only reachable when app.provider.bkash.mode=mock. */
+    /** Mock "pay now" page — only served when app.provider.bkash.mode=mock. */
     @GetMapping(value = "/bkash/mock/{paymentId}", produces = MediaType.TEXT_HTML_VALUE)
-    public String mockPay(@PathVariable String paymentId, @RequestParam String callback) {
+    @ResponseBody
+    public ResponseEntity<String> mockPay(@PathVariable String paymentId, @RequestParam String callback) {
+        if (!"mock".equalsIgnoreCase(bkashMode)) return ResponseEntity.notFound().build();
         String ok = callback + "?paymentID=" + paymentId + "&status=success";
         String no = callback + "?paymentID=" + paymentId + "&status=failure";
-        return "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>"
+        String html = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>"
                 + "<body style=\"font-family:system-ui;background:#e2136e;color:#fff;display:grid;place-items:center;height:100vh;margin:0\">"
                 + "<div style=\"text-align:center;max-width:340px;padding:24px\">"
                 + "<div style=\"font-size:22px;font-weight:800;margin-bottom:8px\">bKash (mock)</div>"
@@ -92,6 +97,7 @@ public class ProviderPaymentController {
                 + "<a href=\"" + ok + "\" style=\"display:block;background:#fff;color:#e2136e;padding:14px;border-radius:10px;font-weight:800;text-decoration:none;margin-bottom:12px\">Approve payment</a>"
                 + "<a href=\"" + no + "\" style=\"display:block;border:1px solid rgba(255,255,255,.5);color:#fff;padding:14px;border-radius:10px;font-weight:700;text-decoration:none\">Decline</a>"
                 + "</div></body>";
+        return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body(html);
     }
 
     private RedirectView backTo(String invoiceOrPaymentId, String result) {

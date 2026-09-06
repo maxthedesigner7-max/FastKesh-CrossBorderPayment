@@ -137,7 +137,8 @@ public class PayoutService {
         if (pr.getStatus() != PayoutStatus.REQUESTED && pr.getStatus() != PayoutStatus.APPROVED) {
             throw new IllegalStateException("payout is " + pr.getStatus() + ", cannot reject");
         }
-        fail(pr, reason != null ? reason : ("rejected by " + adminEmail));
+        reverse(pr, PayoutStatus.REJECTED,
+                (reason == null || reason.isBlank() ? "declined" : reason) + " (by " + adminEmail + ")");
         return pr;
     }
 
@@ -156,7 +157,7 @@ public class PayoutService {
             log.info("[Payout] {} SUBMITTED tx={}", pr.getId(), txHash);
         } catch (RuntimeException e) {
             log.warn("[Payout] {} broadcast failed: {}", pr.getId(), e.getMessage());
-            fail(pr, "broadcast failed: " + e.getMessage());
+            reverse(pr, PayoutStatus.FAILED, "broadcast failed: " + e.getMessage());
         }
     }
 
@@ -177,7 +178,7 @@ public class PayoutService {
             }
             case FAILED -> {
                 log.warn("[Payout] {} on-chain FAILED: {}", pr.getId(), st.detail());
-                fail(pr, "on-chain: " + st.detail());
+                reverse(pr, PayoutStatus.FAILED, "on-chain: " + st.detail());
             }
             case PENDING -> {
                 if (pr.getConfirmations() != st.confirmations()) {
@@ -209,15 +210,24 @@ public class PayoutService {
 
     // ── internals ───────────────────────────────────────────────────────────
 
-    /** Move to FAILED/REJECTED and credit the reserve back. */
-    private void fail(PayoutRequest pr, String reason) {
-        PayoutStatus terminal = reason != null && reason.startsWith("rejected") ? PayoutStatus.REJECTED : PayoutStatus.FAILED;
+    /**
+     * Move a non-terminal payout to {@code terminal} (FAILED or REJECTED) and
+     * credit the USD reserve back to the merchant. Guarded so the reserve can
+     * never be credited twice.
+     */
+    private void reverse(PayoutRequest pr, PayoutStatus terminal, String reason) {
+        if (pr.getStatus() == PayoutStatus.CONFIRMED
+                || pr.getStatus() == PayoutStatus.FAILED
+                || pr.getStatus() == PayoutStatus.REJECTED) {
+            log.warn("[Payout] {} already {}, not reversing again", pr.getId(), pr.getStatus());
+            return;
+        }
         pr.setStatus(terminal);
         pr.setFailureReason(reason);
         payoutRepo.save(pr);
         ledgerService.postManualEntry(pr.getMerchantId().toString(), "USD", pr.getAmountUsd(),
                 LedgerEntryType.CREDIT, AccountType.MERCHANT, "Settlement reversal (" + terminal + ")");
-        log.info("[Payout] {} {} — reserve credited back", pr.getId(), terminal);
+        log.info("[Payout] {} {} — reserve credited back: {}", pr.getId(), terminal, reason);
         merchantService.notifyPayout(pr, "payout.failed");
     }
 }
