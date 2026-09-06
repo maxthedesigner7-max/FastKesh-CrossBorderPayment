@@ -40,40 +40,40 @@ export default function Disputes() {
 
   const columns = [
     {
-      title: 'DISPUTE ID',
+      title: 'Dispute ID',
       dataIndex: 'id',
       key: 'id',
       render: (id) => <Text style={{ fontFamily: 'var(--fk-font-mono)', color: 'var(--fk-text-sub)', fontSize: 11, fontWeight: 700 }}>{id.substring(0, 8).toUpperCase()}</Text>
     },
     {
-      title: 'TRANSACTION REF',
+      title: 'Transaction ref',
       dataIndex: 'transactionExternalId',
       key: 'transactionExternalId',
       render: (ref) => <span style={{ color: 'var(--fk-text-main)', fontWeight: 700, fontSize: 13, fontFamily: 'var(--fk-font-mono)' }}>{ref}</span>
     },
     {
-      title: 'REASON',
+      title: 'Reason',
       dataIndex: 'reason',
       key: 'reason',
       render: (text) => <Text ellipsis style={{ maxWidth: 220, color: 'var(--fk-text-main)', fontSize: 13, fontWeight: 500 }}>{text}</Text>
     },
     {
-      title: 'DATE RAISED',
+      title: 'Date raised',
       dataIndex: 'createdAt',
       key: 'createdAt',
       render: (date) => <Text style={{ color: 'var(--fk-text-sub)', fontSize: 12, fontWeight: 600 }}>{dayjs(date).format('MMM DD, HH:mm')}</Text>
     },
     {
-      title: 'STATUS',
+      title: 'Status',
       dataIndex: 'status',
       key: 'status',
       render: (status) => {
         const config = {
-          PENDING: { color: 'warning', icon: <Clock size={12} />, label: 'PENDING_REVIEW' },
-          INVESTIGATING: { color: 'processing', icon: <Search size={12} />, label: 'INVESTIGATING' },
-          RESOLVED: { color: 'success', icon: <CheckCircle2 size={12} />, label: 'RESOLVED' },
-          REFUNDED: { color: 'purple', icon: <AlertCircle size={12} />, label: 'REFUNDED' },
-          REJECTED: { color: 'error', icon: <XCircle size={12} />, label: 'REJECTED' },
+          PENDING: { color: 'warning', icon: <Clock size={12} />, label: 'Pending review' },
+          INVESTIGATING: { color: 'processing', icon: <Search size={12} />, label: 'Investigating' },
+          RESOLVED: { color: 'success', icon: <CheckCircle2 size={12} />, label: 'Resolved' },
+          REFUNDED: { color: 'purple', icon: <AlertCircle size={12} />, label: 'Refunded' },
+          REJECTED: { color: 'error', icon: <XCircle size={12} />, label: 'Rejected' },
         };
         const { color, icon, label } = config[status] || config.PENDING;
         return (
@@ -84,7 +84,7 @@ export default function Disputes() {
       }
     },
     {
-      title: 'RESOLUTION',
+      title: 'Resolution',
       dataIndex: 'adminNotes',
       key: 'adminNotes',
       align: 'right',

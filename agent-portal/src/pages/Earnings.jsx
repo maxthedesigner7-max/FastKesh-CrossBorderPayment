@@ -35,13 +35,13 @@ export default function Earnings() {
 
   const columns = [
     {
-      title: 'TXN REF',
+      title: 'TXN ref',
       dataIndex: 'transactionId',
       key: 'transactionId',
       render: (id) => <Text code style={{ fontSize: 11 }}>{id.split('-')[0]}</Text>
     },
     {
-      title: 'EARNED',
+      title: 'Earned',
       dataIndex: 'amount',
       key: 'amount',
       render: (amt) => (
@@ -52,13 +52,13 @@ export default function Earnings() {
       )
     },
     {
-      title: 'STATUS',
+      title: 'Status',
       dataIndex: 'status',
       key: 'status',
       render: (status) => <Tag color="success" style={{ fontWeight: 700 }}>{status}</Tag>
     },
     {
-      title: 'TIME',
+      title: 'Time',
       dataIndex: 'createdAt',
       key: 'createdAt',
       render: (date) => <Text style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{dayjs(date).format('MMM D, HH:mm')}</Text>

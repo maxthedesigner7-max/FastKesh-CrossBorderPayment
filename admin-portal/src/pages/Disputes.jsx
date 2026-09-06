@@ -114,11 +114,11 @@ export default function Disputes() {
       key: 'status',
       render: (status) => {
         const config = {
-          PENDING: { color: 'warning', label: 'PENDING' },
-          INVESTIGATING: { color: 'processing', label: 'INVESTIGATING' },
-          RESOLVED: { color: 'success', label: 'RESOLVED' },
-          REFUNDED: { color: 'purple', label: 'REFUNDED' },
-          REJECTED: { color: 'error', label: 'REJECTED' },
+          PENDING: { color: 'warning', label: 'Pending' },
+          INVESTIGATING: { color: 'processing', label: 'Investigating' },
+          RESOLVED: { color: 'success', label: 'Resolved' },
+          REFUNDED: { color: 'purple', label: 'Refunded' },
+          REJECTED: { color: 'error', label: 'Rejected' },
         };
         const { color, label } = config[status] || config.PENDING;
         return <Tag color={color} style={{ borderRadius: 4, fontWeight: 700 }}>{label}</Tag>;

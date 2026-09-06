@@ -42,17 +42,17 @@ export default function WebhookLogs() {
 
   const columns = [
     {
-      title: 'EVENT TYPE',
+      title: 'Event type',
       dataIndex: 'eventType',
       render: (t) => <Tag style={{ borderRadius: 4, fontWeight: 700, background: 'var(--fk-surface-2)', color: 'var(--fk-text-secondary)', border: 'none' }}>{t?.toUpperCase() || 'UNKNOWN'}</Tag>
     },
     {
-      title: 'TARGET URL',
+      title: 'Target URL',
       dataIndex: 'url',
       render: (v) => <Text ellipsis style={{ maxWidth: 200, fontSize: 12, color: 'var(--fk-text-sub)' }}>{v}</Text>
     },
     {
-      title: 'STATUS',
+      title: 'Status',
       dataIndex: 'status',
       render: (s) => {
         let color = 'default';
@@ -69,7 +69,7 @@ export default function WebhookLogs() {
       render: (v) => <Text strong style={{ color: v === 200 ? 'var(--fk-primary)' : 'var(--fk-danger)' }}>{v || '---'}</Text>
     },
     {
-      title: 'TIMESTAMP',
+      title: 'Timestamp',
       dataIndex: 'createdAt',
       render: (v) => <Text style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{dayjs(v).format('HH:mm:ss')}</Text>
     },

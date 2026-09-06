@@ -97,7 +97,7 @@ export default function MerchantDashboard({ user }) {
 
   const columns = [
     {
-      title: 'RECIPIENT / PAYEE',
+      title: 'Recipient / payee',
       dataIndex: 'recipientName',
       render: (t) => (
         <Space>
@@ -110,12 +110,12 @@ export default function MerchantDashboard({ user }) {
       )
     },
     {
-      title: 'REFERENCE',
+      title: 'Reference',
       dataIndex: 'externalId',
       render: (v) => <Text copyable style={{ fontSize: 12, fontFamily: 'var(--fk-font-mono)', color: 'var(--fk-text-sub)' }}>{v?.slice(0, 12)}</Text>
     },
     {
-      title: 'AMOUNT',
+      title: 'Amount',
       dataIndex: 'usdAmount',
       align: 'right',
       render: (v, record) => (
@@ -126,7 +126,7 @@ export default function MerchantDashboard({ user }) {
       )
     },
     {
-      title: 'STATUS',
+      title: 'Status',
       dataIndex: 'state',
       render: (s) => (
         <Tag color={s === 'COMPLETED' ? 'success' : 'processing'} style={{ borderRadius: 6, fontSize: 10, fontWeight: 700, border: 'none', padding: '2px 8px' }}>
@@ -138,7 +138,7 @@ export default function MerchantDashboard({ user }) {
 
   const wColumns = [
     {
-      title: 'METHOD',
+      title: 'Method',
       dataIndex: 'method',
       render: (m) => (
          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -150,13 +150,13 @@ export default function MerchantDashboard({ user }) {
       )
     },
     {
-      title: 'AMOUNT',
+      title: 'Amount',
       dataIndex: 'amount',
       align: 'right',
       render: (v) => <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--fk-text-main)' }}>${fmt(v)}</span>
     },
     {
-      title: 'STATUS',
+      title: 'Status',
       dataIndex: 'status',
       render: (s) => (
         <Tag color={s === 'APPROVED' ? 'success' : 'warning'} style={{ borderRadius: 6, fontSize: 10, fontWeight: 700, border: 'none', padding: '2px 8px' }}>

@@ -88,7 +88,7 @@ export default function Security() {
 
   const sessionColumns = [
     {
-      title: 'TERMINAL & BROWSER',
+      title: 'Terminal & browser',
       dataIndex: 'device',
       render: (text, record) => (
         <Space size={14}>
@@ -110,12 +110,12 @@ export default function Security() {
       ),
     },
     {
-      title: 'IP ADDRESS',
+      title: 'IP address',
       dataIndex: 'ip',
       render: text => <Text style={{ fontFamily: 'var(--fk-font-mono)', color: 'var(--fk-text-sub)', fontSize: 12, fontWeight: 600 }}>{text || '0.0.0.0'}</Text>,
     },
     {
-      title: 'LAST ACCESS',
+      title: 'Last access',
       dataIndex: 'lastActive',
       render: text => (
         <div style={{ color: 'var(--fk-text-sub)', fontSize: 12, fontWeight: 600 }}>
@@ -124,7 +124,7 @@ export default function Security() {
       ),
     },
     {
-      title: 'ACCESS CONTROL',
+      title: 'Access control',
       key: 'actions',
       align: 'right',
       render: (_, record) =>
@@ -221,9 +221,9 @@ export default function Security() {
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20 }}>
                     {[
                       { ok: newPw.length >= 8, label: '8+ CHARACTERS' },
-                      { ok: /[A-Z]/.test(newPw), label: 'UPPERCASE' },
-                      { ok: /[0-9]/.test(newPw), label: 'NUMERIC' },
-                      { ok: /[^A-Za-z0-9]/.test(newPw), label: 'SYMBOLS' },
+                      { ok: /[A-Z]/.test(newPw), label: 'Uppercase' },
+                      { ok: /[0-9]/.test(newPw), label: 'Numeric' },
+                      { ok: /[^A-Za-z0-9]/.test(newPw), label: 'Symbols' },
                     ].map(({ ok, label }) => (
                       <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         {ok ? <CheckCircle2 size={14} color="var(--fk-primary)" /> : <Clock size={14} color="#cbd5e1" />}

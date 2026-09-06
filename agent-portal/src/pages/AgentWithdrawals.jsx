@@ -93,13 +93,13 @@ export default function AgentWithdrawals() {
 
   const columns = [
     {
-      title: 'REQUEST ID',
+      title: 'Request ID',
       dataIndex: 'id',
       key: 'id',
       render: (id) => <Text style={{ fontFamily: 'var(--fk-font-mono)', color: 'var(--fk-text-sub)', fontSize: 11, fontWeight: 600 }}>{id.substring(0, 8).toUpperCase()}</Text>
     },
     {
-      title: 'AMOUNT',
+      title: 'Amount',
       dataIndex: 'amount',
       key: 'amount',
       render: (amount) => (
@@ -110,7 +110,7 @@ export default function AgentWithdrawals() {
       )
     },
     {
-      title: 'METHOD',
+      title: 'Method',
       dataIndex: 'payoutMethod',
       key: 'payoutMethod',
       render: (method) => (
@@ -118,13 +118,13 @@ export default function AgentWithdrawals() {
       )
     },
     {
-      title: 'ACCOUNT',
+      title: 'Account',
       dataIndex: 'accountDetails',
       key: 'accountDetails',
       render: (text) => <Text ellipsis style={{ maxWidth: 150, color: 'var(--fk-text-main)', fontSize: 12, fontWeight: 500 }}>{text}</Text>
     },
     {
-      title: 'DATE',
+      title: 'Date',
       dataIndex: 'createdAt',
       key: 'createdAt',
       render: (date) => (
@@ -135,15 +135,15 @@ export default function AgentWithdrawals() {
       )
     },
     {
-      title: 'STATUS',
+      title: 'Status',
       dataIndex: 'status',
       key: 'status',
       render: (status) => {
         const config = {
-          PENDING: { color: 'warning', icon: <Clock size={12} />, label: 'PENDING' },
-          APPROVED: { color: 'cyan', icon: <CheckCircle2 size={12} />, label: 'APPROVED' },
-          COMPLETED: { color: 'success', icon: <CheckCircle2 size={12} />, label: 'COMPLETED' },
-          REJECTED: { color: 'error', icon: <XCircle size={12} />, label: 'REJECTED' },
+          PENDING: { color: 'warning', icon: <Clock size={12} />, label: 'Pending' },
+          APPROVED: { color: 'cyan', icon: <CheckCircle2 size={12} />, label: 'Approved' },
+          COMPLETED: { color: 'success', icon: <CheckCircle2 size={12} />, label: 'Completed' },
+          REJECTED: { color: 'error', icon: <XCircle size={12} />, label: 'Rejected' },
         };
         const { color, icon, label } = config[status] || config.PENDING;
         return (

@@ -64,7 +64,7 @@ export default function AgentDeposits() {
 
   const columns = [
     {
-      title: 'LIQUIDITY REFERENCE',
+      title: 'Liquidity reference',
       key: 'ref',
       width: 280,
       render: (_, r) => (
@@ -80,7 +80,7 @@ export default function AgentDeposits() {
       )
     },
     {
-      title: 'SETTLEMENT AMOUNT',
+      title: 'Settlement amount',
       key: 'amount',
       align: 'right',
       render: (_, r) => (
@@ -91,7 +91,7 @@ export default function AgentDeposits() {
       )
     },
     {
-      title: 'BANKING PROOF',
+      title: 'Banking proof',
       dataIndex: 'bankTxnId',
       render: (v) => (
         <Space size={6}>
@@ -101,14 +101,14 @@ export default function AgentDeposits() {
       )
     },
     {
-      title: 'AUDIT STATE',
+      title: 'Audit state',
       dataIndex: 'status',
       align: 'center',
       render: (v) => {
         const config = {
-          PENDING:  { color: 'warning', label: 'PENDING AUDIT' },
-          APPROVED: { color: 'success', label: 'SETTLED' },
-          REJECTED: { color: 'error', label: 'REJECTED' },
+          PENDING:  { color: 'warning', label: 'Pending audit' },
+          APPROVED: { color: 'success', label: 'Settled' },
+          REJECTED: { color: 'error', label: 'Rejected' },
         };
         const c = config[v] || config.PENDING;
         return <Tag color={c.color} style={{ borderRadius: 6, fontWeight: 800, padding: '2px 10px', border: 'none', fontSize: 10 }}>{c.label}</Tag>;

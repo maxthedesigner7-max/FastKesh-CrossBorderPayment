@@ -118,10 +118,10 @@ export default function Withdrawals() {
       dataIndex: 'status',
       render: (status) => {
         const map = {
-          COMPLETED: { color: 'success', label: 'COMPLETED' },
-          APPROVED:  { color: 'warning', label: 'PROCESSING' },
-          PENDING:   { color: 'processing', label: 'PENDING' },
-          REJECTED:  { color: 'error', label: 'REJECTED' },
+          COMPLETED: { color: 'success', label: 'Completed' },
+          APPROVED:  { color: 'warning', label: 'Processing' },
+          PENDING:   { color: 'processing', label: 'Pending' },
+          REJECTED:  { color: 'error', label: 'Rejected' },
         };
         const s = map[status] || { color: 'default', label: status };
         return <Tag color={s.color} style={{ borderRadius: 4, fontWeight: 700 }}>{s.label}</Tag>;

@@ -43,7 +43,7 @@ export default function RiskRadar() {
       render: (id) => <Text code style={{ fontSize: 11 }}>{id}</Text>
     },
     {
-      title: 'RISK SCORE',
+      title: 'Risk score',
       dataIndex: 'riskScore',
       key: 'riskScore',
       sorter: (a, b) => a.riskScore - b.riskScore,
@@ -55,7 +55,7 @@ export default function RiskRadar() {
       )
     },
     {
-      title: 'REASONS',
+      title: 'Reasons',
       dataIndex: 'reasons',
       key: 'reasons',
       render: (reasons) => (
@@ -67,7 +67,7 @@ export default function RiskRadar() {
       )
     },
     {
-      title: 'STATUS',
+      title: 'Status',
       dataIndex: 'status',
       key: 'status',
       render: (status) => {
@@ -79,7 +79,7 @@ export default function RiskRadar() {
       }
     },
     {
-      title: 'DETECTED',
+      title: 'Detected',
       dataIndex: 'createdAt',
       key: 'createdAt',
       render: (date) => <Text style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{dayjs(date).fromNow()}</Text>

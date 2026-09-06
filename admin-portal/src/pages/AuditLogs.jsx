@@ -82,7 +82,7 @@ export default function AuditLogs() {
 
   const columns = [
     {
-      title: 'TIMESTAMP',
+      title: 'Timestamp',
       dataIndex: 'timestamp',
       key: 'timestamp',
       width: 180,
@@ -90,7 +90,7 @@ export default function AuditLogs() {
       sorter: (a, b) => new Date(a.timestamp) - new Date(b.timestamp)
     },
     {
-      title: 'ADMIN',
+      title: 'Admin',
       dataIndex: 'performerEmail',
       key: 'performerEmail',
       render: (email) => (
@@ -103,7 +103,7 @@ export default function AuditLogs() {
       )
     },
     {
-      title: 'ACTION',
+      title: 'Action',
       dataIndex: 'action',
       key: 'action',
       render: (action) => {
@@ -116,7 +116,7 @@ export default function AuditLogs() {
       }
     },
     {
-      title: 'TARGET',
+      title: 'Target',
       key: 'target',
       render: (_, record) => (
         <Space direction="vertical" size={0}>
@@ -126,7 +126,7 @@ export default function AuditLogs() {
       )
     },
     {
-      title: 'IP ADDRESS',
+      title: 'IP address',
       dataIndex: 'ipAddress',
       key: 'ipAddress',
       width: 140,

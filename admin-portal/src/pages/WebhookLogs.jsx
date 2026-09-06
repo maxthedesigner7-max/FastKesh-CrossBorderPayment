@@ -110,17 +110,17 @@ export default function AdminWebhookLogs() {
 
   const columns = [
     {
-      title: 'MERCHANT ID',
+      title: 'Merchant ID',
       dataIndex: 'merchantId',
       render: (m) => <Text strong style={{ fontSize: 13, color: 'var(--fk-primary)' }}>{(m || 'unknown').toString().toUpperCase()}</Text>
     },
     {
-      title: 'EVENT',
+      title: 'Event',
       dataIndex: 'eventType',
       render: (t) => <Tag color="blue" style={{ borderRadius: 4, fontWeight: 700 }}>{(t || 'event').toUpperCase()}</Tag>
     },
     {
-      title: 'STATUS',
+      title: 'Status',
       dataIndex: 'status',
       render: (s) => {
         let color = 'default';
@@ -131,13 +131,13 @@ export default function AdminWebhookLogs() {
       }
     },
     {
-      title: 'ATTEMPTS',
+      title: 'Attempts',
       dataIndex: 'attempts',
       align: 'center',
       render: (v) => <Badge count={v} color={v > 1 ? 'var(--fk-warning)' : '#10b981'} />
     },
     {
-      title: 'TIMESTAMP',
+      title: 'Timestamp',
       dataIndex: 'createdAt',
       render: (v) => <Text style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{v ? dayjs(v).format('HH:mm:ss') : '—'}</Text>
     },
