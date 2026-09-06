@@ -136,29 +136,31 @@ The checkout shows this exact figure. The matcher then matches on `amount == loc
   categories) + `PublicMerchantController.apply` refuses prohibited categories
   with 422 before any account is created; clean applications land
   `kybStatus=SUBMITTED`. New `GET /api/public/merchants/prohibited-categories`.
-- **W3–5 official MFS APIs — bKash + Nagad rails** (bKash `15a71b6`; Nagad this pass).
-  - **bKash** (`15a71b6`): `BkashClient` (`MockBkashClient` default /
-    `HttpBkashClient` for `mode=sandbox`), `ProviderPaymentController`
-    (`POST /api/pay/{token}/bkash/create` → `GET /api/pay/bkash/callback` →
-    execute → `BKASH_API` sighting matched by `externalId` reference), checkout
-    "Pay with bKash" button. `V30` adds `wallet_sightings.reference`.
-  - **Nagad**: same shape — `NagadClient` (`MockNagadClient` default /
-    `HttpNagadClient` for `mode=sandbox`, RSA-signed initialize/complete/verify),
-    `POST /api/pay/{token}/nagad/create` → `GET /api/pay/nagad/callback` →
-    verify → `NAGAD_API` sighting matched by the echoed `orderId` (== externalId),
-    checkout "Pay with Nagad" button. `app.provider.nagad.*` config
-    (`NAGAD_MODE` / `NAGAD_ENABLED` / `NAGAD_MERCHANT_ID` / `NAGAD_MERCHANT_PRIVATE_KEY`
-    / `NAGAD_PUBLIC_KEY`). `ProviderPaymentController.backTo` generalised to
-    `?<provider>=<result>`; `payable()` helper shared.
-  - Both verified end to end vs their mocks (create → mock pay page → approve →
-    callback → sighting MATCHED → txn COMPLETED → merchant credited; decline
-    leaves the txn ASSIGNED). Browser walkthrough of the Nagad button confirmed.
-  **Remaining:** sandbox credentials for each (`BKASH_MODE=sandbox` + 4 keys;
-  `NAGAD_MODE=sandbox` + merchant id + the two RSA keys) and testing against the
-  real sandboxes; then **Rocket** (same pattern). `HttpNagadClient`'s crypto
-  (RSA/ECB/PKCS1Padding, SHA256withRSA, field names, `X-KM-*` headers) is a best
-  effort from the DFS docs — expect to adjust it against the live sandbox.
-  Production is `*_MODE=live` once each merchant account is approved.
+- **W3–5 official MFS APIs — bKash + Nagad + Rocket rails (mock).** All three
+  built to one pattern: `<Provider>Client` interface with a `Mock*Client` (default,
+  `mode=mock` — local pay-now page) and an `Http*Client` (`mode=sandbox` — real
+  signed flow), `POST /api/pay/{token}/<provider>/create` →
+  `GET /api/pay/<provider>/callback` → execute/verify →
+  `<PROVIDER>_API` `wallet_sighting` matched by the echoed invoice/order id
+  (== `externalId`), a branded checkout button, and `app.provider.<provider>.*`
+  config. `ProviderPaymentController.backTo` → `?<provider>=<result>`; shared
+  `payable()` + `mockPayPage()` helpers.
+  - **bKash** (`15a71b6`): tokenized checkout; grant-token / create / execute.
+    `V30` added `wallet_sightings.reference`.
+  - **Nagad** (`7cdb0de`): DFS checkout; RSA-signed initialize / complete / verify
+    (`RSA/ECB/PKCS1Padding` + `SHA256withRSA`, `X-KM-*` headers).
+  - **Rocket** (this pass): DBBL merchant checkout; HMAC-SHA256-signed create /
+    verify.
+  - All three verified end to end vs their mocks (create → mock pay page →
+    approve → `<PROVIDER>_API` sighting `MATCHED` → txn `COMPLETED` → merchant
+    credited; decline leaves the txn `ASSIGNED`), plus browser walkthroughs of
+    the Nagad and Rocket buttons. `mvn verify` green (30 unit + 3 IT).
+  **Remaining:** sandbox credentials for each and testing against the real
+  sandboxes; then `*_MODE=live` once each merchant account is approved. The
+  `Http{Nagad,Rocket}Client` crypto/endpoint details are a best effort from the
+  public docs — expect to reconcile them with the live integration packs. A
+  "generalise the 3 near-identical provider rails" cleanup is worth doing once
+  they're all live-validated.
 
 **Also shipped:** frontend for the whole W5-7 / W7-8 backend (`6fec909`) — admin
 Crypto Settlements queue + Wallet Sightings monitor + merchant-detail KYB block,

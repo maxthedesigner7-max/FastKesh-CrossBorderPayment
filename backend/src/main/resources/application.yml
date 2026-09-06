@@ -116,6 +116,15 @@ app:
       merchant-id: ${NAGAD_MERCHANT_ID:}
       merchant-private-key: ${NAGAD_MERCHANT_PRIVATE_KEY:}   # PKCS#8, base64, no PEM armor — ENV ONLY
       nagad-public-key: ${NAGAD_PUBLIC_KEY:}                 # X.509, base64
+    rocket:
+      # mock  = local pay-now page, no credentials
+      # sandbox = real DBBL Rocket sandbox (needs merchant id + api key/secret below)
+      mode: ${ROCKET_MODE:mock}
+      enabled: ${ROCKET_ENABLED:false}
+      base-url: ${ROCKET_BASE_URL:https://sandbox.rocket.com.bd/merchant/api/v1}
+      merchant-id: ${ROCKET_MERCHANT_ID:}
+      api-key: ${ROCKET_API_KEY:}
+      api-secret: ${ROCKET_API_SECRET:}                      # HMAC signing secret — ENV ONLY
 
   internal:
     sms-gateway-secret: ${SMS_GATEWAY_SECRET}   # REQUIRED — set via environment variable, no default
