@@ -30,10 +30,6 @@ export default function ApiConfig() {
     try {
       const conf = await getMerchantApiConfig();
       setConfig(conf);
-      form.setFieldsValue({ webhookUrl: conf.webhookUrl || '' });
-      ipForm.setFieldsValue({ 
-        allowedIps: Array.isArray(conf.allowedIps) ? conf.allowedIps.join(', ') : (conf.allowedIps || '') 
-      });
     } catch (e) {
       console.error("API Config load failed:", e);
       msg.error('Failed to load API configuration');
@@ -43,6 +39,16 @@ export default function ApiConfig() {
   };
 
   useEffect(() => { loadData(); }, []);
+
+  // Populate the forms once the page has rendered them (config arrives async,
+  // and the <Form> elements are behind the `loading` gate until then).
+  useEffect(() => {
+    if (!config) return;
+    form.setFieldsValue({ webhookUrl: config.webhookUrl || '' });
+    ipForm.setFieldsValue({
+      allowedIps: Array.isArray(config.allowedIps) ? config.allowedIps.join(', ') : (config.allowedIps || ''),
+    });
+  }, [config, form, ipForm]);
 
   const handleRegenerate = async () => {
     try {
@@ -184,7 +190,7 @@ export default function ApiConfig() {
                 </Space>
               </div>
               <div style={{ padding: '28px' }}>
-                <Form ipForm={ipForm} layout="vertical" onFinish={handleUpdateIps}>
+                <Form form={ipForm} layout="vertical" onFinish={handleUpdateIps}>
                   <Form.Item label={<Text strong>ALLOWED IP ADDRESSES</Text>} name="allowedIps" tooltip="Restrict API calls to these IP addresses only. Comma separated.">
                     <Input.TextArea placeholder="192.168.1.1, 45.72.11.90" rows={2} style={{ borderRadius: 10 }} />
                   </Form.Item>

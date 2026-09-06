@@ -114,9 +114,9 @@ export default function Documentation() {
               <Paragraph>
                 Our RESTful API uses Bearer Token authentication. All requests should be made to our secure endpoint.
               </Paragraph>
-              <Card size="small" bodyStyle={{ background: '#1e293b', color: '#cbd5e1', fontFamily: 'monospace', fontSize: 13 }}>
+              <Card size="small" styles={{ body: { background: 'var(--fk-surface-2)', color: 'var(--fk-text-primary)', fontFamily: 'var(--fk-font-mono)', fontSize: 13, border: '1px solid var(--fk-border)', borderRadius: 8 } }}>
                 <div># Create a new payment request</div>
-                <div style={{ color: '#fbbf24' }}>POST /api/v1/payments</div>
+                <div style={{ color: 'var(--fk-warning)' }}>POST /api/v1/payments</div>
                 <div style={{ marginTop: 8 }}>{`{`}</div>
                 <div style={{ paddingLeft: 16 }}>{`"amount": 150.00,`}</div>
                 <div style={{ paddingLeft: 16 }}>{`"currency": "USD",`}</div>

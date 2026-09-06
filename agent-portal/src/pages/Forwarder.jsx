@@ -132,6 +132,7 @@ export default function Forwarder() {
         onOk={() => form.submit()}
         okText="Create token"
         confirmLoading={creating}
+        forceRender
       >
         <Form form={form} layout="vertical" onFinish={add} style={{ marginTop: 12 }}>
           <Form.Item name="label" label="Device name"
