@@ -233,14 +233,18 @@ note below.
   exponential backoff) → the ingest endpoint with `X-Agent-Token`; plus a
   foreground status service, boot restart, a `SmsForwarder` NativeModule, and an
   in-app *SMS Forwarding* setup/status screen (`ForwarderScreen.js`). Parsing
-  stays server-side. **ESLint + `tsc` clean; not yet compiled to an APK or
-  field-tested** — needs `npm install` + a Gradle build + on-device testing
-  against real MFS SMS.
+  stays server-side. **Builds and runs** — verified 2026-09-06 on an API-36
+  emulator: `assembleDebug` green; token generated from the setup screen; three
+  simulated SMS (`adb emu sms send`) flowed receiver → queue → `ForwardWorker` →
+  ingest → `wallet_sightings` (`recorded`/`recorded`/`skipped`) with
+  `agent_devices.last_seen_at` bumped. **Real-hardware / real-MFS-SMS run still
+  pending** (emulator can't cover message wording, Doze, OEM kill).
 
 Still open from the roadmap: sandbox credentials + live cutover for each of the
 three official rails; live `TronGridClient.submitUsdtTransfer` (funded hot
-wallet); **field-test the Rail 2 forwarder app on real hardware**; repair the
-Flyway migration chain (above).
+wallet); **run the Rail 2 forwarder app on real hardware** + reconcile
+`SmsParserService` with real Nagad SMS (emulator `16216` test parsed as
+`ROCKET`); repair the Flyway migration chain (above).
 
 ## Acceptance for Week 1–3
 

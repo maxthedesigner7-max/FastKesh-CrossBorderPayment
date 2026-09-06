@@ -16,9 +16,14 @@ default once merchant accounts exist; Rail 2 is overflow + fallback.
 > SharedPreferences queue → `WorkManager` drain (`ForwardWorker`) → this endpoint
 > with `X-Agent-Token`, plus a foreground status service, boot restart, a
 > `SmsForwarder` NativeModule, and a *SMS Forwarding* setup/status screen
-> (`ForwarderScreen.js`). Written against this spec; **not yet built into an APK
-> or field-tested** — needs `npm install` + a Gradle build + on-device testing
-> against real MFS SMS. See `agent-mobile/README.md`.
+> (`ForwarderScreen.js`). **Builds and runs.** Verified 2026-09-06 on a
+> Pixel 9 Pro XL emulator (API 36): `assembleDebug` green; app installs, launches,
+> the setup screen generates a device token and configures the rail; three
+> simulated payment SMS (`adb emu sms send`) went `SmsReceiver` → queue →
+> `ForwardWorker` → this endpoint → `wallet_sightings` (`recorded`/`recorded`/
+> `skipped`), with `agent_devices.last_seen_at` bumped each time.
+> **Still pending: a run on real hardware with real bKash/Nagad/Rocket SMS.**
+> See `agent-mobile/README.md`.
 
 ---
 
@@ -217,23 +222,29 @@ curl -X POST https://<host>/api/internal/sms-gateway/forward \
 1. **Backend**: `POST /api/internal/sms-gateway/forward` is permitted in
    SecurityConfig and the **per-agent device token** is built (V31 + agent/admin
    UI) — done.
-2. **Build app A**: `agent-mobile` now carries the full forwarder (see the table
-   above). Run `npm install` (picks up `@react-native-clipboard/clipboard`) then
-   `npm run android`; the first Gradle build pulls `androidx.work`. Test on a real
-   Android phone with a SIM that receives MFS SMS — the emulator can't.
+2. **Build app A** — done and running. `npm install` (picks up
+   `@react-native-clipboard/clipboard`) then `npm run android`; the first Gradle
+   build pulls `androidx.work`. Verified on an API-36 emulator with simulated SMS
+   (see Status). Still owed: a run on a real phone with a SIM receiving MFS SMS —
+   the emulator can't validate real message wording, Doze, or OEM kill behaviour.
 3. **Pilot**: 1–3 agents, each generating their own `X-Agent-Token` on the
    *SMS Forwarding* screen. Confirm real bKash / Nagad / Rocket wording parses
    server-side (`status != skipped`) and the swap completes; feed unparsed
-   formats back into `SmsParserService` + `SmsParserServiceTest`. Tasker (option
-   B) is still fine as a zero-build fallback for a device that can't run the app.
+   formats back into `SmsParserService` + `SmsParserServiceTest`. (In the emulator
+   test a `16216` "Cash In" SMS classified as `ROCKET`, not `NAGAD` — reconcile
+   the parser against real Nagad shortcodes/wording here.) Tasker (option B) is
+   still fine as a zero-build fallback for a device that can't run the app.
 4. **Monitor**: admin **Payment Rails** → *Agent SMS* row (24 h count, last
    activity); the agent's device list shows per-device "last forwarded". Add a
    stale-forwarder alert.
 
 ## Still open
 
-- **Field-test app A** end-to-end on real hardware — nothing in it has run on a
-  device yet.
+- **Field-test app A on real hardware** — it builds and passes an emulator
+  round-trip with simulated SMS, but has not run against a real SIM / real MFS
+  message wording / real Doze + OEM background limits.
+- Reconcile `SmsParserService` with real **Nagad** SMS (the emulator's `16216`
+  "Cash In" test parsed as `ROCKET`).
 - Rate-limit per device token; alert on one token posting from many IPs.
 - Admin dashboard alert when a normally-active forwarder goes quiet (the raw
   `last_seen_at` per device is already there).
