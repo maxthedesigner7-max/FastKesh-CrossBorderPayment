@@ -94,11 +94,14 @@ export const getAgentStats   = () => api('/api/admin/agents/stats');
 export const getAuditLogs    = () => api('/api/admin/audit');
 export const globalSearch    = (q) => api(`/api/admin/search?q=${encodeURIComponent(q)}`);
 
-export const uploadBankStatement = (formData) => api('/api/admin/reconciliation/upload', { 
-  method: 'POST', 
+export const uploadBankStatement = (formData) => api('/api/admin/reconciliation/upload', {
+  method: 'POST',
   body: formData,
-  headers: {} 
+  headers: {}
 }, true);
+export const getReconciliationPending = () => api('/api/admin/reconciliation/pending');
+export const assignReconciliationDeposit = (id, agentId) => api(`/api/admin/reconciliation/${id}/assign`, { method: 'POST', body: JSON.stringify({ agentId }) });
+export const dismissReconciliationDeposit = (id, reason) => api(`/api/admin/reconciliation/${id}/dismiss`, { method: 'POST', body: JSON.stringify({ reason }) });
 
 // Security & Auth APIs
 export const getActiveSessions = () => api('/api/user/sessions');

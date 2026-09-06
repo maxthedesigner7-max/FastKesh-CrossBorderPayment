@@ -43,7 +43,7 @@ by design (not a gap).
 | Audit trail | `AdminAuditController` / `AdminLogController` | `AuditLogs.jsx` | ✅ |
 | Reports + CSV export + corridor/forecast analytics | `AdminDashboardController` `/reports/...`, `/analytics/*` | `Reports.jsx`, `RiskRadar.jsx` | ✅ |
 | **Global search** | `AdminSearchController` `/api/admin/search` | — | ❌ **dead** — `globalSearch()` in `api.js` has no caller; Cmd+K does client-side nav only |
-| **Reconciliation "pending review" queue** | `ReconciliationController` `/pending`; internal `/reconcile/pending-review` | — | 🟡 upload wired (in Agent Deposits); no review screen |
+| Reconciliation "pending review" queue | `ReconciliationController` `/pending` + new `/{id}/assign` + `/{id}/dismiss` | `Reconciliation.jsx` (`/operations/reconciliation`, nav → Operations) | ✅ **closed** — unmatched bank lines with statement upload; per-row Assign-to-agent (credits float) or Dismiss |
 | Payment-rail status (bKash / Nagad / Rocket / Agent SMS: enabled, mode, activity) | `AdminPaymentRailsController` `/api/admin/payment-rails` | `PaymentRails.jsx` (`/operations/payment-rails`, nav → Operations) | ✅ **closed (read-only)** — per-rail status/mode + 24h sighting counts + last activity; still env-configured |
 | Notifications | `NotificationController` | `NotificationCenter` bell (all portals) | ✅ |
 
@@ -125,9 +125,12 @@ by design (not a gap).
    disabled by default — `/api/v1/payouts/**` returns `410 Gone` with a pointer
    to `/api/v1/settlements`. Re-enable only via `app.payouts.fiat-enabled=true`.
    Scheduled for removal. No UI.
-6. **Admin reconciliation review screen.** Bank-statement *upload* is wired inside
-   Agent Deposits; `/api/admin/reconciliation/pending` (unmatched rows awaiting a
-   human) has no dedicated queue.
+6. ~~**Admin reconciliation review screen.**~~ ✅ **Done.** `Reconciliation.jsx`
+   (`/operations/reconciliation`, Operations nav) — the unmatched-bank-line queue
+   (`GET /pending`) with the CSV statement upload, plus two new actions the
+   backend gained: **Assign** (`POST /{id}/assign {agentId}` → credits that
+   agent's float, marks the deposit `MATCHED`) and **Dismiss**
+   (`POST /{id}/dismiss` → drops a non-float line like a bank fee).
 7. **Dead: `AdminSearchController` / `globalSearch()`.** Either wire it into the
    Cmd+K palette (server-side results) or delete both.
 

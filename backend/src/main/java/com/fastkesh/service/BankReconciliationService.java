@@ -115,6 +115,49 @@ public class BankReconciliationService {
         return depositRepo.findByStatus(DepositStatus.REJECTED);
     }
 
+    /**
+     * Resolve an unmatched bank deposit by attributing it to an agent and
+     * crediting their float — the manual counterpart to the auto-match path.
+     */
+    @Transactional
+    public BankDeposit assignDeposit(java.util.UUID depositId, java.util.UUID agentId, String adminEmail) {
+        BankDeposit deposit = depositRepo.findById(depositId)
+                .orElseThrow(() -> new java.util.NoSuchElementException("Bank deposit not found: " + depositId));
+        if (deposit.getStatus() == DepositStatus.MATCHED || deposit.getStatus() == DepositStatus.APPROVED
+                || deposit.getStatus() == DepositStatus.COMPLETED) {
+            throw new IllegalStateException("Deposit " + depositId + " is already " + deposit.getStatus());
+        }
+        AgentProfile agent = agentRepo.findById(agentId)
+                .orElseThrow(() -> new java.util.NoSuchElementException("Agent not found: " + agentId));
+
+        ledgerService.postManualEntry(agent.getId().toString(), deposit.getCurrency(), deposit.getAmount(),
+                LedgerEntryType.CREDIT, AccountType.AGENT,
+                "Float top-up via bank deposit (manually reconciled by " + adminEmail
+                        + ") — bankTxnId=" + deposit.getBankTxnId());
+
+        deposit.setMatchedAgentId(agent.getId());
+        deposit.setStatus(DepositStatus.MATCHED);
+        deposit.setRejectionReason(null);
+        deposit.setProcessedAt(LocalDateTime.now());
+        BankDeposit saved = depositRepo.save(deposit);
+        log.info("[Reconcile] MANUAL match — deposit={} -> agent={} credited {} {}",
+                depositId, agent.getFullName(), deposit.getAmount(), deposit.getCurrency());
+        return saved;
+    }
+
+    /** Drop a bank line that is not a real agent float top-up (bank fee, wrong account, etc.). */
+    @Transactional
+    public void dismissDeposit(java.util.UUID depositId, String adminEmail) {
+        BankDeposit deposit = depositRepo.findById(depositId)
+                .orElseThrow(() -> new java.util.NoSuchElementException("Bank deposit not found: " + depositId));
+        if (deposit.getStatus() == DepositStatus.MATCHED || deposit.getStatus() == DepositStatus.APPROVED
+                || deposit.getStatus() == DepositStatus.COMPLETED) {
+            throw new IllegalStateException("Deposit " + depositId + " is " + deposit.getStatus() + " — cannot dismiss");
+        }
+        log.info("[Reconcile] DISMISSED deposit={} bankTxnId={} by {}", depositId, deposit.getBankTxnId(), adminEmail);
+        depositRepo.delete(deposit);
+    }
+
     // ── DTOs ──────────────────────────────────────────────────────────────────
 
     public record DepositRecord(String reference, BigDecimal amount, String currency, String bankTxnId) {}
