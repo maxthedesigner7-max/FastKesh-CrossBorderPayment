@@ -107,6 +107,15 @@ app:
       app-secret: ${BKASH_APP_SECRET:}
       username: ${BKASH_USERNAME:}
       password: ${BKASH_PASSWORD:}
+    nagad:
+      # mock  = local pay-now page, no credentials
+      # sandbox = real Nagad DFS sandbox (needs merchant id + the RSA keys below)
+      mode: ${NAGAD_MODE:mock}
+      enabled: ${NAGAD_ENABLED:false}
+      base-url: ${NAGAD_BASE_URL:https://sandbox.mynagad.com/remote-payment-gateway-1.0/api/dfs}
+      merchant-id: ${NAGAD_MERCHANT_ID:}
+      merchant-private-key: ${NAGAD_MERCHANT_PRIVATE_KEY:}   # PKCS#8, base64, no PEM armor — ENV ONLY
+      nagad-public-key: ${NAGAD_PUBLIC_KEY:}                 # X.509, base64
 
   internal:
     sms-gateway-secret: ${SMS_GATEWAY_SECRET}   # REQUIRED — set via environment variable, no default

@@ -106,7 +106,7 @@ const I18N = {
        done:"Payment confirmed", done_sub:"You can return to the store.", expired:"Payment expired", expired_sub:"This payment window closed. Start a new payment.",
        failed:"Payment not completed", failed_sub:"We could not confirm a matching payment. Contact support if you were charged.",
        need_trx:"Enter your Transaction ID first.", err:"Something went wrong. Try again.",
-       pay_bkash:"Pay with bKash", or_manual:"— or pay manually —",
+       pay_bkash:"Pay with bKash", pay_nagad:"Pay with Nagad", or_manual:"— or pay manually —",
        sec:"Secured by FastKesh. Your payment is verified automatically.", help:"Need help? Contact support",
        m_title:"Contact support", s_go:"Send", s_ok:"Message sent. We'll email you." },
   bn:{ loading:"পেমেন্ট লোড হচ্ছে…", pay_lbl:"যে পরিমাণ পাঠাবেন", send_exact:"ঠিক এই পরিমাণই পাঠান — শেষ দুই সংখ্যা আপনার পেমেন্ট শনাক্ত করে।",
@@ -115,7 +115,7 @@ const I18N = {
        done:"পেমেন্ট নিশ্চিত হয়েছে", done_sub:"আপনি দোকানে ফিরে যেতে পারেন।", expired:"পেমেন্টের সময় শেষ", expired_sub:"এই পেমেন্ট উইন্ডো বন্ধ হয়ে গেছে। নতুন পেমেন্ট শুরু করুন।",
        failed:"পেমেন্ট সম্পন্ন হয়নি", failed_sub:"মিলে যাওয়া কোনো পেমেন্ট নিশ্চিত করা যায়নি। টাকা কেটে থাকলে সাপোর্টে যোগাযোগ করুন।",
        need_trx:"আগে ট্রানজেকশন আইডি দিন।", err:"সমস্যা হয়েছে। আবার চেষ্টা করুন।",
-       pay_bkash:"বিকাশ দিয়ে পে করুন", or_manual:"— অথবা নিজে পাঠান —",
+       pay_bkash:"বিকাশ দিয়ে পে করুন", pay_nagad:"নগদ দিয়ে পে করুন", or_manual:"— অথবা নিজে পাঠান —",
        sec:"FastKesh দ্বারা সুরক্ষিত। পেমেন্ট স্বয়ংক্রিয়ভাবে যাচাই হয়।", help:"সাহায্য দরকার? সাপোর্টে যোগাযোগ করুন",
        m_title:"সাপোর্টে যোগাযোগ", s_go:"পাঠান", s_ok:"বার্তা পাঠানো হয়েছে। আমরা ইমেইল করব।" }
 };
@@ -182,8 +182,13 @@ function render(){
   const chip = p => `<div class="chip${prov === p || (!prov && p === 'BKASH') ? ' on' : ''}">${p === 'BKASH' ? 'bKash' : p === 'NAGAD' ? 'Nagad' : 'Rocket'}</div>`;
 
   const bkashBtn = txn.bkashEnabled
-    ? `<button class="go" id="bkash-go" onclick="payWithBkash()" style="background:#e2136e;color:#fff;margin-bottom:8px">${t('pay_bkash')}</button>
-       <div class="hint" style="text-align:center;margin-bottom:14px">${t('or_manual')}</div>`
+    ? `<button class="go" id="bkash-go" onclick="payWithBkash()" style="background:#e2136e;color:#fff;margin-bottom:8px">${t('pay_bkash')}</button>`
+    : '';
+  const nagadBtn = txn.nagadEnabled
+    ? `<button class="go" id="nagad-go" onclick="payWithNagad()" style="background:#ec1c24;color:#fff;margin-bottom:8px">${t('pay_nagad')}</button>`
+    : '';
+  const providerBtns = (bkashBtn || nagadBtn)
+    ? `${bkashBtn}${nagadBtn}<div class="hint" style="text-align:center;margin-bottom:14px">${t('or_manual')}</div>`
     : '';
 
   c.innerHTML = `
@@ -194,7 +199,7 @@ function render(){
       <div class="warn">${t('send_exact')}</div>
     </div>
     <div class="body">
-      ${bkashBtn}
+      ${providerBtns}
       <div class="chips">${chip('BKASH')}${chip('NAGAD')}${chip('ROCKET')}</div>
       <div class="step">${t('step1')}</div>
       <div class="hint">${t('to')}:</div>
@@ -249,6 +254,18 @@ async function payWithBkash(){
     if (b){ b.disabled = false; b.textContent = t('pay_bkash'); }
     alert(d.error || t('err'));
   }catch(e){ if (b){ b.disabled = false; b.textContent = t('pay_bkash'); } alert(t('err')); }
+}
+
+async function payWithNagad(){
+  const b = document.getElementById('nagad-go');
+  if (b){ b.disabled = true; b.textContent = '…'; }
+  try{
+    const r = await fetch(`${API}/api/pay/${token}/nagad/create`, { method:'POST' });
+    const d = await r.json();
+    if (r.ok && d.nagadUrl){ location.href = d.nagadUrl; return; }
+    if (b){ b.disabled = false; b.textContent = t('pay_nagad'); }
+    alert(d.error || t('err'));
+  }catch(e){ if (b){ b.disabled = false; b.textContent = t('pay_nagad'); } alert(t('err')); }
 }
 
 function startPoll(){
