@@ -28,6 +28,7 @@ export const NAV = [
       { path: '/deposits',                  label: 'Deposits',        icon: ArrowDownToLine },
       { path: '/withdrawals',               label: 'Withdrawals',     icon: ArrowUpToLine },
       { path: '/finance/balances',          label: 'Balances',        icon: Wallet },
+      { path: '/finance/settlements',       label: 'Crypto Settlements', icon: ArrowUpToLine },
       { path: '/finance/agent-deposits',    label: 'Agent Deposits',  icon: ArrowDownToLine },
       { path: '/finance/agent-withdrawals', label: 'Agent Payouts',   icon: ArrowUpToLine },
       { path: '/finance/withdrawals',       label: 'Merchant Payouts', icon: ArrowUpToLine },
@@ -37,6 +38,7 @@ export const NAV = [
   {
     label: 'OPERATIONS',
     children: [
+      { path: '/operations/sightings',  label: 'Wallet Sightings', icon: Activity },
       { path: '/operations/fx-control', label: 'FX Rates',   icon: Coins },
       { path: '/operations/disputes',   label: 'Disputes',   icon: ShieldAlert },
       { path: '/operations/risk-radar', label: 'Risk Radar', icon: Activity },
@@ -67,6 +69,8 @@ export const ROUTE_META = {
   '/deposits':                    { label: 'Deposits',      section: 'Money' },
   '/withdrawals':                 { label: 'Withdrawals',   section: 'Money' },
   '/finance/balances':            { label: 'Balances',      section: 'Money' },
+  '/finance/settlements':         { label: 'Crypto Settlements', section: 'Money' },
+  '/operations/sightings':        { label: 'Wallet Sightings', section: 'Operations' },
   '/finance/interest-rates':      { label: 'Interest Rates', section: 'Money' },
   '/reports':                     { label: 'Reports',       section: 'Operations' },
   '/settings/team':               { label: 'Team & Roles',  section: 'Settings' },

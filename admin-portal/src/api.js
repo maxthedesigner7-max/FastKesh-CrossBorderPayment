@@ -7,6 +7,13 @@ export const login = (email, password, mfaCode = null) =>
 
 export const getMe = () => api('/api/auth/me');
 
+// Crypto settlements + sightings monitor
+export const getSettlements       = (status) => api(`/api/admin/settlements${status ? `?status=${status}` : ''}`);
+export const approveSettlement    = (id) => api(`/api/admin/settlements/${id}/approve`, { method: 'POST' });
+export const rejectSettlement     = (id, reason) => api(`/api/admin/settlements/${id}/reject`, { method: 'POST', body: JSON.stringify({ reason }) });
+export const getSightings         = (status) => api(`/api/admin/sightings${status ? `?status=${status}` : ''}`);
+export const getSightingStats     = () => api('/api/admin/sightings/stats');
+
 // New nav sections
 export const getBalances        = () => api('/api/admin/balances');
 export const getBalanceLedger   = (currency = 'USD') => api(`/api/admin/balances/ledger?currency=${currency}`);

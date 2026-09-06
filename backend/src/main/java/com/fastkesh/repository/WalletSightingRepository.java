@@ -24,4 +24,9 @@ public interface WalletSightingRepository extends JpaRepository<WalletSighting, 
 
     /** Bound the sweep to recent rows so it does not re-scan ancient unmatched noise. */
     List<WalletSighting> findByStatusAndSightedAtAfterOrderBySightedAtAsc(SightingStatus status, LocalDateTime after);
+
+    /** Admin monitor feed. */
+    List<WalletSighting> findTop200ByOrderBySightedAtDesc();
+
+    List<WalletSighting> findTop200ByStatusOrderBySightedAtDesc(SightingStatus status);
 }

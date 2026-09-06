@@ -453,8 +453,8 @@ export default function Merchants() {
             
             {detailLoading ? (
                <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, padding: '20px 0' }}>Loading details...</div>
-            ) : (
-               merchantDetails ? (
+            ) : merchantDetails ? (
+               <>
                   <Descriptions column={1} size="small" bordered style={{ marginBottom: 24 }}>
                     <Descriptions.Item label="Contact Phone">{merchantDetails.contactPhone || selectedMerchant.contactPhone || 'N/A'}</Descriptions.Item>
                     <Descriptions.Item label="Country">{merchantDetails.countryCode || selectedMerchant.countryCode || 'Global'}</Descriptions.Item>
@@ -468,11 +468,35 @@ export default function Merchants() {
                       <Tag color="purple">{merchantDetails.payoutFeeRate || 0.00}%</Tag>
                     </Descriptions.Item>
                   </Descriptions>
-               ) : (
-                  <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, padding: '20px 0' }}>Detailed information unavailable.</div>
-               )
+
+                  {(merchantDetails.category || merchantDetails.kybStatus) && (
+                    <>
+                      <h3 style={{ fontSize: 14, fontWeight: 700, margin: '4px 0 12px', borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Business / KYB</h3>
+                      <Descriptions column={1} size="small" bordered style={{ marginBottom: 16 }}>
+                        <Descriptions.Item label="Category">{merchantDetails.category || '—'}</Descriptions.Item>
+                        <Descriptions.Item label="Owner">{merchantDetails.ownerName || '—'}</Descriptions.Item>
+                        <Descriptions.Item label="Registration no.">{merchantDetails.registrationNo || '—'}</Descriptions.Item>
+                        <Descriptions.Item label="Expected volume / mo">{merchantDetails.expectedMonthlyVolumeUsd ? `$${Number(merchantDetails.expectedMonthlyVolumeUsd).toLocaleString()}` : '—'}</Descriptions.Item>
+                        <Descriptions.Item label="Use case">{merchantDetails.useCase || '—'}</Descriptions.Item>
+                        <Descriptions.Item label="KYB status">
+                          <Badge
+                            status={merchantDetails.kybStatus === 'VERIFIED' ? 'success' : merchantDetails.kybStatus === 'REJECTED' ? 'error' : 'processing'}
+                            text={merchantDetails.kybStatus || 'NOT_SUBMITTED'}
+                          />
+                        </Descriptions.Item>
+                      </Descriptions>
+                      {!merchantDetails.kycVerified && (
+                        <Button type="primary" size="small" icon={<ShieldCheck size={13} />} onClick={() => handleAction(selectedMerchant.id, 'approveKyc')} style={{ marginBottom: 20 }}>
+                          Approve KYB &amp; activate
+                        </Button>
+                      )}
+                    </>
+                  )}
+               </>
+            ) : (
+               <div style={{ color: 'var(--fk-text-muted)', fontSize: 13, padding: '20px 0' }}>Detailed information unavailable.</div>
             )}
-            
+
             <h3 style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, borderBottom: '1px solid var(--fk-border-light)', paddingBottom: 8 }}>Developer Configuration</h3>
             <div style={{ padding: 16, background: 'var(--fk-surface-2)', borderRadius: 8, border: '1px dashed #cbd5e1', marginBottom: 24 }}>
                <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', marginBottom: 8, fontWeight: 600 }}>Merchant Webhook URL</div>

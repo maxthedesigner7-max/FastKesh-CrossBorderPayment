@@ -10,6 +10,12 @@ export const getMe = () => api('/api/auth/me');
 export const getBalances = () => api('/api/merchant/balances');
 export const getCustomers = () => api('/api/merchant/customers');
 
+// Crypto settlement (withdraw USD balance as USDT)
+export const getSettlementBalance = () => api('/api/merchant/settlement-balance');
+export const getCryptoSettlements = () => api('/api/merchant/crypto-settlements');
+export const requestSettlement = (data) => api('/api/merchant/crypto-settlements', { method: 'POST', body: JSON.stringify(data) });
+export const updateSettlementConfig = (data) => api('/api/merchant/crypto-settlements/config', { method: 'PUT', body: JSON.stringify(data) });
+
 export const getDashboard = () => api('/api/merchant/dashboard');
 export const getAnalytics = () => api('/api/merchant/analytics');
 export const getForecast  = () => api('/api/merchant/analytics/forecast');
