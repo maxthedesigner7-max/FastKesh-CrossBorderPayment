@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, Loader2 } from 'lucide-react';
 import { Reveal } from '../components/site';
+import { ApplySteps, OnApproval } from '../components/applyArt';
 
 const VOLUME_OPTIONS: Record<string, string> = {
   'Under $50k / month': '50000',
@@ -66,22 +67,18 @@ export default function Apply() {
           <h1 className="mt-4 text-3xl md:text-4xl leading-tight text-slate-900 text-balance">
             Tell us about your business
           </h1>
-          <p className="mt-4 text-slate-600 leading-relaxed">
-            Every application is reviewed by the team. If it’s a fit, we verify your business, set
-            your terms, and issue an API key and webhook secret.
+          <p className="mt-4 leading-relaxed text-slate-600">
+            Every application is read by the team. If it’s a fit, we verify your business, set your
+            terms, and issue your keys.
           </p>
-          <ul className="mt-8 space-y-3 text-sm text-slate-700">
-            {[
-              'We reply to every application',
-              'Sandbox access on approval',
-              'One integration — checkout, API, settlement',
-            ].map((x) => (
-              <li key={x} className="flex items-center gap-2.5">
-                <CheckCircle2 size={16} className="text-primary" />
-                {x}
-              </li>
-            ))}
-          </ul>
+
+          <div className="mt-8">
+            <ApplySteps />
+          </div>
+
+          <div className="mt-8">
+            <OnApproval />
+          </div>
         </Reveal>
 
         <Reveal delay={0.05}>
