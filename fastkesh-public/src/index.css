@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@800&display=swap');
 
 @theme {
   --color-primary: #2457d6;
@@ -60,6 +60,32 @@
   .card-soft {
     @apply bg-slate-50 border border-slate-100 rounded-xl p-6;
   }
+}
+
+/* Brand wordmark. Placeholder recreation — the green dot stands in for the "a".
+   Swap for the real asset by rendering <img src=".../logo.svg"> in Logo.tsx. */
+.fk-logo {
+  display: inline-flex;
+  align-items: center;
+  font-family: "Montserrat", var(--font-sans);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+.fk-logo[data-tone="light"] {
+  color: #ffffff;
+}
+.fk-logo-dot {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin: 0 0.005em;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #6fbf3f 8%, #b9dd6d 92%);
+  transform: translateY(0.055em);
 }
 
 /* Subtle page-background wash for hero/section use */

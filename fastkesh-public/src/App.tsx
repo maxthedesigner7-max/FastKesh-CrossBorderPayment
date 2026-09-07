@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { Reveal, Section, FeatureCard, CTA } from './components/site';
 import FlowDiagram from './components/FlowDiagram';
+import Logo from './components/Logo';
 
 import HowItWorks from './pages/HowItWorks';
 import Product from './pages/Product';
@@ -29,13 +30,10 @@ const NAV = [
 
 /* ── Chrome ─────────────────────────────────────────────── */
 
-function Wordmark() {
+function Wordmark({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   return (
-    <Link to="/" className="flex items-center gap-2 font-extrabold text-slate-900 text-lg tracking-tight">
-      <span className="grid h-6 w-6 place-items-center rounded-md bg-primary text-white text-[13px] font-black">
-        F
-      </span>
-      FastKesh
+    <Link to="/" aria-label="FastKesh home" className="inline-flex">
+      <Logo tone={tone} />
     </Link>
   );
 }
