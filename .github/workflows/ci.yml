@@ -116,7 +116,11 @@ jobs:
 
       - name: Install
         working-directory: ${{ matrix.app }}
-        run: npm ci
+        # --no-workspaces: the repo root declares `workspaces`, but each portal
+        # ships its own self-contained package-lock.json and is installed
+        # standalone (see "npm-not-really-a-workspace"). Without the flag npm 10
+        # climbs to the root and `npm ci` fails against the child lockfile.
+        run: npm ci --no-workspaces
 
       - name: Lint (advisory)
         working-directory: ${{ matrix.app }}
