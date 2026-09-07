@@ -4,9 +4,12 @@ import {
 } from 'antd';
 import { ShieldCheck, FileText, ExternalLink, Store, User } from 'lucide-react';
 import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
 import {
   getKycApplications, getKycStats, getKycApplication, decideKyc, openKycDocument,
 } from '../api';
+
+dayjs.extend(relativeTime);   // .fromNow() used in the table + drawer
 
 const STATUS = {
   DRAFT:     { color: 'default',    label: 'Draft' },
