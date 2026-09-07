@@ -2,43 +2,57 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { PageHero, Section, Reveal, Stagger, Item } from '../components/site';
 import HowItWorksFlow from '../components/HowItWorksFlow';
-import { SwapArt, RailsArt, SettlementArt } from '../components/illustrations';
+import {
+  SpeedCompareArt,
+  RailScenes,
+  SettlementMachine,
+  CreateGlyph,
+  PayGlyph,
+  ConfirmGlyph,
+  SettleGlyph,
+  PoolsGlyph,
+  AtomicGlyph,
+  DerivedGlyph,
+} from '../components/howItWorksArt';
 
 const STEPS = [
   {
-    n: '01',
+    Glyph: CreateGlyph,
     t: 'You create a payment',
     d: 'In the dashboard or via one API call, with a USD amount and your own reference id. FastKesh converts it to an exact, unique taka amount and reserves a local agent. Repeating the same reference id returns the same payment.',
   },
   {
-    n: '02',
+    Glyph: PayGlyph,
     t: 'The customer pays',
     d: 'You send them the hosted checkout link. It shows the exact taka amount — down to the paisa — and the mobile-money options. They pay from their bKash, Nagad or Rocket app. The amount is held for 30 minutes.',
   },
   {
-    n: '03',
+    Glyph: ConfirmGlyph,
     t: 'FastKesh confirms it',
     d: 'An incoming mobile-money payment is matched to your payment automatically — by the exact amount, and where known the transaction id. The customer is never blocked while this happens.',
   },
   {
-    n: '04',
+    Glyph: SettleGlyph,
     t: 'The swap settles',
     d: 'The agent’s USD float is debited and your USD balance is credited in a single ledger transaction; the agent keeps the taka the customer paid. You get a payment.succeeded webhook.',
   },
 ];
 
-const RAILS = [
+const SWAP = [
   {
-    t: 'Official mobile money',
-    d: 'The customer pays through the official bKash / Nagad / Rocket gateway on the checkout page. The provider calls FastKesh back with the result and the payment settles.',
+    Glyph: PoolsGlyph,
+    t: 'Liquidity is already there',
+    d: 'The agent has pre-funded USD with FastKesh; the customer’s taka is paid to the agent locally. No border crossing happens in real time.',
   },
   {
-    t: 'Agent SMS forwarder',
-    d: 'The customer sends money to an agent’s own wallet. The provider texts the agent’s SIM; a small app forwards that SMS to FastKesh, which matches it on the exact amount. Needs no third-party merchant account.',
+    Glyph: AtomicGlyph,
+    t: 'It’s one transaction',
+    d: 'The agent debit and your credit post together in a single database transaction — or neither posts. There is no half-settled state.',
   },
   {
-    t: 'Customer confirmation',
-    d: 'On the checkout page the customer can tap “I’ve paid”. This asks the matcher to look now, but never completes the payment on the customer’s word alone — a real sighting from one of the other rails still has to confirm it.',
+    Glyph: DerivedGlyph,
+    t: 'Balances are derived',
+    d: 'Every balance is the running total of an append-only, double-entry ledger. There are no editable balance columns, so every number is auditable.',
   },
 ];
 
@@ -49,38 +63,49 @@ export default function HowItWorks() {
         eyebrow="How it works"
         title="Money is pre-positioned on both sides. Only a ledger entry moves."
         lede="A cross-border payout is slow because real money has to travel between countries before anyone is paid. FastKesh removes that wait with a network of local agents who hold pre-funded USD balances."
-        art={<SwapArt />}
+        art={<SpeedCompareArt />}
       />
 
       <Section eyebrow="The flow" title="One payment, end to end">
         <Reveal>
           <HowItWorksFlow />
         </Reveal>
-        <Stagger className="mt-10 grid gap-6 md:grid-cols-2">
-          {STEPS.map((s) => (
-            <Item key={s.n}>
-              <div className="flex gap-4">
-                <span className="font-mono text-sm font-bold text-primary">{s.n}</span>
-                <div>
-                  <div className="font-bold text-slate-900">{s.t}</div>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{s.d}</p>
+
+        {/* illustrated vertical timeline */}
+        <div className="relative mt-12 max-w-2xl">
+          <div className="absolute left-[27px] top-2 bottom-2 w-px bg-slate-200 md:left-[31px]" aria-hidden="true" />
+          <Stagger className="space-y-8">
+            {STEPS.map((s, i) => (
+              <Item key={s.t}>
+                <div className="relative flex gap-5">
+                  <div className="relative z-10 shrink-0">
+                    <span className="grid h-14 w-14 place-items-center rounded-2xl border border-slate-200 bg-white shadow-sm md:h-16 md:w-16">
+                      <s.Glyph className="h-9 w-9" />
+                    </span>
+                    <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-primary text-[10px] font-black text-white">
+                      {i + 1}
+                    </span>
+                  </div>
+                  <div className="pt-1.5">
+                    <div className="font-bold text-slate-900">{s.t}</div>
+                    <p className="mt-1 text-sm leading-relaxed text-slate-600">{s.d}</p>
+                  </div>
                 </div>
-              </div>
-            </Item>
-          ))}
-        </Stagger>
+              </Item>
+            ))}
+          </Stagger>
+        </div>
       </Section>
 
       <Section className="bg-slate-50" eyebrow="The atomic swap" title="Why it’s instant, and why nothing is lost">
         <Stagger className="grid gap-4 md:grid-cols-3">
-          {[
-            { t: 'Liquidity is already there', d: 'The agent has pre-funded USD with FastKesh; the customer’s taka is paid to the agent locally. No border crossing happens in real time.' },
-            { t: 'It’s one transaction', d: 'The agent debit and your credit post together in a single database transaction — or neither posts. There is no half-settled state.' },
-            { t: 'Balances are derived', d: 'Every balance is the running total of an append-only, double-entry ledger. There are no editable balance columns, so every number is auditable.' },
-          ].map((c) => (
+          {SWAP.map((c) => (
             <Item key={c.t}>
               <div className="card card-lift h-full">
-                <div className="text-sm font-bold text-slate-900">{c.t}</div>
+                <span className="grid h-12 w-16 place-items-center rounded-xl bg-white ring-1 ring-slate-100">
+                  <c.Glyph className="h-9 w-14" />
+                </span>
+                <div className="mt-4 text-sm font-bold text-slate-900">{c.t}</div>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{c.d}</p>
               </div>
             </Item>
@@ -89,21 +114,9 @@ export default function HowItWorks() {
       </Section>
 
       <Section eyebrow="Confirmation" title="Three ways a payment is confirmed">
-        <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <Stagger className="space-y-4">
-            {RAILS.map((r) => (
-              <Item key={r.t}>
-                <div className="card card-lift">
-                  <div className="font-bold text-slate-900">{r.t}</div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{r.d}</p>
-                </div>
-              </Item>
-            ))}
-          </Stagger>
-          <Reveal delay={0.05}>
-            <RailsArt />
-          </Reveal>
-        </div>
+        <Reveal>
+          <RailScenes />
+        </Reveal>
         <p className="mt-6 text-sm text-slate-500">
           Every live payment gets a unique 1–99 paisa marker, so an incoming amount matches exactly
           one open payment. Matching is idempotent — the same evidence arriving twice is harmless.
@@ -111,9 +124,16 @@ export default function HowItWorks() {
       </Section>
 
       <Section className="bg-slate-50" eyebrow="Getting paid out" title="Settlement, and what happens when things go wrong">
-        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+        <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <Reveal>
-            <SettlementArt />
+            <div className="card-soft">
+              <div className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                Settlement states
+              </div>
+              <div className="mt-3">
+                <SettlementMachine />
+              </div>
+            </div>
           </Reveal>
           <Stagger className="grid gap-4">
             <Item>
