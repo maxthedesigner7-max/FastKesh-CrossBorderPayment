@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import DocMarkdown from '../../components/DocMarkdown';
+import DocHero from '../../components/docHero';
 import { DOC_ORDER, getDocContent, hasDoc } from '../../lib/docs';
 
 interface TocItem {
@@ -15,26 +16,39 @@ export default function DocPage() {
   const { hash } = useLocation();
   const articleRef = useRef<HTMLElement>(null);
   const [toc, setToc] = useState<TocItem[]>([]);
+  const [activeId, setActiveId] = useState('');
 
   const valid = hasDoc(slug);
   const content = valid ? getDocContent(slug) : '';
 
-  // Build the "On this page" list from the rendered headings.
+  // Build the "On this page" list from the rendered headings, and keep the
+  // current section highlighted as you scroll.
   useEffect(() => {
     if (!articleRef.current) return;
     const headings = Array.from(
-      articleRef.current.querySelectorAll<HTMLHeadingElement>('h2, h3'),
+      articleRef.current.querySelectorAll<HTMLHeadingElement>('h2[id], h3[id]'),
     );
     setToc(
-      headings
-        .filter((h) => h.id)
-        .map((h) => ({
-          id: h.id,
-          text: h.textContent?.trim() ?? '',
-          level: h.tagName === 'H3' ? 3 : 2,
-        })),
+      headings.map((h) => ({
+        id: h.id,
+        text: h.textContent?.trim() ?? '',
+        level: h.tagName === 'H3' ? 3 : 2,
+      })),
     );
-  }, [slug]);
+    if (headings.length === 0) return;
+
+    const seen = new Map<string, boolean>();
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) seen.set((e.target as HTMLElement).id, e.isIntersecting);
+        const firstVisible = headings.find((h) => seen.get(h.id));
+        if (firstVisible) setActiveId(firstVisible.id);
+      },
+      { rootMargin: '-96px 0px -70% 0px' },
+    );
+    headings.forEach((h) => obs.observe(h));
+    return () => obs.disconnect();
+  }, [slug, content]);
 
   // Honour an anchor from a cross-doc link (e.g. /docs/merchant-api#webhooks).
   // The page is lazy-loaded, so the target may not exist on the first tick —
@@ -65,6 +79,7 @@ export default function DocPage() {
   return (
     <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_180px] xl:gap-12">
       <article ref={articleRef} className="min-w-0 max-w-3xl">
+        <DocHero slug={slug} />
         <DocMarkdown content={content} />
 
         <div className="mt-16 pt-8 border-t border-slate-100 grid sm:grid-cols-2 gap-4">
@@ -106,17 +121,24 @@ export default function DocPage() {
               <p className="mb-3 text-[10px] font-black uppercase tracking-widest text-slate-400">
                 On this page
               </p>
-              <ul className="space-y-2 border-l border-slate-100">
-                {toc.map((item) => (
-                  <li key={item.id} className={item.level === 3 ? 'pl-6' : 'pl-3'}>
-                    <a
-                      href={`#${item.id}`}
-                      className="block text-xs font-semibold text-slate-500 hover:text-primary transition-colors leading-snug"
-                    >
-                      {item.text}
-                    </a>
-                  </li>
-                ))}
+              <ul className="space-y-1.5 border-l border-slate-100">
+                {toc.map((item) => {
+                  const active = item.id === activeId;
+                  return (
+                    <li key={item.id} className={item.level === 3 ? 'pl-6' : 'pl-3'}>
+                      <a
+                        href={`#${item.id}`}
+                        className={`-ml-px block border-l-2 pl-2.5 text-xs font-semibold leading-snug transition-colors ${
+                          active
+                            ? 'border-primary text-primary'
+                            : 'border-transparent text-slate-500 hover:text-primary'
+                        }`}
+                      >
+                        {item.text}
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </>
           )}

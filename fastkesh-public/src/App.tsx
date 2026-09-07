@@ -16,6 +16,7 @@ import Developers from './pages/Developers';
 import About from './pages/About';
 import Apply from './pages/Apply';
 
+const DocsHome = React.lazy(() => import('./pages/docs/DocsHome'));
 const DocsLayout = React.lazy(() => import('./pages/docs/DocsLayout'));
 const DocPage = React.lazy(() => import('./pages/docs/DocPage'));
 
@@ -403,8 +404,8 @@ export default function App() {
             <Route path="/developers" element={<Developers />} />
             <Route path="/about" element={<About />} />
             <Route path="/apply" element={<Apply />} />
+            <Route path="/docs" element={<DocsHome />} />
             <Route path="/docs" element={<DocsLayout />}>
-              <Route index element={<Navigate to="/docs/platform-overview" replace />} />
               <Route path=":slug" element={<DocPage />} />
             </Route>
             {/* legacy paths */}

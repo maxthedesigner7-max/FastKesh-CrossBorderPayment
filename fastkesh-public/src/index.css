@@ -270,6 +270,26 @@
   border-radius: 6px;
   border: 1px solid #e2e8f0;
 }
+.doc-code {
+  position: relative;
+  margin: 1.25rem 0 1.5rem;
+}
+.doc-code-lang {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.7rem;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7d8590;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.1rem 0.4rem;
+  border-radius: 5px;
+}
+.doc-prose .doc-code .doc-pre,
 .doc-prose .doc-pre,
 .doc-pre {
   background: #0d1117;
@@ -279,7 +299,7 @@
   overflow-x: auto;
   font-size: 0.83rem;
   line-height: 1.6;
-  margin: 1.25rem 0 1.5rem;
+  margin: 0;
 }
 .doc-pre code {
   font-family: var(--font-mono);
@@ -288,13 +308,34 @@
   padding: 0;
   color: inherit;
 }
+/* Callout blockquote */
 .doc-prose blockquote {
+  position: relative;
   margin: 1.5rem 0;
-  padding: 0.25rem 1.15rem;
+  padding: 0.9rem 1.1rem 0.9rem 2.6rem;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, #e2e8f0);
   border-left: 3px solid var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 6%, transparent);
-  border-radius: 0 0.75rem 0.75rem 0;
+  background: color-mix(in srgb, var(--color-primary) 5%, #fff);
+  border-radius: 0.75rem;
   color: #475569;
+  font-size: 0.92rem;
+}
+.doc-prose blockquote::before {
+  content: "i";
+  position: absolute;
+  left: 0.85rem;
+  top: 0.95rem;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-style: normal;
 }
 .doc-prose blockquote p { margin-bottom: 0.5rem; }
 .doc-prose blockquote p:last-child { margin-bottom: 0; }
@@ -320,6 +361,8 @@
   border-bottom: 1px solid #f1f5f9;
   vertical-align: top;
 }
+.doc-table-wrap tbody tr:nth-child(even) { background: #fcfdff; }
+.doc-table-wrap tbody tr:hover { background: color-mix(in srgb, var(--color-primary) 4%, #fff); }
 .doc-table-wrap tr:last-child td { border-bottom: 0; }
 .doc-mermaid {
   margin: 1.5rem 0 1.75rem;

@@ -40,13 +40,21 @@ const components: Components = {
 
   pre({ children }) {
     const child = Array.isArray(children) ? children[0] : children;
+    let lang = '';
     if (isValidElement<ComponentPropsWithoutRef<'code'>>(child)) {
       const className = child.props.className ?? '';
       if (className.includes('language-mermaid')) {
         return <MermaidDiagram chart={textOf(child.props.children).trim()} />;
       }
+      const m = className.match(/language-([\w-]+)/);
+      if (m) lang = m[1];
     }
-    return <pre className="doc-pre">{children}</pre>;
+    return (
+      <div className="doc-code">
+        {lang && <span className="doc-code-lang">{lang}</span>}
+        <pre className="doc-pre">{children}</pre>
+      </div>
+    );
   },
 
   table({ children }) {

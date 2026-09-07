@@ -1,31 +1,35 @@
-import { NavLink, Outlet } from 'react-router-dom';
-import { BookOpen } from 'lucide-react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { ArrowLeft, BookOpen, Store, Users } from 'lucide-react';
+import type { ComponentType } from 'react';
 import { DOC_ORDER } from '../../lib/docs';
 import type { DocMeta } from '../../lib/docs';
 
-const GROUPS: DocMeta['group'][] = ['Platform', 'Merchants', 'Agents'];
+const GROUPS: { name: DocMeta['group']; icon: ComponentType<{ size?: number }> }[] = [
+  { name: 'Platform', icon: BookOpen },
+  { name: 'Merchants', icon: Store },
+  { name: 'Agents', icon: Users },
+];
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return [
-    'block rounded-xl px-3 py-2 text-sm font-bold transition-colors',
-    isActive
-      ? 'bg-primary/10 text-primary'
-      : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50',
+    'block rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors',
+    isActive ? 'bg-primary/10 text-primary' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900',
   ].join(' ');
 }
 
 function SidebarNav() {
   return (
     <nav className="space-y-6">
-      {GROUPS.map((group) => {
-        const docs = DOC_ORDER.filter((d) => d.group === group);
+      {GROUPS.map(({ name, icon: Icon }) => {
+        const docs = DOC_ORDER.filter((d) => d.group === name);
         if (docs.length === 0) return null;
         return (
-          <div key={group}>
-            <p className="px-3 mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
-              {group}
+          <div key={name}>
+            <p className="mb-2 flex items-center gap-1.5 px-3 text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <Icon size={12} />
+              {name}
             </p>
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {docs.map((doc) => (
                 <NavLink key={doc.slug} to={`/docs/${doc.slug}`} className={navLinkClass} end>
                   {doc.title}
@@ -41,29 +45,25 @@ function SidebarNav() {
 
 export default function DocsLayout() {
   return (
-    <div className="pt-32 pb-24 bg-white min-h-screen">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="flex items-center gap-3 mb-10">
-          <div className="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
-            <BookOpen size={22} />
-          </div>
-          <div>
-            <p className="text-2xl font-black text-slate-900 leading-tight tracking-tight">Documentation</p>
-            <p className="text-sm text-slate-500">How FastKesh works, and how to build on it.</p>
-          </div>
-        </div>
+    <div className="min-h-screen bg-white pb-24 pt-32">
+      <div className="mx-auto max-w-7xl px-6">
+        <Link
+          to="/docs"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-primary"
+        >
+          <ArrowLeft size={14} />
+          All documentation
+        </Link>
 
-        <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-14">
-          {/* Desktop sidebar */}
+        <div className="mt-10 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-14">
           <aside className="hidden lg:block">
             <div className="sticky top-28">
               <SidebarNav />
             </div>
           </aside>
 
-          {/* Mobile disclosure */}
-          <details className="lg:hidden mb-8 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
-            <summary className="text-sm font-black text-slate-900 cursor-pointer">
+          <details className="mb-8 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 lg:hidden">
+            <summary className="cursor-pointer text-sm font-black text-slate-900">
               Browse documentation
             </summary>
             <div className="pt-4">
