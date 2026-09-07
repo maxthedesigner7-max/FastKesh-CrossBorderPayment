@@ -1,12 +1,13 @@
 /*
- * FastKesh wordmark.
+ * FastKesh wordmark — the real brand asset (black "FastKesh" with a green
+ * gradient circle for the "a"). Source PNG is shared with the three portals
+ * (admin/merchant/agent all ship the same file).
  *
- * This is a placeholder recreation: "FastKesh" in a heavy geometric face with a
- * green gradient dot standing in for the "a". To use the real asset, drop it at
- * src/assets/logo.svg and replace the span below with:
- *   import logo from '../assets/logo.svg';
- *   return <img src={logo} alt="FastKesh" className={className} height={height} />;
+ * The asset is a dark wordmark on transparency, so `tone="light"` is rendered
+ * by inverting it to white (see .fk-logo-img[data-tone="light"] in index.css).
  */
+import logo from '../assets/logo.png';
+
 export default function Logo({
   tone = 'dark',
   className = '',
@@ -15,8 +16,13 @@ export default function Logo({
   className?: string;
 }) {
   return (
-    <span className={`fk-logo ${className}`} data-tone={tone} aria-label="FastKesh" role="img">
-      F<span className="fk-logo-dot" aria-hidden="true" />stKesh
-    </span>
+    <img
+      src={logo}
+      alt="FastKesh"
+      className={`fk-logo-img ${className}`}
+      data-tone={tone}
+      width={1000}
+      height={194}
+    />
   );
 }

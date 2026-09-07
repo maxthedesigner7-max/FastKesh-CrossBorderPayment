@@ -119,30 +119,15 @@
 .fk-float { animation: fk-float 6s ease-in-out infinite; }
 .fk-float-slow { animation: fk-float 9s ease-in-out infinite; }
 
-/* Brand wordmark. Placeholder recreation — the green dot stands in for the "a".
-   Swap for the real asset by rendering <img src=".../logo.svg"> in Logo.tsx. */
-.fk-logo {
-  display: inline-flex;
-  align-items: center;
-  font-family: "Montserrat", var(--font-sans);
-  font-weight: 800;
-  font-size: 1.5rem;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--color-ink);
-  white-space: nowrap;
+/* Brand wordmark — the real asset (see Logo.tsx). Dark artwork on transparency;
+   the light tone inverts it to white for use on dark grounds. */
+.fk-logo-img {
+  display: block;
+  width: auto;
+  height: 1.7rem;
 }
-.fk-logo[data-tone="light"] {
-  color: #ffffff;
-}
-.fk-logo-dot {
-  display: inline-block;
-  width: 0.62em;
-  height: 0.62em;
-  margin: 0 0.005em;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #6fbf3f 8%, #b9dd6d 92%);
-  transform: translateY(0.055em);
+.fk-logo-img[data-tone="light"] {
+  filter: brightness(0) invert(1);
 }
 
 /* Subtle page-background wash for hero/section use */
@@ -177,6 +162,41 @@
     animation: none !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* ── Print (used to export the marketing site to a shareable PDF) ──
+   Light touch: keep the brand colours and layout, just make a static
+   page flow — drop the fixed navbar, settle every entrance animation,
+   and stop sections from splitting mid-figure. */
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+  /* drop the site chrome — the export has its own cover + footer line */
+  header.fixed { display: none !important; }
+  footer { display: none !important; }
+
+  /* the hero's top padding cleared a fixed navbar that is now hidden */
+  [class*="pt-36"] { padding-top: 2.5rem !important; }
+
+  /* tighten the scroll-designed vertical rhythm for a paged document */
+  section[class*="py-20"],
+  section[class*="py-2"] { padding-top: 3rem !important; padding-bottom: 3rem !important; }
+
+  /* entrance animations resolved to their final, visible state */
+  .reveal,
+  .fk-appear,
+  [class*="fk-float"],
+  [style*="opacity"],
+  [style*="translate"] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .fk-marquee-track { animation: none !important; }
+
+  svg, figure, .card, .card-soft, .card-lift, pre, table,
+  .icon-tile, blockquote { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
 }
 
 /* ─────────────────────────────────────────────────────────────
