@@ -1,117 +1,99 @@
 import { Link } from 'react-router-dom';
-import { Code2, Terminal, Book, ChevronRight, Zap, ArrowRight } from 'lucide-react';
+import { ArrowRight, Terminal, Radio, FlaskConical, BookOpen } from 'lucide-react';
+import { PageHero, Section, Reveal } from '../components/site';
 
-const docLinks = [
-  {
-    title: 'Quickstart',
-    desc: 'Create your first payment and follow it to settlement.',
-    icon: Zap,
-    to: '/docs/merchant-api#quickstart',
-  },
-  {
-    title: 'API Reference',
-    desc: 'Every endpoint, field, and error for the payment and settlement API.',
-    icon: Terminal,
-    to: '/docs/merchant-api',
-  },
-  {
-    title: 'Webhooks',
-    desc: 'Verify signatures and handle payment and payout events reliably.',
-    icon: Code2,
-    to: '/docs/merchant-api#webhooks',
-  },
-  {
-    title: 'Platform Overview',
-    desc: 'How the atomic swap, FX, confirmation rails and settlement fit together.',
-    icon: Book,
-    to: '/docs/platform-overview',
-  },
+const DOC_LINKS = [
+  { title: 'Quickstart', desc: 'Create your first payment and follow it to settlement.', to: '/docs/merchant-api#quickstart', icon: FlaskConical },
+  { title: 'API reference', desc: 'Every endpoint, field and error for the payment and settlement API.', to: '/docs/merchant-api', icon: Terminal },
+  { title: 'Webhooks', desc: 'Verify signatures and handle payment and payout events reliably.', to: '/docs/merchant-api#webhooks', icon: Radio },
+  { title: 'Platform overview', desc: 'How the atomic swap, FX, confirmation rails and settlement fit together.', to: '/docs/platform-overview', icon: BookOpen },
 ];
 
-const Developers = () => {
+export default function Developers() {
   return (
-    <div className="pt-32 pb-24 min-h-screen bg-white">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <h1 className="text-5xl md:text-6xl font-black mb-6 text-slate-900">
-            Built by Developers, <br />
-            <span className="text-primary">for Developers.</span>
-          </h1>
-          <p className="text-slate-500 max-w-2xl mx-auto text-lg leading-relaxed">
-            Accept payments from Bangladesh with one REST integration and settle in USD. Clean
-            endpoints, signed webhooks, and an idempotent API.
-          </p>
-          <Link
-            to="/docs"
-            className="btn-primary !px-8 mt-8 inline-flex items-center justify-center group"
-          >
-            Read the docs
-            <ArrowRight
-              size={18}
-              className="ml-2 group-hover:translate-x-1 transition-transform"
-            />
-          </Link>
-        </div>
+    <>
+      <PageHero
+        eyebrow="Developers"
+        title="One REST integration. Signed webhooks. A sandbox from day one."
+        lede="Accept payments from Bangladesh and settle in USD with clean endpoints, an idempotent create call, and a polling feed for anything a webhook misses."
+      >
+        <Link to="/docs/merchant-api" className="btn-primary">
+          Read the API docs <ArrowRight size={16} />
+        </Link>
+        <Link to="/apply" className="btn-outline">
+          Apply for a key
+        </Link>
+      </PageHero>
 
-        <div className="grid lg:grid-cols-2 gap-16 items-start mb-24">
-          {/* Docs Links */}
-          <div className="space-y-6">
-            <h2 className="text-3xl font-black mb-8">Explore Documentation</h2>
-            {docLinks.map((doc) => (
-              <Link
-                key={doc.title}
-                to={doc.to}
-                className="p-6 bg-slate-50 rounded-3xl border border-slate-100 hover:border-primary/50 transition-colors group flex items-start gap-4"
-              >
-                <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm text-slate-700 group-hover:text-primary transition-colors">
-                  <doc.icon size={24} />
-                </div>
-                <div>
-                  <h3 className="font-black text-slate-900 mb-1 flex items-center gap-2">
-                    {doc.title}
-                    <ChevronRight
-                      size={16}
-                      className="text-primary opacity-0 group-hover:opacity-100 transition-opacity"
-                    />
-                  </h3>
-                  <p className="text-slate-500 text-sm">{doc.desc}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-
-          {/* Code Snippet */}
-          <div className="bg-[#0D1117] rounded-[2rem] p-6 shadow-2xl relative">
-            <div className="flex items-center gap-2 mb-6 px-2">
-              <div className="w-3 h-3 rounded-full bg-red-500" />
-              <div className="w-3 h-3 rounded-full bg-yellow-500" />
-              <div className="w-3 h-3 rounded-full bg-green-500" />
-              <div className="text-slate-400 text-xs font-bold font-mono ml-4">create_payment.sh</div>
+      <Section>
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
+          <Reveal>
+            <h2 className="text-2xl md:text-3xl text-slate-900">Explore the docs</h2>
+            <div className="mt-6 space-y-3">
+              {DOC_LINKS.map((d) => (
+                <Link
+                  key={d.title}
+                  to={d.to}
+                  className="group flex items-start gap-4 rounded-xl border border-slate-200 p-4 transition-colors hover:border-primary/50"
+                >
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                    <d.icon size={18} />
+                  </span>
+                  <span>
+                    <span className="flex items-center gap-1.5 font-bold text-slate-900">
+                      {d.title}
+                      <ArrowRight size={14} className="text-primary opacity-0 transition-opacity group-hover:opacity-100" />
+                    </span>
+                    <span className="mt-0.5 block text-sm text-slate-600">{d.desc}</span>
+                  </span>
+                </Link>
+              ))}
             </div>
-            <pre className="font-mono text-sm leading-relaxed overflow-x-auto text-slate-300 px-2 pb-4">
-              <span className="text-slate-500"># Create a payment — returns a hosted checkout URL</span>
-              {'\n'}
-              <span className="text-yellow-200">curl</span> -X POST
-              https://api.fastkesh.com/api/v1/payments \{'\n'}
-              {'  '}-H <span className="text-green-400">"Authorization: Bearer sk_live_..."</span> \
-              {'\n'}
-              {'  '}-H <span className="text-green-400">"Content-Type: application/json"</span> \{'\n'}
-              {'  '}-d <span className="text-green-400">'{'{'}</span>
-              {'\n'}
-              {'    '}<span className="text-blue-400">"externalId"</span>:{' '}
-              <span className="text-green-400">"order-10432"</span>,{'\n'}
-              {'    '}<span className="text-blue-400">"amount"</span>:{' '}
-              <span className="text-orange-400">25.00</span>,{'\n'}
-              {'    '}<span className="text-blue-400">"targetCurrency"</span>:{' '}
-              <span className="text-green-400">"BDT"</span>
-              {'\n'}
-              {'  '}<span className="text-green-400">{'}'}'</span>
-            </pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
+          </Reveal>
 
-export default Developers;
+          <Reveal delay={0.05}>
+            <div className="overflow-hidden rounded-xl bg-[#0d1117] shadow-sm">
+              <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
+                <span className="ml-3 font-mono text-xs text-slate-400">create_payment.sh</span>
+              </div>
+              <pre className="overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-relaxed text-slate-300">
+{`# Create a payment — returns a hosted checkout URL
+curl -X POST https://api.fastkesh.com/api/v1/payments \\
+  -H "Authorization: Bearer sk_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "externalId": "order-10432",
+    "amount": 25.00,
+    "targetCurrency": "BDT"
+  }'`}
+              </pre>
+            </div>
+          </Reveal>
+        </div>
+      </Section>
+
+      <Section className="bg-slate-50" eyebrow="Good to know" title="How the integration behaves">
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            { t: 'Idempotent create', d: 'POST a payment with an externalId you’ve used before and you get the existing payment back. Retries are safe.' },
+            { t: 'Webhooks are hints', d: 'Deliveries are unordered and may repeat. Verify the HMAC, de-dupe on (event, id, status), and read the resource for truth.' },
+            { t: 'Events feed fallback', d: 'GET /api/v1/payments/events?since=… returns everything that changed since a timestamp — your safety net for a missed webhook.' },
+            { t: 'Sandbox mode', d: 'Toggling sandbox runs the whole flow against mock rails with no real money. It regenerates your API key so traffic can’t mix.' },
+            { t: 'The exact amount', d: 'Show the customer the taka amount to the paisa. The unique marker is what makes automatic confirmation reliable.' },
+            { t: 'Rate limit', d: 'Roughly one request per second per key. Over that you get a 429 — back off and retry.' },
+          ].map((c) => (
+            <Reveal key={c.t}>
+              <div className="card h-full">
+                <div className="text-sm font-bold text-slate-900">{c.t}</div>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{c.d}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </Section>
+    </>
+  );
+}

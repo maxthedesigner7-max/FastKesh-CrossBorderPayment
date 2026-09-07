@@ -1,65 +1,98 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
 @theme {
-  --color-primary: #10b981;
-  --color-primary-dark: #059669;
-  --color-secondary: #0f172a;
-  --color-light-bg: #f8fafc;
+  --color-primary: #2457d6;
+  --color-primary-dark: #1b47b5;
+  --color-primary-soft: #eef2fe;
+  --color-ink: #0f172a;
+  --color-success: #16a34a;
 
-  --font-outfit: "Outfit", sans-serif;
-  --font-inter: "Inter", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
   body {
-    @apply bg-white text-slate-600 font-inter antialiased overflow-x-hidden;
+    @apply bg-white text-slate-600 antialiased;
+    font-family: var(--font-sans);
   }
 
-  h1,
-  h2,
-  h3,
-  h4 {
-    @apply font-outfit text-slate-900 tracking-tight;
+  h1, h2, h3, h4, h5 {
+    @apply text-slate-900 font-extrabold tracking-tight;
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-primary) 22%, transparent);
   }
 }
 
 @layer components {
-  .section-container {
-    @apply max-w-7xl mx-auto px-6 py-24;
+  .section {
+    @apply max-w-6xl mx-auto px-6;
   }
 
-  .card-premium {
-    @apply bg-white border border-slate-100 rounded-[2rem] p-8 shadow-sm hover:shadow-xl hover:shadow-primary/5 hover:border-primary/20 transition-all duration-500;
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary;
   }
 
   .btn-primary {
-    @apply bg-primary hover:bg-primary-dark text-white font-bold px-8 py-4 rounded-full transition-all duration-300 shadow-lg shadow-primary/20 flex items-center gap-2;
+    @apply inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark
+           text-white font-semibold px-5 py-2.5 rounded-lg transition-colors
+           shadow-sm shadow-primary/20;
   }
 
   .btn-outline {
-    @apply border-2 border-slate-200 hover:border-primary hover:text-primary text-slate-900 font-bold px-8 py-4 rounded-full transition-all duration-300 flex items-center gap-2;
+    @apply inline-flex items-center justify-center gap-2 border border-slate-200
+           hover:border-primary hover:text-primary text-slate-900 font-semibold
+           px-5 py-2.5 rounded-lg transition-colors bg-white;
   }
 
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-500;
+  .btn-ghost {
+    @apply inline-flex items-center gap-1.5 text-primary font-semibold hover:gap-2.5 transition-all;
   }
 
-  .badge-new {
-    @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs font-bold text-primary uppercase tracking-widest mb-8;
+  .card {
+    @apply bg-white border border-slate-200 rounded-xl p-6;
+  }
+
+  .card-soft {
+    @apply bg-slate-50 border border-slate-100 rounded-xl p-6;
   }
 }
 
-/* Light mode backgrounds */
-.bg-mesh {
+/* Subtle page-background wash for hero/section use */
+.bg-wash {
+  background:
+    radial-gradient(60rem 40rem at 100% -10%, rgba(36, 87, 214, 0.06), transparent 60%),
+    radial-gradient(50rem 30rem at -10% 0%, rgba(36, 87, 214, 0.04), transparent 55%);
+}
+
+.bg-grid {
   background-image:
-    radial-gradient(at 0% 0%, rgba(34, 197, 94, 0.05) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+    linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
 }
 
-.bg-dot {
-  background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
-  background-size: 24px 24px;
+/* Decorative fade + rise on mount. The keyframe has no fill mode and no `to`,
+   so the element animates *toward* its normal style and, whenever the
+   animation is not running, simply shows that normal (visible) style — nothing
+   is ever parked invisible. */
+@keyframes fk-rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+.reveal {
+  animation: fk-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  .reveal {
+    animation: none !important;
+    transition-duration: 0.001ms !important;
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -70,12 +103,11 @@
   font-size: 15px;
   line-height: 1.75;
 }
-
 .doc-prose :is(h1, h2, h3, h4) {
-  font-family: var(--font-outfit);
   color: #0f172a;
   letter-spacing: -0.02em;
   scroll-margin-top: 7rem;
+  font-weight: 800;
 }
 .doc-prose :is(h1, h2, h3, h4) a {
   color: inherit;
@@ -93,7 +125,6 @@
 }
 .doc-prose h2 {
   font-size: 1.5rem;
-  font-weight: 800;
   margin-top: 3rem;
   margin-bottom: 1rem;
   padding-top: 1.75rem;
@@ -101,7 +132,6 @@
 }
 .doc-prose h3 {
   font-size: 1.15rem;
-  font-weight: 800;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
 }
@@ -120,15 +150,9 @@
 .doc-prose ol {
   padding-left: 1.4rem;
 }
-.doc-prose ul {
-  list-style: disc;
-}
-.doc-prose ol {
-  list-style: decimal;
-}
-.doc-prose li {
-  margin-bottom: 0.4rem;
-}
+.doc-prose ul { list-style: disc; }
+.doc-prose ol { list-style: decimal; }
+.doc-prose li { margin-bottom: 0.4rem; }
 .doc-prose li > ul,
 .doc-prose li > ol {
   margin-top: 0.4rem;
@@ -153,10 +177,8 @@
   border-top: 1px solid #e2e8f0;
   margin: 2.5rem 0;
 }
-
-/* Inline code */
 .doc-prose :not(pre) > code {
-  font-family: var(--font-mono, ui-monospace, "JetBrains Mono", monospace);
+  font-family: var(--font-mono);
   font-size: 0.86em;
   background: #f1f5f9;
   color: #0f172a;
@@ -164,8 +186,6 @@
   border-radius: 6px;
   border: 1px solid #e2e8f0;
 }
-
-/* Code blocks */
 .doc-prose .doc-pre,
 .doc-pre {
   background: #0d1117;
@@ -178,14 +198,12 @@
   margin: 1.25rem 0 1.5rem;
 }
 .doc-pre code {
-  font-family: var(--font-mono, ui-monospace, "JetBrains Mono", monospace);
+  font-family: var(--font-mono);
   background: transparent;
   border: 0;
   padding: 0;
   color: inherit;
 }
-
-/* Blockquotes / callouts */
 .doc-prose blockquote {
   margin: 1.5rem 0;
   padding: 0.25rem 1.15rem;
@@ -194,14 +212,8 @@
   border-radius: 0 0.75rem 0.75rem 0;
   color: #475569;
 }
-.doc-prose blockquote p {
-  margin-bottom: 0.5rem;
-}
-.doc-prose blockquote p:last-child {
-  margin-bottom: 0;
-}
-
-/* Tables */
+.doc-prose blockquote p { margin-bottom: 0.5rem; }
+.doc-prose blockquote p:last-child { margin-bottom: 0; }
 .doc-table-wrap {
   overflow-x: auto;
   margin: 1.5rem 0;
@@ -224,11 +236,7 @@
   border-bottom: 1px solid #f1f5f9;
   vertical-align: top;
 }
-.doc-table-wrap tr:last-child td {
-  border-bottom: 0;
-}
-
-/* Mermaid diagrams */
+.doc-table-wrap tr:last-child td { border-bottom: 0; }
 .doc-mermaid {
   margin: 1.5rem 0 1.75rem;
   padding: 1.25rem;
@@ -238,12 +246,7 @@
   overflow-x: auto;
   text-align: center;
 }
-.doc-mermaid svg {
-  max-width: 100%;
-  height: auto;
-}
-/* Legibility safety net — keep every label dark regardless of the theme's
-   derived colours (some resolve to the same shade as their fill). */
+.doc-mermaid svg { max-width: 100%; height: auto; }
 .doc-mermaid text,
 .doc-mermaid .nodeLabel,
 .doc-mermaid .edgeLabel,
@@ -261,6 +264,4 @@
   fill: #f8fafc !important;
   background-color: #f8fafc !important;
 }
-.doc-mermaid .sequenceNumber {
-  fill: #ffffff !important;
-}
+.doc-mermaid .sequenceNumber { fill: #ffffff !important; }

@@ -48,7 +48,7 @@ export default function DocsLayout() {
             <BookOpen size={22} />
           </div>
           <div>
-            <p className="text-2xl font-black text-slate-900 leading-tight font-outfit">Documentation</p>
+            <p className="text-2xl font-black text-slate-900 leading-tight tracking-tight">Documentation</p>
             <p className="text-sm text-slate-500">How FastKesh works, and how to build on it.</p>
           </div>
         </div>

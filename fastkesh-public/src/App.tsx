@@ -1,506 +1,451 @@
 import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Link, NavLink, Navigate, useLocation } from 'react-router-dom';
 import {
-  Globe, ShieldCheck, Zap, ArrowRight, Users, CheckCircle2, Menu, X,
-  Lock, RefreshCw, Sparkles, PieChart, Activity, Database, Eye
+  ArrowRight, Menu, X, Wallet, Code2, RefreshCw, Radio, ShieldCheck, LayoutDashboard,
+  Zap, CheckCircle2,
 } from 'lucide-react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
-import logoImage from './assets/official_logo.png';
-import featureMobile from './assets/feature_mobile.png';
-import featureLaptop from './assets/feature_laptop.png';
-import securityDashboard from './assets/security_dashboard.png';
+import { Reveal, Section, FeatureCard, CTA } from './components/site';
+import FlowDiagram from './components/FlowDiagram';
 
-// Pages
-import Products from './pages/Products';
+import HowItWorks from './pages/HowItWorks';
+import Product from './pages/Product';
 import Pricing from './pages/Pricing';
-import MarketCoverage from './pages/MarketCoverage';
+import Coverage from './pages/Coverage';
 import Developers from './pages/Developers';
+import About from './pages/About';
 import Apply from './pages/Apply';
-import DynamicFeaturePage from './pages/DynamicFeaturePage';
 
-// Docs carry the Markdown + Mermaid runtime and the bundled guide text —
-// load them only on /docs.
 const DocsLayout = React.lazy(() => import('./pages/docs/DocsLayout'));
 const DocPage = React.lazy(() => import('./pages/docs/DocPage'));
 
-const Logo = () => (
-  <Link to="/" className="flex items-center gap-2 group cursor-pointer">
-    <img src={logoImage} alt="FastKesh" className="h-14 w-auto object-contain" />
-  </Link>
-);
+const NAV = [
+  { to: '/product', label: 'Product' },
+  { to: '/how-it-works', label: 'How it works' },
+  { to: '/pricing', label: 'Pricing' },
+  { to: '/coverage', label: 'Coverage' },
+  { to: '/developers', label: 'Developers' },
+  { to: '/docs', label: 'Docs' },
+];
 
-const Navbar = () => {
-  const [isOpen, setIsOpen] = React.useState(false);
-  const [scrolled, setScrolled] = React.useState(false);
+/* ── Chrome ─────────────────────────────────────────────── */
 
-  React.useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
+function Wordmark() {
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'py-4' : 'py-6'}`}>
-      <div className={`max-w-7xl mx-auto px-6 py-3 flex items-center justify-between transition-all duration-300 ${scrolled ? 'bg-white/80 backdrop-blur-lg border border-slate-200/50 rounded-full shadow-lg shadow-slate-200/20 mx-6' : ''}`}>
-        <Logo />
-        
-        <div className="hidden lg:flex items-center gap-10">
-          {['Products', 'Pricing', 'Market Coverage', 'Docs', 'Developers'].map((item) => (
-            <Link key={item} to={`/${item.toLowerCase().replace(' ', '')}`} className="text-sm font-bold text-slate-700 hover:text-primary transition-colors">
-              {item}
-            </Link>
-          ))}
-        </div>
+    <Link to="/" className="flex items-center gap-2 font-extrabold text-slate-900 text-lg tracking-tight">
+      <span className="grid h-6 w-6 place-items-center rounded-md bg-primary text-white text-[13px] font-black">
+        F
+      </span>
+      FastKesh
+    </Link>
+  );
+}
 
-        <div className="flex items-center gap-4">
-          <Link to="/apply" className="btn-primary !px-6 !py-2.5 text-sm inline-block">Start Accepting</Link>
-          <button className="lg:hidden text-slate-900" onClick={() => setIsOpen(!isOpen)}>
-            {isOpen ? <X /> : <Menu />}
+function Navbar() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-100 bg-white/85 backdrop-blur">
+      <div className="section flex h-16 items-center justify-between">
+        <Wordmark />
+        <nav className="hidden items-center gap-8 lg:flex">
+          {NAV.map((n) => (
+            <NavLink
+              key={n.to}
+              to={n.to}
+              className={({ isActive }) =>
+                `text-sm font-semibold transition-colors ${
+                  isActive ? 'text-primary' : 'text-slate-600 hover:text-slate-900'
+                }`
+              }
+            >
+              {n.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="flex items-center gap-3">
+          <Link to="/apply" className="btn-primary hidden sm:inline-flex">
+            Apply
+          </Link>
+          <button
+            className="lg:hidden text-slate-900"
+            onClick={() => setOpen((v) => !v)}
+            aria-label="Menu"
+          >
+            {open ? <X /> : <Menu />}
           </button>
         </div>
       </div>
-    </nav>
+      {open && (
+        <div className="border-t border-slate-100 bg-white lg:hidden">
+          <div className="section flex flex-col py-3">
+            {NAV.map((n) => (
+              <NavLink
+                key={n.to}
+                to={n.to}
+                onClick={() => setOpen(false)}
+                className="py-2.5 text-sm font-semibold text-slate-700"
+              >
+                {n.label}
+              </NavLink>
+            ))}
+            <Link to="/apply" onClick={() => setOpen(false)} className="btn-primary mt-3 w-full">
+              Apply
+            </Link>
+          </div>
+        </div>
+      )}
+    </header>
   );
-};
+}
 
-const Hero = () => {
-  const [activeTab, setActiveTab] = React.useState('accept');
-
+function Footer() {
+  const cols = [
+    {
+      title: 'Product',
+      links: [
+        { name: 'Overview', to: '/product' },
+        { name: 'How it works', to: '/how-it-works' },
+        { name: 'Pricing', to: '/pricing' },
+        { name: 'Coverage', to: '/coverage' },
+      ],
+    },
+    {
+      title: 'Developers',
+      links: [
+        { name: 'Developer overview', to: '/developers' },
+        { name: 'Platform overview', to: '/docs/platform-overview' },
+        { name: 'API reference', to: '/docs/merchant-api' },
+        { name: 'Webhooks', to: '/docs/merchant-api#webhooks' },
+      ],
+    },
+    {
+      title: 'Company',
+      links: [
+        { name: 'About', to: '/about' },
+        { name: 'Apply', to: '/apply' },
+      ],
+    },
+  ];
   return (
-    <section className="relative pt-52 pb-32 px-6 bg-mesh overflow-hidden">
-      <div className="max-w-7xl mx-auto relative z-10">
-        <div className="grid lg:grid-cols-2 gap-16 items-start">
-          <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
-            <div className="badge-new">
-              <span className="flex h-2 w-2 rounded-full bg-primary animate-ping" />
-              Cross-border payments for Bangladesh
-            </div>
-            <h1 className="text-6xl md:text-7xl font-black mb-8 leading-[1.1] text-slate-900">
-              Payment <br/>Infrastructure for <span className="text-primary">Bangladesh.</span>
-            </h1>
-            <p className="text-xl text-slate-600 mb-12 leading-relaxed max-w-xl">
-              Overseas merchants get settled in USD while local customers pay agents with bKash, Nagad or Rocket. One platform, one ledger.
-            </p>
-            
-            <div className="flex gap-2 p-1 bg-slate-100 rounded-full w-fit mb-12 overflow-x-auto no-scrollbar">
-               {[
-                 { id: 'accept', label: 'Accept Payments' },
-                 { id: 'payout', label: 'Make Payouts' },
-                 { id: 'banking', label: 'Business Banking' }
-               ].map(tab => (
-                 <button 
-                   key={tab.id}
-                   onClick={() => setActiveTab(tab.id)}
-                   className={`px-6 py-2 rounded-full text-xs font-bold transition-all ${activeTab === tab.id ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'text-slate-500 hover:text-slate-900'}`}
-                 >
-                   {tab.label}
-                 </button>
-               ))}
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Link to="/apply" className="btn-primary group !px-10 inline-flex items-center justify-center">
-                Start Accepting <ArrowRight size={20} className="ml-2 group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <button className="btn-outline">Contact Sales</button>
-            </div>
-          </motion.div>
-
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="relative">
-             <div className="card-premium !p-6 bg-white shadow-2xl relative overflow-hidden">
-                <div className="flex items-center justify-between mb-10">
-                   <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white"><Activity size={20} /></div>
-                      <div>
-                        <h4 className="text-sm font-black text-slate-900">Merchant Dashboard</h4>
-                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Illustrative preview</p>
-                      </div>
-                   </div>
-                </div>
-
-                <div className="space-y-6">
-                   <div className="grid grid-cols-2 gap-4">
-                      <div className="p-4 bg-slate-50 rounded-2xl">
-                         <p className="text-[10px] text-slate-400 font-bold uppercase mb-1">Settled volume</p>
-                         <h3 className="text-xl font-black text-slate-900">USD</h3>
-                      </div>
-                      <div className="p-4 bg-slate-50 rounded-2xl">
-                         <p className="text-[10px] text-slate-400 font-bold uppercase mb-1">Local rails</p>
-                         <h3 className="text-xl font-black text-slate-900 text-primary">bKash · Nagad</h3>
-                      </div>
-                   </div>
-                   
-                   <div className="h-40 w-full flex items-end gap-1.5 pt-4 border-t border-slate-100">
-                      {[60, 40, 80, 50, 90, 70, 85, 45, 95, 65, 80, 55].map((h, i) => (
-                        <motion.div 
-                          key={i} 
-                          initial={{ height: 0 }}
-                          animate={{ height: `${h}%` }}
-                          className="flex-1 bg-primary/20 rounded-t-sm relative group"
-                        >
-                           <div className="absolute inset-0 bg-primary opacity-0 group-hover:opacity-100 transition-opacity rounded-t-sm" />
-                        </motion.div>
-                      ))}
-                   </div>
-                </div>
-             </div>
-          </motion.div>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const ProductSuite = () => (
-  <section id="features" className="py-32 bg-white overflow-hidden">
-    <div className="max-w-7xl mx-auto px-6">
-      <div className="text-center mb-24">
-        <h2 className="text-5xl font-black mb-6">Advanced Payments <span className="text-primary">Simplified.</span></h2>
-        <p className="text-slate-500 max-w-2xl mx-auto text-lg">
-          We combine cutting-edge technology with emerging market expertise to deliver a seamless payment experience for you and your customers.
-        </p>
-      </div>
-
-      <div className="grid lg:grid-cols-2 gap-24 items-center mb-40">
-        <motion.div 
-          initial={{ opacity: 0, x: -50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          className="relative"
-        >
-          <div className="relative z-10 rounded-[3rem] overflow-hidden shadow-2xl border-[12px] border-slate-100">
-            <img src={featureMobile} alt="Mobile Checkout" className="w-full h-auto" />
-          </div>
-          <motion.div 
-            animate={{ y: [0, -20, 0] }}
-            transition={{ duration: 4, repeat: Infinity }}
-            className="absolute -top-10 -right-10 bg-white p-6 rounded-3xl shadow-xl border border-slate-100 z-20 hidden md:block"
-          >
-             <div className="flex items-center gap-4 mb-4">
-                <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary"><Sparkles size={24} /></div>
-                <div>
-                  <h4 className="font-black text-slate-900">Familiar Checkout</h4>
-                  <p className="text-xs text-slate-500">Pay with bKash, Nagad or Rocket</p>
-                </div>
-             </div>
-             <div className="space-y-2">
-                <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                   <div className="h-full w-full bg-primary animate-pulse" />
-                </div>
-             </div>
-          </motion.div>
-        </motion.div>
-
-        <div className="space-y-12">
-          {[
-            {
-              title: 'One-Click Local Checkout',
-              desc: 'Customers pay with the mobile wallet they already use — bKash, Nagad or Rocket — while you price and settle in USD.',
-              icon: Zap,
-              points: ['bKash · Nagad · Rocket', 'Local currency pricing', 'Real-time FX conversion']
-            },
-            {
-              title: 'Automated Agent Settlements',
-              desc: 'Agent float is debited and merchant credit posted in a single atomic ledger transaction — no partial states, no lost money.',
-              icon: RefreshCw,
-              points: ['Atomic ledger swap', 'Immutable entries', 'Webhook on completion']
-            }
-          ].map((f, i) => (
-            <motion.div 
-              key={i}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.2 }}
-              viewport={{ once: true }}
-            >
-              <div className="w-16 h-16 bg-slate-900 text-white rounded-2xl flex items-center justify-center mb-6 shadow-xl shadow-slate-200"><f.icon size={28} /></div>
-              <h3 className="text-3xl font-black mb-4 text-slate-900">{f.title}</h3>
-              <p className="text-slate-500 mb-8 leading-relaxed text-lg">{f.desc}</p>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                 {f.points.map(p => (
-                   <li key={p} className="flex items-center gap-3 text-sm font-bold text-slate-700">
-                      <div className="w-5 h-5 bg-primary/10 text-primary rounded-full flex items-center justify-center"><CheckCircle2 size={12} /></div>
-                      {p}
-                   </li>
-                 ))}
-              </ul>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid lg:grid-cols-2 gap-24 items-center">
-        <div className="order-2 lg:order-1 space-y-12">
-           <motion.div 
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-           >
-              <div className="w-16 h-16 bg-primary text-white rounded-2xl flex items-center justify-center mb-6 shadow-xl shadow-primary/20"><PieChart size={28} /></div>
-              <h3 className="text-3xl font-black mb-4 text-slate-900">Unified Merchant Dashboard</h3>
-              <p className="text-slate-500 mb-8 leading-relaxed text-lg">
-                 Monitor transactions, agent float, FX rates and payouts in one place. Every balance is derived from the immutable ledger.
-              </p>
-              <div className="flex gap-4">
-                 <button className="btn-primary">Explore Dashboard</button>
-                 <Link to="/docs" className="btn-outline">Read the docs</Link>
-              </div>
-           </motion.div>
-           <div className="grid grid-cols-2 gap-8">
-              {[
-                { label: 'Accounting', value: 'Ledger', sub: 'Balances derived, never stored' },
-                { label: 'Local rails', value: '3', sub: 'bKash · Nagad · Rocket' }
-              ].map(stat => (
-                <div key={stat.label} className="p-6 bg-slate-50 rounded-3xl border border-slate-100">
-                   <h4 className="text-3xl font-black text-slate-900 mb-1">{stat.value}</h4>
-                   <p className="text-xs text-slate-400 font-bold uppercase tracking-widest">{stat.label}: {stat.sub}</p>
-                </div>
-              ))}
-           </div>
-        </div>
-        <motion.div 
-          initial={{ opacity: 0, x: 50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          className="order-1 lg:order-2"
-        >
-          <div className="relative rounded-[3rem] overflow-hidden shadow-2xl border-[12px] border-slate-100">
-            <img src={featureLaptop} alt="Merchant Dashboard" className="w-full h-auto" />
-          </div>
-        </motion.div>
-      </div>
-    </div>
-  </section>
-);
-
-const SecuritySection = () => {
-  const { scrollYProgress } = useScroll();
-  const y1 = useTransform(scrollYProgress, [0, 1], [0, -100]);
-  const y2 = useTransform(scrollYProgress, [0, 1], [0, 100]);
-
-  return (
-    <section className="bg-white py-40 relative overflow-hidden">
-      {/* Background animated elements */}
-      <motion.div style={{ y: y1 }} className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
-      <motion.div style={{ y: y2 }} className="absolute bottom-0 left-0 w-96 h-96 bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-24 items-center mb-32">
-          <motion.div
-             initial={{ opacity: 0, scale: 0.9 }}
-             whileInView={{ opacity: 1, scale: 1 }}
-             viewport={{ once: true }}
-          >
-             <div className="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-primary/10 border border-primary/20 text-sm font-bold text-primary uppercase tracking-widest mb-8">
-                <ShieldCheck size={18} /> Security by design
-             </div>
-             <h2 className="text-5xl font-black mb-6 text-slate-900">
-                Built so money is never <span className="text-primary">lost or double-counted.</span>
-             </h2>
-             <p className="text-slate-500 max-w-xl text-lg leading-relaxed mb-12">
-                An append-only ledger, atomic settlement, and layered access controls keep every balance provable and every transfer accountable.
-             </p>
-
-             <div className="space-y-8">
-               {[
-                 {
-                   icon: Lock,
-                   title: 'Encryption in transit',
-                   desc: 'All API and portal traffic is served over TLS. Credentials are stored only as salted hashes.',
-                 },
-                 {
-                   icon: Eye,
-                   title: 'Risk screening',
-                   desc: 'Every transaction is checked against velocity, amount-threshold and corridor-limit rules before it settles.',
-                 },
-                 {
-                   icon: Database,
-                   title: 'Immutable ledger',
-                   desc: 'No balance columns. Every balance is derived from append-only ledger entries, so history can always be replayed.',
-                 }
-               ].map((item, i) => (
-                 <motion.div 
-                   key={i}
-                   initial={{ opacity: 0, y: 20 }}
-                   whileInView={{ opacity: 1, y: 0 }}
-                   transition={{ delay: i * 0.1 }}
-                   viewport={{ once: true }}
-                   className="flex gap-6 items-start"
-                 >
-                    <div className="w-14 h-14 shrink-0 bg-primary/10 text-primary rounded-2xl flex items-center justify-center shadow-inner mt-1"><item.icon size={28} /></div>
-                    <div>
-                      <h4 className="text-xl font-black text-slate-900 mb-2">{item.title}</h4>
-                      <p className="text-slate-500 leading-relaxed">{item.desc}</p>
-                    </div>
-                 </motion.div>
-               ))}
-             </div>
-          </motion.div>
-
-          <motion.div 
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="relative"
-          >
-            <div className="relative rounded-[3rem] overflow-hidden shadow-2xl border-[12px] border-slate-100">
-              <img src={securityDashboard} alt="Security Dashboard Mockup" className="w-full h-auto" />
-            </div>
-          </motion.div>
-        </div>
-
-        <div className="grid md:grid-cols-4 gap-8 pt-16 border-t border-slate-100">
-           {[
-             { label: 'TLS everywhere', status: 'Encrypted transport', icon: Lock },
-             { label: 'Hashed secrets', status: 'No plaintext credentials', icon: ShieldCheck },
-             { label: 'Role-based access', status: 'Per-portal isolation', icon: Users },
-             { label: 'Audit trail', status: 'Every admin action logged', icon: Activity }
-           ].map((badge, i) => (
-             <motion.div
-                key={badge.label}
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                transition={{ delay: 0.5 + (i * 0.1) }}
-                viewport={{ once: true }}
-                className="flex flex-col items-center gap-4 text-center"
-             >
-                <div className="w-20 h-20 bg-white border border-slate-100 rounded-3xl p-5 flex items-center justify-center shadow-xl">
-                   <badge.icon className="text-slate-900" size={32} />
-                </div>
-                <div>
-                   <h5 className="font-black text-slate-900 text-sm">{badge.label}</h5>
-                   <p className="text-[10px] text-slate-500 font-bold uppercase mt-1">{badge.status}</p>
-                </div>
-             </motion.div>
-           ))}
-        </div>
-      </div>
-      
-
-    </section>
-  );
-};
-
-const Footer = () => (
-  <footer className="bg-white pt-32 pb-12">
-    <div className="max-w-7xl mx-auto px-6">
-       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-12 mb-32">
-          <div className="col-span-2">
-             <Logo />
-             <p className="mt-8 text-slate-500 max-w-sm leading-relaxed text-sm">
-                FastKesh is the primary choice for businesses looking to scale their payment infrastructure across emerging markets with reliability and speed.
-             </p>
-             <div className="mt-8 flex gap-4">
-                <div className="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 hover:text-primary transition-colors cursor-pointer"><Globe size={16} /></div>
-                <div className="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 hover:text-primary transition-colors cursor-pointer"><Activity size={16} /></div>
-                <div className="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400 hover:text-primary transition-colors cursor-pointer"><Database size={16} /></div>
-             </div>
-          </div>
-          {[
-            { title: 'Accept Payments', links: [
-                { name: 'Payment Gateway', path: '/f/payment-gateway' },
-                { name: 'Payment Links', path: '/f/payment-links' },
-                { name: 'QR Codes', path: '/f/qr-codes' },
-                { name: 'Subscriptions', path: '/f/subscriptions' },
-                { name: 'Smart Collect', path: '/f/smart-collect' }
-              ]
-            },
-            { title: 'Make Payouts', links: [
-                { name: 'Vendor Payments', path: '/f/vendor-payments' },
-                { name: 'Payout Links', path: '/f/payout-links' },
-                { name: 'Cashfree', path: '/f/cashfree' },
-                { name: 'Bank Transfers', path: '/f/bank-transfers' }
-              ]
-            },
-            { title: 'Banking', links: [
-                { name: 'Current Account', path: '/f/current-account' },
-                { name: 'Corporate Cards', path: '/f/corporate-cards' },
-                { name: 'Tax Payments', path: '/f/tax-payments' },
-                { name: 'Payroll', path: '/f/payroll' }
-              ]
-            },
-            { title: 'Resources', links: [
-                { name: 'Platform Overview', path: '/docs/platform-overview' },
-                { name: 'Merchant Guide', path: '/docs/merchant-guide' },
-                { name: 'Agent Guide', path: '/docs/agent-guide' },
-                { name: 'API Reference', path: '/docs/merchant-api' },
-                { name: 'Support', path: '/f/support' }
-              ]
-            }
-          ].map(g => (
-            <div key={g.title} className="col-span-1">
-               <h4 className="font-black text-slate-900 mb-6 text-xs uppercase tracking-widest">{g.title}</h4>
-               <ul className="space-y-4">
-                  {g.links.map(l => (
-                    <li key={l.name}><Link to={l.path} className="text-sm font-bold text-slate-500 hover:text-primary transition-colors">{l.name}</Link></li>
-                  ))}
-               </ul>
-            </div>
-          ))}
-       </div>
-       <div className="pt-12 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-8">
-          <div className="flex gap-8 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-             <Link to="/f/legal" className="hover:text-slate-900">Privacy Policy</Link>
-             <Link to="/f/legal" className="hover:text-slate-900">Terms of Use</Link>
-             <Link to="/f/legal" className="hover:text-slate-900">Cookie Policy</Link>
-          </div>
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-             © {new Date().getFullYear()} FastKesh Global Limited. Cross-border payments for Bangladesh.
+    <footer className="border-t border-slate-100 bg-slate-50">
+      <div className="section grid gap-10 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div>
+          <Wordmark />
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-500">
+            Cross-border collection for Bangladesh. Merchants price in USD; customers pay with
+            bKash, Nagad or Rocket.
           </p>
-       </div>
-    </div>
-  </footer>
-);
+        </div>
+        {cols.map((c) => (
+          <div key={c.title}>
+            <div className="text-xs font-bold uppercase tracking-widest text-slate-400">{c.title}</div>
+            <ul className="mt-4 space-y-3">
+              {c.links.map((l) => (
+                <li key={l.name}>
+                  <Link to={l.to} className="text-sm font-medium text-slate-600 hover:text-primary">
+                    {l.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="section flex flex-col items-center justify-between gap-3 border-t border-slate-200 py-6 text-xs text-slate-400 md:flex-row">
+        <span>© {new Date().getFullYear()} FastKesh Ltd.</span>
+        <span>Bangladesh · bKash · Nagad · Rocket</span>
+      </div>
+    </footer>
+  );
+}
 
-const ScrollToTop = () => {
+function ScrollToTop() {
   const { pathname } = useLocation();
   React.useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
   return null;
-};
+}
 
-const Layout = ({ children }: { children: React.ReactNode }) => (
-  <div className="min-h-screen flex flex-col">
-    <ScrollToTop />
-    <Navbar />
-    <main className="flex-grow">{children}</main>
-    <Footer />
-  </div>
-);
+function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <ScrollToTop />
+      <Navbar />
+      <main className="flex-grow">{children}</main>
+      <Footer />
+    </div>
+  );
+}
 
-const Home = () => (
-  <>
-    <Hero />
-    <ProductSuite />
-    <SecuritySection />
-  </>
-);
+/* ── Home ───────────────────────────────────────────────── */
 
-function App() {
+function Hero() {
+  return (
+    <section className="bg-wash border-b border-slate-100">
+      <div className="section grid gap-14 pt-36 pb-20 md:pt-44 md:pb-28 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+        <Reveal>
+          <span className="eyebrow">Cross-border payments · Bangladesh</span>
+          <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 text-balance md:text-6xl">
+            Collect payments in Bangladesh.<br />
+            <span className="text-primary">Settle in USD.</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
+            Your customers pay the way they already do — bKash, Nagad or Rocket. You price in USD
+            and your balance is credited in seconds, then withdrawn as USDT or to a local bank.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/apply" className="btn-primary">
+              Apply <ArrowRight size={16} />
+            </Link>
+            <Link to="/how-it-works" className="btn-outline">
+              See how it works
+            </Link>
+          </div>
+          <p className="mt-6 text-sm text-slate-500">
+            One REST API · hosted checkout · signed webhooks · sandbox from day one.
+          </p>
+        </Reveal>
+
+        <Reveal delay={0.1}>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                Merchant balance
+              </span>
+              <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+                Illustrative
+              </span>
+            </div>
+            <div className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+              $12,480.00
+            </div>
+            <div className="text-xs text-slate-400">USD available · settle any time</div>
+
+            <div className="mt-5 space-y-2">
+              {[
+                { id: 'order-10432', bdt: '৳2,856.47', usd: '+$24.95', state: 'Settled' },
+                { id: 'order-10431', bdt: '৳6,213.10', usd: '+$54.30', state: 'Settled' },
+                { id: 'order-10430', bdt: '৳1,142.58', usd: '—', state: 'Awaiting payment' },
+              ].map((r) => (
+                <div
+                  key={r.id}
+                  className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2.5 text-sm"
+                >
+                  <span className="font-mono text-xs text-slate-500">{r.id}</span>
+                  <span className="tabular-nums text-slate-500">{r.bdt}</span>
+                  <span
+                    className={`tabular-nums font-semibold ${
+                      r.usd === '—' ? 'text-slate-300' : 'text-success'
+                    }`}
+                  >
+                    {r.usd}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+const FEATURES = [
+  { icon: Zap, title: 'Hosted checkout', body: 'Send a link. The page shows the exact taka amount and confirms itself when the customer pays.' },
+  { icon: Code2, title: 'One REST API', body: 'Create a payment, read its state, list events. Idempotent on your own reference id.' },
+  { icon: RefreshCw, title: 'Automatic confirmation', body: 'Each payment gets a unique paisa-marked amount, so an incoming mobile-money payment matches on its own.' },
+  { icon: Wallet, title: 'USD balance & settlement', body: 'Your collected balance is USD. Withdraw as USDT on TRON to your own wallet, or to a Bangladeshi bank in taka.' },
+  { icon: Radio, title: 'Signed webhooks + events feed', body: 'HMAC-signed webhooks on every state change, with a polling feed as a fallback for missed deliveries.' },
+  { icon: LayoutDashboard, title: 'Merchant dashboard', body: 'Every payment, your balance, withdrawals and disputes — plus API keys and webhook logs.' },
+];
+
+function Home() {
+  return (
+    <>
+      <Hero />
+
+      <Section
+        eyebrow="The model"
+        title={<>Bangladesh only. On purpose.</>}
+        lede="Cross-border collection into Bangladesh is slow and card-hostile. FastKesh pre-positions liquidity on both sides through a network of local agents, so a payment settles to your USD balance the moment it confirms — not days later."
+      >
+        <Reveal>
+          <FlowDiagram />
+        </Reveal>
+        <div className="mt-6">
+          <Link to="/how-it-works" className="btn-ghost">
+            Read how it works <ArrowRight size={15} />
+          </Link>
+        </div>
+      </Section>
+
+      <Section
+        className="bg-slate-50"
+        eyebrow="What you get"
+        title="Everything to take a payment and get the money out"
+      >
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((f, i) => (
+            <Reveal key={f.title} delay={(i % 3) * 0.05}>
+              <FeatureCard icon={f.icon} title={f.title}>
+                {f.body}
+              </FeatureCard>
+            </Reveal>
+          ))}
+        </div>
+      </Section>
+
+      <Section
+        eyebrow="Confirmation"
+        title="A payment confirms itself"
+        lede="The hard part of instant payments is knowing, fast and reliably, that the money arrived. FastKesh reconciles evidence from three rails against every open payment."
+      >
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            { t: 'Official mobile money', d: 'The customer pays through the bKash, Nagad or Rocket gateway; the provider callback settles the payment.' },
+            { t: 'Agent SMS forwarder', d: 'The customer sends to an agent wallet; the "you received Tk X" SMS is forwarded and matched on the exact amount.' },
+            { t: 'Customer confirmation', d: '"I’ve paid" moves the payment to pending and asks the matcher — but a real sighting still has to confirm it.' },
+          ].map((r) => (
+            <Reveal key={r.t}>
+              <div className="card h-full">
+                <div className="text-sm font-bold text-slate-900">{r.t}</div>
+                <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">{r.d}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <p className="mt-6 text-sm text-slate-500">
+          The customer is never hard-blocked. If nothing confirms within the window, the payment
+          expires and you get a <span className="font-semibold text-slate-700">payment.failed</span> webhook.
+        </p>
+      </Section>
+
+      <Section
+        className="bg-slate-50"
+        eyebrow="Settlement"
+        title="Your money, out"
+        lede="Your collected balance is held in USD. Two ways to withdraw it."
+      >
+        <div className="grid gap-4 md:grid-cols-2">
+          <Reveal>
+            <div className="card h-full">
+              <div className="text-base font-bold text-slate-900">USDT on TRON (TRC-20)</div>
+              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Set an address you control and request a settlement. Small amounts auto-approve;
+                you get a <span className="font-semibold text-slate-700">payout.completed</span> webhook when it confirms.
+              </p>
+            </div>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <div className="card h-full">
+              <div className="text-base font-bold text-slate-900">Bangladeshi bank, in taka</div>
+              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Withdraw to a local bank account from the dashboard. An agent delivers the funds and
+                the withdrawal is marked complete.
+              </p>
+            </div>
+          </Reveal>
+        </div>
+      </Section>
+
+      <Section eyebrow="Pricing" title="A spread on the rate. Nothing else.">
+        <div className="grid gap-8 md:grid-cols-2 md:items-center">
+          <Reveal>
+            <p className="text-lg text-slate-600 leading-relaxed">
+              FastKesh's margin is a small spread built into the FX rate. Most of it is rebated to
+              you at settlement. No per-transaction card fee, no monthly fee, no setup fee.
+            </p>
+            <Link to="/pricing" className="btn-ghost mt-5">
+              See the worked example <ArrowRight size={15} />
+            </Link>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <div className="card-soft">
+              <div className="text-xs font-bold uppercase tracking-widest text-slate-400">Example</div>
+              <div className="mt-3 space-y-2 text-sm">
+                {[
+                  ['You create', '$25.00'],
+                  ['Customer pays', '৳2,856.47'],
+                  ['Platform margin', '$0.50'],
+                  ['Rebated to you', '+$0.45'],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex justify-between">
+                    <span className="text-slate-500">{k}</span>
+                    <span className="font-semibold tabular-nums text-slate-800">{v}</span>
+                  </div>
+                ))}
+                <div className="flex justify-between border-t border-slate-200 pt-2">
+                  <span className="font-bold text-slate-900">You're credited</span>
+                  <span className="font-bold tabular-nums text-slate-900">$24.95</span>
+                </div>
+              </div>
+              <p className="mt-3 text-[11px] text-slate-400">
+                Rate and spread are set by FastKesh; figures illustrative.
+              </p>
+            </div>
+          </Reveal>
+        </div>
+      </Section>
+
+      <Section className="bg-slate-50">
+        <div className="grid gap-8 md:grid-cols-[auto_1fr] md:items-start">
+          <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <ShieldCheck size={22} />
+          </span>
+          <div>
+            <h2 className="text-2xl md:text-3xl text-slate-900">Built so money is never lost or double-counted</h2>
+            <p className="mt-3 max-w-2xl text-slate-600 leading-relaxed">
+              Every balance is the running total of an append-only, double-entry ledger — there are
+              no editable balance fields. The agent debit and your credit post in a single database
+              transaction, or not at all. The numbers on this site are illustrative and labelled as
+              such; we don't publish invented performance stats.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm font-semibold text-slate-700">
+              {['Append-only ledger', 'Atomic settlement', 'Signed webhooks', 'Full audit trail'].map((x) => (
+                <span key={x} className="inline-flex items-center gap-2">
+                  <CheckCircle2 size={15} className="text-primary" /> {x}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      <CTA />
+    </>
+  );
+}
+
+/* ── App ────────────────────────────────────────────────── */
+
+export default function App() {
   return (
     <Router>
       <Layout>
         <React.Suspense
-          fallback={<div className="pt-52 pb-32 text-center text-sm font-bold text-slate-400">Loading…</div>}
+          fallback={<div className="pt-52 pb-32 text-center text-sm font-semibold text-slate-400">Loading…</div>}
         >
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/products" element={<Products />} />
+            <Route path="/product" element={<Product />} />
+            <Route path="/how-it-works" element={<HowItWorks />} />
             <Route path="/pricing" element={<Pricing />} />
-            <Route path="/marketcoverage" element={<MarketCoverage />} />
+            <Route path="/coverage" element={<Coverage />} />
             <Route path="/developers" element={<Developers />} />
+            <Route path="/about" element={<About />} />
             <Route path="/apply" element={<Apply />} />
             <Route path="/docs" element={<DocsLayout />}>
               <Route index element={<Navigate to="/docs/platform-overview" replace />} />
               <Route path=":slug" element={<DocPage />} />
             </Route>
-            <Route path="/f/:featureId" element={<DynamicFeaturePage />} />
+            {/* legacy paths */}
+            <Route path="/products" element={<Navigate to="/product" replace />} />
+            <Route path="/marketcoverage" element={<Navigate to="/coverage" replace />} />
+            <Route path="/f/:featureId" element={<Navigate to="/product" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </React.Suspense>
       </Layout>
     </Router>
   );
 }
-
-export default App;
