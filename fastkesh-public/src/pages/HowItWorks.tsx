@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { PageHero, Section, Reveal, Stagger, Item } from '../components/site';
-import FlowDiagram from '../components/FlowDiagram';
+import HowItWorksFlow from '../components/HowItWorksFlow';
 import { SwapArt, RailsArt, SettlementArt } from '../components/illustrations';
 
 const STEPS = [
@@ -54,7 +54,7 @@ export default function HowItWorks() {
 
       <Section eyebrow="The flow" title="One payment, end to end">
         <Reveal>
-          <FlowDiagram />
+          <HowItWorksFlow />
         </Reveal>
         <Stagger className="mt-10 grid gap-6 md:grid-cols-2">
           {STEPS.map((s) => (

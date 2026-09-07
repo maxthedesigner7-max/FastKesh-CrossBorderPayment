@@ -116,9 +116,15 @@ export function PageHero({
   );
 }
 
+const CTA_STEPS = [
+  { n: '01', t: 'Apply', d: 'A short form — business, category, expected volume.' },
+  { n: '02', t: 'We verify', d: 'KYB review, then we set your spread and terms.' },
+  { n: '03', t: 'Go live', d: 'API key + webhook secret issued. Sandbox from day one.' },
+];
+
 export function CTA({
   title = 'Ready to collect in Bangladesh?',
-  body = 'Tell us about your business. We review every application and get back to you.',
+  body = 'Tell us about your business. Every application is read by the team — most get a reply within a couple of working days.',
 }: {
   title?: string;
   body?: string;
@@ -127,24 +133,41 @@ export function CTA({
     <section className="py-20 md:py-28">
       <div className="section">
         <Reveal>
-          <div className="relative overflow-hidden rounded-2xl bg-ink px-8 py-14 md:px-14 md:py-16 text-center">
+          <div className="relative overflow-hidden rounded-2xl bg-ink px-8 py-12 md:px-12 md:py-14">
             <div
-              className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full opacity-30 blur-3xl"
+              className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full opacity-40 blur-3xl"
               style={{ background: 'radial-gradient(circle, #3b6be0, transparent 70%)' }}
               aria-hidden="true"
             />
-            <h2 className="relative text-3xl md:text-4xl text-white text-balance">{title}</h2>
-            <p className="relative mt-4 text-slate-300 max-w-xl mx-auto leading-relaxed">{body}</p>
-            <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-              <Link to="/apply" className="btn-primary">
-                Apply <ArrowRight size={16} />
-              </Link>
-              <Link
-                to="/how-it-works"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-2.5 font-semibold text-white hover:bg-white/10 transition-colors"
-              >
-                How it works
-              </Link>
+            <div
+              className="bg-grid pointer-events-none absolute inset-0 opacity-[0.06]"
+              aria-hidden="true"
+            />
+            <div className="relative grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+              <div>
+                <h2 className="text-3xl md:text-4xl text-white text-balance">{title}</h2>
+                <p className="mt-4 max-w-md leading-relaxed text-slate-300">{body}</p>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <Link to="/apply" className="btn-primary">
+                    Apply <ArrowRight size={16} />
+                  </Link>
+                  <Link
+                    to="/how-it-works"
+                    className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-2.5 font-semibold text-white transition-colors hover:bg-white/10"
+                  >
+                    How it works
+                  </Link>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3 lg:gap-4">
+                {CTA_STEPS.map((s) => (
+                  <div key={s.n} className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                    <div className="font-mono text-xs font-bold text-primary-soft">{s.n}</div>
+                    <div className="mt-2 text-sm font-bold text-white">{s.t}</div>
+                    <div className="mt-1 text-xs leading-relaxed text-slate-400">{s.d}</div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </Reveal>

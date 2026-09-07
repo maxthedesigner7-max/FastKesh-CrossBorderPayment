@@ -1,13 +1,12 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, NavLink, Navigate, useLocation } from 'react-router-dom';
-import {
-  ArrowRight, Menu, X, Wallet, Code2, RefreshCw, Radio, LayoutDashboard,
-  Zap, CheckCircle2,
-} from 'lucide-react';
-import { Reveal, Appear, Stagger, Item, CountUp, Marquee, Section, FeatureCard, CTA } from './components/site';
-import FlowDiagram from './components/FlowDiagram';
+import { ArrowRight, Menu, X, CheckCircle2 } from 'lucide-react';
+import { Reveal, Appear, CountUp, Section, CTA } from './components/site';
+import { FeatureGrid, ConfirmSection, SettleSection } from './components/sections';
+import HowItWorksFlow from './components/HowItWorksFlow';
+import BrandRow from './components/BrandRow';
 import Logo from './components/Logo';
-import { SwapArt, RailsArt, SettlementArt, LedgerArt } from './components/illustrations';
+import { SwapArt, LedgerArt } from './components/illustrations';
 
 import HowItWorks from './pages/HowItWorks';
 import Product from './pages/Product';
@@ -263,35 +262,12 @@ function Hero() {
   );
 }
 
-const CHIPS = ['bKash', 'Nagad', 'Rocket', 'USDT', 'TRON (TRC-20)', 'Hosted checkout', 'Signed webhooks', 'Sandbox', 'USD settlement'];
-
-const FEATURES = [
-  { icon: Zap, title: 'Hosted checkout', body: 'Send a link. The page shows the exact taka amount and confirms itself when the customer pays.' },
-  { icon: Code2, title: 'One REST API', body: 'Create a payment, read its state, list events. Idempotent on your own reference id.' },
-  { icon: RefreshCw, title: 'Automatic confirmation', body: 'Each payment gets a unique paisa-marked amount, so an incoming mobile-money payment matches on its own.' },
-  { icon: Wallet, title: 'USD balance & settlement', body: 'Your collected balance is USD. Withdraw as USDT on TRON to your own wallet, or to a Bangladeshi bank in taka.' },
-  { icon: Radio, title: 'Signed webhooks + events feed', body: 'HMAC-signed webhooks on every state change, with a polling feed as a fallback for missed deliveries.' },
-  { icon: LayoutDashboard, title: 'Merchant dashboard', body: 'Every payment, your balance, withdrawals and disputes — plus API keys and webhook logs.' },
-];
-
 function Home() {
   return (
     <>
       <Hero />
 
-      {/* trust strip */}
-      <div className="border-b border-slate-100 bg-white py-6">
-        <Marquee>
-          {CHIPS.map((c) => (
-            <span
-              key={c}
-              className="whitespace-nowrap rounded-full border border-slate-200 px-4 py-1.5 text-sm font-semibold text-slate-600"
-            >
-              {c}
-            </span>
-          ))}
-        </Marquee>
-      </div>
+      <BrandRow />
 
       {/* the model — text + illustration */}
       <Section eyebrow="The model" title="Bangladesh only. On purpose.">
@@ -321,86 +297,18 @@ function Home() {
         className="bg-slate-50"
         eyebrow="How it works"
         title="One payment, three moves"
-        lede="Create it, the customer pays it, the swap settles it."
+        lede="Create it, the customer pays it, the swap settles it — follow the money through each move."
       >
         <Reveal>
-          <FlowDiagram />
+          <HowItWorksFlow />
         </Reveal>
       </Section>
 
-      {/* what you get — staggered grid */}
-      <Section eyebrow="What you get" title="Everything to take a payment and get the money out">
-        <Stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((f) => (
-            <Item key={f.title}>
-              <FeatureCard icon={f.icon} title={f.title}>
-                {f.body}
-              </FeatureCard>
-            </Item>
-          ))}
-        </Stagger>
-      </Section>
+      <FeatureGrid />
 
-      {/* confirmation — illustration centrepiece + cards */}
-      <Section
-        className="bg-slate-50"
-        eyebrow="Confirmation"
-        title="A payment confirms itself"
-        lede="The hard part of instant payments is knowing, fast and reliably, that the money arrived. FastKesh reconciles evidence from three rails against every open payment."
-      >
-        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <Reveal>
-            <RailsArt />
-          </Reveal>
-          <Stagger className="grid gap-4">
-            {[
-              { t: 'Official mobile money', d: 'The customer pays through the bKash, Nagad or Rocket gateway; the provider callback settles the payment.' },
-              { t: 'Agent SMS forwarder', d: 'The customer sends to an agent wallet; the "you received Tk X" SMS is forwarded and matched on the exact amount.' },
-              { t: 'Customer confirmation', d: '"I’ve paid" moves the payment to pending and asks the matcher — but a real sighting still has to confirm it.' },
-            ].map((r) => (
-              <Item key={r.t}>
-                <div className="card card-lift">
-                  <div className="text-sm font-bold text-slate-900">{r.t}</div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{r.d}</p>
-                </div>
-              </Item>
-            ))}
-          </Stagger>
-        </div>
-        <p className="mt-6 text-sm text-slate-500">
-          The customer is never hard-blocked. If nothing confirms within the window, the payment
-          expires and you get a <span className="font-semibold text-slate-700">payment.failed</span> webhook.
-        </p>
-      </Section>
+      <ConfirmSection />
 
-      {/* settlement — illustration split */}
-      <Section eyebrow="Settlement" title="Your money, out">
-        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-          <Reveal>
-            <SettlementArt />
-          </Reveal>
-          <Stagger className="grid gap-4">
-            <Item>
-              <div className="card card-lift">
-                <div className="text-base font-bold text-slate-900">USDT on TRON (TRC-20)</div>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                  Set an address you control and request a settlement. Small amounts auto-approve;
-                  you get a <span className="font-semibold text-slate-700">payout.completed</span> webhook when it confirms.
-                </p>
-              </div>
-            </Item>
-            <Item>
-              <div className="card card-lift">
-                <div className="text-base font-bold text-slate-900">Bangladeshi bank, in taka</div>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                  Withdraw to a local bank account from the dashboard. An agent delivers the funds and
-                  the withdrawal is marked complete.
-                </p>
-              </div>
-            </Item>
-          </Stagger>
-        </div>
-      </Section>
+      <SettleSection />
 
       {/* pricing — count-up example */}
       <Section className="bg-slate-50" eyebrow="Pricing" title="A spread on the rate. Nothing else.">
