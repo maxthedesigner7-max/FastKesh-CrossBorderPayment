@@ -60,3 +60,7 @@ logs/
 # Backup files
 *.bak
 *.backup
+
+# Generated share PDFs (regenerate from scratchpad/pdf build scripts)
+/FastKesh-Documentation.pdf
+/FastKesh-Public-Site.pdf
