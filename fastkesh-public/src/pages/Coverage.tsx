@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
-import { PageHero, Section, Reveal } from '../components/site';
+import { PageHero, Section, Reveal, Stagger, Item } from '../components/site';
+import { CoverageArt } from '../components/illustrations';
 
 const RAILS = [
   {
@@ -37,13 +38,14 @@ export default function Coverage() {
         eyebrow="Coverage"
         title="One market, done properly"
         lede="FastKesh covers Bangladesh — deeply. Rather than a shallow footprint across many countries, everything is built around how money actually moves here."
+        art={<CoverageArt />}
       />
 
       <Section eyebrow="Collection" title="How customers pay">
-        <div className="grid gap-4 md:grid-cols-2">
+        <Stagger className="grid gap-4 md:grid-cols-2">
           {RAILS.map((r) => (
-            <Reveal key={r.name}>
-              <div className="card h-full">
+            <Item key={r.name}>
+              <div className="card card-lift h-full">
                 <div className="flex items-center justify-between">
                   <div className="text-base font-bold text-slate-900">{r.name}</div>
                   <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500">
@@ -52,9 +54,9 @@ export default function Coverage() {
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">{r.note}</p>
               </div>
-            </Reveal>
+            </Item>
           ))}
-        </div>
+        </Stagger>
         <p className="mt-6 text-sm text-slate-500">
           Customers are quoted in taka and pay from the app they already use. You never handle taka,
           mobile-money APIs, or FX operations yourself.

@@ -1,12 +1,13 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, NavLink, Navigate, useLocation } from 'react-router-dom';
 import {
-  ArrowRight, Menu, X, Wallet, Code2, RefreshCw, Radio, ShieldCheck, LayoutDashboard,
+  ArrowRight, Menu, X, Wallet, Code2, RefreshCw, Radio, LayoutDashboard,
   Zap, CheckCircle2,
 } from 'lucide-react';
-import { Reveal, Section, FeatureCard, CTA } from './components/site';
+import { Reveal, Appear, Stagger, Item, CountUp, Marquee, Section, FeatureCard, CTA } from './components/site';
 import FlowDiagram from './components/FlowDiagram';
 import Logo from './components/Logo';
+import { SwapArt, RailsArt, SettlementArt, LedgerArt } from './components/illustrations';
 
 import HowItWorks from './pages/HowItWorks';
 import Product from './pages/Product';
@@ -179,33 +180,47 @@ function Layout({ children }: { children: React.ReactNode }) {
 
 function Hero() {
   return (
-    <section className="bg-wash border-b border-slate-100">
-      <div className="section grid gap-14 pt-36 pb-20 md:pt-44 md:pb-28 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-        <Reveal>
-          <span className="eyebrow">Cross-border payments · Bangladesh</span>
-          <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 text-balance md:text-6xl">
-            Collect payments in Bangladesh.<br />
-            <span className="text-primary">Settle in USD.</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
-            Your customers pay the way they already do — bKash, Nagad or Rocket. You price in USD
-            and your balance is credited in seconds, then withdrawn as USDT or to a local bank.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/apply" className="btn-primary">
-              Apply <ArrowRight size={16} />
-            </Link>
-            <Link to="/how-it-works" className="btn-outline">
-              See how it works
-            </Link>
-          </div>
-          <p className="mt-6 text-sm text-slate-500">
-            One REST API · hosted checkout · signed webhooks · sandbox from day one.
-          </p>
-        </Reveal>
+    <section className="relative overflow-hidden border-b border-slate-100 bg-wash">
+      <div className="bg-dots absolute inset-0 opacity-70" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full opacity-40 blur-3xl fk-float"
+        style={{ background: 'radial-gradient(circle, rgba(36,87,214,0.25), transparent 70%)' }}
+        aria-hidden="true"
+      />
+      <div className="section relative grid gap-14 pt-36 pb-20 md:pt-44 md:pb-28 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+        <div>
+          <Appear>
+            <span className="eyebrow">Cross-border payments · Bangladesh</span>
+          </Appear>
+          <Appear delay={0.06}>
+            <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 text-balance md:text-6xl">
+              Collect payments in Bangladesh.<br />
+              <span className="text-gradient">Settle in USD.</span>
+            </h1>
+          </Appear>
+          <Appear delay={0.12}>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
+              Your customers pay the way they already do — bKash, Nagad or Rocket. You price in USD
+              and your balance is credited in seconds, then withdrawn as USDT or to a local bank.
+            </p>
+          </Appear>
+          <Appear delay={0.18}>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/apply" className="btn-primary">
+                Apply <ArrowRight size={16} />
+              </Link>
+              <Link to="/how-it-works" className="btn-outline">
+                See how it works
+              </Link>
+            </div>
+            <p className="mt-6 text-sm text-slate-500">
+              One REST API · hosted checkout · signed webhooks · sandbox from day one.
+            </p>
+          </Appear>
+        </div>
 
-        <Reveal delay={0.1}>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <Appear delay={0.2} className="fk-float-slow">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_30px_60px_-24px_rgba(36,87,214,0.25)]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
                 Merchant balance
@@ -215,15 +230,15 @@ function Hero() {
               </span>
             </div>
             <div className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
-              $12,480.00
+              <CountUp value={12480} prefix="$" decimals={2} />
             </div>
             <div className="text-xs text-slate-400">USD available · settle any time</div>
 
             <div className="mt-5 space-y-2">
               {[
-                { id: 'order-10432', bdt: '৳2,856.47', usd: '+$24.95', state: 'Settled' },
-                { id: 'order-10431', bdt: '৳6,213.10', usd: '+$54.30', state: 'Settled' },
-                { id: 'order-10430', bdt: '৳1,142.58', usd: '—', state: 'Awaiting payment' },
+                { id: 'order-10432', bdt: '৳2,856.47', usd: '+$24.95' },
+                { id: 'order-10431', bdt: '৳6,213.10', usd: '+$54.30' },
+                { id: 'order-10430', bdt: '৳1,142.58', usd: '—' },
               ].map((r) => (
                 <div
                   key={r.id}
@@ -242,11 +257,13 @@ function Hero() {
               ))}
             </div>
           </div>
-        </Reveal>
+        </Appear>
       </div>
     </section>
   );
 }
+
+const CHIPS = ['bKash', 'Nagad', 'Rocket', 'USDT', 'TRON (TRC-20)', 'Hosted checkout', 'Signed webhooks', 'Sandbox', 'USD settlement'];
 
 const FEATURES = [
   { icon: Zap, title: 'Hosted checkout', body: 'Send a link. The page shows the exact taka amount and confirms itself when the customer pays.' },
@@ -262,55 +279,93 @@ function Home() {
     <>
       <Hero />
 
+      {/* trust strip */}
+      <div className="border-b border-slate-100 bg-white py-6">
+        <Marquee>
+          {CHIPS.map((c) => (
+            <span
+              key={c}
+              className="whitespace-nowrap rounded-full border border-slate-200 px-4 py-1.5 text-sm font-semibold text-slate-600"
+            >
+              {c}
+            </span>
+          ))}
+        </Marquee>
+      </div>
+
+      {/* the model — text + illustration */}
+      <Section eyebrow="The model" title="Bangladesh only. On purpose.">
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+          <Reveal>
+            <p className="text-lg leading-relaxed text-slate-600">
+              Cross-border collection into Bangladesh is slow and card-hostile. FastKesh pre-positions
+              liquidity on both sides through a network of local agents, so a payment settles to your
+              USD balance the moment it confirms — not days later.
+            </p>
+            <p className="mt-4 leading-relaxed text-slate-600">
+              The agent's USD float goes down, your USD balance goes up, and the agent keeps the taka
+              the customer paid. One ledger transaction. No border crossing in real time.
+            </p>
+            <Link to="/how-it-works" className="btn-ghost mt-6">
+              Read how it works <ArrowRight size={15} />
+            </Link>
+          </Reveal>
+          <Reveal delay={0.05}>
+            <SwapArt />
+          </Reveal>
+        </div>
+      </Section>
+
+      {/* how it works — animated flow */}
       <Section
-        eyebrow="The model"
-        title={<>Bangladesh only. On purpose.</>}
-        lede="Cross-border collection into Bangladesh is slow and card-hostile. FastKesh pre-positions liquidity on both sides through a network of local agents, so a payment settles to your USD balance the moment it confirms — not days later."
+        className="bg-slate-50"
+        eyebrow="How it works"
+        title="One payment, three moves"
+        lede="Create it, the customer pays it, the swap settles it."
       >
         <Reveal>
           <FlowDiagram />
         </Reveal>
-        <div className="mt-6">
-          <Link to="/how-it-works" className="btn-ghost">
-            Read how it works <ArrowRight size={15} />
-          </Link>
-        </div>
       </Section>
 
-      <Section
-        className="bg-slate-50"
-        eyebrow="What you get"
-        title="Everything to take a payment and get the money out"
-      >
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((f, i) => (
-            <Reveal key={f.title} delay={(i % 3) * 0.05}>
+      {/* what you get — staggered grid */}
+      <Section eyebrow="What you get" title="Everything to take a payment and get the money out">
+        <Stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((f) => (
+            <Item key={f.title}>
               <FeatureCard icon={f.icon} title={f.title}>
                 {f.body}
               </FeatureCard>
-            </Reveal>
+            </Item>
           ))}
-        </div>
+        </Stagger>
       </Section>
 
+      {/* confirmation — illustration centrepiece + cards */}
       <Section
+        className="bg-slate-50"
         eyebrow="Confirmation"
         title="A payment confirms itself"
         lede="The hard part of instant payments is knowing, fast and reliably, that the money arrived. FastKesh reconciles evidence from three rails against every open payment."
       >
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            { t: 'Official mobile money', d: 'The customer pays through the bKash, Nagad or Rocket gateway; the provider callback settles the payment.' },
-            { t: 'Agent SMS forwarder', d: 'The customer sends to an agent wallet; the "you received Tk X" SMS is forwarded and matched on the exact amount.' },
-            { t: 'Customer confirmation', d: '"I’ve paid" moves the payment to pending and asks the matcher — but a real sighting still has to confirm it.' },
-          ].map((r) => (
-            <Reveal key={r.t}>
-              <div className="card h-full">
-                <div className="text-sm font-bold text-slate-900">{r.t}</div>
-                <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">{r.d}</p>
-              </div>
-            </Reveal>
-          ))}
+        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <Reveal>
+            <RailsArt />
+          </Reveal>
+          <Stagger className="grid gap-4">
+            {[
+              { t: 'Official mobile money', d: 'The customer pays through the bKash, Nagad or Rocket gateway; the provider callback settles the payment.' },
+              { t: 'Agent SMS forwarder', d: 'The customer sends to an agent wallet; the "you received Tk X" SMS is forwarded and matched on the exact amount.' },
+              { t: 'Customer confirmation', d: '"I’ve paid" moves the payment to pending and asks the matcher — but a real sighting still has to confirm it.' },
+            ].map((r) => (
+              <Item key={r.t}>
+                <div className="card card-lift">
+                  <div className="text-sm font-bold text-slate-900">{r.t}</div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{r.d}</p>
+                </div>
+              </Item>
+            ))}
+          </Stagger>
         </div>
         <p className="mt-6 text-sm text-slate-500">
           The customer is never hard-blocked. If nothing confirms within the window, the payment
@@ -318,47 +373,49 @@ function Home() {
         </p>
       </Section>
 
-      <Section
-        className="bg-slate-50"
-        eyebrow="Settlement"
-        title="Your money, out"
-        lede="Your collected balance is held in USD. Two ways to withdraw it."
-      >
-        <div className="grid gap-4 md:grid-cols-2">
+      {/* settlement — illustration split */}
+      <Section eyebrow="Settlement" title="Your money, out">
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
           <Reveal>
-            <div className="card h-full">
-              <div className="text-base font-bold text-slate-900">USDT on TRON (TRC-20)</div>
-              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                Set an address you control and request a settlement. Small amounts auto-approve;
-                you get a <span className="font-semibold text-slate-700">payout.completed</span> webhook when it confirms.
-              </p>
-            </div>
+            <SettlementArt />
           </Reveal>
-          <Reveal delay={0.05}>
-            <div className="card h-full">
-              <div className="text-base font-bold text-slate-900">Bangladeshi bank, in taka</div>
-              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                Withdraw to a local bank account from the dashboard. An agent delivers the funds and
-                the withdrawal is marked complete.
-              </p>
-            </div>
-          </Reveal>
+          <Stagger className="grid gap-4">
+            <Item>
+              <div className="card card-lift">
+                <div className="text-base font-bold text-slate-900">USDT on TRON (TRC-20)</div>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  Set an address you control and request a settlement. Small amounts auto-approve;
+                  you get a <span className="font-semibold text-slate-700">payout.completed</span> webhook when it confirms.
+                </p>
+              </div>
+            </Item>
+            <Item>
+              <div className="card card-lift">
+                <div className="text-base font-bold text-slate-900">Bangladeshi bank, in taka</div>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  Withdraw to a local bank account from the dashboard. An agent delivers the funds and
+                  the withdrawal is marked complete.
+                </p>
+              </div>
+            </Item>
+          </Stagger>
         </div>
       </Section>
 
-      <Section eyebrow="Pricing" title="A spread on the rate. Nothing else.">
+      {/* pricing — count-up example */}
+      <Section className="bg-slate-50" eyebrow="Pricing" title="A spread on the rate. Nothing else.">
         <div className="grid gap-8 md:grid-cols-2 md:items-center">
           <Reveal>
-            <p className="text-lg text-slate-600 leading-relaxed">
-              FastKesh's margin is a small spread built into the FX rate. Most of it is rebated to
-              you at settlement. No per-transaction card fee, no monthly fee, no setup fee.
+            <p className="text-lg leading-relaxed text-slate-600">
+              FastKesh's margin is a small spread built into the FX rate. Most of it is rebated to you
+              at settlement. No per-transaction card fee, no monthly fee, no setup fee.
             </p>
             <Link to="/pricing" className="btn-ghost mt-5">
               See the worked example <ArrowRight size={15} />
             </Link>
           </Reveal>
           <Reveal delay={0.05}>
-            <div className="card-soft">
+            <div className="card">
               <div className="text-xs font-bold uppercase tracking-widest text-slate-400">Example</div>
               <div className="mt-3 space-y-2 text-sm">
                 {[
@@ -372,9 +429,11 @@ function Home() {
                     <span className="font-semibold tabular-nums text-slate-800">{v}</span>
                   </div>
                 ))}
-                <div className="flex justify-between border-t border-slate-200 pt-2">
+                <div className="flex items-baseline justify-between border-t border-slate-200 pt-2">
                   <span className="font-bold text-slate-900">You're credited</span>
-                  <span className="font-bold tabular-nums text-slate-900">$24.95</span>
+                  <span className="text-lg font-extrabold tabular-nums text-slate-900">
+                    <CountUp value={24.95} prefix="$" decimals={2} />
+                  </span>
                 </div>
               </div>
               <p className="mt-3 text-[11px] text-slate-400">
@@ -385,29 +444,33 @@ function Home() {
         </div>
       </Section>
 
-      <Section className="bg-slate-50">
-        <div className="grid gap-8 md:grid-cols-[auto_1fr] md:items-start">
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary">
-            <ShieldCheck size={22} />
-          </span>
-          <div>
-            <h2 className="text-2xl md:text-3xl text-slate-900">Built so money is never lost or double-counted</h2>
-            <p className="mt-3 max-w-2xl text-slate-600 leading-relaxed">
-              Every balance is the running total of an append-only, double-entry ledger — there are
-              no editable balance fields. The agent debit and your credit post in a single database
-              transaction, or not at all. The numbers on this site are illustrative and labelled as
-              such; we don't publish invented performance stats.
+      {/* integrity — dark section with the ledger illustration */}
+      <section className="bg-ink py-20 md:py-28 text-white">
+        <div className="section grid gap-12 lg:grid-cols-[1fr_0.9fr] lg:items-center">
+          <Reveal>
+            <span className="eyebrow text-primary-soft">Integrity</span>
+            <h2 className="mt-4 text-3xl md:text-4xl text-white text-balance">
+              Built so money is never lost or double-counted
+            </h2>
+            <p className="mt-4 max-w-xl leading-relaxed text-slate-300">
+              Every balance is the running total of an append-only, double-entry ledger — no editable
+              balance fields. The agent debit and your credit post in one database transaction, or not
+              at all. The numbers on this site are illustrative and labelled; we don't publish
+              invented performance stats.
             </p>
-            <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm font-semibold text-slate-700">
+            <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm font-semibold text-slate-200">
               {['Append-only ledger', 'Atomic settlement', 'Signed webhooks', 'Full audit trail'].map((x) => (
                 <span key={x} className="inline-flex items-center gap-2">
-                  <CheckCircle2 size={15} className="text-primary" /> {x}
+                  <CheckCircle2 size={15} className="text-primary-soft" /> {x}
                 </span>
               ))}
             </div>
-          </div>
+          </Reveal>
+          <Reveal delay={0.05} className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+            <LedgerArt />
+          </Reveal>
         </div>
-      </Section>
+      </section>
 
       <CTA />
     </>

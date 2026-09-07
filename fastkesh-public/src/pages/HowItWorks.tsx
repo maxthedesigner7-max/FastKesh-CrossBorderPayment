@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import { PageHero, Section, Reveal } from '../components/site';
+import { PageHero, Section, Reveal, Stagger, Item } from '../components/site';
 import FlowDiagram from '../components/FlowDiagram';
+import { SwapArt, RailsArt, SettlementArt } from '../components/illustrations';
 
 const STEPS = [
   {
@@ -48,15 +49,16 @@ export default function HowItWorks() {
         eyebrow="How it works"
         title="Money is pre-positioned on both sides. Only a ledger entry moves."
         lede="A cross-border payout is slow because real money has to travel between countries before anyone is paid. FastKesh removes that wait with a network of local agents who hold pre-funded USD balances."
+        art={<SwapArt />}
       />
 
       <Section eyebrow="The flow" title="One payment, end to end">
         <Reveal>
           <FlowDiagram />
         </Reveal>
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {STEPS.map((s, i) => (
-            <Reveal key={s.n} delay={(i % 2) * 0.05}>
+        <Stagger className="mt-10 grid gap-6 md:grid-cols-2">
+          {STEPS.map((s) => (
+            <Item key={s.n}>
               <div className="flex gap-4">
                 <span className="font-mono text-sm font-bold text-primary">{s.n}</span>
                 <div>
@@ -64,38 +66,43 @@ export default function HowItWorks() {
                   <p className="mt-1 text-sm leading-relaxed text-slate-600">{s.d}</p>
                 </div>
               </div>
-            </Reveal>
+            </Item>
           ))}
-        </div>
+        </Stagger>
       </Section>
 
       <Section className="bg-slate-50" eyebrow="The atomic swap" title="Why it’s instant, and why nothing is lost">
-        <div className="grid gap-4 md:grid-cols-3">
+        <Stagger className="grid gap-4 md:grid-cols-3">
           {[
             { t: 'Liquidity is already there', d: 'The agent has pre-funded USD with FastKesh; the customer’s taka is paid to the agent locally. No border crossing happens in real time.' },
             { t: 'It’s one transaction', d: 'The agent debit and your credit post together in a single database transaction — or neither posts. There is no half-settled state.' },
             { t: 'Balances are derived', d: 'Every balance is the running total of an append-only, double-entry ledger. There are no editable balance columns, so every number is auditable.' },
           ].map((c) => (
-            <Reveal key={c.t}>
-              <div className="card h-full">
+            <Item key={c.t}>
+              <div className="card card-lift h-full">
                 <div className="text-sm font-bold text-slate-900">{c.t}</div>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{c.d}</p>
               </div>
-            </Reveal>
+            </Item>
           ))}
-        </div>
+        </Stagger>
       </Section>
 
       <Section eyebrow="Confirmation" title="Three ways a payment is confirmed">
-        <div className="space-y-4">
-          {RAILS.map((r) => (
-            <Reveal key={r.t}>
-              <div className="card">
-                <div className="font-bold text-slate-900">{r.t}</div>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{r.d}</p>
-              </div>
-            </Reveal>
-          ))}
+        <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+          <Stagger className="space-y-4">
+            {RAILS.map((r) => (
+              <Item key={r.t}>
+                <div className="card card-lift">
+                  <div className="font-bold text-slate-900">{r.t}</div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{r.d}</p>
+                </div>
+              </Item>
+            ))}
+          </Stagger>
+          <Reveal delay={0.05}>
+            <RailsArt />
+          </Reveal>
         </div>
         <p className="mt-6 text-sm text-slate-500">
           Every live payment gets a unique 1–99 paisa marker, so an incoming amount matches exactly
@@ -104,25 +111,30 @@ export default function HowItWorks() {
       </Section>
 
       <Section className="bg-slate-50" eyebrow="Getting paid out" title="Settlement, and what happens when things go wrong">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
           <Reveal>
-            <div className="card h-full">
-              <div className="font-bold text-slate-900">Withdrawing your balance</div>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                Your balance is USD. Send it as USDT on TRON to an address you control, or withdraw
-                to a Bangladeshi bank account in taka. Both fire a webhook when they complete.
-              </p>
-            </div>
+            <SettlementArt />
           </Reveal>
-          <Reveal delay={0.05}>
-            <div className="card h-full">
-              <div className="font-bold text-slate-900">Disputes</div>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                Raise a dispute on a completed payment from the dashboard. If FastKesh refunds it,
-                the swap is reversed — your payout is clawed back and the agent’s float reinstated.
-              </p>
-            </div>
-          </Reveal>
+          <Stagger className="grid gap-4">
+            <Item>
+              <div className="card card-lift h-full">
+                <div className="font-bold text-slate-900">Withdrawing your balance</div>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  Your balance is USD. Send it as USDT on TRON to an address you control, or withdraw
+                  to a Bangladeshi bank account in taka. Both fire a webhook when they complete.
+                </p>
+              </div>
+            </Item>
+            <Item>
+              <div className="card card-lift h-full">
+                <div className="font-bold text-slate-900">Disputes</div>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  Raise a dispute on a completed payment from the dashboard. If FastKesh refunds it,
+                  the swap is reversed — your payout is clawed back and the agent’s float reinstated.
+                </p>
+              </div>
+            </Item>
+          </Stagger>
         </div>
         <div className="mt-8">
           <Link to="/docs/platform-overview" className="btn-ghost">

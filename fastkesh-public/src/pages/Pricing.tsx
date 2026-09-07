@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, X } from 'lucide-react';
-import { PageHero, Section, Reveal } from '../components/site';
+import { PageHero, Section, Reveal, CountUp } from '../components/site';
 
 const EXAMPLE = [
   ['You create a payment', '$25.00'],
@@ -70,7 +70,9 @@ export default function Pricing() {
                 ))}
                 <div className="flex items-baseline justify-between border-t border-slate-200 pt-2.5">
                   <span className="font-bold text-slate-900">You’re credited</span>
-                  <span className="font-bold tabular-nums text-slate-900">$24.95</span>
+                  <span className="text-lg font-extrabold tabular-nums text-slate-900">
+                    <CountUp value={24.95} prefix="$" decimals={2} />
+                  </span>
                 </div>
               </div>
               <p className="mt-3 text-[11px] text-slate-400">

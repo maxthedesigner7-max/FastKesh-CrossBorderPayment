@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Zap, Code2, RefreshCw, Wallet, Radio, LayoutDashboard } from 'lucide-react';
 import { PageHero, Section, Reveal } from '../components/site';
+import { CheckoutArt } from '../components/illustrations';
 
 const BLOCKS = [
   {
@@ -54,6 +55,7 @@ export default function Product() {
         eyebrow="Product"
         title="Take a payment in Bangladesh, and get the money out"
         lede="No cards, no monthly fee, no local entity required. One integration covers collection, confirmation, and settlement."
+        art={<CheckoutArt />}
       >
         <Link to="/apply" className="btn-primary">
           Apply <ArrowRight size={16} />
