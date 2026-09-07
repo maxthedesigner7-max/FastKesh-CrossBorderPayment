@@ -1,6 +1,13 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, X } from 'lucide-react';
-import { PageHero, Section, Reveal, CountUp } from '../components/site';
+import { ArrowRight } from 'lucide-react';
+import { PageHero, Section, Reveal, Stagger, Item, CountUp } from '../components/site';
+import {
+  SpreadBarArt,
+  WaterfallArt,
+  FeeStackArt,
+  IncludedGlyph,
+  NotChargedGlyph,
+} from '../components/pricingArt';
 
 const EXAMPLE = [
   ['You create a payment', '$25.00'],
@@ -33,21 +40,23 @@ export default function Pricing() {
         eyebrow="Pricing"
         title="A spread on the FX rate. Nothing else."
         lede="FastKesh makes its margin the same way a currency exchange does — a small spread on the rate. Most of it comes back to you at settlement."
+        art={<SpreadBarArt />}
       />
 
       <Section eyebrow="How it works" title="One number, mostly rebated">
-        <div className="grid gap-8 md:grid-cols-2 md:items-start">
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
           <Reveal>
-            <div className="space-y-4 text-slate-600 leading-relaxed">
+            <div className="space-y-4 leading-relaxed text-slate-600">
               <p>
                 When you create a payment, the customer is quoted the base rate plus a spread. That
                 spread — a percentage of the amount — is FastKesh’s gross margin on the transaction.
               </p>
               <p>
-                At settlement, <span className="font-semibold text-slate-800">most of the spread is
-                rebated to your balance</span>. What remains is shared between the local agent who
-                provided the liquidity and FastKesh. With the standard split your net cost is around
-                a tenth of the spread.
+                At settlement,{' '}
+                <span className="font-semibold text-slate-800">most of the spread is rebated to your
+                balance</span>. What remains is shared between the local agent who provided the
+                liquidity and FastKesh. With the standard split your net cost is around a tenth of
+                the spread.
               </p>
               <p>
                 Your exact spread and rebate share are set when your account is activated and can be
@@ -59,63 +68,94 @@ export default function Pricing() {
           <Reveal delay={0.05}>
             <div className="card-soft">
               <div className="text-xs font-bold uppercase tracking-widest text-slate-400">
-                Worked example
+                The maths
               </div>
-              <div className="mt-4 space-y-2.5 text-sm">
-                {EXAMPLE.map(([k, v]) => (
-                  <div key={k} className="flex items-baseline justify-between gap-4">
-                    <span className="text-slate-500">{k}</span>
-                    <span className="shrink-0 font-semibold tabular-nums text-slate-800">{v}</span>
-                  </div>
-                ))}
-                <div className="flex items-baseline justify-between border-t border-slate-200 pt-2.5">
-                  <span className="font-bold text-slate-900">You’re credited</span>
-                  <span className="text-lg font-extrabold tabular-nums text-slate-900">
-                    <CountUp value={24.95} prefix="$" decimals={2} />
-                  </span>
-                </div>
+              <div className="mt-2">
+                <WaterfallArt />
               </div>
-              <p className="mt-3 text-[11px] text-slate-400">
-                Base rate and spread shown are illustrative; the live figures are set by FastKesh.
-              </p>
             </div>
           </Reveal>
         </div>
+
+        {/* worked example table */}
+        <Reveal className="mt-8">
+          <div className="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-6">
+            <div className="text-xs font-bold uppercase tracking-widest text-slate-400">
+              Worked example
+            </div>
+            <div className="mt-4 space-y-2.5 text-sm">
+              {EXAMPLE.map(([k, v]) => (
+                <div key={k} className="flex items-baseline justify-between gap-4">
+                  <span className="text-slate-500">{k}</span>
+                  <span className="shrink-0 font-semibold tabular-nums text-slate-800">{v}</span>
+                </div>
+              ))}
+              <div className="flex items-baseline justify-between border-t border-slate-200 pt-2.5">
+                <span className="font-bold text-slate-900">You’re credited</span>
+                <span className="text-lg font-extrabold tabular-nums text-slate-900">
+                  <CountUp value={24.95} prefix="$" decimals={2} />
+                </span>
+              </div>
+            </div>
+            <p className="mt-3 text-[11px] text-slate-400">
+              Base rate and spread shown are illustrative; the live figures are set by FastKesh.
+            </p>
+          </div>
+        </Reveal>
       </Section>
 
-      <Section className="bg-slate-50" eyebrow="What that covers" title="Everything is in the one number">
-        <div className="grid gap-4 md:grid-cols-2">
+      <Section
+        className="bg-slate-50"
+        eyebrow="What that covers"
+        title="One line, not a page of line items"
+        lede="Compare it to a card-first gateway’s pricing sheet."
+      >
+        <Reveal>
+          <FeeStackArt />
+        </Reveal>
+
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
           <Reveal>
             <div className="card h-full">
-              <div className="text-sm font-bold text-slate-900">Included</div>
-              <ul className="mt-3 space-y-2">
+              <div className="flex items-center gap-2.5">
+                <IncludedGlyph className="h-7 w-7" />
+                <div className="text-sm font-bold text-slate-900">Included</div>
+              </div>
+              <Stagger className="mt-3 space-y-2">
                 {INCLUDED.map((x) => (
-                  <li key={x} className="flex items-start gap-2.5 text-sm text-slate-700">
-                    <Check size={15} className="mt-0.5 shrink-0 text-success" />
-                    {x}
-                  </li>
+                  <Item key={x}>
+                    <div className="flex items-start gap-2.5 text-sm text-slate-700">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-success" />
+                      {x}
+                    </div>
+                  </Item>
                 ))}
-              </ul>
+              </Stagger>
             </div>
           </Reveal>
           <Reveal delay={0.05}>
             <div className="card h-full">
-              <div className="text-sm font-bold text-slate-900">Not charged</div>
-              <ul className="mt-3 space-y-2">
+              <div className="flex items-center gap-2.5">
+                <NotChargedGlyph className="h-7 w-7" />
+                <div className="text-sm font-bold text-slate-900">Not charged</div>
+              </div>
+              <Stagger className="mt-3 space-y-2">
                 {NOT.map((x) => (
-                  <li key={x} className="flex items-start gap-2.5 text-sm text-slate-500">
-                    <X size={15} className="mt-0.5 shrink-0 text-slate-300" />
-                    {x}
-                  </li>
+                  <Item key={x}>
+                    <div className="flex items-start gap-2.5 text-sm text-slate-500">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-300" />
+                      {x}
+                    </div>
+                  </Item>
                 ))}
-              </ul>
+              </Stagger>
             </div>
           </Reveal>
         </div>
       </Section>
 
       <Section center title="Volume terms are a conversation">
-        <p className="mx-auto max-w-xl text-slate-600 leading-relaxed">
+        <p className="mx-auto max-w-xl leading-relaxed text-slate-600">
           There are no published tiers. Tell us your expected volume in the application and we’ll
           come back with a spread.
         </p>
