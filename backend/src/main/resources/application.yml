@@ -46,6 +46,11 @@ server:
   port: 8080
   servlet:
     context-path: /
+  error:
+    # surface the reason on ResponseStatusException / validation failures so the
+    # portals can show "Still needed: …" instead of a bare "API error 422"
+    include-message: always
+    include-binding-errors: always
 
 app:
   cors:

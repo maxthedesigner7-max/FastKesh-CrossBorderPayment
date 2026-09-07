@@ -58,3 +58,15 @@ export const getNotifications = () => api('/api/notifications');
 export const getUnreadCount = () => api('/api/notifications/unread-count');
 export const markAsRead = (id) => api(`/api/notifications/${id}/read`, { method: 'POST' });
 export const markAllAsRead = () => api('/api/notifications/read-all', { method: 'POST' });
+
+// ── KYC / KYB verification application ──────────────────────
+export const getKyc       = () => api('/api/merchant/kyc');
+export const saveKyc      = (data) => api('/api/merchant/kyc', { method: 'PUT', body: JSON.stringify(data) });
+export const submitKyc    = () => api('/api/merchant/kyc/submit', { method: 'POST' });
+export const uploadKycDoc = (type, file) => {
+  const fd = new FormData();
+  fd.append('type', type);
+  fd.append('file', file);
+  return api('/api/merchant/kyc/documents', { method: 'POST', body: fd }, true);
+};
+export const deleteKycDoc = (id) => api(`/api/merchant/kyc/documents/${id}`, { method: 'DELETE' });

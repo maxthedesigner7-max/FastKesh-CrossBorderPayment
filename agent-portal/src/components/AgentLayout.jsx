@@ -1,5 +1,5 @@
 import React from 'react';
-import { LayoutDashboard, ArrowUpCircle, ArrowDownCircle, Coins, User, Lock, Contact, FileText, Smartphone, BookOpen } from 'lucide-react';
+import { LayoutDashboard, ArrowUpCircle, ArrowDownCircle, Coins, User, Lock, Contact, FileText, Smartphone, BookOpen, ShieldCheck } from 'lucide-react';
 import PortalLayout from '@fastkesh/shared/PortalLayout.jsx';
 import NotificationCenter from '@fastkesh/shared/NotificationCenter.jsx';
 import FastKeshLogo from './FastKeshLogo';
@@ -9,6 +9,7 @@ import {
 
 export const NAV = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { path: '/verification', label: 'Verification', icon: ShieldCheck },
   {
     label: 'Liquidity',
     children: [
@@ -41,6 +42,7 @@ export const ROUTE_META = {
   __profilePath: '/profile',
   __securityPath: '/security',
   '/':                        { label: 'Dashboard' },
+  '/verification':            { label: 'Verification' },
   '/deposits':                { label: 'Float Top-up',    section: 'Liquidity' },
   '/withdrawals':             { label: 'Float Cashout',   section: 'Liquidity' },
   '/operations/deposits':     { label: 'Customer Deposits', section: 'Operations' },

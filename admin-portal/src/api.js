@@ -155,3 +155,20 @@ export const getTickets = () => api('/api/admin/support/tickets');
 export const getTicket = (id) => api(`/api/admin/support/tickets/${id}`);
 export const replyTicket = (id, message) => api(`/api/admin/support/tickets/${id}/responses`, { method: 'POST', body: JSON.stringify({ message }) });
 export const updateTicketStatus = (id, status) => api(`/api/admin/support/tickets/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) });
+
+// ── KYC / KYB review queue ─────────────────────────────────
+export const getKycApplications = (status) => api(`/api/admin/kyc${status ? `?status=${status}` : ''}`);
+export const getKycStats        = () => api('/api/admin/kyc/stats');
+export const getKycApplication  = (id) => api(`/api/admin/kyc/${id}`);
+export const decideKyc          = (id, body) => api(`/api/admin/kyc/${id}/decision`, { method: 'POST', body: JSON.stringify(body) });
+export const openKycDocument    = async (id, docId) => {
+  const BASE = import.meta.env.VITE_API_BASE_URL || '';
+  const token = localStorage.getItem('fk_admin_token');
+  const res = await fetch(`${BASE}/api/admin/kyc/${id}/documents/${docId}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) throw new Error('Could not load the document');
+  const url = URL.createObjectURL(await res.blob());
+  window.open(url, '_blank', 'noopener');
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+};

@@ -20,6 +20,7 @@ const AgentDeposits = lazy(() => import('./pages/AgentDeposits'));
 const AgentWithdrawals = lazy(() => import('./pages/AgentWithdrawals'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Security = lazy(() => import('./pages/Security'));
+const Verification = lazy(() => import('./pages/Verification'));
 const Earnings = lazy(() => import('./pages/Earnings'));
 const Forwarder = lazy(() => import('./pages/Forwarder'));
 const Documentation = lazy(() => import('./pages/Documentation'));
@@ -67,6 +68,7 @@ function AppShell() {
           <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<Dashboard />} />
+            <Route path="/verification" element={<Verification />} />
             <Route path="/operations/deposits" element={<CustomerDeposits />} />
             <Route path="/operations/withdrawals" element={<MerchantWithdrawals />} />
             <Route path="/earnings" element={<Earnings />} />

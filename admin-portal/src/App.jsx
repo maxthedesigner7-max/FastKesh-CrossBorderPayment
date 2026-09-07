@@ -16,6 +16,7 @@ import Login from './pages/Login';
 // Route-level code-splitting: everything past the landing view loads on demand.
 const Agents = lazy(() => import('./pages/Agents'));
 const Merchants = lazy(() => import('./pages/Merchants'));
+const KycReview = lazy(() => import('./pages/KycReview'));
 const FxControl = lazy(() => import('./pages/FxControl'));
 const Disputes = lazy(() => import('./pages/Disputes'));
 const Transactions = lazy(() => import('./pages/Transactions'));
@@ -87,6 +88,7 @@ function AppShell() {
             <Route path="/"                          element={<Dashboard />} />
             <Route path="/agents"                    element={<Agents />} />
             <Route path="/merchants"                 element={<Merchants />} />
+            <Route path="/people/kyc"                element={<KycReview />} />
             <Route path="/deposits"                  element={<Transactions />} />
             <Route path="/withdrawals"               element={<Withdrawals />} />
             <Route path="/finance/interest-rates"    element={<AdminInterestSettings />} />

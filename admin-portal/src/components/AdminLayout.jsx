@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  LayoutDashboard, Users, Store, Coins, ShieldAlert, Activity,
+  LayoutDashboard, Users, Store, Coins, ShieldAlert, ShieldCheck, Activity,
   ArrowDownToLine, ArrowUpToLine, Terminal, History as HistoryIcon,
   Settings2, Percent, LifeBuoy, Wallet, FileText, Contact, UsersRound, Radio, Scale, BookOpen,
 } from 'lucide-react';
@@ -19,6 +19,7 @@ export const NAV = [
     children: [
       { path: '/agents',           label: 'Agents',    icon: Users },
       { path: '/merchants',        label: 'Merchants', icon: Store },
+      { path: '/people/kyc',       label: 'KYC review', icon: ShieldCheck },
       { path: '/people/customers', label: 'Customers', icon: Contact },
     ],
   },
@@ -68,6 +69,7 @@ export const ROUTE_META = {
   '/':                            { label: 'Dashboard' },
   '/agents':                      { label: 'Agents',        section: 'People' },
   '/merchants':                   { label: 'Merchants',     section: 'People' },
+  '/people/kyc':                  { label: 'KYC review',    section: 'People' },
   '/people/customers':            { label: 'Customers',     section: 'People' },
   '/deposits':                    { label: 'Transactions',  section: 'Money' },
   '/withdrawals':                 { label: 'Withdrawals',   section: 'Money' },

@@ -19,6 +19,7 @@ const Deposits = lazy(() => import('./pages/Deposits'));
 const Payments = lazy(() => import('./pages/Payments'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Security = lazy(() => import('./pages/Security'));
+const Verification = lazy(() => import('./pages/Verification'));
 const Disputes = lazy(() => import('./pages/Disputes'));
 const ApiConfig = lazy(() => import('./pages/ApiConfig'));
 const WebhookLogs = lazy(() => import('./pages/WebhookLogs'));
@@ -66,6 +67,7 @@ function AppShell() {
               <Suspense fallback={<RouteFallback />}>
               <Routes>
                 <Route path="/" element={<Dashboard />} />
+                <Route path="/verification" element={<Verification />} />
                 <Route path="/payments" element={<Payments />} />
                 <Route path="/deposits" element={<Deposits />} />
                 <Route path="/withdrawals" element={<Withdrawals />} />
