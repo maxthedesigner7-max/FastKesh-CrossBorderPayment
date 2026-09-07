@@ -3,6 +3,9 @@ import { Typography, Space, Row, Col, Table, Tag, Button, Card, Statistic, Badge
 import { ShieldAlert, Activity, RefreshCw, AlertTriangle, Eye, ShieldOff, Filter } from 'lucide-react';
 import { getRiskAlerts } from '../api';
 import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
+
+dayjs.extend(relativeTime);   // .fromNow() in the alerts table
 
 const { Text } = Typography;
 
