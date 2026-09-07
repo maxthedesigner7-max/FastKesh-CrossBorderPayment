@@ -34,11 +34,25 @@ public class PlatformWebhookController {
         return saved;
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<?> update(@PathVariable UUID id, @RequestBody PlatformWebhook patch) {
+        return repository.findById(id).map(existing -> {
+            if (patch.getUrl() != null && !patch.getUrl().isBlank()) existing.setUrl(patch.getUrl().trim());
+            if (patch.getEvents() != null) existing.setEvents(patch.getEvents());
+            existing.setActive(patch.isActive());
+            existing.setUpdatedAt(java.time.LocalDateTime.now());
+            PlatformWebhook saved = repository.save(existing);
+            auditService.log("UPDATE_PLATFORM_WEBHOOK", "PLATFORM_WEBHOOK", ((Object) saved.getId()).toString(),
+                    "active=" + saved.isActive() + " url=" + saved.getUrl());
+            return ResponseEntity.ok(saved);
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<?> delete(@PathVariable UUID id) {
         repository.deleteById(id);
         auditService.log("DELETE_PLATFORM_WEBHOOK", "PLATFORM_WEBHOOK", ((Object) id).toString(), "Global webhook removed");
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(java.util.Map.of("deleted", true));
     }
 
     private String generateSecret() {

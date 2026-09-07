@@ -1,74 +1,147 @@
-import React from 'react';
-import { Code2, Terminal, Book, ChevronRight, Zap } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Terminal, Radio, FlaskConical, BookOpen } from 'lucide-react';
+import { PageHero, Section, Reveal, Stagger, Item } from '../components/site';
+import {
+  IntegrationMapArt,
+  PaymentStatesArt,
+  WebhookFlowArt,
+  IdempotentGlyph,
+  HintGlyph,
+  FeedGlyph,
+  SandboxGlyph,
+  ExactGlyph,
+  RateGlyph,
+} from '../components/developersArt';
 
-const Developers = () => {
+const DOC_LINKS = [
+  { title: 'Quickstart', desc: 'Create your first payment and follow it to settlement.', to: '/docs/merchant-api#quickstart', icon: FlaskConical },
+  { title: 'API reference', desc: 'Every endpoint, field and error for the payment and settlement API.', to: '/docs/merchant-api', icon: Terminal },
+  { title: 'Webhooks', desc: 'Verify signatures and handle payment and payout events reliably.', to: '/docs/merchant-api#webhooks', icon: Radio },
+  { title: 'Platform overview', desc: 'How the atomic swap, FX, confirmation rails and settlement fit together.', to: '/docs/platform-overview', icon: BookOpen },
+];
+
+const BEHAVIOUR = [
+  { Glyph: IdempotentGlyph, t: 'Idempotent create', d: 'POST a payment with an externalId you’ve used before and you get the existing payment back. Retries are safe.' },
+  { Glyph: HintGlyph, t: 'Webhooks are hints', d: 'Deliveries are unordered and may repeat. Verify the HMAC, de-dupe on (event, id, status), and read the resource for truth.' },
+  { Glyph: FeedGlyph, t: 'Events feed fallback', d: 'GET /api/v1/payments/events?since=… returns everything that changed since a timestamp — your safety net for a missed webhook.' },
+  { Glyph: SandboxGlyph, t: 'Sandbox mode', d: 'Toggling sandbox runs the whole flow against mock rails with no real money. It regenerates your API key so traffic can’t mix.' },
+  { Glyph: ExactGlyph, t: 'The exact amount', d: 'Show the customer the taka amount to the paisa. The unique marker is what makes automatic confirmation reliable.' },
+  { Glyph: RateGlyph, t: 'Rate limit', d: 'Roughly one request per second per key. Over that you get a 429 — back off and retry.' },
+];
+
+export default function Developers() {
   return (
-    <div className="pt-32 pb-24 min-h-screen bg-white">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center mb-24">
-          <h1 className="text-5xl md:text-6xl font-black mb-6 text-slate-900">
-            Built by Developers, <br/><span className="text-primary">for Developers.</span>
-          </h1>
-          <p className="text-slate-500 max-w-2xl mx-auto text-lg leading-relaxed">
-            Integrate global payments into your application in minutes with our clean, thoroughly documented REST APIs and robust SDKs.
-          </p>
-        </div>
+    <>
+      <PageHero
+        eyebrow="Developers"
+        title="One REST integration. Signed webhooks. A sandbox from day one."
+        lede="Accept payments from Bangladesh and settle in USD with clean endpoints, an idempotent create call, and a polling feed for anything a webhook misses."
+        art={<IntegrationMapArt />}
+      >
+        <Link to="/docs/merchant-api" className="btn-primary">
+          Read the API docs <ArrowRight size={16} />
+        </Link>
+        <Link to="/apply" className="btn-outline">
+          Apply for a key
+        </Link>
+      </PageHero>
 
-        <div className="grid lg:grid-cols-2 gap-16 items-start mb-24">
-          {/* Docs Links */}
-          <div className="space-y-6">
-            <h2 className="text-3xl font-black mb-8">Explore Documentation</h2>
-            {[
-              { title: 'Quickstart Guide', desc: 'Get your first transaction running in under 5 minutes.', icon: Zap },
-              { title: 'API Reference', desc: 'Comprehensive list of endpoints, parameters, and responses.', icon: Terminal },
-              { title: 'Webhooks', desc: 'Listen to real-time events for successful payments and payouts.', icon: Code2 },
-              { title: 'SDKs & Libraries', desc: 'Official clients for Node.js, Python, Java, Go, and PHP.', icon: Book }
-            ].map(doc => (
-              <div key={doc.title} className="p-6 bg-slate-50 rounded-3xl border border-slate-100 hover:border-primary/50 transition-colors cursor-pointer group flex items-start gap-4">
-                 <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm text-slate-700 group-hover:text-primary transition-colors">
-                    <doc.icon size={24} />
-                 </div>
-                 <div>
-                    <h3 className="font-black text-slate-900 mb-1 flex items-center gap-2">
-                       {doc.title} <ChevronRight size={16} className="text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </h3>
-                    <p className="text-slate-500 text-sm">{doc.desc}</p>
-                 </div>
+      <Section>
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
+          <Reveal>
+            <h2 className="text-2xl md:text-3xl text-slate-900">Explore the docs</h2>
+            <div className="mt-6 space-y-3">
+              {DOC_LINKS.map((d) => (
+                <Link
+                  key={d.title}
+                  to={d.to}
+                  className="group flex items-start gap-4 rounded-xl border border-slate-200 p-4 transition-colors hover:border-primary/50"
+                >
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                    <d.icon size={18} />
+                  </span>
+                  <span>
+                    <span className="flex items-center gap-1.5 font-bold text-slate-900">
+                      {d.title}
+                      <ArrowRight size={14} className="text-primary opacity-0 transition-opacity group-hover:opacity-100" />
+                    </span>
+                    <span className="mt-0.5 block text-sm text-slate-600">{d.desc}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.05}>
+            <div className="overflow-hidden rounded-xl bg-[#0d1117] shadow-sm">
+              <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
+                <span className="ml-3 font-mono text-xs text-slate-400">create_payment.sh</span>
               </div>
-            ))}
-          </div>
-
-          {/* Code Snippet */}
-          <div className="bg-[#0D1117] rounded-[2rem] p-6 shadow-2xl relative">
-             <div className="flex items-center gap-2 mb-6 px-2">
-                <div className="w-3 h-3 rounded-full bg-red-500" />
-                <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                <div className="w-3 h-3 rounded-full bg-green-500" />
-                <div className="text-slate-400 text-xs font-bold font-mono ml-4">create_payment.js</div>
-             </div>
-             <pre className="font-mono text-sm leading-relaxed overflow-x-auto text-slate-300 px-2 pb-4">
-<span className="text-purple-400">const</span> fastkesh = <span className="text-blue-400">require</span>(<span className="text-green-400">'fastkesh-node'</span>)(<span className="text-green-400">'sk_test_...'</span>);
-
-<span className="text-purple-400">async function</span> <span className="text-yellow-200">createPayment</span>() {'{'}
-  <span className="text-purple-400">const</span> payment = <span className="text-purple-400">await</span> fastkesh.payments.<span className="text-yellow-200">create</span>({'{'}
-    amount: <span className="text-orange-400">2450</span>,
-    currency: <span className="text-green-400">'USD'</span>,
-    payment_method: <span className="text-green-400">'card'</span>,
-    customer: {'{'}
-      email: <span className="text-green-400">'john@example.com'</span>,
-      name: <span className="text-green-400">'John Doe'</span>
-    {'}'}
-  {'}'});
-
-  <span className="text-blue-400">console</span>.<span className="text-yellow-200">log</span>(payment.client_secret);
-{'}'}
-             </pre>
-          </div>
+              <pre className="overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-relaxed text-slate-300">
+{`# Create a payment — returns a hosted checkout URL
+curl -X POST https://api.fastkesh.com/api/v1/payments \\
+  -H "Authorization: Bearer sk_live_..." \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "externalId": "order-10432",
+    "amount": 25.00,
+    "targetCurrency": "BDT"
+  }'`}
+              </pre>
+            </div>
+          </Reveal>
         </div>
-      </div>
-    </div>
-  );
-};
+      </Section>
 
-export default Developers;
+      <Section className="bg-slate-50" eyebrow="Lifecycle" title="The states a payment moves through">
+        <Reveal>
+          <div className="card-soft">
+            <PaymentStatesArt />
+          </div>
+        </Reveal>
+        <p className="mt-6 text-sm text-slate-500">
+          You watch this with webhooks (<span className="font-mono text-xs">payment.succeeded</span>,{' '}
+          <span className="font-mono text-xs">payment.failed</span>,{' '}
+          <span className="font-mono text-xs">payment.pending</span>) or by polling
+          <span className="font-mono text-xs"> GET /api/v1/payments/&#123;id&#125;</span>.
+        </p>
+      </Section>
+
+      <Section eyebrow="Delivery" title="Webhooks, with a fallback that never needs support">
+        <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+          <Reveal>
+            <WebhookFlowArt />
+          </Reveal>
+          <Reveal delay={0.05}>
+            <p className="leading-relaxed text-slate-600">
+              FastKesh POSTs a signed JSON body on every state change and expects a quick{' '}
+              <span className="font-semibold text-slate-800">2xx</span>. Anything else retries with
+              backoff — roughly 1m, 5m, 15m, 1h. If every attempt fails, the{' '}
+              <span className="font-semibold text-slate-800">events feed</span> lets you reconcile the
+              exact set of changes you missed.
+            </p>
+          </Reveal>
+        </div>
+      </Section>
+
+      <Section className="bg-slate-50" eyebrow="Good to know" title="How the integration behaves">
+        <Stagger className="grid gap-4 md:grid-cols-3">
+          {BEHAVIOUR.map((c) => (
+            <Item key={c.t}>
+              <div className="card card-lift h-full">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary-soft">
+                  <c.Glyph className="h-7 w-7" />
+                </span>
+                <div className="mt-4 text-sm font-bold text-slate-900">{c.t}</div>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{c.d}</p>
+              </div>
+            </Item>
+          ))}
+        </Stagger>
+      </Section>
+    </>
+  );
+}

@@ -1,18 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Card, Button, Space, Form, Input, Popconfirm, Typography, 
-  App, Switch, Row, Col, Spin, Tooltip
+import {
+  Card, Button, Space, Form, Input, Popconfirm, Typography,
+  App, Switch, Row, Col, Spin
 } from 'antd';
-import { 
-  Key, RefreshCcw, Globe, Lock, Copy, Eye, EyeOff, Terminal, 
-  RefreshCw
-} from 'lucide-react';
-import { 
-  getMerchantApiConfig, regenerateMerchantApiKey, updateMerchantWebhook, 
+import { Key, RefreshCcw, Globe, Lock, Copy, Eye, EyeOff, RefreshCw } from 'lucide-react';
+import {
+  getMerchantApiConfig, regenerateMerchantApiKey, updateMerchantWebhook,
   updateMerchantSecurityIps, toggleSandboxMode, fireTestWebhook
 } from '../api';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 export default function ApiConfig() {
   const { message: msg } = App.useApp();
@@ -21,7 +18,7 @@ export default function ApiConfig() {
   const [showKey, setShowKey] = useState(false);
   const [savingIps, setSavingIps] = useState(false);
   const [testingWebhook, setTestingWebhook] = useState(false);
-  
+
   const [form] = Form.useForm();
   const [ipForm] = Form.useForm();
 
@@ -30,13 +27,9 @@ export default function ApiConfig() {
     try {
       const conf = await getMerchantApiConfig();
       setConfig(conf);
-      form.setFieldsValue({ webhookUrl: conf.webhookUrl || '' });
-      ipForm.setFieldsValue({ 
-        allowedIps: Array.isArray(conf.allowedIps) ? conf.allowedIps.join(', ') : (conf.allowedIps || '') 
-      });
     } catch (e) {
       console.error("API Config load failed:", e);
-      msg.error('Failed to load API configuration');
+      msg.error("Couldn't load your API configuration");
     } finally {
       setLoading(false);
     }
@@ -44,33 +37,43 @@ export default function ApiConfig() {
 
   useEffect(() => { loadData(); }, []);
 
+  // Populate the forms once the page has rendered them (config arrives async,
+  // and the <Form> elements are behind the `loading` gate until then).
+  useEffect(() => {
+    if (!config) return;
+    form.setFieldsValue({ webhookUrl: config.webhookUrl || '' });
+    ipForm.setFieldsValue({
+      allowedIps: Array.isArray(config.allowedIps) ? config.allowedIps.join(', ') : (config.allowedIps || ''),
+    });
+  }, [config, form, ipForm]);
+
   const handleRegenerate = async () => {
     try {
       const res = await regenerateMerchantApiKey();
       setConfig({ ...config, apiKey: res.apiKey });
-      msg.success('New API Key generated successfully');
+      msg.success('New API key generated');
     } catch (e) {
-      msg.error('Failed to regenerate API key');
+      msg.error("Couldn't regenerate the API key");
     }
   };
 
   const handleUpdateWebhook = async (values) => {
     try {
       await updateMerchantWebhook(values);
-      msg.success('Webhook configuration updated');
+      msg.success('Webhook URL updated');
     } catch (e) {
-      msg.error('Failed to update webhook');
+      msg.error("Couldn't update the webhook");
     }
   };
 
   const handleUpdateIps = async (values) => {
     setSavingIps(true);
     try {
-      const ipList = values.allowedIps.split(',').map(s => s.trim()).filter(s => s);
+      const ipList = (values.allowedIps || '').split(',').map(s => s.trim()).filter(s => s);
       await updateMerchantSecurityIps({ allowedIps: ipList.join(', ') });
-      msg.success('Security IPs updated');
+      msg.success('Allowed IPs updated');
     } catch (e) {
-      msg.error('Failed to update security IPs');
+      msg.error("Couldn't update the allowed IPs");
     } finally {
       setSavingIps(false);
     }
@@ -80,11 +83,10 @@ export default function ApiConfig() {
     try {
       const res = await toggleSandboxMode();
       setConfig({ ...config, sandboxMode: res.sandboxMode });
-      msg.success(`Switched to ${res.sandboxMode ? 'Sandbox' : 'Production'} mode`);
-      // Reload layout state
+      msg.success(`Switched to ${res.sandboxMode ? 'sandbox' : 'production'} mode`);
       window.location.reload();
     } catch (e) {
-      msg.error('Failed to toggle sandbox mode');
+      msg.error("Couldn't switch mode");
     }
   };
 
@@ -92,7 +94,7 @@ export default function ApiConfig() {
     setTestingWebhook(true);
     try {
       await fireTestWebhook();
-      msg.success('Test webhook fired successfully');
+      msg.success('Test webhook sent');
     } catch (e) {
       msg.error('Test webhook failed');
     } finally {
@@ -105,90 +107,90 @@ export default function ApiConfig() {
   return (
     <div className="fade-in">
       <div style={{ marginBottom: 32 }}>
-        <Title level={2} style={{ fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>Developer Hub</Title>
-        <Text style={{ color: '#64748b', fontSize: 14 }}>Manage your API keys, webhooks, and secure your integration environment.</Text>
+        <h1 className="fk-page-title" style={{ margin: 0 }}>API keys</h1>
+        <Text style={{ color: 'var(--fk-text-muted)', fontSize: 14 }}>Your API key, webhook endpoint and allowed IPs.</Text>
       </div>
 
       <Row gutter={[24, 24]}>
         <Col xs={24} lg={16}>
           <Space direction="vertical" size={24} style={{ width: '100%' }}>
-            
-            {/* ── Environment & API Keys ── */}
+
+            {/* ── Environment & API key ── */}
             <Card className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
-              <div style={{ padding: '24px', borderBottom: '1px solid #f1f5f9', background: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--fk-border-light)', background: 'var(--fk-surface-2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Space>
-                  <Key size={18} color="var(--fk-primary)" />
-                  <span style={{ fontWeight: 800, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Authentication Credentials</span>
+                  <Key size={16} color="var(--fk-primary)" />
+                  <span style={{ fontWeight: 600, fontSize: 13 }}>API key</span>
                 </Space>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <Text strong style={{ fontSize: 12, color: config?.sandboxMode ? '#f59e0b' : '#00b853' }}>
-                    {config?.sandboxMode ? 'SANDBOX MODE' : 'PRODUCTION MODE'}
+                  <Text strong style={{ fontSize: 12, color: config?.sandboxMode ? 'var(--fk-warning)' : 'var(--fk-success)' }}>
+                    {config?.sandboxMode ? 'Sandbox mode' : 'Production mode'}
                   </Text>
                   <Switch checked={config?.sandboxMode} onChange={handleToggleSandbox} size="small" />
                 </div>
               </div>
-              <div style={{ padding: '28px' }}>
-                <Text type="secondary" style={{ fontSize: 13, display: 'block', marginBottom: 12 }}>Your secret API key provides full access to your merchant account. Never share it.</Text>
-                <div style={{ 
-                  background: '#f1f5f9', 
-                  borderRadius: 12, 
-                  padding: '16px 20px', 
-                  display: 'flex', 
-                  alignItems: 'center', 
+              <div style={{ padding: '24px' }}>
+                <Text type="secondary" style={{ fontSize: 13, display: 'block', marginBottom: 12 }}>Your secret key has full access to your account. Never share it.</Text>
+                <div style={{
+                  background: 'var(--fk-surface-2)',
+                  borderRadius: 8,
+                  padding: '16px 20px',
+                  display: 'flex',
+                  alignItems: 'center',
                   justifyContent: 'space-between',
-                  border: '1px solid #e2e8f0'
+                  border: '1px solid var(--fk-border)'
                 }}>
-                  <div style={{ fontFamily: 'var(--fk-font-mono)', fontSize: 14, fontWeight: 700, letterSpacing: '1px' }}>
+                  <div style={{ fontFamily: 'var(--fk-font-mono)', fontSize: 14, fontWeight: 600 }}>
                     {showKey ? config?.apiKey : 'fk_live_••••••••••••••••••••••••••••'}
                   </div>
                   <Space>
                     <Button type="text" icon={showKey ? <EyeOff size={16} /> : <Eye size={16} />} onClick={() => setShowKey(!showKey)} />
-                    <Button type="text" icon={<Copy size={16} />} onClick={() => { navigator.clipboard.writeText(config?.apiKey || ''); msg.success('Copied to clipboard'); }} />
+                    <Button type="text" icon={<Copy size={16} />} onClick={() => { navigator.clipboard.writeText(config?.apiKey || ''); msg.success('Copied'); }} />
                   </Space>
                 </div>
                 <div style={{ marginTop: 20 }}>
-                  <Popconfirm title="Regenerate API Key?" description="Your existing key will stop working immediately." onConfirm={handleRegenerate} okText="Yes, Regenerate" cancelText="Cancel">
-                    <Button danger ghost icon={<RefreshCcw size={14} />} style={{ borderRadius: 8, fontWeight: 700 }}>Regenerate Key</Button>
+                  <Popconfirm title="Regenerate API key?" description="Your existing key stops working immediately." onConfirm={handleRegenerate} okText="Regenerate" cancelText="Cancel">
+                    <Button danger ghost icon={<RefreshCcw size={14} />} style={{ borderRadius: 8, fontWeight: 600 }}>Regenerate key</Button>
                   </Popconfirm>
                 </div>
               </div>
             </Card>
 
-            {/* ── Webhook Configuration ── */}
+            {/* ── Webhook ── */}
             <Card className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
-              <div style={{ padding: '24px', borderBottom: '1px solid #f1f5f9', background: '#f8fafc' }}>
+              <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--fk-border-light)', background: 'var(--fk-surface-2)' }}>
                 <Space>
-                  <Globe size={18} color="var(--fk-primary)" />
-                  <span style={{ fontWeight: 800, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Webhook Notifications</span>
+                  <Globe size={16} color="var(--fk-primary)" />
+                  <span style={{ fontWeight: 600, fontSize: 13 }}>Webhook</span>
                 </Space>
               </div>
-              <div style={{ padding: '28px' }}>
+              <div style={{ padding: '24px' }}>
                 <Form form={form} layout="vertical" onFinish={handleUpdateWebhook}>
-                  <Form.Item label={<Text strong>ENDPOINT URL</Text>} name="webhookUrl" tooltip="We'll send POST requests to this URL for all transaction events.">
+                  <Form.Item label="Endpoint URL" name="webhookUrl" tooltip="We POST to this URL for every transaction event.">
                     <Input placeholder="https://api.yourdomain.com/webhooks/fastkesh" style={{ borderRadius: 8, height: 44 }} />
                   </Form.Item>
                   <Space>
-                    <Button type="primary" htmlType="submit" style={{ borderRadius: 8, fontWeight: 700 }}>Save Configuration</Button>
-                    <Button icon={<RefreshCw size={14} />} onClick={handleTestWebhook} loading={testingWebhook} style={{ borderRadius: 8, fontWeight: 700 }}>Fire Test Event</Button>
+                    <Button type="primary" htmlType="submit" style={{ borderRadius: 8 }}>Save</Button>
+                    <Button icon={<RefreshCw size={14} />} onClick={handleTestWebhook} loading={testingWebhook} style={{ borderRadius: 8 }}>Send test event</Button>
                   </Space>
                 </Form>
               </div>
             </Card>
 
-            {/* ── Security / IP Whitelist ── */}
+            {/* ── Allowed IPs ── */}
             <Card className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
-              <div style={{ padding: '24px', borderBottom: '1px solid #f1f5f9', background: '#f8fafc' }}>
+              <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--fk-border-light)', background: 'var(--fk-surface-2)' }}>
                 <Space>
-                  <Lock size={18} color="var(--fk-primary)" />
-                  <span style={{ fontWeight: 800, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Access Control</span>
+                  <Lock size={16} color="var(--fk-primary)" />
+                  <span style={{ fontWeight: 600, fontSize: 13 }}>Allowed IPs</span>
                 </Space>
               </div>
-              <div style={{ padding: '28px' }}>
-                <Form ipForm={ipForm} layout="vertical" onFinish={handleUpdateIps}>
-                  <Form.Item label={<Text strong>ALLOWED IP ADDRESSES</Text>} name="allowedIps" tooltip="Restrict API calls to these IP addresses only. Comma separated.">
-                    <Input.TextArea placeholder="192.168.1.1, 45.72.11.90" rows={2} style={{ borderRadius: 10 }} />
+              <div style={{ padding: '24px' }}>
+                <Form form={ipForm} layout="vertical" onFinish={handleUpdateIps}>
+                  <Form.Item label="Allowed IP addresses" name="allowedIps" tooltip="Restrict API calls to these IPs. Comma-separated. Blank = any.">
+                    <Input.TextArea placeholder="192.168.1.1, 45.72.11.90" rows={2} style={{ borderRadius: 8 }} />
                   </Form.Item>
-                  <Button type="primary" ghost htmlType="submit" loading={savingIps} style={{ borderRadius: 8, fontWeight: 700 }}>Update IP Whitelist</Button>
+                  <Button type="primary" ghost htmlType="submit" loading={savingIps} style={{ borderRadius: 8 }}>Save</Button>
                 </Form>
               </div>
             </Card>
@@ -196,53 +198,27 @@ export default function ApiConfig() {
           </Space>
         </Col>
 
-        {/* ── Documentation Column ── */}
+        {/* ── Quick reference ── */}
         <Col xs={24} lg={8}>
-          <div className="fk-card" style={{ height: '100%', background: '#0f172a', border: 'none', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ padding: '32px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-                 <Terminal size={18} color="var(--fk-primary)" />
-                 <span style={{ fontSize: 11, fontWeight: 900, color: '#fff', letterSpacing: '1.5px' }}>INTEGRATION SDK</span>
-              </div>
-              
-              <div style={{ color: '#94a3b8', fontSize: 13, marginBottom: 28, lineHeight: 1.6, fontWeight: 500 }}>
-                Integrate FastKesh payment rails into your infrastructure using our high-throughput REST API.
-              </div>
-
-              <div style={{ background: '#1e293b', borderRadius: 16, padding: '20px', marginBottom: 32, border: '1px solid #334155' }}>
-                 <div style={{ fontSize: 9, color: 'var(--fk-primary)', fontWeight: 900, marginBottom: 16, display: 'flex', justifyContent: 'space-between', letterSpacing: '1px' }}>
-                    <span>POST /api/v1/payments</span>
-                    <Copy size={12} style={{ cursor: 'pointer', opacity: 0.6 }} />
-                 </div>
-                 <div style={{ fontSize: 12, color: '#cbd5e1', fontFamily: 'var(--fk-font-mono)', lineHeight: 1.6 }}>
-                   {`{
+          <Card className="fk-card" style={{ height: '100%' }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-primary)', marginBottom: 16 }}>Create a payment</div>
+            <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', marginBottom: 16, lineHeight: 1.6 }}>
+              Authenticate with <code>Authorization: Bearer &lt;your key&gt;</code>.
+            </div>
+            <pre style={{
+              background: 'var(--fk-surface-2)', color: 'var(--fk-text-primary)', padding: '16px', borderRadius: 8,
+              fontSize: 12, fontFamily: 'var(--fk-font-mono)', lineHeight: 1.6, overflow: 'auto', margin: 0,
+              border: '1px solid var(--fk-border)'
+            }}>{`POST /api/v1/payments
+{
   "amount": 100.00,
   "externalId": "ord_827",
-  "targetCurrency": "BDT",
-  "metadata": "{...}"
-}`}
-                 </div>
-              </div>
-
-              <Space direction="vertical" size={12} style={{ width: '100%' }}>
-                <Button block ghost style={{ borderColor: '#334155', color: '#fff', borderRadius: 12, height: 48, fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                  Full API Docs
-                </Button>
-                <Button block ghost style={{ borderColor: '#334155', color: '#fff', borderRadius: 12, height: 48, fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                  Node.js SDK
-                </Button>
-              </Space>
-
-              <div style={{ margin: '32px 0', height: '1px', background: 'linear-gradient(to right, transparent, #334155, transparent)' }}></div>
-
-              <div style={{ textAlign: 'center' }}>
-                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '8px 16px', background: '#1e293b', borderRadius: 20 }}>
-                    <div style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--fk-primary)', boxShadow: '0 0 12px var(--fk-primary)' }}></div>
-                    <span style={{ color: '#94a3b8', fontSize: 10, fontWeight: 900, letterSpacing: '1px' }}>SYSTEM CORE v2.9.4</span>
-                 </div>
-              </div>
+  "targetCurrency": "BDT"
+}`}</pre>
+            <div style={{ marginTop: 20 }}>
+              <Button block style={{ borderRadius: 8 }}>Full API docs</Button>
             </div>
-          </div>
+          </Card>
         </Col>
       </Row>
     </div>

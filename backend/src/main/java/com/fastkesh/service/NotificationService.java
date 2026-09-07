@@ -1,7 +1,11 @@
 package com.fastkesh.service;
 
 import com.fastkesh.entity.Notification;
+import com.fastkesh.entity.SystemUser;
 import com.fastkesh.repository.NotificationRepository;
+import com.fastkesh.repository.SystemUserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
@@ -12,12 +16,50 @@ import java.util.UUID;
 @Service
 public class NotificationService {
 
+    private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
+
     private final NotificationRepository notificationRepo;
+    private final SystemUserRepository userRepo;
     private final SimpMessagingTemplate messagingTemplate;
 
-    public NotificationService(NotificationRepository notificationRepo, SimpMessagingTemplate messagingTemplate) {
+    public NotificationService(NotificationRepository notificationRepo,
+                               SystemUserRepository userRepo,
+                               SimpMessagingTemplate messagingTemplate) {
         this.notificationRepo = notificationRepo;
+        this.userRepo = userRepo;
         this.messagingTemplate = messagingTemplate;
+    }
+
+    /** Trim a BigDecimal for display in a notification message ("25000.000000" -> "25000"). */
+    public static String amt(java.math.BigDecimal v) {
+        if (v == null) return "0";
+        return v.stripTrailingZeros().toPlainString();
+    }
+
+    /** Best-effort in-app notification — a failure here must never break the caller's transaction. */
+    public void safeSend(String userEmail, String title, String message, Notification.NotificationType type) {
+        try {
+            send(userEmail, title, message, type);
+        } catch (RuntimeException e) {
+            log.warn("[Notification] send to {} failed: {}", userEmail, e.getMessage());
+        }
+    }
+
+    /** Notify every active ADMIN / SUPER_ADMIN. */
+    public void notifyAdmins(String title, String message, Notification.NotificationType type) {
+        notifyRoles(List.of("ADMIN", "SUPER_ADMIN"), title, message, type);
+    }
+
+    public void notifyRoles(List<String> roles, String title, String message, Notification.NotificationType type) {
+        try {
+            for (SystemUser u : userRepo.findAll()) {
+                if (u.isActive() && u.getRole() != null && roles.contains(u.getRole().toUpperCase())) {
+                    safeSend(u.getEmail(), title, message, type);
+                }
+            }
+        } catch (RuntimeException e) {
+            log.warn("[Notification] role fan-out {} failed: {}", roles, e.getMessage());
+        }
     }
 
     public void send(String userEmail, String title, String message, Notification.NotificationType type) {

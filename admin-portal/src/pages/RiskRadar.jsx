@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Typography, Space, Row, Col, Table, Tag, Button, Card, Statistic, Badge, App } from 'antd';
-import { ShieldAlert, ShieldCheck, Activity, Search, RefreshCw, AlertTriangle, Eye, ShieldOff, Filter } from 'lucide-react';
+import { ShieldAlert, Activity, RefreshCw, AlertTriangle, Eye, ShieldOff, Filter } from 'lucide-react';
 import { getRiskAlerts } from '../api';
 import dayjs from 'dayjs';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 export default function RiskRadar() {
   const { message } = App.useApp();
@@ -17,7 +17,7 @@ export default function RiskRadar() {
       const res = await getRiskAlerts();
       setAlerts(Array.isArray(res) ? res : []);
     } catch (e) {
-      message.error('Failed to load risk alerts');
+      message.error("Couldn't load risk alerts");
     } finally {
       setLoading(false);
     }
@@ -30,44 +30,44 @@ export default function RiskRadar() {
   }, []);
 
   const getRiskColor = (score) => {
-    if (score >= 80) return '#ef4444'; // Critical
-    if (score >= 50) return '#f59e0b'; // Medium
-    return '#3b82f6'; // Low
+    if (score >= 80) return 'var(--fk-danger)'; // Critical
+    if (score >= 50) return 'var(--fk-warning)'; // Medium
+    return 'var(--fk-info)'; // Low
   };
 
   const columns = [
     {
-      title: 'TXN ID',
+      title: 'Transaction',
       dataIndex: 'transactionId',
       key: 'transactionId',
       render: (id) => <Text code style={{ fontSize: 11 }}>{id}</Text>
     },
     {
-      title: 'RISK SCORE',
+      title: 'Risk score',
       dataIndex: 'riskScore',
       key: 'riskScore',
       sorter: (a, b) => a.riskScore - b.riskScore,
       render: (score) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
            <Badge color={getRiskColor(score)} />
-           <span style={{ fontWeight: 800, fontSize: 16, color: getRiskColor(score) }}>{score}</span>
+           <span style={{ fontWeight: 700, fontSize: 16, color: getRiskColor(score), fontVariantNumeric: 'tabular-nums' }}>{score}</span>
         </div>
       )
     },
     {
-      title: 'REASONS',
+      title: 'Reasons',
       dataIndex: 'reasons',
       key: 'reasons',
       render: (reasons) => (
         <Space wrap>
           {reasons?.split(', ').map(r => (
-            <Tag color="error" style={{ borderRadius: 6, fontSize: 10, fontWeight: 700 }}>{r.split(':')[0]}</Tag>
+            <Tag key={r} color="error" style={{ borderRadius: 6, fontSize: 10, fontWeight: 600 }}>{r.split(':')[0]}</Tag>
           ))}
         </Space>
       )
     },
     {
-      title: 'STATUS',
+      title: 'Status',
       dataIndex: 'status',
       key: 'status',
       render: (status) => {
@@ -75,14 +75,14 @@ export default function RiskRadar() {
         if (status === 'DISMISSED') color = 'default';
         if (status === 'BLOCKED') color = 'error';
         if (status === 'INVESTIGATING') color = 'warning';
-        return <Tag color={color} style={{ fontWeight: 700 }}>{status}</Tag>;
+        return <Tag color={color} style={{ fontWeight: 600 }}>{status}</Tag>;
       }
     },
     {
-      title: 'DETECTED',
+      title: 'Detected',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      render: (date) => <Text style={{ fontSize: 12, color: '#64748b' }}>{dayjs(date).fromNow()}</Text>
+      render: (date) => <Text style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{dayjs(date).fromNow()}</Text>
     },
     {
       title: '',
@@ -97,79 +97,80 @@ export default function RiskRadar() {
   ];
 
   const highRiskCount = alerts.filter(a => a.riskScore >= 80).length;
+  const investigatingCount = alerts.filter(a => a.status === 'INVESTIGATING').length;
+  const blockedCount = alerts.filter(a => a.status === 'BLOCKED').length;
+  const avgScore = alerts.length > 0 ? Math.round(alerts.reduce((acc, a) => acc + a.riskScore, 0) / alerts.length) : 0;
 
   return (
     <div className="fade-in">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <Title level={2} style={{ margin: 0, fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 12 }}>
-            <ShieldAlert size={24} color="#ef4444" /> Risk Radar
-          </Title>
-          <Text style={{ color: '#64748b' }}>Automated fraud detection and real-time transaction monitoring.</Text>
+          <h1 className="fk-page-title" style={{ margin: 0 }}>Risk radar</h1>
+          <Text style={{ color: 'var(--fk-text-muted)' }}>Automated fraud scoring on recent transactions.</Text>
         </div>
         <Space>
-          <Button icon={<RefreshCw size={14} />} onClick={loadAlerts} loading={loading}>Refresh Radar</Button>
-          <Button type="primary" danger icon={<ShieldOff size={14} />}>Block Network</Button>
+          <Button icon={<RefreshCw size={14} />} onClick={loadAlerts} loading={loading}>Refresh</Button>
         </Space>
       </div>
 
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col span={6}>
+        <Col xs={24} sm={12} lg={6}>
           <Card className="fk-card">
-            <Statistic 
-              title="Critical Alerts" 
-              value={highRiskCount} 
-              valueStyle={{ color: '#ef4444', fontWeight: 800 }}
-              prefix={<AlertTriangle size={18} />} 
+            <Statistic
+              title="Critical"
+              value={highRiskCount}
+              valueStyle={{ color: 'var(--fk-danger)', fontWeight: 700 }}
+              prefix={<AlertTriangle size={18} />}
             />
           </Card>
         </Col>
-        <Col span={6}>
+        <Col xs={24} sm={12} lg={6}>
           <Card className="fk-card">
-            <Statistic 
-              title="Avg Risk Score" 
-              value={alerts.length > 0 ? Math.round(alerts.reduce((acc, a) => acc + a.riskScore, 0) / alerts.length) : 0} 
-              valueStyle={{ fontWeight: 800 }}
-              prefix={<Activity size={18} />} 
+            <Statistic
+              title="Avg. score"
+              value={avgScore}
+              valueStyle={{ fontWeight: 700 }}
+              prefix={<Activity size={18} />}
             />
           </Card>
         </Col>
-        <Col span={6}>
+        <Col xs={24} sm={12} lg={6}>
           <Card className="fk-card">
-            <Statistic 
-              title="Active Nodes" 
-              value={12} 
-              valueStyle={{ fontWeight: 800, color: '#00b853' }}
-              prefix={<ShieldCheck size={18} />} 
+            <Statistic
+              title="Investigating"
+              value={investigatingCount}
+              valueStyle={{ fontWeight: 700, color: 'var(--fk-warning)' }}
+              prefix={<Activity size={18} />}
             />
           </Card>
         </Col>
-        <Col span={6}>
+        <Col xs={24} sm={12} lg={6}>
           <Card className="fk-card">
-            <Statistic 
-              title="Safety Level" 
-              value="SECURE" 
-              valueStyle={{ fontWeight: 800, color: '#3b82f6' }}
+            <Statistic
+              title="Blocked"
+              value={blockedCount}
+              valueStyle={{ fontWeight: 700, color: 'var(--fk-danger)' }}
+              prefix={<ShieldOff size={18} />}
             />
           </Card>
         </Col>
       </Row>
 
       <div className="fk-card" style={{ padding: 0 }}>
-         <div style={{ padding: '16px 20px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between' }}>
-            <div style={{ fontWeight: 700, color: '#0f172a' }}>Live Alerts Stream</div>
+         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ fontWeight: 600, color: 'var(--fk-text-primary)' }}>Alerts</div>
             <Space>
                <Button size="small" icon={<Filter size={12} />}>Filter</Button>
             </Space>
          </div>
-         <Table 
-           dataSource={alerts} 
-           columns={columns} 
-           loading={loading} 
+         <Table
+           dataSource={alerts}
+           columns={columns}
+           loading={loading}
            pagination={{ pageSize: 10 }}
            rowKey="id"
            size="middle"
-           locale={{ emptyText: <div style={{ padding: 40, color: '#94a3b8' }}>No threats detected in the last 24 hours.</div> }}
+           locale={{ emptyText: <div style={{ padding: 40, color: 'var(--fk-text-muted)' }}>No alerts in the last 24 hours.</div> }}
          />
       </div>
     </div>

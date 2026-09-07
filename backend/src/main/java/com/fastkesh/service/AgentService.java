@@ -19,10 +19,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 /**
  * AgentService — Manages agent profiles and float accounts.
  *
- * Balance reads always go through LedgerService (cache → ledger → 0).
+ * Balance reads always go through LedgerService (cache ledger 0).
  * This service never directly stores a "balance" number on the entity.
  */
-@SuppressWarnings("all")
 @Service
 public class AgentService {
 
@@ -32,13 +31,16 @@ public class AgentService {
     private final LedgerService ledgerService;
     private final SystemUserRepository adminRepo;
     private final PasswordEncoder passwordEncoder;
+    private final com.fastkesh.repository.UserSessionRepository sessionRepo;
 
     public AgentService(AgentProfileRepository agentRepo, LedgerService ledgerService,
-                        SystemUserRepository adminRepo, PasswordEncoder passwordEncoder) {
+                        SystemUserRepository adminRepo, PasswordEncoder passwordEncoder,
+                        com.fastkesh.repository.UserSessionRepository sessionRepo) {
         this.agentRepo = agentRepo;
         this.ledgerService = ledgerService;
         this.adminRepo = adminRepo;
         this.passwordEncoder = passwordEncoder;
+        this.sessionRepo = sessionRepo;
     }
 
     /**
@@ -57,23 +59,33 @@ public class AgentService {
 
         AgentProfile saved = agentRepo.save(agent);
 
-        // Auto-provision login credentials for the agent portal
+        // Auto-provision the portal login with a secure random temporary password.
+        String tempPassword = generateTempPassword();
         SystemUser loginUser = new SystemUser();
         loginUser.setEmail(agent.getEmail());
         loginUser.setFullName(agent.getFullName());
         loginUser.setPhone(agent.getPhone());
         loginUser.setRole("AGENT");
-        // Default password for testing
-        loginUser.setPasswordHash(passwordEncoder.encode("admin123"));
+        loginUser.setPasswordHash(passwordEncoder.encode(tempPassword));
+        loginUser.setMustChangePassword(true);
         adminRepo.save(loginUser);
 
-        log.info("✅ [Agent] Created: {} (ref={}) with login provisioned.", saved.getFullName(), ref);
+        // Surfaced once in the create response for the admin to relay out-of-band.
+        saved.setTempPassword(tempPassword);
+
+        log.info("[Agent] Created: {} (ref={}) with login provisioned.", saved.getFullName(), ref);
         return saved;
+    }
+
+    private static String generateTempPassword() {
+        byte[] bytes = new byte[24];
+        new java.security.SecureRandom().nextBytes(bytes);
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     public AgentProfile findById(UUID id) {
         return agentRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Agent not found: " + id));
+                .orElseThrow(() -> new java.util.NoSuchElementException("Agent not found: " + id));
     }
 
     public List<AgentProfile> findAll() {
@@ -99,16 +111,58 @@ public class AgentService {
     }
 
     @Transactional
+    public AgentProfile suspendAgent(UUID agentId) {
+        AgentProfile agent = findById(agentId);
+        agent.setStatus(AgentStatus.SUSPENDED);
+        // Kick any live portal session so suspension takes effect immediately.
+        sessionRepo.findByUserEmailAndRevokedFalseOrderByLastActiveAtDesc(agent.getEmail())
+                .forEach(s -> { s.setRevoked(true); sessionRepo.save(s); });
+        return agentRepo.save(agent);
+    }
+
+    @Transactional
     public AgentProfile updateAgent(UUID agentId, AgentProfile updates) {
         AgentProfile agent = findById(agentId);
+        String oldEmail = agent.getEmail();
+
         if (updates.getFullName() != null) agent.setFullName(updates.getFullName());
+        if (updates.getEmail() != null) agent.setEmail(updates.getEmail().trim().toLowerCase());
         if (updates.getPhone() != null) agent.setPhone(updates.getPhone());
+        if (updates.getCountryCode() != null) agent.setCountryCode(updates.getCountryCode());
+        if (updates.getSupportedCurrency() != null) agent.setSupportedCurrency(updates.getSupportedCurrency());
         if (updates.getUpiId() != null) agent.setUpiId(updates.getUpiId());
         if (updates.getBkashNumber() != null) agent.setBkashNumber(updates.getBkashNumber());
         if (updates.getEsewaId() != null) agent.setEsewaId(updates.getEsewaId());
         if (updates.getFloatLimitUsd() != null) agent.setFloatLimitUsd(updates.getFloatLimitUsd());
+        if (updates.getCommissionRate() != null) agent.setCommissionRate(updates.getCommissionRate());
         if (updates.getStatus() != null) agent.setStatus(updates.getStatus());
-        return agentRepo.save(agent);
+
+        AgentProfile saved = agentRepo.save(agent);
+
+        // Keep the agent's portal login in sync.
+        adminRepo.findByEmail(oldEmail).ifPresent(login -> {
+            login.setEmail(saved.getEmail());
+            login.setFullName(saved.getFullName());
+            login.setPhone(saved.getPhone());
+            adminRepo.save(login);
+        });
+        return saved;
+    }
+
+    /**
+     * Issue a fresh temporary portal password for the agent's login and force a
+     * change on next sign-in. Returns the plaintext once for the admin to relay.
+     */
+    @Transactional
+    public String resetPortalPassword(UUID agentId) {
+        AgentProfile agent = findById(agentId);
+        SystemUser login = adminRepo.findByEmail(agent.getEmail())
+                .orElseThrow(() -> new IllegalStateException("No portal login exists for " + agent.getEmail()));
+        String tempPassword = generateTempPassword();
+        login.setPasswordHash(passwordEncoder.encode(tempPassword));
+        login.setMustChangePassword(true);
+        adminRepo.save(login);
+        return tempPassword;
     }
 
     /**

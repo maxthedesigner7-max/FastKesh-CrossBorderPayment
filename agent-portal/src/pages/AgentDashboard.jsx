@@ -1,39 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Typography, Space, Row, Col, Tag, Progress, Button, List, 
-  Avatar, App, Divider, Badge, Modal, Form, InputNumber, Select, Input,
-  Tabs, Card, Table, Tooltip, Spin
+import {
+  Typography, Space, Row, Col, Tag, Progress, Button, List,
+  App, Divider, Modal, Form, InputNumber, Select, Input,
+  Tooltip, Spin
 } from 'antd';
-import { 
-  PlusCircle, 
-  Wallet, 
+import {
+  PlusCircle,
+  Wallet,
   Banknote,
-  History as HistoryIcon,
   TrendingUp,
-  MapPin,
   ShieldCheck,
   Zap,
   ArrowDownLeft,
   ArrowUpRight,
   UserCheck,
   Coins,
-  Smartphone,
-  ChevronRight,
-  Activity,
-  Award,
   Calendar,
   Clock,
   ExternalLink,
-  Lock,
-  HelpCircle
 } from 'lucide-react';
-import { KpiCard, TerminalBadge } from '../components/FKComponents';
+import { KpiCard } from '../components/FKComponents';
 import { getAgentDashboard, getCommissionHistory, submitDepositRequest, verifyTransaction, getDeposits, getForecast } from '../api';
 import { fmt, fmtUSD, fmtBDT, usdToBdt, bdtToUsd } from '@fastkesh/shared/utils.js';
 import dayjs from 'dayjs';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 export default function AgentDashboard({ user }) {
   const [data, setData] = useState(null);
@@ -60,13 +52,13 @@ export default function AgentDashboard({ user }) {
       setDeposits(deps);
       setForecast(forecastData);
     } catch (e) {
-      message.error('Failed to load dashboard data');
+      message.error("Couldn't load your dashboard");
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => { 
+  useEffect(() => {
     loadData();
     loadCommissions();
     const id = setInterval(loadData, 30000);
@@ -94,12 +86,12 @@ export default function AgentDashboard({ user }) {
   const handleDepositSubmit = async (values) => {
     try {
       await submitDepositRequest(values);
-      message.success('Deposit request submitted! Waiting for Admin approval.');
+      message.success('Float request submitted. An admin will review it shortly.');
       setIsDepositModalOpen(false);
       depositForm.resetFields();
       loadData();
     } catch (e) {
-      message.error('Failed to submit deposit request');
+      message.error("Couldn't submit your float request");
     }
   };
 
@@ -116,25 +108,27 @@ export default function AgentDashboard({ user }) {
 
   const handleVerifyTransaction = async (values) => {
     try {
-      message.loading({ content: 'Verifying and completing Atomic Swap...', key: 'verify', duration: 0 });
-      await verifyTransaction(selectedTxnId, { 
-        providerReference: values.providerReference, 
-        provider: values.provider 
+      message.loading({ content: 'Confirming payout…', key: 'verify', duration: 0 });
+      await verifyTransaction(selectedTxnId, {
+        providerReference: values.providerReference,
+        provider: values.provider
       });
-      message.success({ content: 'Transaction Completed! Funds delivered locally.', key: 'verify', duration: 3 });
+      message.success({ content: 'Payout confirmed. Funds delivered locally.', key: 'verify', duration: 3 });
       setIsFulfillModalOpen(false);
       fulfillForm.resetFields();
       setSelectedTxnId(null);
       loadData();
       loadCommissions();
     } catch (e) {
-      message.error({ content: 'Verification failed: ' + (e.message || 'Unknown error'), key: 'verify', duration: 3 });
+      message.error({ content: "Couldn't confirm the payout: " + (e.message || 'unknown error'), key: 'verify', duration: 3 });
     }
   };
 
   const inFlightAmount = deposits
     .filter(d => d.status === 'PENDING')
     .reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0);
+
+  const lowFloat = data?.floatLimit > 0 && (data?.currentBalance / data.floatLimit) < 0.15;
 
   const isInitialLoading = loading && !data;
 
@@ -143,209 +137,170 @@ export default function AgentDashboard({ user }) {
       {isInitialLoading ? (
         <div style={{ padding: '60px 0', textAlign: 'center' }}>
           <Spin size="large" />
-          <div style={{ marginTop: 16, color: '#94a3b8', fontWeight: 600 }}>Syncing Terminal Node...</div>
+          <div style={{ marginTop: 16, color: 'var(--fk-text-muted)' }}>Loading your dashboard…</div>
         </div>
       ) : (
         <>
-      
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 24 }}>
+
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 24, gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 3 }}>
-            <h1 style={{ fontSize: 20, fontWeight: 800, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>
-              Command Console
-            </h1>
-            <Badge status="success" text={<span style={{ fontSize: 11, color: '#00b853', fontWeight: 600 }}>TERMINAL ONLINE</span>} />
-          </div>
-          <p style={{ fontSize: 12.5, color: '#94a3b8', margin: 0 }}>
-            Global liquidity provisioning & transaction fulfillment
+          <h1 className="fk-page-title" style={{ margin: 0 }}>Dashboard</h1>
+          <p className="fk-page-subtitle" style={{ margin: 0 }}>
+            Your operating float, plus recent customer deposits and withdrawals
           </p>
         </div>
+        <Button
+          type="primary"
+          icon={<PlusCircle size={14} />}
+          onClick={() => setIsDepositModalOpen(true)}
+          style={{ borderRadius: 8, height: 38, paddingInline: 18 }}
+        >
+          Add funds
+        </Button>
       </div>
 
       <Row gutter={[16, 16]}>
-        <Col xs={24} lg={12}>
-           <div className="fk-card" style={{ 
-             background: '#ffffff', 
-             padding: '24px', 
-             border: '1px solid var(--fk-border)',
-             borderRadius: '16px',
-             position: 'relative',
-             overflow: 'hidden',
-             height: '100%',
-             display: 'flex',
-             flexDirection: 'column',
-             justifyContent: 'space-between'
-           }}>
-             <div style={{ position: 'relative', zIndex: 1 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <div style={{ width: 32, height: 32, borderRadius: 10, background: 'rgba(16, 185, 129, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                         <Wallet size={14} color="#10b981" />
-                      </div>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: '#64748b', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Available Operating Float</span>
-                   </div>
-                   <Button 
-                    type="primary" 
-                    size="small" 
-                    icon={<PlusCircle size={14} />}
-                    onClick={() => setIsDepositModalOpen(true)}
-                    style={{ background: '#10b981', border: 'none', borderRadius: 8, fontWeight: 800, fontSize: 10, height: 30, paddingInline: 16 }}
-                   >
-                     ADD LIQUIDITY
-                   </Button>
-                </div>
-                
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 4 }}>
-                  <span style={{ fontSize: 36, fontWeight: 900, color: '#0f172a', letterSpacing: '-1px', lineHeight: 1 }}>
-                    ${fmt(data?.currentBalance)}
-                  </span>
-                  <span style={{ fontSize: 14, fontWeight: 800, color: '#10b981', letterSpacing: '1px' }}>USD</span>
-                </div>
-                <div style={{ fontSize: 12, color: '#10b981', fontWeight: 700, marginBottom: 8 }}>
-                  ≈ {fmtBDT(usdToBdt(data?.currentBalance))}
-                </div>
-                <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Active liquidity pool for payouts</div>
-             </div>
-
-             <div style={{ position: 'relative', zIndex: 1, marginTop: 24, padding: '16px', background: '#f8fafc', borderRadius: 12, border: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between' }}>
-                <div>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 4, letterSpacing: '0.5px' }}>In Flight (Pending)</div>
-                    <div style={{ color: '#0f172a', fontSize: 14, fontWeight: 800 }}>
-                      ${fmt(inFlightAmount)}
-                      <span style={{ fontSize: 10, color: '#94a3b8', marginLeft: 4 }}>/ {fmtBDT(usdToBdt(inFlightAmount))}</span>
-                    </div>
-                </div>
-                <Divider type="vertical" style={{ height: 30, borderColor: '#e2e8f0', margin: '0 20px' }} />
-                <div style={{ flex: 1 }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 4, letterSpacing: '0.5px' }}>Daily Limit Usage</div>
-                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{ color: (data?.floatLimit > 0 && (data?.currentBalance / data.floatLimit) < 0.15) ? '#ef4444' : '#0f172a', fontSize: 14, fontWeight: 800 }}>${fmt(data?.floatLimit || 0)}</div>
-                      <Progress 
-                        percent={data?.floatLimit > 0 ? (data?.currentBalance / data.floatLimit) * 100 : 0} 
-                        showInfo={false} 
-                        strokeColor={(data?.floatLimit > 0 && (data?.currentBalance / data.floatLimit) < 0.15) ? '#ef4444' : '#10b981'} 
-                        trailColor="#e2e8f0" 
-                        size={[null, 4]} 
-                        style={{ flex: 1 }} 
-                      />
-                   </div>
-                </div>
-             </div>
-           </div>
+        <Col flex="1 1 180px">
+          <KpiCard
+            title="Available float"
+            value={`$${fmt(data?.currentBalance)}`}
+            icon={Wallet}
+            iconBg="var(--fk-success-soft)"
+            iconColor="var(--fk-success)"
+            subValue={`≈ ${fmtBDT(usdToBdt(data?.currentBalance))}`}
+          />
         </Col>
-
-        <Col xs={24} lg={12}>
-           <Row gutter={[16, 16]}>
-              <Col span={12}>
-                 <KpiCard
-                   title="7D EARNINGS FORECAST"
-                   value={fmtUSD(forecast?.projectedNextWeekEarnings)}
-                   icon={Coins}
-                   trend={`≈ ${fmtBDT(usdToBdt(forecast?.projectedNextWeekEarnings))}`}
-                 />
-              </Col>
-              <Col span={12}>
-                 <KpiCard
-                   title="WEEK'S EARNINGS"
-                   value={fmtUSD(data?.weekCommission)}
-                   icon={Calendar}
-                   iconBg="rgba(59,130,246,0.1)"
-                   iconColor="#3b82f6"
-                   trend={`≈ ${fmtBDT(usdToBdt(data?.weekCommission))}`}
-                 />
-              </Col>
-              <Col span={12}>
-                 <KpiCard
-                   title="TODAY'S CUT"
-                   value={fmtUSD(data?.todayCommission)}
-                   icon={TrendingUp}
-                   iconBg="rgba(16,185,129,0.1)"
-                   iconColor="#10b981"
-                   trend={`≈ ${fmtBDT(usdToBdt(data?.todayCommission))}`}
-                 />
-              </Col>
-              <Col span={12}>
-                 <KpiCard 
-                   title="CLIENTS SERVED" 
-                   value={data?.todayCustomers || 0} 
-                   icon={UserCheck} 
-                   iconBg="rgba(99,102,241,0.1)" 
-                   iconColor="#6366f1" 
-                   trend="+Live"
-                 />
-              </Col>
-           </Row>
+        <Col flex="1 1 180px">
+          <KpiCard
+            title="7-day volume forecast"
+            value={fmtUSD(bdtToUsd(forecast?.projectedNextWeek))}
+            icon={Coins}
+            iconBg="var(--fk-primary-soft)"
+            iconColor="var(--fk-primary)"
+            subValue={`≈ ${fmtBDT(forecast?.projectedNextWeek)}`}
+          />
+        </Col>
+        <Col flex="1 1 180px">
+          <KpiCard
+            title="This week's earnings"
+            value={fmtUSD(data?.weekCommission)}
+            icon={Calendar}
+            iconBg="var(--fk-info-soft)"
+            iconColor="var(--fk-info)"
+            subValue={`≈ ${fmtBDT(usdToBdt(data?.weekCommission))}`}
+          />
+        </Col>
+        <Col flex="1 1 180px">
+          <KpiCard
+            title="Today's commission"
+            value={fmtUSD(data?.todayCommission)}
+            icon={TrendingUp}
+            iconBg="var(--fk-success-soft)"
+            iconColor="var(--fk-success)"
+            subValue={`≈ ${fmtBDT(usdToBdt(data?.todayCommission))}`}
+          />
+        </Col>
+        <Col flex="1 1 180px">
+          <KpiCard
+            title="Customers served"
+            value={data?.todayCustomers || 0}
+            icon={UserCheck}
+            iconBg="var(--fk-info-soft)"
+            iconColor="var(--fk-info)"
+            subValue="today"
+          />
         </Col>
       </Row>
 
+      {/* Float detail strip */}
+      <div className="fk-card" style={{ padding: '14px 20px', display: 'flex', alignItems: 'center', gap: 32, flexWrap: 'wrap' }}>
+        <div>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)', marginBottom: 2 }}>In flight (pending)</div>
+          <div style={{ color: 'var(--fk-text-primary)', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+            ${fmt(inFlightAmount)}
+            <span style={{ fontSize: 10, color: 'var(--fk-text-muted)', marginLeft: 4 }}>/ {fmtBDT(usdToBdt(inFlightAmount))}</span>
+          </div>
+        </div>
+        <Divider type="vertical" style={{ height: 34, borderColor: 'var(--fk-border)', margin: 0 }} />
+        <div style={{ flex: 1, minWidth: 220 }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)', marginBottom: 2 }}>Daily float limit</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ color: lowFloat ? 'var(--fk-danger)' : 'var(--fk-text-primary)', fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>${fmt(data?.floatLimit || 0)}</div>
+            <Progress
+              percent={data?.floatLimit > 0 ? (data?.currentBalance / data.floatLimit) * 100 : 0}
+              showInfo={false}
+              strokeColor={lowFloat ? 'var(--fk-danger)' : 'var(--fk-success)'}
+              trailColor="var(--fk-border)"
+              size={[null, 4]}
+              style={{ flex: 1, maxWidth: 320 }}
+            />
+          </div>
+        </div>
+      </div>
+
       <Row gutter={[20, 20]}>
-        {/* Deposits Terminal */}
+        {/* Recent deposits */}
         <Col span={12}>
           <div className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
             <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--fk-bg)' }}>
                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <ArrowDownLeft size={16} color="#10b981" />
-                  <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--fk-text-main)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Live Deposits Terminal</span>
-               </div>
-               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981', animation: 'pulse 1.5s infinite' }}></div>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: '#10b981' }}>LIVE</span>
+                  <ArrowDownLeft size={16} color="var(--fk-success)" />
+                  <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-primary)' }}>Recent deposits</span>
                </div>
             </div>
-            
+
             <List
               dataSource={data?.recentTransactions || []}
               renderItem={item => {
                 const isAssigned = item.status === 'ASSIGNED';
                 const p = (item.provider || '').toLowerCase();
-                let pColor = '#64748b'; let pName = 'DT';
+                let pColor = 'var(--fk-text-muted)'; let pName = 'DT';
                 if (p.includes('bkash')) { pColor = '#d1005e'; pName = 'bK'; }
                 else if (p.includes('nagad')) { pColor = '#f97316'; pName = 'NG'; }
                 else if (p.includes('rocket')) { pColor = '#8b5cf6'; pName = 'RK'; }
-                
+
                 return (
-                <div 
-                  style={{ 
-                    padding: '10px 20px', 
-                    borderBottom: '1px solid var(--fk-border)', 
-                    background: isAssigned ? '#fffbeb' : 'transparent',
-                    borderLeft: isAssigned ? '3px solid #f59e0b' : '3px solid transparent',
-                    transition: 'all 0.2s ease',
+                <div
+                  style={{
+                    padding: '10px 20px',
+                    borderBottom: '1px solid var(--fk-border)',
+                    background: isAssigned ? 'var(--fk-warning-soft)' : 'transparent',
+                    borderLeft: isAssigned ? '3px solid var(--fk-warning)' : '3px solid transparent',
+                    transition: 'background 0.15s ease',
                     cursor: "pointer"
-                  }} 
+                  }}
                   className="terminal-row" onClick={() => openDetailModal(item)}
                 >
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Space size={12}>
-                        <div style={{ 
-                          width: 32, height: 32, borderRadius: 8, 
-                          background: pColor, color: '#fff', 
-                          display: 'flex', alignItems: 'center', justifyContent: 'center', 
-                          fontWeight: 800, fontSize: 14, border: '1px solid rgba(0,0,0,0.05)' 
+                        <div style={{
+                          width: 32, height: 32, borderRadius: 8,
+                          background: pColor, color: '#fff',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          fontWeight: 600, fontSize: 14, border: '1px solid var(--fk-border)'
                         }}>
                           {pName}
                         </div>
                         <div>
-                          <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--fk-text-main)' }}>{item.customer}</div>
-                          <div style={{ fontSize: 10, color: 'var(--fk-text-sub)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}>
+                          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-primary)' }}>{item.customer}</div>
+                          <div style={{ fontSize: 10, color: 'var(--fk-text-secondary)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}>
                             <Clock size={10} /> {dayjs(item.time).format('HH:mm:ss')}
                           </div>
                         </div>
                       </Space>
                       <div style={{ textAlign: 'right' }}>
-                         <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--fk-text-main)' }}>{fmtBDT(item.amount)}</div>
-                         <div style={{ fontSize: 9, color: '#94a3b8', fontWeight: 700 }}>≈ {fmtUSD(bdtToUsd(item.amount))}</div>
+                         <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>{fmtUSD(bdtToUsd(item.amount))}</div>
+                         <div style={{ fontSize: 9, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtBDT(item.amount)}</div>
                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end', marginTop: 4 }}>
                            {item.commission > 0 && (
-                             <Tooltip title="Your Commission Cut">
+                             <Tooltip title="Your commission">
                                <div style={{
-                                 background: 'rgba(34, 197, 94, 0.08)',
-                                 color: 'var(--fk-primary)',
+                                 background: 'var(--fk-success-soft)',
+                                 color: 'var(--fk-success)',
                                  fontSize: 9,
-                                 fontWeight: 800,
+                                 fontWeight: 600,
                                  padding: '2px 6px',
                                  borderRadius: 4,
-                                 border: '1px solid rgba(34, 197, 94, 0.1)',
                                  display: 'flex',
                                  alignItems: 'center',
                                  gap: 4
@@ -358,17 +313,17 @@ export default function AgentDashboard({ user }) {
                            )}
 
                            {item.status === 'ASSIGNED' ? (
-                              <Button 
-                                type="primary" 
-                                size="small" 
+                              <Button
+                                type="primary"
+                                size="small"
                                 onClick={(e) => openFulfillModal(e, item.id)}
-                                style={{ height: 22, fontSize: 9, borderRadius: 4, background: '#10b981', border: 'none', fontWeight: 800, paddingInline: 8 }}
+                                style={{ height: 24, fontSize: 11, borderRadius: 6, paddingInline: 10 }}
                               >
-                                FULFILL
+                                Fulfill
                               </Button>
                            ) : (
-                              <Tag color={item.status === 'COMPLETED' ? 'success' : 'default'} style={{ margin: 0, borderRadius: 4, fontSize: 9, fontWeight: 800, border: 'none', padding: '2px 6px' }}>
-                                {item.status.toUpperCase()}
+                              <Tag color={item.status === 'COMPLETED' ? 'success' : 'default'} style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 600, border: 'none', padding: '2px 8px' }}>
+                                {item.status}
                               </Tag>
                            )}
                          </div>
@@ -376,116 +331,102 @@ export default function AgentDashboard({ user }) {
                    </div>
                 </div>
               )}}
-              locale={{ emptyText: <div style={{ padding: 40, textAlign: 'center' }}><Text type="secondary" style={{ fontSize: 12, fontWeight: 600 }}>Deposit terminal idle...</Text></div> }}
+              locale={{ emptyText: <div style={{ padding: 40, textAlign: 'center' }}><Text type="secondary" style={{ fontSize: 12 }}>No recent deposits</Text></div> }}
             />
-            <Button 
-              type="text" 
-              block 
-              style={{ height: 40, fontSize: 11, fontWeight: 800, color: 'var(--fk-text-primary)', background: 'var(--fk-bg)', borderRadius: 0, letterSpacing: '0.5px', borderTop: '1px solid var(--fk-border)' }} 
-              onClick={() => navigate('/transactions')}
+            <Button
+              type="text"
+              block
+              style={{ height: 40, fontSize: 12, fontWeight: 600, color: 'var(--fk-primary)', background: 'var(--fk-bg)', borderRadius: 0, borderTop: '1px solid var(--fk-border)' }}
+              onClick={() => navigate('/operations/deposits')}
             >
-              ACCESS DEPOSIT LEDGER <ExternalLink size={12} style={{ marginLeft: 8 }} />
+              View all deposits <ExternalLink size={12} style={{ marginLeft: 8 }} />
             </Button>
           </div>
         </Col>
 
-        {/* Withdrawals Terminal */}
+        {/* Recent withdrawals */}
         <Col span={12}>
           <div className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
             <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--fk-bg)' }}>
                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <ArrowUpRight size={16} color="#3b82f6" />
-                  <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--fk-text-main)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Live Withdrawals Terminal</span>
-               </div>
-               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#3b82f6', animation: 'pulse 1.5s infinite' }}></div>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: '#3b82f6' }}>LIVE</span>
+                  <ArrowUpRight size={16} color="var(--fk-info)" />
+                  <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-primary)' }}>Recent withdrawals</span>
                </div>
             </div>
-            
+
             <List
               dataSource={data?.recentWithdrawals || []}
               renderItem={item => {
                 const isAssigned = item.status === 'PENDING';
                 const p = (item.bankName || '').toLowerCase();
-                let pColor = '#64748b'; let pName = 'WD';
+                let pColor = 'var(--fk-text-muted)'; let pName = 'WD';
                 if (p.includes('bkash')) { pColor = '#d1005e'; pName = 'bK'; }
                 else if (p.includes('nagad')) { pColor = '#f97316'; pName = 'NG'; }
                 else if (p.includes('rocket')) { pColor = '#8b5cf6'; pName = 'RK'; }
                 else if (p.includes('brac')) { pColor = '#2563eb'; pName = 'BR'; }
-                
+
                 return (
-                <div 
-                  style={{ 
-                    padding: '10px 20px', 
-                    borderBottom: '1px solid var(--fk-border)', 
-                    background: isAssigned ? '#fffbeb' : 'transparent',
-                    borderLeft: isAssigned ? '3px solid #f59e0b' : '3px solid transparent',
-                    transition: 'all 0.2s ease',
+                <div
+                  style={{
+                    padding: '10px 20px',
+                    borderBottom: '1px solid var(--fk-border)',
+                    background: isAssigned ? 'var(--fk-warning-soft)' : 'transparent',
+                    borderLeft: isAssigned ? '3px solid var(--fk-warning)' : '3px solid transparent',
+                    transition: 'background 0.15s ease',
                     cursor: "pointer"
-                  }} 
+                  }}
                   className="terminal-row" onClick={() => openDetailModal(item)}
                 >
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <Space size={12}>
-                        <div style={{ 
-                          width: 32, height: 32, borderRadius: 8, 
-                          background: pColor, color: '#fff', 
-                          display: 'flex', alignItems: 'center', justifyContent: 'center', 
-                          fontWeight: 800, fontSize: 14, border: '1px solid rgba(0,0,0,0.05)' 
+                        <div style={{
+                          width: 32, height: 32, borderRadius: 8,
+                          background: pColor, color: '#fff',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          fontWeight: 600, fontSize: 14, border: '1px solid var(--fk-border)'
                         }}>
                           {pName}
                         </div>
                         <div>
-                          <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--fk-text-main)' }}>{item.id?.substring(0, 8).toUpperCase() || item.merchantName}</div>
-                          <div style={{ fontSize: 10, color: 'var(--fk-text-sub)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}>
+                          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-primary)' }}>{item.id?.substring(0, 8).toUpperCase() || item.merchantName}</div>
+                          <div style={{ fontSize: 10, color: 'var(--fk-text-secondary)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 4, marginTop: 2 }}>
                             <Clock size={10} /> {dayjs(item.time).format('HH:mm:ss')}
                           </div>
                         </div>
                       </Space>
                       <div style={{ textAlign: 'right' }}>
-                         <div style={{ fontSize: 13, fontWeight: 900, color: 'var(--fk-text-main)' }}>{fmtBDT(item.amount)}</div>
-                         <div style={{ fontSize: 9, color: '#94a3b8', fontWeight: 700 }}>≈ {fmtUSD(bdtToUsd(item.amount))}</div>
+                         <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--fk-text-primary)', fontVariantNumeric: 'tabular-nums' }}>{fmtUSD(bdtToUsd(item.amount))}</div>
+                         <div style={{ fontSize: 9, color: 'var(--fk-text-muted)', fontWeight: 600 }}>≈ {fmtBDT(item.amount)}</div>
                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end', marginTop: 4 }}>
-                           <Tag color={['COMPLETED', 'APPROVED'].includes(item.status) ? 'success' : (item.status === 'PENDING' ? 'warning' : 'default')} style={{ margin: 0, borderRadius: 4, fontSize: 9, fontWeight: 800, border: 'none', padding: '2px 6px' }}>
-                             {item.status?.toUpperCase()}
+                           <Tag color={['COMPLETED', 'APPROVED'].includes(item.status) ? 'success' : (item.status === 'PENDING' ? 'warning' : 'default')} style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 600, border: 'none', padding: '2px 8px' }}>
+                             {item.status}
                            </Tag>
                          </div>
                       </div>
                    </div>
                 </div>
               )}}
-              locale={{ emptyText: <div style={{ padding: 40, textAlign: 'center' }}><Text type="secondary" style={{ fontSize: 12, fontWeight: 600 }}>Withdrawal terminal idle...</Text></div> }}
+              locale={{ emptyText: <div style={{ padding: 40, textAlign: 'center' }}><Text type="secondary" style={{ fontSize: 12 }}>No recent withdrawals</Text></div> }}
             />
-            <Button 
-              type="text" 
-              block 
-              style={{ height: 40, fontSize: 11, fontWeight: 800, color: 'var(--fk-text-primary)', background: 'var(--fk-bg)', borderRadius: 0, letterSpacing: '0.5px', borderTop: '1px solid var(--fk-border)' }} 
-              onClick={() => navigate('/withdrawals')}
+            <Button
+              type="text"
+              block
+              style={{ height: 40, fontSize: 12, fontWeight: 600, color: 'var(--fk-primary)', background: 'var(--fk-bg)', borderRadius: 0, borderTop: '1px solid var(--fk-border)' }}
+              onClick={() => navigate('/operations/withdrawals')}
             >
-              ACCESS WITHDRAWAL LEDGER <ExternalLink size={12} style={{ marginLeft: 8 }} />
+              View all withdrawals <ExternalLink size={12} style={{ marginLeft: 8 }} />
             </Button>
           </div>
         </Col>
       </Row>
 
-      {/* Styles */}
       <style dangerouslySetInnerHTML={{ __html: `
-        .terminal-row:hover { background: #f8fafc !important; transform: translateX(2px); }
-        .fk-kpi-card { transition: all 0.2s ease; cursor: default; }
-        .fk-kpi-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01); border-color: #cbd5e1 !important; }
-        .fk-card { transition: all 0.3s ease; }
-        .fk-card:hover { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.03), 0 4px 6px -4px rgba(0, 0, 0, 0.02); }
-        @keyframes pulse {
-          0% { transform: scale(1); opacity: 1; }
-          50% { transform: scale(1.3); opacity: 0.5; }
-          100% { transform: scale(1); opacity: 1; }
-        }
+        .terminal-row:hover { background: var(--fk-surface-2) !important; }
       `}} />
         </>
       )}
 
-      {/* Deposit Modal */}
+      {/* Add float modal */}
       <Modal
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -493,48 +434,48 @@ export default function AgentDashboard({ user }) {
               <Banknote size={18} color="var(--fk-primary)" />
             </div>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--fk-text-main)' }}>Provision Liquidity</div>
-              <div style={{ fontSize: 11, color: 'var(--fk-text-sub)', fontWeight: 500 }}>Expand your terminal fulfillment capacity</div>
+              <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--fk-text-primary)' }}>Add operating float</div>
+              <div style={{ fontSize: 11, color: 'var(--fk-text-secondary)' }}>Request additional float from the admin team</div>
             </div>
           </div>
         }
         open={isDepositModalOpen}
         onCancel={() => setIsDepositModalOpen(false)}
         onOk={() => depositForm.submit()}
-        okText="Initialize Provisioning"
+        okText="Submit request"
         width={440}
         centered
-        okButtonProps={{ style: { background: 'var(--fk-text-main)', border: 'none', height: 40, borderRadius: 8, fontWeight: 700 } }}
-        cancelButtonProps={{ style: { height: 40, borderRadius: 8, fontWeight: 600 } }}
+        okButtonProps={{ style: { height: 40, borderRadius: 8 } }}
+        cancelButtonProps={{ style: { height: 40, borderRadius: 8 } }}
         forceRender
       >
         <Form form={depositForm} layout="vertical" onFinish={handleDepositSubmit} style={{ marginTop: 20 }}>
-          <Form.Item name="amount" label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-sub)' }}>PROVISION AMOUNT (USD)</span>} rules={[{ required: true }]}>
-            <InputNumber style={{ width: '100%', height: 44, borderRadius: 10, fontSize: 16 }} prefix={<span style={{ color: 'var(--fk-text-sub)' }}>$</span>} placeholder="1,000.00" />
+          <Form.Item name="amount" label="Amount (USD)" rules={[{ required: true }]}>
+            <InputNumber style={{ width: '100%', height: 40, borderRadius: 8, fontSize: 15 }} prefix={<span style={{ color: 'var(--fk-text-muted)' }}>$</span>} placeholder="1,000.00" />
           </Form.Item>
-          <Form.Item name="paymentMethod" label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-sub)' }}>SETTLEMENT RAIL</span>} initialValue="CRYPTO_USDT">
-            <Select size="large" style={{ height: 44 }} options={[
+          <Form.Item name="paymentMethod" label="Settlement rail" initialValue="CRYPTO_USDT">
+            <Select size="large" style={{ height: 40 }} options={[
               { label: 'USDT (TRC-20)', value: 'CRYPTO_USDT' },
               { label: 'USDC (ERC-20)', value: 'CRYPTO_USDC' },
-              { label: 'Standard Bank Wire', value: 'BANK_WIRE' }
+              { label: 'Standard bank wire', value: 'BANK_WIRE' }
             ]} />
           </Form.Item>
-          <Form.Item name="referenceId" label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-sub)' }}>PROOFS / HASH REFERENCE</span>} rules={[{ required: true }]}>
-            <Input size="large" style={{ height: 44, borderRadius: 10, fontFamily: 'var(--fk-font-mono)' }} placeholder="0x..." />
+          <Form.Item name="referenceId" label="Transaction hash or reference" rules={[{ required: true }]}>
+            <Input size="large" style={{ height: 40, borderRadius: 8, fontFamily: 'var(--fk-font-mono)' }} placeholder="0x..." />
           </Form.Item>
         </Form>
       </Modal>
 
-      {/* Fulfill Swap Modal */}
+      {/* Confirm payout modal */}
       <Modal
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(16, 185, 129, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <ShieldCheck size={18} color="#10b981" />
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--fk-success-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <ShieldCheck size={18} color="var(--fk-success)" />
             </div>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--fk-text-main)' }}>Fulfill Atomic Swap</div>
-              <div style={{ fontSize: 11, color: 'var(--fk-text-sub)', fontWeight: 500 }}>Confirm local cash delivery to customer</div>
+              <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--fk-text-primary)' }}>Confirm payout</div>
+              <div style={{ fontSize: 11, color: 'var(--fk-text-secondary)' }}>Confirm you've delivered the local payout to the customer</div>
             </div>
           </div>
         }
@@ -544,42 +485,42 @@ export default function AgentDashboard({ user }) {
           fulfillForm.resetFields();
         }}
         onOk={() => fulfillForm.submit()}
-        okText="Confirm Delivery & Settle"
+        okText="Confirm delivery"
         width={440}
         centered
-        okButtonProps={{ style: { background: '#10b981', border: 'none', height: 40, borderRadius: 8, fontWeight: 700 } }}
-        cancelButtonProps={{ style: { height: 40, borderRadius: 8, fontWeight: 600 } }}
+        okButtonProps={{ style: { height: 40, borderRadius: 8 } }}
+        cancelButtonProps={{ style: { height: 40, borderRadius: 8 } }}
         forceRender
       >
         <Form form={fulfillForm} layout="vertical" onFinish={handleVerifyTransaction} style={{ marginTop: 20 }}>
-          <Form.Item name="provider" label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-sub)' }}>LOCAL DELIVERY RAIL</span>} initialValue="BKASH">
-            <Select size="large" style={{ height: 44 }} options={[
-              { label: 'bKash (Agent Out)', value: 'BKASH' },
-              { label: 'Nagad (Agent Out)', value: 'NAGAD' },
-              { label: 'Rocket (Agent Out)', value: 'ROCKET' },
-              { label: 'Physical Cash Pickup', value: 'CASH_PICKUP' }
+          <Form.Item name="provider" label="Delivery method" initialValue="BKASH">
+            <Select size="large" style={{ height: 40 }} options={[
+              { label: 'bKash', value: 'BKASH' },
+              { label: 'Nagad', value: 'NAGAD' },
+              { label: 'Rocket', value: 'ROCKET' },
+              { label: 'Cash pickup', value: 'CASH_PICKUP' }
             ]} />
           </Form.Item>
-          <Form.Item name="providerReference" label={<span style={{ fontWeight: 800, fontSize: 11, color: 'var(--fk-text-sub)' }}>RECEIPT REFERENCE / TX ID</span>} rules={[{ required: true, message: 'Please enter a valid reference' }]}>
-            <Input size="large" style={{ height: 44, borderRadius: 10, fontFamily: 'var(--fk-font-mono)' }} placeholder="e.g. TRC-982312 or Signature Proof" />
+          <Form.Item name="providerReference" label="Receipt reference or transaction ID" rules={[{ required: true, message: 'Please enter a valid reference' }]}>
+            <Input size="large" style={{ height: 40, borderRadius: 8, fontFamily: 'var(--fk-font-mono)' }} placeholder="e.g. TXN-982312" />
           </Form.Item>
-          <div style={{ marginTop: 12, padding: '12px 16px', background: 'rgba(245, 158, 11, 0.1)', borderRadius: 8, display: 'flex', gap: 10 }}>
-             <Activity size={16} color="#f59e0b" style={{ flexShrink: 0, marginTop: 2 }} />
-             <span style={{ fontSize: 11, color: '#d97706', fontWeight: 600 }}>By confirming, digital USD will be instantly transferred from your float to the merchant. This action is irreversible.</span>
+          <div style={{ marginTop: 12, padding: '12px 16px', background: 'var(--fk-warning-soft)', borderRadius: 8, display: 'flex', gap: 10 }}>
+             <Zap size={16} color="var(--fk-warning)" style={{ flexShrink: 0, marginTop: 2 }} />
+             <span style={{ fontSize: 11.5, color: 'var(--fk-warning)', fontWeight: 500 }}>Confirming moves USD from your float to the merchant. This can't be undone.</span>
           </div>
         </Form>
       </Modal>
 
-      {/* Transaction Detail Modal */}
+      {/* Transaction detail modal */}
       <Modal
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--fk-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--fk-border)' }}>
-              <Activity size={18} color="var(--fk-text-main)" />
+              <Zap size={18} color="var(--fk-text-secondary)" />
             </div>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--fk-text-main)' }}>Transaction Details</div>
-              <div style={{ fontSize: 11, color: 'var(--fk-text-sub)', fontWeight: 500 }}>
+              <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--fk-text-primary)' }}>Transaction details</div>
+              <div style={{ fontSize: 11, color: 'var(--fk-text-secondary)', fontFamily: 'var(--fk-font-mono)' }}>
                 {selectedTxn?.id?.toUpperCase() || 'TXN-N/A'}
               </div>
             </div>
@@ -591,7 +532,7 @@ export default function AgentDashboard({ user }) {
           setSelectedTxn(null);
         }}
         footer={[
-          <Button key="close" type="primary" onClick={() => setIsDetailModalOpen(false)} style={{ background: 'var(--fk-text-main)', border: 'none', height: 40, borderRadius: 8, fontWeight: 700, paddingInline: 24 }}>
+          <Button key="close" type="primary" onClick={() => setIsDetailModalOpen(false)} style={{ height: 40, borderRadius: 8, paddingInline: 24 }}>
             Done
           </Button>
         ]}
@@ -603,25 +544,25 @@ export default function AgentDashboard({ user }) {
           <div style={{ marginTop: 24 }}>
             <Row gutter={[24, 24]}>
               <Col span={24}>
-                <div style={{ background: '#f8fafc', borderRadius: 16, padding: 20, border: '1px solid #f1f5f9' }}>
+                <div style={{ background: 'var(--fk-surface-2)', borderRadius: 12, padding: 20, border: '1px solid var(--fk-border-light)' }}>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>Fulfillment Status</span>
-                      <Tag color={(selectedTxn.status === 'COMPLETED' || selectedTxn.state === 'COMPLETED') ? 'success' : (['ASSIGNED', 'PENDING', 'VERIFIED'].includes(selectedTxn.status || selectedTxn.state) ? 'warning' : 'default')} style={{ margin: 0, borderRadius: 6, fontSize: 10, fontWeight: 800, padding: '4px 10px', border: 'none' }}>
-                        {(selectedTxn.status || selectedTxn.state || 'UNKNOWN').toUpperCase()}
+                      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-muted)' }}>Status</span>
+                      <Tag color={(selectedTxn.status === 'COMPLETED' || selectedTxn.state === 'COMPLETED') ? 'success' : (['ASSIGNED', 'PENDING', 'VERIFIED'].includes(selectedTxn.status || selectedTxn.state) ? 'warning' : 'default')} style={{ margin: 0, borderRadius: 6, fontSize: 11, fontWeight: 600, padding: '4px 10px', border: 'none' }}>
+                        {selectedTxn.status || selectedTxn.state || 'Unknown'}
                       </Tag>
                    </div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                       <div>
-                         <div style={{ fontSize: 28, fontWeight: 900, color: '#0f172a', letterSpacing: '-1px' }}>
-                            {fmtBDT(selectedTxn.amount)}
+                         <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--fk-text-primary)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
+                            {fmtUSD(selectedTxn.usdAmount ?? bdtToUsd(selectedTxn.amount))}
                          </div>
-                         <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Local Payout Amount (BDT)</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Amount (USD)</div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                         <div style={{ fontSize: 16, fontWeight: 800, color: '#64748b' }}>
-                            {fmtUSD(selectedTxn.usdAmount)}
+                         <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--fk-text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
+                            ≈ {fmtBDT(selectedTxn.amount)}
                          </div>
-                         <div style={{ fontSize: 11, color: '#94a3b8', fontWeight: 600 }}>Principal (USD)</div>
+                         <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Local payout (BDT)</div>
                       </div>
                    </div>
                 </div>
@@ -629,17 +570,17 @@ export default function AgentDashboard({ user }) {
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>Merchant Partner</div>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>{selectedTxn.merchantName || 'External Partner'}</div>
-                   <div style={{ fontSize: 10, color: '#64748b', fontWeight: 500, fontFamily: 'var(--fk-font-mono)' }}>M-ID: {selectedTxn.merchantId?.substring(0, 8) || 'N/A'}</div>
+                   <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Merchant</div>
+                   <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-primary)' }}>{selectedTxn.merchantName || 'Unknown merchant'}</div>
+                   <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 500, fontFamily: 'var(--fk-font-mono)' }}>ID: {selectedTxn.merchantId?.substring(0, 8) || 'N/A'}</div>
                 </div>
               </Col>
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>Customer Account</div>
-                   <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>{selectedTxn.customer || 'Direct User'}</div>
-                   <div style={{ fontSize: 10, color: '#64748b', fontWeight: 500 }}>Corridor: {selectedTxn.currency}</div>
+                   <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Customer</div>
+                   <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-primary)' }}>{selectedTxn.customer || 'Direct customer'}</div>
+                   <div style={{ fontSize: 10, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Corridor: {selectedTxn.currency}</div>
                 </div>
               </Col>
 
@@ -649,32 +590,32 @@ export default function AgentDashboard({ user }) {
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>Exchange Logistics</div>
+                   <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Exchange rate</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <Zap size={14} color="#f59e0b" />
-                      <span style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>1 USD = {selectedTxn.fxRate || (selectedTxn.usdAmount > 0 ? (selectedTxn.amount / selectedTxn.usdAmount).toFixed(4) : 'N/A')} {selectedTxn.currency}</span>
+                      <Zap size={14} color="var(--fk-warning)" />
+                      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-primary)' }}>1 USD = {selectedTxn.fxRate || (selectedTxn.usdAmount > 0 ? (selectedTxn.amount / selectedTxn.usdAmount).toFixed(4) : 'N/A')} {selectedTxn.currency}</span>
                    </div>
                 </div>
               </Col>
 
               <Col span={12}>
                 <div style={{ padding: '0 4px' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 6 }}>Earning Yield</div>
+                   <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)', marginBottom: 6 }}>Your commission</div>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <Coins size={14} color="#10b981" />
-                      <span style={{ fontSize: 13, fontWeight: 700, color: '#10b981' }}>+{fmtUSD(selectedTxn.commission)}</span>
+                      <Coins size={14} color="var(--fk-success)" />
+                      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-success)' }}>+{fmtUSD(selectedTxn.commission)}</span>
                    </div>
                 </div>
               </Col>
 
               <Col span={24}>
-                <div style={{ padding: '16px', background: '#f8fafc', borderRadius: 12, border: '1px dashed #e2e8f0' }}>
-                   <div style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', marginBottom: 8 }}>Logistics Proof (External Reference)</div>
+                <div style={{ padding: '16px', background: 'var(--fk-surface-2)', borderRadius: 10, border: '1px dashed var(--fk-border)' }}>
+                   <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fk-text-muted)', marginBottom: 8 }}>Delivery proof</div>
                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div style={{ fontSize: 12, fontWeight: 700, color: '#475569', fontFamily: 'var(--fk-font-mono)' }}>
-                         {selectedTxn.providerReference || 'NO_PROOF_SUBMITTED'}
+                      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-secondary)', fontFamily: 'var(--fk-font-mono)' }}>
+                         {selectedTxn.providerReference || 'Not submitted'}
                       </div>
-                      <Tag style={{ borderRadius: 4, fontSize: 9, fontWeight: 800, background: '#e2e8f0', border: 'none' }}>
+                      <Tag style={{ borderRadius: 6, fontSize: 10, fontWeight: 600, background: 'var(--fk-border)', border: 'none' }}>
                          {selectedTxn.provider?.toUpperCase() || 'DIRECT'}
                       </Tag>
                    </div>
@@ -684,13 +625,13 @@ export default function AgentDashboard({ user }) {
               <Col span={24}>
                 <div style={{ display: 'flex', gap: 16, marginTop: 8 }}>
                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <Clock size={14} color="#94a3b8" />
-                      <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Initiated: {dayjs(selectedTxn.time).format('MMM D, YYYY HH:mm')}</span>
+                      <Clock size={14} color="var(--fk-text-muted)" />
+                      <span style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontWeight: 600 }}>Initiated: {dayjs(selectedTxn.time).format('MMM D, YYYY HH:mm')}</span>
                    </div>
                    {selectedTxn.status === 'COMPLETED' && (
                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <ShieldCheck size={14} color="#10b981" />
-                        <span style={{ fontSize: 11, color: '#10b981', fontWeight: 700 }}>Settled Atomic Swap</span>
+                        <ShieldCheck size={14} color="var(--fk-success)" />
+                        <span style={{ fontSize: 11, color: 'var(--fk-success)', fontWeight: 600 }}>Settled</span>
                      </div>
                    )}
                 </div>

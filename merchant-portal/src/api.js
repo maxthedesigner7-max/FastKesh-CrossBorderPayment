@@ -7,6 +7,15 @@ export const login = (email, password, mfaCode = null) =>
 
 export const getMe = () => api('/api/auth/me');
 
+export const getBalances = () => api('/api/merchant/balances');
+export const getCustomers = () => api('/api/merchant/customers');
+
+// Crypto settlement (withdraw USD balance as USDT)
+export const getSettlementBalance = () => api('/api/merchant/settlement-balance');
+export const getCryptoSettlements = () => api('/api/merchant/crypto-settlements');
+export const requestSettlement = (data) => api('/api/merchant/crypto-settlements', { method: 'POST', body: JSON.stringify(data) });
+export const updateSettlementConfig = (data) => api('/api/merchant/crypto-settlements/config', { method: 'PUT', body: JSON.stringify(data) });
+
 export const getDashboard = () => api('/api/merchant/dashboard');
 export const getAnalytics = () => api('/api/merchant/analytics');
 export const getForecast  = () => api('/api/merchant/analytics/forecast');
@@ -15,14 +24,13 @@ export const getForecast  = () => api('/api/merchant/analytics/forecast');
 export const getWithdrawals    = () => api('/api/merchant/withdrawals');
 export const requestWithdrawal = (data) => api('/api/merchant/withdrawals', { method: 'POST', body: JSON.stringify(data) });
 
-// Finance — Settlements (Merchant Payouts from Admin)
-export const getMerchantSettlements = () => api('/api/merchant/settlements');
 
 export const getDisputes = () => api('/api/merchant/disputes');
 export const getWebhookLogs = () => api('/api/merchant/webhooks/logs');
 export const createDispute = (data) => api('/api/merchant/disputes', { method: 'POST', body: JSON.stringify(data) });
 
 export const getTransactions = () => api('/api/merchant/transactions');
+export const createPayment   = (data) => api('/api/merchant/transactions/initiate', { method: 'POST', body: JSON.stringify(data) });
 
 // API Config APIs (Merchant)
 export const getMerchantApiConfig = () => api('/api/merchant/api-config');
@@ -44,10 +52,21 @@ export const revokeSession = (id) => api(`/api/user/sessions/${id}/revoke`, { me
 export const setupMfa = () => api('/api/user/mfa/setup', { method: 'POST' });
 export const verifyMfa = (code) => api('/api/user/mfa/verify', { method: 'POST', body: JSON.stringify({ code }) });
 export const disableMfa = () => api('/api/user/mfa/disable', { method: 'POST' });
-export const toggle2FA = () => api('/api/merchant/2fa/toggle', { method: 'POST' });
 
 // Notifications
 export const getNotifications = () => api('/api/notifications');
 export const getUnreadCount = () => api('/api/notifications/unread-count');
 export const markAsRead = (id) => api(`/api/notifications/${id}/read`, { method: 'POST' });
 export const markAllAsRead = () => api('/api/notifications/read-all', { method: 'POST' });
+
+// ── KYC / KYB verification application ──────────────────────
+export const getKyc       = () => api('/api/merchant/kyc');
+export const saveKyc      = (data) => api('/api/merchant/kyc', { method: 'PUT', body: JSON.stringify(data) });
+export const submitKyc    = () => api('/api/merchant/kyc/submit', { method: 'POST' });
+export const uploadKycDoc = (type, file) => {
+  const fd = new FormData();
+  fd.append('type', type);
+  fd.append('file', file);
+  return api('/api/merchant/kyc/documents', { method: 'POST', body: fd }, true);
+};
+export const deleteKycDoc = (id) => api(`/api/merchant/kyc/documents/${id}`, { method: 'DELETE' });

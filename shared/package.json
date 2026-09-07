@@ -4,11 +4,24 @@
   "type": "module",
   "exports": {
     "./theme": "./src/theme.js",
+    "./theme.js": "./src/theme.js",
     "./components": "./src/FKComponents.jsx",
     "./api": "./src/api.js",
     "./auth": "./src/AuthContext.jsx",
     "./utils": "./src/utils.js",
     "./utils.js": "./src/utils.js",
-    "./ErrorBoundary.jsx": "./src/ErrorBoundary.jsx"
+    "./ErrorBoundary.jsx": "./src/ErrorBoundary.jsx",
+    "./InitialsAvatar.jsx": "./src/InitialsAvatar.jsx",
+    "./ThemeProvider.jsx": "./src/ThemeProvider.jsx",
+    "./PortalLayout.jsx": "./src/PortalLayout.jsx",
+    "./CommandPalette.jsx": "./src/CommandPalette.jsx",
+    "./PageHeader.jsx": "./src/PageHeader.jsx",
+    "./StatTile.jsx": "./src/StatTile.jsx",
+    "./EmptyState.jsx": "./src/EmptyState.jsx",
+    "./NotificationCenter.jsx": "./src/NotificationCenter.jsx",
+    "./Topbar.jsx": "./src/Topbar.jsx",
+    "./FastKeshLogo.jsx": "./src/FastKeshLogo.jsx",
+    "./styles/tokens.css": "./src/styles/tokens.css",
+    "./styles/base.css": "./src/styles/base.css"
   }
 }

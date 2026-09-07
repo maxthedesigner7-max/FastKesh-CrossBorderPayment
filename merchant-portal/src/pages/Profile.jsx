@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import {
   Typography, Space, Row, Col, Avatar, Tag, Divider,
-  Form, Input, Button, Select, App, Spin, Tooltip, Tabs, Table, Popconfirm, Modal, Alert
+  Form, Input, Button, Select, App, Spin, Tabs, Table, Popconfirm, Modal
 } from 'antd';
-import { 
-  User, Mail, ShieldCheck, Smartphone, Globe, Clock, Calendar, 
-  Edit3, ShieldAlert, Monitor, LogOut, Lock, CheckCircle, Info
+import {
+  User, Mail, ShieldCheck, Smartphone,
+  ShieldAlert, Monitor, LogOut, CheckCircle, Info
 } from 'lucide-react';
-import { 
-  getProfile, updateProfile, getSessions, revokeSession, 
-  setupMfa, verifyMfa, disableMfa 
+import {
+  getProfile, updateProfile, getSessions, revokeSession,
+  setupMfa, verifyMfa, disableMfa
 } from '../api';
 import { QRCodeSVG } from 'qrcode.react';
+import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 
 const { Title, Text } = Typography;
 
@@ -40,8 +41,8 @@ export default function Profile() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  
-  // Security State
+
+  // Security state
   const [sessions, setSessions] = useState([]);
   const [sessLoading, setSessLoading] = useState(false);
   const [mfaModal, setMfaModal] = useState(false);
@@ -52,16 +53,10 @@ export default function Profile() {
 
   const loadProfile = () => {
     getProfile()
-      .then((data) => {
-        setProfile(data);
-      })
+      .then((data) => setProfile(data))
       .catch(() => {
         const saved = localStorage.getItem('fk_merchant_user');
-        if (saved) {
-          const data = JSON.parse(saved);
-          setProfile(data);
-          form.setFieldsValue({ fullName: data.fullName, email: data.email });
-        }
+        if (saved) setProfile(JSON.parse(saved));
       })
       .finally(() => setLoading(false));
   };
@@ -78,8 +73,8 @@ export default function Profile() {
     }
   };
 
-  useEffect(() => { 
-    loadProfile(); 
+  useEffect(() => {
+    loadProfile();
     loadSessions();
   }, []);
 
@@ -109,9 +104,9 @@ export default function Profile() {
         const parsed = JSON.parse(saved);
         localStorage.setItem('fk_merchant_user', JSON.stringify({ ...parsed, fullName: updated.fullName }));
       }
-      msg.success('Executive profile updated');
+      msg.success('Profile updated.');
     } catch (err) {
-      msg.error('Failed to update profile');
+      msg.error("Couldn't update your profile");
     } finally {
       setSaving(false);
     }
@@ -120,10 +115,10 @@ export default function Profile() {
   const handleRevoke = async (id) => {
     try {
       await revokeSession(id);
-      msg.success('Session revoked successfully');
+      msg.success('Session revoked');
       loadSessions();
     } catch (err) {
-      msg.error('Failed to revoke session');
+      msg.error("Couldn't revoke that session");
     }
   };
 
@@ -133,7 +128,7 @@ export default function Profile() {
       setMfaData(data);
       setMfaModal(true);
     } catch (err) {
-      msg.error('Failed to initialize MFA setup');
+      msg.error("Couldn't start two-factor setup");
     }
   };
 
@@ -142,7 +137,7 @@ export default function Profile() {
     setVerifying(true);
     try {
       await verifyMfa(mfaCode);
-      msg.success('MFA enabled successfully');
+      msg.success('Two-factor is on.');
       setMfaModal(false);
       setMfaCode('');
       loadProfile();
@@ -156,10 +151,10 @@ export default function Profile() {
   const handleDisableMfa = async () => {
     try {
       await disableMfa();
-      msg.success('MFA disabled');
+      msg.success('Two-factor turned off');
       loadProfile();
     } catch (err) {
-      msg.error('Failed to disable MFA');
+      msg.error("Couldn't turn off two-factor");
     }
   };
 
@@ -169,25 +164,25 @@ export default function Profile() {
       dataIndex: 'device',
       render: (device, record) => (
         <Space size={12}>
-          <div style={{ padding: 10, background: '#f8fafc', borderRadius: 8 }}>
-            <Monitor size={16} color="#64748b" />
+          <div style={{ padding: 10, background: 'var(--fk-surface-2)', borderRadius: 8 }}>
+            <Monitor size={16} color="var(--fk-text-muted)" />
           </div>
           <div>
-            <div style={{ fontWeight: 700, fontSize: 13, color: '#0f172a' }}>{device || 'Unknown Device'}</div>
-            <div style={{ fontSize: 11, color: '#94a3b8', fontFamily: 'monospace' }}>{record.ipAddress}</div>
+            <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--fk-text-primary)' }}>{device || 'Unknown device'}</div>
+            <div style={{ fontSize: 11, color: 'var(--fk-text-muted)', fontFamily: 'var(--fk-font-mono)' }}>{record.ipAddress}</div>
           </div>
         </Space>
       )
     },
     {
-      title: 'Last Active',
+      title: 'Last active',
       dataIndex: 'lastActiveAt',
-      render: (val) => <span style={{ fontSize: 12, color: '#64748b' }}>{formatDate(val)}</span>
+      render: (val) => <span style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>{formatDate(val)}</span>
     },
     {
       title: 'Status',
       dataIndex: 'id',
-      render: (id) => <Tag color="success">ACTIVE</Tag>
+      render: () => <Tag color="success">Active</Tag>
     },
     {
       title: 'Actions',
@@ -208,34 +203,39 @@ export default function Profile() {
       children: (
         <div style={{ padding: '24px' }}>
           <div style={{ marginBottom: 32 }}>
-            <Title level={4} style={{ margin: 0, fontWeight: 800 }}>Account Details</Title>
-            <Text type="secondary">Manage your legal identity and regional preferences</Text>
+            <Title level={4} style={{ margin: 0, fontWeight: 600 }}>Account details</Title>
+            <Text type="secondary">Your name, contact details and regional preferences</Text>
           </div>
           <Form form={form} layout="vertical" onFinish={handleSave} requiredMark={false}>
             <Row gutter={24}>
               <Col span={12}>
-                <Form.Item label="Full Legal Name" name="fullName" rules={[{ required: true }]}>
-                  <Input prefix={<User size={14} />} size="large" style={{ borderRadius: 8 }} />
+                <Form.Item label="Full name" name="fullName" rules={[{ required: true }]}>
+                  <Input prefix={<User size={14} color="var(--fk-text-muted)" />} size="large" style={{ borderRadius: 8 }} />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item label="Email Address">
+                <Form.Item label="Email">
                   <Input value={profile?.email} disabled size="large" style={{ borderRadius: 8 }} />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item label="Contact Phone" name="phone">
-                  <Input prefix={<Smartphone size={14} />} size="large" style={{ borderRadius: 8 }} />
+                <Form.Item label="Phone" name="phone">
+                  <Input prefix={<Smartphone size={14} color="var(--fk-text-muted)" />} size="large" style={{ borderRadius: 8 }} />
                 </Form.Item>
               </Col>
               <Col span={12}>
                 <Form.Item label="Timezone" name="timezone">
-                  <Select options={TIMEZONES.map(tz => ({ value: tz, label: tz }))} size="large" />
+                  <Select options={TIMEZONES.map(tz => ({ value: tz, label: tz }))} size="large" showSearch />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item label="Language" name="language">
+                  <Select options={LANGUAGES} size="large" />
                 </Form.Item>
               </Col>
             </Row>
-            <Button type="primary" htmlType="submit" loading={saving} size="large" style={{ height: 48, paddingInline: 40, borderRadius: 10, fontWeight: 700 }}>
-              Save Changes
+            <Button type="primary" htmlType="submit" loading={saving} size="large" style={{ height: 44, paddingInline: 32, borderRadius: 8 }}>
+              Save changes
             </Button>
           </Form>
         </div>
@@ -243,42 +243,42 @@ export default function Profile() {
     },
     {
       key: 'security',
-      label: <Space><ShieldAlert size={14} /> Security Hub</Space>,
+      label: <Space><ShieldAlert size={14} /> Security</Space>,
       children: (
         <div style={{ padding: '24px' }}>
           <Row gutter={40}>
-            <Col span={12}>
+            <Col xs={24} lg={12}>
               <div style={{ marginBottom: 32 }}>
-                <Title level={4} style={{ margin: 0, fontWeight: 800 }}>Multi-Factor Authentication</Title>
-                <Text type="secondary">Add an extra layer of security to your executive account</Text>
+                <Title level={4} style={{ margin: 0, fontWeight: 600 }}>Two-factor authentication</Title>
+                <Text type="secondary">Add an authenticator app for an extra layer of security.</Text>
               </div>
 
               {profile?.twoFactorEnabled ? (
-                <div style={{ padding: 24, background: '#f0fdf4', borderRadius: 16, border: '1px solid #bbf7d0', display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <div style={{ background: '#00b853', width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <ShieldCheck size={20} color="#fff" />
+                <div style={{ padding: 24, background: 'var(--fk-success-soft)', borderRadius: 12, border: '1px solid var(--fk-success-soft)', display: 'flex', alignItems: 'center', gap: 16 }}>
+                  <div style={{ background: 'var(--fk-success)', width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <ShieldCheck size={20} color="var(--fk-on-primary)" />
                   </div>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 800, color: '#166534' }}>MFA is Active</div>
-                    <div style={{ fontSize: 12, color: '#15803d' }}>Your account is protected by hardware-level TOTP</div>
+                    <div style={{ fontWeight: 600, color: 'var(--fk-success)' }}>Two-factor is on</div>
+                    <div style={{ fontSize: 12, color: 'var(--fk-text-secondary)' }}>Your account is protected with an authenticator app.</div>
                   </div>
-                  <Button danger type="text" onClick={handleDisableMfa} style={{ fontWeight: 700 }}>Disable</Button>
+                  <Button danger type="text" onClick={handleDisableMfa}>Turn off</Button>
                 </div>
               ) : (
-                <div style={{ padding: 24, background: '#fffbeb', borderRadius: 16, border: '1px solid #fef3c7', display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <div style={{ background: '#f59e0b', width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <ShieldAlert size={20} color="#fff" />
+                <div style={{ padding: 24, background: 'var(--fk-warning-soft)', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 16 }}>
+                  <div style={{ background: 'var(--fk-warning)', width: 40, height: 40, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <ShieldAlert size={20} color="var(--fk-on-primary)" />
                   </div>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 800, color: '#92400e' }}>MFA is Disabled</div>
-                    <div style={{ fontSize: 12, color: '#b45309' }}>Your account is currently vulnerable to password leaks</div>
+                    <div style={{ fontWeight: 600, color: 'var(--fk-warning)' }}>Two-factor is off</div>
+                    <div style={{ fontSize: 12, color: 'var(--fk-text-secondary)' }}>Turn it on to require a code at sign-in.</div>
                   </div>
-                  <Button type="primary" onClick={handleMfaSetup} style={{ background: '#92400e', border: 'none', borderRadius: 8, fontWeight: 700 }}>Enable MFA</Button>
+                  <Button type="primary" onClick={handleMfaSetup} style={{ borderRadius: 8 }}>Turn on</Button>
                 </div>
               )}
 
               <div style={{ marginTop: 32 }}>
-                <div style={{ fontWeight: 800, fontSize: 11, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>Active Terminal Sessions</div>
+                <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--fk-text-primary)', marginBottom: 16 }}>Active sessions</div>
                 <Table
                   rowKey="id"
                   dataSource={sessions}
@@ -289,27 +289,27 @@ export default function Profile() {
                 />
               </div>
             </Col>
-            <Col span={12}>
-              <div style={{ padding: 32, background: '#f8fafc', borderRadius: 20, border: '1px solid #e2e8f0' }}>
-                <Title level={5} style={{ marginBottom: 20 }}>Security Best Practices</Title>
+            <Col xs={24} lg={12}>
+              <div style={{ padding: 24, background: 'var(--fk-surface-2)', borderRadius: 12, border: '1px solid var(--fk-border)' }}>
+                <Title level={5} style={{ marginBottom: 20, fontWeight: 600 }}>Tips</Title>
                 <Space direction="vertical" size={16}>
                   <div style={{ display: 'flex', gap: 12 }}>
-                    <CheckCircle size={14} color="#00b853" />
-                    <Text size="small">Use a unique password for FastKesh</Text>
+                    <CheckCircle size={14} color="var(--fk-success)" style={{ flexShrink: 0, marginTop: 3 }} />
+                    <Text style={{ fontSize: 13 }}>Use a unique password for FastKesh</Text>
                   </div>
                   <div style={{ display: 'flex', gap: 12 }}>
-                    <CheckCircle size={14} color="#00b853" />
-                    <Text size="small">Enable 2FA on your master email account</Text>
+                    <CheckCircle size={14} color="var(--fk-success)" style={{ flexShrink: 0, marginTop: 3 }} />
+                    <Text style={{ fontSize: 13 }}>Turn on two-factor on your email account too</Text>
                   </div>
                   <div style={{ display: 'flex', gap: 12 }}>
-                    <CheckCircle size={14} color="#00b853" />
-                    <Text size="small">Regularly audit your active sessions</Text>
+                    <CheckCircle size={14} color="var(--fk-success)" style={{ flexShrink: 0, marginTop: 3 }} />
+                    <Text style={{ fontSize: 13 }}>Review your active sessions regularly</Text>
                   </div>
                 </Space>
                 <Divider />
                 <div style={{ display: 'flex', gap: 12 }}>
-                  <Info size={16} color="#3b82f6" />
-                  <Text type="secondary" style={{ fontSize: 12 }}>If you lose your MFA device, please contact FastKesh High-Value Support immediately.</Text>
+                  <Info size={16} color="var(--fk-info)" style={{ flexShrink: 0, marginTop: 2 }} />
+                  <Text type="secondary" style={{ fontSize: 12 }}>Lost your authenticator device? Contact support to recover access.</Text>
                 </div>
               </div>
             </Col>
@@ -325,28 +325,25 @@ export default function Profile() {
         <div style={{ textAlign: 'center', padding: '100px 0' }}><Spin size="large" /></div>
       ) : (
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-          <Row gutter={24}>
-            <Col span={24}>
-              <div className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
-                <div style={{ padding: '32px 32px 0', borderBottom: '1px solid #f1f5f9' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 24 }}>
-                    <Avatar size={80} src={`https://api.dicebear.com/7.x/initials/svg?seed=${profile?.fullName}&backgroundColor=00b853`} style={{ border: '4px solid #fff', boxShadow: '0 8px 16px rgba(0,0,0,0.1)' }} />
-                    <div>
-                      <Title level={3} style={{ margin: 0, fontWeight: 900 }}>{profile?.fullName}</Title>
-                      <Text type="secondary" style={{ fontWeight: 600 }}>{profile?.role} • Account #{profile?.id?.slice(0,8)}</Text>
-                    </div>
-                  </div>
-                  <Tabs defaultActiveKey="profile" items={items} />
+          <h1 className="fk-page-title" style={{ marginBottom: 16 }}>Profile</h1>
+          <div className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
+            <div style={{ padding: '32px 32px 0', borderBottom: '1px solid var(--fk-border-light)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginBottom: 24 }}>
+                <Avatar size={80} src={avatarDataUri(profile?.fullName)} style={{ border: '4px solid var(--fk-surface)', boxShadow: 'var(--fk-shadow-md)' }} />
+                <div>
+                  <Title level={3} style={{ margin: 0, fontWeight: 600 }}>{profile?.fullName}</Title>
+                  <Text type="secondary" style={{ fontWeight: 500 }}>{profile?.role} • Account #{profile?.id?.slice(0, 8)}</Text>
                 </div>
               </div>
-            </Col>
-          </Row>
+              <Tabs defaultActiveKey="profile" items={items} />
+            </div>
+          </div>
         </div>
       )}
 
-      {/* MFA Modal */}
+      {/* MFA modal */}
       <Modal
-        title="Secure Identity Verification"
+        title="Set up two-factor"
         open={mfaModal}
         onCancel={() => setMfaModal(false)}
         footer={null}
@@ -355,31 +352,31 @@ export default function Profile() {
         styles={{ body: { padding: 32, textAlign: 'center' } }}
       >
         <div style={{ marginBottom: 24 }}>
-          <Text style={{ fontWeight: 600, color: '#64748b' }}>Scan this code with Google Authenticator or Authy</Text>
+          <Text style={{ fontWeight: 600, color: 'var(--fk-text-muted)' }}>Scan this QR code with your authenticator app</Text>
         </div>
-        <div style={{ display: 'inline-block', padding: 16, background: '#fff', borderRadius: 16, border: '1px solid #e2e8f0', marginBottom: 24 }}>
+        <div style={{ display: 'inline-block', padding: 16, background: '#ffffff', borderRadius: 12, border: '1px solid var(--fk-border)', marginBottom: 24 }}>
           {mfaData && <QRCodeSVG value={mfaData.qrUri} size={200} />}
         </div>
         <div style={{ textAlign: 'left', marginBottom: 24 }}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', marginBottom: 8 }}>ENTER 6-DIGIT CODE</div>
-          <Input 
-            size="large" 
-            placeholder="000000" 
-            maxLength={6} 
+          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-muted)', marginBottom: 8 }}>Enter the 6-digit code</div>
+          <Input
+            size="large"
+            placeholder="000000"
+            maxLength={6}
             value={mfaCode}
             onChange={e => setMfaCode(e.target.value)}
-            style={{ height: 56, fontSize: 24, textAlign: 'center', fontWeight: 900, letterSpacing: 8, borderRadius: 12 }}
+            style={{ height: 52, fontSize: 22, textAlign: 'center', fontWeight: 700, letterSpacing: 8, borderRadius: 8 }}
           />
         </div>
-        <Button 
-          type="primary" 
-          block 
-          size="large" 
+        <Button
+          type="primary"
+          block
+          size="large"
           loading={verifying}
           onClick={handleMfaVerify}
-          style={{ height: 52, borderRadius: 12, fontWeight: 700, background: '#0f172a', border: 'none' }}
+          style={{ height: 48, borderRadius: 8, fontWeight: 600 }}
         >
-          Verify & Enable
+          Turn on two-factor
         </Button>
       </Modal>
     </div>

@@ -92,7 +92,7 @@ public class AdminSearchController {
                     res.put("title", l.getAction().toString());
                     res.put("sub", l.getPerformerName() + ": " + (l.getDetails().length() > 30 ? l.getDetails().substring(0, 30) + "..." : l.getDetails()));
                     res.put("id", l.getId());
-                    res.put("url", "/audit-logs");
+                    res.put("url", "/settings/audit");
                     results.add(res);
                 });
 
@@ -105,7 +105,7 @@ public class AdminSearchController {
                     res.put("title", "Webhook: " + w.getEventType());
                     res.put("sub", w.getUrl());
                     res.put("id", w.getId());
-                    res.put("url", "/api-config");
+                    res.put("url", "/settings/webhooks");
                     results.add(res);
                 });
 

@@ -14,9 +14,9 @@ const securityHeaders = {
   'Content-Security-Policy': [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: https://api.dicebear.com",
-    "font-src 'self' data:",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "img-src 'self' data:",
+    "font-src 'self' data: https://fonts.gstatic.com",
     "connect-src 'self' ws://localhost:8080 wss://localhost:8080",
     "frame-ancestors 'none'",
   ].join('; '),
@@ -28,9 +28,12 @@ export default defineConfig({
     alias: {
       '@fastkesh/shared': path.resolve(__dirname, '../shared/src'),
     },
+    // The shared library is consumed as source via the alias above, so its
+    // `import ... from 'react'` (etc.) must resolve to this portal's own copy.
+    dedupe: ['react', 'react-dom', 'antd', 'react-router-dom', 'dayjs', 'lucide-react', 'sockjs-client', '@stomp/stompjs', 'recharts'],
   },
   server: {
-    port: 5175,
+    port: 5174,
     host: true,
     headers: securityHeaders,
     proxy: {

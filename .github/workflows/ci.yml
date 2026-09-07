@@ -1,0 +1,136 @@
+# FastKesh CI — runs on every PR into main and every push to main.
+#
+#   backend   : `mvn verify` on JDK 21 with throwaway Postgres + Redis service
+#               containers, so the full-pipeline integration tests (*IT.java)
+#               actually run instead of self-skipping.
+#   frontend  : per-app `npm ci` + `npm run build` (hard gate) and `npm run lint`
+#               (advisory for now — see the note on that step).
+#
+# The agent-mobile RN app lives in its own git repo and is not covered here.
+#
+# Not yet covered (good follow-ups):
+#   - Flyway migration-chain check against an empty Postgres (guards the
+#     V13_1 / V32 reconcile work — see docs/paykassma-parity-roadmap.md).
+#   - Frontend unit / Playwright smoke tests (none exist yet).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: backend · mvn verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: mvn verify (unit + integration tests)
+        working-directory: backend
+        env:
+          # The full-pipeline IT (AbstractPipelineIT) drops + recreates a
+          # throwaway `atomicswap_it` database on this Postgres and uses Redis
+          # logical DB 1. LocalInfraCondition skips the IT (rather than failing)
+          # when DB creds are absent or the services aren't reachable, so these
+          # env vars are what make the integration tests run in CI.
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          IT_DB_HOST: localhost
+          IT_DB_PORT: "5432"
+          IT_REDIS_PORT: "6379"
+        run: mvn -B -ntp verify
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: |
+            backend/target/surefire-reports/
+            backend/target/failsafe-reports/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  frontend:
+    name: frontend · ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [admin-portal, merchant-portal, agent-portal, fastkesh-public]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ${{ matrix.app }}/package-lock.json
+
+      - name: Install
+        working-directory: ${{ matrix.app }}
+        # --no-workspaces: the repo root declares `workspaces`, but each portal
+        # ships its own self-contained package-lock.json and is installed
+        # standalone (see "npm-not-really-a-workspace"). Without the flag npm 10
+        # climbs to the root and `npm ci` fails against the child lockfile.
+        run: npm ci --no-workspaces
+
+      - name: Lint (advisory)
+        working-directory: ${{ matrix.app }}
+        # admin / merchant / agent portals carry ~120 pre-existing ESLint errors.
+        # This step surfaces NEW problems in the log without blocking the build.
+        # Once the backlog is cleared, delete `continue-on-error` to make lint a
+        # hard gate.
+        continue-on-error: true
+        run: npm run lint
+
+      - name: Build
+        working-directory: ${{ matrix.app }}
+        run: npm run build

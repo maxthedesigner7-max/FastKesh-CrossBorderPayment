@@ -20,7 +20,6 @@ import java.util.List;
  * Looks for "Authorization: Bearer sk_live_..." header.
  * Sets the merchant ID in the request attributes for downstream use.
  */
-@SuppressWarnings("all")
 @Component
 public class ApiKeyAuthFilter extends OncePerRequestFilter {
 

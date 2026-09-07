@@ -17,11 +17,14 @@ export function createApiClient(tokenKey) {
 
     const res = await fetch(`${BASE}${path}`, { ...options, headers });
 
-    if ((res.status === 401 || res.status === 403) &&
+    // 401 = missing / expired / invalid token → the session is over, bounce to login.
+    // 403 is an authorization failure on a *specific* action (e.g. "you cannot change
+    // your own role") — the session is still valid, so let the caller handle it.
+    if (res.status === 401 &&
         !path.includes('/api/auth/login') &&
         window.location.pathname !== '/login') {
       localStorage.removeItem(tokenKey);
-      window.location.href = '/login';
+      window.location.replace('/login');
       return new Promise(() => {});
     }
 

@@ -1,6 +1,7 @@
 package com.fastkesh.config;
 
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,7 +14,6 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -22,6 +22,7 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
+@RequiredArgsConstructor
 public class SecurityConfig {
 
     private final ApiKeyAuthFilter apiKeyAuthFilter;
@@ -29,16 +30,8 @@ public class SecurityConfig {
     private final UserDetailsService userDetailsService;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5176}")
+    @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5176,http://localhost:5177}")
     private List<String> allowedOrigins;
-
-    public SecurityConfig(ApiKeyAuthFilter apiKeyAuthFilter, JwtAuthFilter jwtAuthFilter,
-                          UserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
-        this.apiKeyAuthFilter = apiKeyAuthFilter;
-        this.jwtAuthFilter = jwtAuthFilter;
-        this.userDetailsService = userDetailsService;
-        this.passwordEncoder = passwordEncoder;
-    }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -63,6 +56,10 @@ public class SecurityConfig {
                 .requestMatchers("/api/admin/**").hasAnyAuthority("ROLE_SUPER_ADMIN", "ROLE_ADMIN")
                 .requestMatchers("/api/merchant/**").hasAnyAuthority("ROLE_MERCHANT", "ROLE_SUPER_ADMIN")
                 .requestMatchers("/api/agent/**").hasAnyAuthority("ROLE_AGENT", "ROLE_SUPER_ADMIN")
+                // Agent SMS-forwarder apps post here from a phone — no JWT; the
+                // endpoint enforces its own X-Internal-Secret (and, once wired, a
+                // per-agent device token). Everything else under /api/internal/** stays SUPER_ADMIN.
+                .requestMatchers(HttpMethod.POST, "/api/internal/sms-gateway/forward").permitAll()
                 // Internal endpoints require SUPER_ADMIN — NOT public
                 .requestMatchers("/api/internal/**").hasAuthority("ROLE_SUPER_ADMIN")
                 // Swagger restricted to admin roles — disable completely in production via env
@@ -70,6 +67,8 @@ public class SecurityConfig {
                 // WebSocket requires authentication (JWT validated by JwtAuthFilter before upgrade)
                 .requestMatchers("/ws/**").authenticated()
                 .requestMatchers("/actuator/health").permitAll()
+                // Metrics and every other actuator endpoint: admin roles only (never a merchant API key)
+                .requestMatchers("/actuator/**").hasAnyAuthority("ROLE_SUPER_ADMIN", "ROLE_ADMIN")
                 .anyRequest().authenticated()
             )
             .authenticationProvider(localDaoAuthProvider())
@@ -97,10 +96,5 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);
         return source;
-    }
-
-    @Bean
-    public RestTemplate restTemplate() {
-        return new RestTemplate();
     }
 }

@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-@SuppressWarnings("all")
 @RestController
 @RequestMapping("/api/admin/api-keys")
 public class AdminApiConfigController {

@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,11 +22,17 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
 
     List<Transaction> findByAssignedAgentIdAndState(UUID agentId, TransactionState state);
 
+    List<Transaction> findByAssignedAgentIdAndStateIn(UUID agentId, Collection<TransactionState> states);
+
+    List<Transaction> findByStateInAndExpiresAtBefore(Collection<TransactionState> states, LocalDateTime now);
+
     List<Transaction> findTop5ByOrderByCreatedAtDesc();
 
     List<Transaction> findByStateAndExpiresAtBefore(TransactionState state, LocalDateTime now);
 
     Optional<Transaction> findByCustomerTrxId(String customerTrxId);
+
+    Optional<Transaction> findByProviderReference(String providerReference);
 
     List<Transaction> findByAssignedAgentIdAndCustomerTrxId(UUID agentId, String customerTrxId);
 
@@ -37,6 +44,14 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
     long countByMerchantIdAndCreatedAtAfter(UUID merchantId, LocalDateTime after);
 
     long countByTargetCurrencyAndCreatedAtAfter(String targetCurrency, LocalDateTime after);
+
+    // ── Time-windowed reads for dashboards / analytics (bounds the scan) ────
+    List<Transaction> findByCreatedAtAfter(LocalDateTime after);
+
+    List<Transaction> findByMerchantIdAndCreatedAtAfter(UUID merchantId, LocalDateTime after);
+
+    /** Merchant event-pull feed: state changes since a cursor, oldest first, capped. */
+    List<Transaction> findTop100ByMerchantIdAndUpdatedAtAfterOrderByUpdatedAtAsc(UUID merchantId, LocalDateTime after);
 
     // ── Efficient queries for AgentPortalController ───────────────────────────
     List<Transaction> findByAssignedAgentIdOrderByCreatedAtDesc(UUID agentId);

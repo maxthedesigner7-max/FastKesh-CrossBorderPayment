@@ -1,5 +1,6 @@
 package com.fastkesh.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -79,6 +80,11 @@ public class AgentProfile {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    /** Transient — a one-time temporary portal password, returned only in the create response. */
+    @Transient
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String tempPassword;
 
     @PrePersist
     protected void onCreate() {

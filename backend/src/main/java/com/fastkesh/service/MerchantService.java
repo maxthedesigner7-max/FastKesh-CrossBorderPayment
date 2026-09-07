@@ -27,7 +27,6 @@ import java.util.UUID;
 /**
  * MerchantService — Manages merchant profiles and outbound webhooks.
  */
-@SuppressWarnings("all")
 @Service
 public class MerchantService {
 
@@ -43,6 +42,7 @@ public class MerchantService {
     private final WebhookRetryService webhookRetryService;
     private final com.fastkesh.repository.MerchantWithdrawalRepository withdrawalRepo;
     private final com.fastkesh.repository.PlatformWebhookRepository platformWebhookRepo;
+    private final com.fastkesh.repository.UserSessionRepository sessionRepo;
     private final com.fasterxml.jackson.databind.ObjectMapper objectMapper;
 
     public MerchantService(MerchantRepository merchantRepo,
@@ -56,6 +56,7 @@ public class MerchantService {
                            WebhookRetryService webhookRetryService,
                            com.fastkesh.repository.MerchantWithdrawalRepository withdrawalRepo,
                            com.fastkesh.repository.PlatformWebhookRepository platformWebhookRepo,
+                           com.fastkesh.repository.UserSessionRepository sessionRepo,
                            com.fasterxml.jackson.databind.ObjectMapper objectMapper) {
         this.merchantRepo = merchantRepo;
         this.ledgerService = ledgerService;
@@ -68,16 +69,17 @@ public class MerchantService {
         this.webhookRetryService = webhookRetryService;
         this.withdrawalRepo = withdrawalRepo;
         this.platformWebhookRepo = platformWebhookRepo;
+        this.sessionRepo = sessionRepo;
         this.objectMapper = objectMapper;
     }
 
     @jakarta.annotation.PostConstruct
     public void migrateExistingKeys() {
-        log.info("🛡️ [Security] Checking for unhashed API keys...");
+        log.info("[Security] Checking for unhashed API keys...");
         merchantRepo.findAll().stream()
                 .filter(m -> (m.getApiKeyHash() == null && m.getApiKey() != null) || (m.getApiKeyPrefix() == null && m.getApiKey() != null))
                 .forEach(m -> {
-                    log.info("🛡️ [Security] Updating security metadata for merchant: {}", m.getBusinessName());
+                    log.info("[Security] Updating security metadata for merchant: {}", m.getBusinessName());
                     if (m.getApiKeyHash() == null) m.setApiKeyHash(apiKeyService.hashKey(m.getApiKey()));
                     if (m.getApiKeyPrefix() == null) m.setApiKeyPrefix(apiKeyService.getPrefix(m.getApiKey()));
                     merchantRepo.save(m);
@@ -86,6 +88,15 @@ public class MerchantService {
 
     @Transactional
     public Merchant createMerchant(Merchant merchant) {
+        // Never trust client-supplied identity / credential fields on create — the
+        // API key, its hash and prefix are minted below; KYC starts unverified.
+        merchant.setId(null);
+        merchant.setApiKey(null);
+        merchant.setApiKeyHash(null);
+        merchant.setApiKeyPrefix(null);
+        merchant.setWebhookSecret(null);
+        merchant.setKycVerified(false);
+
         if (merchantRepo.existsByContactEmail(merchant.getContactEmail())) {
             throw new IllegalStateException("Merchant already exists: " + merchant.getContactEmail());
         }
@@ -96,8 +107,6 @@ public class MerchantService {
         String plainKey = apiKeyService.generatePlainKey(merchant.isSandboxMode());
         merchant.setApiKeyHash(apiKeyService.hashKey(plainKey));
         merchant.setApiKeyPrefix(apiKeyService.getPrefix(plainKey));
-        // Store the plain key transiently so it can be returned once to the caller.
-        // It will be cleared after save so it is never re-read from the DB.
         merchant.setApiKey(plainKey);
 
         merchant.setWebhookSecret(generateWebhookSecret());
@@ -114,9 +123,11 @@ public class MerchantService {
         login.setMustChangePassword(true);
         login.setRole("MERCHANT");
         adminUserRepo.save(login);
-        // Surface the temp password once — admins must relay this out-of-band.
-        System.out.printf("[MERCHANT] Portal credentials — email: %s  temp-password: %s  (change on first login)%n",
-                merchant.getContactEmail(), tempPassword);
+
+        // The temp password and plain key travel back in this one response only —
+        // never logged, never re-readable from the DB.
+        saved.setApiKey(plainKey);
+        saved.setTempPassword(tempPassword);
 
         log.info("[Merchant] Created: {} (key prefix: {})", saved.getBusinessName(),
                 apiKeyService.getPrefix(plainKey));
@@ -125,7 +136,7 @@ public class MerchantService {
 
     public Merchant findById(UUID id) {
         return merchantRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Merchant not found: " + id));
+                .orElseThrow(() -> new java.util.NoSuchElementException("Merchant not found: " + id));
     }
 
     public Merchant findByApiKey(String apiKey) {
@@ -141,6 +152,7 @@ public class MerchantService {
     public Merchant approveKyc(UUID merchantId) {
         Merchant merchant = findById(merchantId);
         merchant.setKycVerified(true);
+        merchant.setKybStatus("VERIFIED");
         merchant.setStatus(MerchantStatus.ACTIVE);
         
         // Ensure portal user account exists
@@ -165,9 +177,88 @@ public class MerchantService {
             login.setMustChangePassword(true);
             login.setRole("MERCHANT");
             adminUserRepo.save(login);
-            System.out.printf("[MERCHANT] Portal credentials — email: %s  temp-password: %s  (change on first login)%n",
-                    merchant.getContactEmail(), tempPassword);
+            log.warn("[Merchant] Portal login provisioned for {} — a temporary password was set; " +
+                    "reset it from the admin panel and relay it out-of-band.", merchant.getContactEmail());
         }
+    }
+
+    /**
+     * Patch-update editable merchant fields from the admin panel. Non-null fields
+     * on {@code updates} overwrite; identity/secret fields (api key, webhook
+     * secret, timestamps) are never touched here. When the contact email changes,
+     * the linked portal login row is kept in sync.
+     */
+    @Transactional
+    public Merchant updateMerchant(UUID merchantId, Merchant updates) {
+        Merchant m = findById(merchantId);
+        String oldEmail = m.getContactEmail();
+
+        if (updates.getBusinessName() != null)   m.setBusinessName(updates.getBusinessName());
+        if (updates.getContactEmail() != null)   m.setContactEmail(updates.getContactEmail().trim().toLowerCase());
+        if (updates.getContactPhone() != null)   m.setContactPhone(updates.getContactPhone());
+        if (updates.getWebsite() != null)        m.setWebsite(updates.getWebsite());
+        if (updates.getCountryCode() != null)    m.setCountryCode(updates.getCountryCode());
+        if (updates.getCurrency() != null)       m.setCurrency(updates.getCurrency());
+        if (updates.getCommissionRate() != null) m.setCommissionRate(updates.getCommissionRate());
+        if (updates.getPayoutFeeRate() != null)  m.setPayoutFeeRate(updates.getPayoutFeeRate());
+        if (updates.getAllowedIps() != null)     m.setAllowedIps(updates.getAllowedIps());
+        if (updates.getStatus() != null)         m.setStatus(updates.getStatus());
+        // primitive booleans: always applied
+        m.setSandboxMode(updates.isSandboxMode());
+        m.setKycVerified(updates.isKycVerified());
+
+        if (!m.getContactEmail().equalsIgnoreCase(oldEmail)) {
+            adminUserRepo.findByEmail(oldEmail).ifPresent(login -> {
+                login.setEmail(m.getContactEmail());
+                login.setFullName(m.getBusinessName());
+                adminUserRepo.save(login);
+            });
+        } else if (updates.getBusinessName() != null) {
+            adminUserRepo.findByEmail(oldEmail).ifPresent(login -> {
+                login.setFullName(m.getBusinessName());
+                adminUserRepo.save(login);
+            });
+        }
+
+        Merchant saved = merchantRepo.save(m);
+        auditService.log("UPDATE_MERCHANT", "MERCHANT", merchantId.toString(),
+                "Admin updated merchant profile: " + saved.getBusinessName());
+        return saved;
+    }
+
+    @Transactional
+    public Merchant setStatus(UUID merchantId, MerchantStatus status) {
+        Merchant m = findById(merchantId);
+        m.setStatus(status);
+        if (status == MerchantStatus.ACTIVE) {
+            ensureMerchantUserAccount(m);
+        } else if (status == MerchantStatus.SUSPENDED) {
+            // Kick any live portal session so suspension takes effect immediately.
+            sessionRepo.findByUserEmailAndRevokedFalseOrderByLastActiveAtDesc(m.getContactEmail())
+                    .forEach(s -> { s.setRevoked(true); sessionRepo.save(s); });
+        }
+        Merchant saved = merchantRepo.save(m);
+        auditService.log("MERCHANT_STATUS_CHANGE", "MERCHANT", merchantId.toString(),
+                "Status set to " + status);
+        return saved;
+    }
+
+    /**
+     * Issue a fresh temporary portal password for the merchant's login and force
+     * a change on next sign-in. Returns the plaintext once for the admin to relay.
+     */
+    @Transactional
+    public String resetPortalPassword(UUID merchantId) {
+        Merchant m = findById(merchantId);
+        SystemUser login = adminUserRepo.findByEmail(m.getContactEmail())
+                .orElseThrow(() -> new IllegalStateException("No portal login exists for " + m.getContactEmail()));
+        String tempPassword = generateSecurePassword();
+        login.setPasswordHash(passwordEncoder.encode(tempPassword));
+        login.setMustChangePassword(true);
+        adminUserRepo.save(login);
+        auditService.log("MERCHANT_PASSWORD_RESET", "MERCHANT", merchantId.toString(),
+                "Admin reset portal password for " + m.getContactEmail());
+        return tempPassword;
     }
 
     private static String generateSecurePassword() {
@@ -198,7 +289,7 @@ public class MerchantService {
 
     @Transactional
     public java.util.List<com.fastkesh.entity.MerchantWithdrawal> processBulkWithdrawals(UUID merchantId, com.fastkesh.dto.BulkPayoutRequest req) {
-        // 🔒 Acquire pessimistic DB lock on the merchant row to prevent double-spending.
+        // Acquire pessimistic DB lock on the merchant row to prevent double-spending.
         // Uses SELECT FOR UPDATE via findAndLockById — no ledger noise entry needed.
         Merchant merchant = merchantRepo.findAndLockById(merchantId)
                 .orElseThrow(() -> new java.util.NoSuchElementException("Merchant not found: " + merchantId));
@@ -215,7 +306,7 @@ public class MerchantService {
 
         for (com.fastkesh.dto.BulkPayoutRequest.PayoutItem item : req.payouts()) {
             if (withdrawalRepo.existsByExternalId(item.externalId())) {
-                log.warn("⚠️ [Payout] Skipping duplicate externalId: {}", item.externalId());
+                log.warn("[Payout] Skipping duplicate externalId: {}", item.externalId());
                 continue;
             }
 
@@ -283,56 +374,78 @@ public class MerchantService {
     // Webhook — fire async, signed with HMAC-SHA256
     // ─────────────────────────────────────────────────────────────────────────
 
+    /** Backwards-compatible entry point: the terminal success event. */
     @Async
     public void notifyMerchant(Transaction txn) {
+        notifyMerchant(txn, "payment.succeeded");
+    }
+
+    /**
+     * Fire a payment webhook for {@code event} — one of {@code payment.succeeded},
+     * {@code payment.failed}, {@code payment.pending}. Body is JSON-serialised, so
+     * metadata with quotes / newlines is safe. Runs off the request thread.
+     */
+    @Async
+    public void notifyMerchant(Transaction txn, String event) {
         Merchant merchant = merchantRepo.findById(txn.getMerchantId()).orElse(null);
         if (merchant == null) return;
-        
+
         String targetUrl = txn.getCallbackUrl() != null ? txn.getCallbackUrl() : merchant.getWebhookUrl();
         if (targetUrl == null) {
-            log.warn("⚠️  [Merchant] No webhook URL for merchant={}. Skipping.", merchant.getBusinessName());
+            log.warn("[Merchant] No webhook URL for merchant={}. Skipping {}.", merchant.getBusinessName(), event);
             return;
         }
 
         long timestamp = System.currentTimeMillis() / 1000;
-        String json = String.format(
-            "{\"event\":\"%s\",\"status\":\"succeeded\",\"paymentId\":\"%s\",\"externalId\":\"%s\",\"amount\":%s,\"currency\":\"USD\",\"metadata\":\"%s\",\"timestamp\":%d}",
-            "payment.succeeded", txn.getId(), txn.getExternalId(), txn.getUsdAmount(), 
-            txn.getMetadata() != null ? txn.getMetadata().replace("\"", "\\\"") : "", 
-            timestamp
-        );
-        
-        log.info("📡 [MerchantService] Generated Payload: {}", json);
-        
-        // Include timestamp in the signed string to prevent tampering with time
+        String json;
+        try {
+            json = objectMapper.writeValueAsString(
+                    com.fastkesh.dto.webhook.PaymentEventPayload.from(txn, event, timestamp));
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            log.error("[Webhook] Failed to serialise {} payload for txn {}", event, txn.getId(), e);
+            return;
+        }
+
         String signature = hmacSha256(timestamp + "." + json, merchant.getWebhookSecret());
-
-        // Use the new Reliability Engine for delivery
         webhookRetryService.queueWebhook(
-                merchant.getId().toString(),
-                txn.getId().toString(),
-                "payment.succeeded",
-                targetUrl,
-                json,
-                signature,
-                timestamp
-        );
+                merchant.getId().toString(), txn.getId().toString(), event, targetUrl, json, signature, timestamp);
 
-        // 2. Fire Global Platform Webhooks
+        // Global platform webhooks get the same body.
         platformWebhookRepo.findAll().stream()
                 .filter(com.fastkesh.entity.PlatformWebhook::isActive)
-                .forEach(pw -> {
-                    String globalSignature = hmacSha256(timestamp + "." + json, pw.getSecret());
-                    webhookRetryService.queueWebhook(
-                            "PLATFORM",
-                            txn.getId().toString(),
-                            "payment.succeeded",
-                            pw.getUrl(),
-                            json,
-                            globalSignature,
-                            timestamp
-                    );
-                });
+                .forEach(pw -> webhookRetryService.queueWebhook(
+                        "PLATFORM", txn.getId().toString(), event, pw.getUrl(), json,
+                        hmacSha256(timestamp + "." + json, pw.getSecret()), timestamp));
+    }
+
+    /**
+     * Fire a settlement webhook — {@code payout.completed} or {@code payout.failed}.
+     */
+    @Async
+    public void notifyPayout(com.fastkesh.entity.PayoutRequest pr, String event) {
+        Merchant merchant = merchantRepo.findById(pr.getMerchantId()).orElse(null);
+        if (merchant == null || merchant.getWebhookUrl() == null) return;
+
+        long timestamp = System.currentTimeMillis() / 1000;
+        String json;
+        try {
+            json = objectMapper.writeValueAsString(
+                    com.fastkesh.dto.webhook.PayoutEventPayload.from(pr, event, timestamp));
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            log.error("[Webhook] Failed to serialise {} payload for payout {}", event, pr.getId(), e);
+            return;
+        }
+
+        String signature = hmacSha256(timestamp + "." + json, merchant.getWebhookSecret());
+        webhookRetryService.queueWebhook(
+                merchant.getId().toString(), pr.getId().toString(), event, merchant.getWebhookUrl(),
+                json, signature, timestamp);
+
+        platformWebhookRepo.findAll().stream()
+                .filter(com.fastkesh.entity.PlatformWebhook::isActive)
+                .forEach(pw -> webhookRetryService.queueWebhook(
+                        "PLATFORM", pr.getId().toString(), event, pw.getUrl(), json,
+                        hmacSha256(timestamp + "." + json, pw.getSecret()), timestamp));
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -390,7 +503,7 @@ public class MerchantService {
             mapper.disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
             return mapper.writeValueAsString(obj);
         } catch (Exception e) {
-            log.error("❌ [Webhook] Serialization failed", e);
+            log.error("[Webhook] Serialization failed", e);
             return "{\"error\": \"Serialization failed\"}";
         }
     }

@@ -7,14 +7,21 @@ export const login = (email, password, mfaCode = null) =>
 
 export const getMe = () => api('/api/auth/me');
 
+export const getBalances = () => api('/api/agent/balances');
+export const getCustomers = () => api('/api/agent/customers');
+
 export const getAgentDashboard = () => api('/api/agent/dashboard');
 export const getCommissionHistory = () => api('/api/agent/commissions');
-export const getCommissions = getCommissionHistory;
 export const getTransactions = () => api('/api/agent/transactions');
 export const getEarnings = () => api('/api/agent/earnings');
 export const getForecast = () => api('/api/agent/analytics/forecast');
 
 export const verifyTransaction = (id, data = {}) => api(`/api/agent/transactions/${id}/verify`, { method: 'POST', body: JSON.stringify(data) });
+
+// SMS-forwarder device tokens
+export const getForwarderDevices   = () => api('/api/agent/devices');
+export const createForwarderDevice = (label) => api('/api/agent/devices', { method: 'POST', body: JSON.stringify({ label }) });
+export const revokeForwarderDevice = (id) => api(`/api/agent/devices/${id}/revoke`, { method: 'POST' });
 
 // Finance — Deposits (Agent Top-ups)
 export const getDeposits = () => api('/api/agent/finance/deposits');
@@ -38,10 +45,21 @@ export const revokeSession = (id) => api(`/api/user/sessions/${id}/revoke`, { me
 export const setupMfa = () => api('/api/user/mfa/setup', { method: 'POST' });
 export const verifyMfa = (code) => api('/api/user/mfa/verify', { method: 'POST', body: JSON.stringify({ code }) });
 export const disableMfa = () => api('/api/user/mfa/disable', { method: 'POST' });
-export const toggle2FA = () => api('/api/agent/security/2fa/toggle', { method: 'POST' });
 
 // Notifications
 export const getNotifications = () => api('/api/notifications');
 export const getUnreadCount = () => api('/api/notifications/unread-count');
 export const markAsRead = (id) => api(`/api/notifications/${id}/read`, { method: 'POST' });
 export const markAllAsRead = () => api('/api/notifications/read-all', { method: 'POST' });
+
+// ── KYC / KYB verification application ──────────────────────
+export const getKyc       = () => api('/api/agent/kyc');
+export const saveKyc      = (data) => api('/api/agent/kyc', { method: 'PUT', body: JSON.stringify(data) });
+export const submitKyc    = () => api('/api/agent/kyc/submit', { method: 'POST' });
+export const uploadKycDoc = (type, file) => {
+  const fd = new FormData();
+  fd.append('type', type);
+  fd.append('file', file);
+  return api('/api/agent/kyc/documents', { method: 'POST', body: fd }, true);
+};
+export const deleteKycDoc = (id) => api(`/api/agent/kyc/documents/${id}`, { method: 'DELETE' });

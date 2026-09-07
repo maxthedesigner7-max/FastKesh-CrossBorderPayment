@@ -70,6 +70,46 @@ public class AgentPortalController {
         this.analyticsService = analyticsService;
     }
 
+    @GetMapping("/balances")
+    public com.fastkesh.dto.response.BalancesResponse getBalances() {
+        AgentProfile agent = resolveAgent();
+        String acct = agent != null ? agent.getId().toString() : "unknown";
+        var rows = List.of("USD", "BDT").stream()
+                .map(ccy -> new com.fastkesh.dto.response.BalancesResponse.CurrencyBalance(
+                        ccy, agent != null ? ledgerService.getCurrentBalance(acct, ccy) : java.math.BigDecimal.ZERO))
+                .toList();
+        return new com.fastkesh.dto.response.BalancesResponse(
+                agent != null ? agent.getFullName() : "Agent", rows);
+    }
+
+    @GetMapping("/customers")
+    public List<com.fastkesh.dto.response.CustomerView> getCustomers() {
+        AgentProfile agent = resolveAgent();
+        if (agent == null) return List.of();
+        return com.fastkesh.controller.admin.AdminCustomerController.aggregate(
+                withdrawalRepo.findByAssignedAgentId(agent.getId()));
+    }
+
+    /**
+     * The agent's SMS-forwarder app pings this every few minutes so the matcher
+     * knows the forwarder is alive and can prefer this agent for new payments.
+     */
+    @PostMapping("/heartbeat")
+    public ResponseEntity<?> heartbeat() {
+        AgentProfile agent = resolveAgent();
+        if (agent == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        agent.setLastHeartbeat(LocalDateTime.now());
+        agentRepo.save(agent);
+        return ResponseEntity.ok(Map.of("ok", true, "at", agent.getLastHeartbeat().toString()));
+    }
+
+    private AgentProfile resolveAgent() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepo.findByEmailIgnoreCase(email)
+                .flatMap(u -> agentRepo.findByEmailIgnoreCase(u.getEmail()))
+                .orElse(null);
+    }
+
     @GetMapping("/dashboard")
     public ResponseEntity<?> getDashboard() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -228,10 +268,10 @@ public class AgentPortalController {
         String provider = body.getOrDefault("provider", "Agent App");
 
         try {
-            // This will throw if the transaction doesn't exist or isn't in ASSIGNED state
+            // Throws a domain exception if the transaction doesn't exist or isn't in ASSIGNED state.
             Transaction verified = orchestrator.verifyPayment(id, providerReference, provider);
             return ResponseEntity.ok(Map.of("message", "Transaction verified and atomic swap complete", "transactionId", verified.getId()));
-        } catch (Exception e) {
+        } catch (IllegalStateException | IllegalArgumentException | java.util.NoSuchElementException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
@@ -411,8 +451,8 @@ public class AgentPortalController {
             Transaction completed = orchestrator.verifyPayment(id, body.get("providerReference"), body.get("provider"));
             auditService.log("AGENT_CONFIRM_PAYMENT", "TRANSACTION", completed.getId().toString(), "Agent confirmed receipt via token");
             return ResponseEntity.ok(Map.of("status", "COMPLETED", "message", "Payment confirmed"));
-        } catch (Exception e) {
-            return ResponseEntity.status(500).body(Map.of("error", e.getMessage()));
+        } catch (IllegalStateException | IllegalArgumentException | java.util.NoSuchElementException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
 }

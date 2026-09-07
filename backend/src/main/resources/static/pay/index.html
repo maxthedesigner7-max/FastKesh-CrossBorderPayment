@@ -2,343 +2,337 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>Secure Checkout — FastKesh</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
 <style>
-:root{
-  --bg:#07090f;--bg2:#0c1120;--card:#101828;--border:rgba(255,255,255,0.15);
-  --green:#22c55e;--green-d:rgba(34,197,94,0.2);
-  --amber:#f59e0b;--amber-d:rgba(245,158,11,0.2);
-  --t1:#ffffff;--t2:#cbd5e1;--t3:#94a3b8;
-  --r:16px;--r2:12px;--font:'Inter',-apple-system,sans-serif;
-  --bkash:#E2136E;--nagad:#F15A22;--rocket:#8C3494;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--font);background:var(--bg);color:var(--t1);min-height:100vh;
-  display:flex;flex-direction:column;align-items:center;padding:24px 16px;}
-.shell{width:100%;max-width:460px;position:relative;}
-.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;width:100%;}
-.logo{display:flex;align-items:center;gap:12px;}
-.logo-icon{width:40px;height:40px;background:#22c55e;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;}
-.logo-text div:first-child{font-size:18px;font-weight:800;color:#fff;}
-.logo-text div:last-child{font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;}
-
-.card{background:var(--card) !important;border:1px solid var(--border);border-radius:var(--r);
-  box-shadow:0 24px 80px rgba(0,0,0,0.8);overflow:hidden;width:100%;min-height:400px;position:relative;display:block !important;}
-.amount-section{padding:32px;text-align:center;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02);}
-.amount-label{font-size:12px;color:var(--t2);text-transform:uppercase;margin-bottom:8px;}
-.amount-main{font-size:48px;font-weight:800;color:#ffffff !important;display:block !important;}
-.amount-sub{font-size:15px;color:var(--t3);margin-top:8px;}
-
-.methods-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:24px;}
-.method-btn{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:var(--r2);padding:16px 8px;color:#fff;cursor:pointer;}
-.method-btn.active{border-color:var(--green);background:var(--green-d);}
-
-.instr-panel{padding:0 24px 24px;}
-.instr-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:20px;}
-.copy-field{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;margin-top:12px;}
-.copy-val{font-size:18px;font-weight:800;color:var(--green);font-family:monospace;}
-.copy-btn{background:var(--green-d);color:var(--green);border:none;padding:6px 12px;border-radius:6px;cursor:pointer;}
-
-.input-field{width:100%;background:var(--bg);border:2px solid var(--border);border-radius:var(--r2);padding:16px;font-size:20px;font-weight:700;color:#fff;text-align:center;margin-top:12px;}
-.btn-verify{width:100%;padding:18px;background:var(--green);color:#000;border:none;border-radius:var(--r2);font-size:16px;font-weight:800;cursor:pointer;margin-top:20px;}
-
-.overlay{position:absolute;inset:0;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;z-index:100;}
-.status-badge{padding:6px 12px;background:rgba(59,130,246,0.1);color:#3b82f6;border-radius:20px;font-size:11px;font-weight:700;margin-top:16px;display:inline-block;}
+  :root{
+    --bg:#0b0f14; --card:#12171e; --field:#0e1319; --border:#232a33;
+    --green:#00b853; --green-soft:rgba(0,184,83,.14);
+    --amber:#f59e0b; --red:#ef4444; --blue:#3b82f6;
+    --t1:#e6edf3; --t2:#9aa7b4; --t3:#6b7683;
+    --r:14px; --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali",system-ui,sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--t1);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:20px 14px calc(20px + env(safe-area-inset-bottom))}
+  .shell{width:100%;max-width:440px}
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px}
+  .brand .dot{width:22px;height:22px;border-radius:6px;background:var(--green);display:grid;place-items:center;color:#04140a;font-size:13px;font-weight:900}
+  .top-right{display:flex;align-items:center;gap:10px}
+  .lang{background:var(--field);border:1px solid var(--border);color:var(--t2);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer}
+  .timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--amber);font-size:13px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+  .amt{padding:26px 22px 22px;text-align:center;border-bottom:1px solid var(--border);background:rgba(255,255,255,.015)}
+  .amt .lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+  .amt .big{font-size:38px;font-weight:800;margin-top:8px;letter-spacing:-.02em}
+  .amt .big .marker{color:var(--green)}
+  .amt .usd{font-size:13px;color:var(--t3);margin-top:6px}
+  .amt .warn{margin-top:12px;font-size:12px;color:var(--amber);background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);border-radius:9px;padding:8px 10px;line-height:1.45}
+  .body{padding:20px 22px}
+  .chips{display:flex;gap:8px;margin-bottom:18px}
+  .chip{flex:1;text-align:center;padding:9px 4px;border:1px solid var(--border);border-radius:10px;font-size:12px;font-weight:700;color:var(--t2);background:var(--field)}
+  .chip.on{border-color:var(--green);color:var(--t1);background:var(--green-soft)}
+  .step{font-size:13px;font-weight:700;margin-bottom:4px}
+  .hint{font-size:12px;color:var(--t2);line-height:1.5}
+  .copyrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--field);border:1px solid var(--border);border-radius:10px;padding:11px 12px;margin:10px 0 4px}
+  .copyrow .val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:17px;font-weight:800;letter-spacing:.02em}
+  .copyrow button{background:var(--green-soft);color:var(--green);border:0;border-radius:7px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer}
+  .in{width:100%;background:var(--field);border:1.5px solid var(--border);border-radius:10px;padding:13px;font-size:16px;font-weight:700;color:var(--t1);text-align:center;letter-spacing:.06em;margin-top:10px;outline:none}
+  .in:focus{border-color:var(--green)}
+  .go{width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;background:var(--green);color:#04140a;font-size:15px;font-weight:800;cursor:pointer}
+  .go:disabled{opacity:.55;cursor:default}
+  .err{margin-top:10px;font-size:12px;color:var(--red);text-align:center}
+  .state{padding:44px 26px;text-align:center}
+  .state .ico{font-size:44px;margin-bottom:14px}
+  .state h2{font-size:18px;font-weight:800;margin-bottom:6px}
+  .state p{font-size:13px;color:var(--t2);line-height:1.55}
+  .spin{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--green);border-radius:50%;margin:0 auto 16px;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .foot{text-align:center;font-size:11px;color:var(--t3);margin-top:16px;line-height:1.6}
+  .foot a{color:var(--green);text-decoration:none;font-weight:700}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .modal.on{display:flex}
+  .modal .card{width:100%;max-width:380px}
+  .modal .mh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--border);font-weight:800}
+  .modal .mh button{background:0;border:0;color:var(--t3);font-size:20px;cursor:pointer}
+  .modal .mb{padding:18px}
+  .modal input,.modal select,.modal textarea{width:100%;background:var(--field);border:1px solid var(--border);border-radius:9px;padding:11px;color:var(--t1);font-family:inherit;font-size:13px;margin-bottom:10px;outline:none}
+  .modal textarea{min-height:90px;resize:vertical}
 </style>
 </head>
 <body>
-
 <div class="shell">
-  <div class="header">
-    <div class="logo">
-      <div class="logo-icon">⚡</div>
-      <div class="logo-text">
-        <div id="merchant-name">FastKesh</div>
-        <div>Secure Checkout</div>
-      </div>
+  <div class="top">
+    <div class="brand"><span class="dot">F</span><span id="brand">FastKesh</span></div>
+    <div class="top-right">
+      <button class="lang" id="lang" onclick="toggleLang()">বাংলা</button>
+      <span class="timer" id="timer">--:--</span>
     </div>
-    <div id="timer" style="font-family:monospace;font-weight:700;color:var(--amber);">29:59</div>
   </div>
-
-  <div class="card" id="main-card">
-    <!-- The content here will be updated by JS -->
-    <div style="padding:100px;text-align:center;color:var(--t3);">Loading Payment Details...</div>
-  </div>
-
-  <div style="text-align:center;margin-top:24px;font-size:11px;color:var(--t3);line-height:1.6;">
-    🔒 Secured by FastKesh Atomic Swap Technology.<br/>
-    Your payment is protected and verified instantly via SMS automation.
-    <div style="margin-top:16px;">
-      <a href="javascript:void(0)" onclick="openSupport()" style="color:var(--green);text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:4px;">
-        <span>Need Help? Contact Support</span>
-      </a>
-    </div>
+  <div class="card" id="card"><div class="state"><div class="spin"></div><p id="loading">Loading…</p></div></div>
+  <div class="foot">
+    <span id="foot-sec">Secured by FastKesh. Your payment is verified automatically.</span><br/>
+    <a href="javascript:void(0)" onclick="openSupport()" id="foot-help">Need help? Contact support</a>
   </div>
 </div>
 
-<!-- Support Modal -->
-<div id="support-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);z-index:1000;padding:20px;display:none;align-items:center;justify-content:center;">
-  <div class="card" style="max-width:400px;min-height:auto;">
-    <div style="padding:24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
-      <div style="font-weight:800;font-size:16px;">FastKesh Support</div>
-      <button onclick="closeSupport()" style="background:none;border:none;color:var(--t3);cursor:pointer;font-size:20px;">&times;</button>
-    </div>
-    <div style="padding:24px;" id="support-form-container">
-      <div style="font-size:12px;color:var(--t2);margin-bottom:16px;">Report an issue with your payment. We'll get back to you via email.</div>
-      <div class="space-y-4" style="display:flex;flex-direction:column;gap:12px;">
-        <input type="text" id="sup-name" placeholder="Your Name" style="width:100%;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:#fff;outline:none;"/>
-        <input type="email" id="sup-email" placeholder="Email Address" style="width:100%;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:#fff;outline:none;"/>
-        <select id="sup-subject" style="width:100%;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:#fff;outline:none;">
-          <option value="PAYMENT_NOT_VERIFIED">Payment not verified</option>
-          <option value="WRONG_AMOUNT">Sent wrong amount</option>
-          <option value="SMS_NOT_RECEIVED">SMS not received</option>
-          <option value="OTHER">Other technical issue</option>
-        </select>
-        <textarea id="sup-message" placeholder="Describe your issue..." style="width:100%;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:#fff;outline:none;min-height:100px;font-family:inherit;"></textarea>
-      </div>
-      <button onclick="submitSupport()" id="sup-submit-btn" class="btn-verify" style="margin-top:20px;padding:14px;">Send Message</button>
+<div class="modal" id="modal">
+  <div class="card">
+    <div class="mh"><span id="m-title">Contact support</span><button onclick="closeSupport()">&times;</button></div>
+    <div class="mb" id="m-body">
+      <input type="text" id="s-name" placeholder="Your name"/>
+      <input type="email" id="s-email" placeholder="Email address"/>
+      <select id="s-subject">
+        <option value="PAYMENT_NOT_VERIFIED">Payment not verified</option>
+        <option value="WRONG_AMOUNT">Sent the wrong amount</option>
+        <option value="SMS_NOT_RECEIVED">No SMS received</option>
+        <option value="OTHER">Other issue</option>
+      </select>
+      <textarea id="s-msg" placeholder="Describe the issue…"></textarea>
+      <button class="go" id="s-go" onclick="submitSupport()">Send</button>
     </div>
   </div>
 </div>
 
 <script>
-const API = window.location.origin.includes('localhost') ? window.location.origin : 'http://localhost:8080';
-const token = window.location.pathname.split('/pay/').pop().split('/')[0] || new URLSearchParams(window.location.search).get('token');
+const API = location.origin;
+const token = location.pathname.split('/pay/').pop().split('/')[0] || new URLSearchParams(location.search).get('token');
 
-function openSupport() {
-  document.getElementById('support-modal').style.display = 'flex';
+const I18N = {
+  en:{ loading:"Loading payment…", pay_lbl:"Amount to send", send_exact:"Send this EXACT amount — the last two digits identify your payment.",
+       step1:"1. Send the payment", to:"to this number", step2:"2. Enter the Transaction ID", trx_hint:"Paste the TrxID from your confirmation SMS.",
+       trx_ph:"e.g. 8K9J2L0M", go:"I have paid", checking:"Checking your payment…", checking_sub:"This usually takes 10–60 seconds. Keep this page open.",
+       done:"Payment confirmed", done_sub:"You can return to the store.", expired:"Payment expired", expired_sub:"This payment window closed. Start a new payment.",
+       failed:"Payment not completed", failed_sub:"We could not confirm a matching payment. Contact support if you were charged.",
+       need_trx:"Enter your Transaction ID first.", err:"Something went wrong. Try again.",
+       pay_bkash:"Pay with bKash", pay_nagad:"Pay with Nagad", pay_rocket:"Pay with Rocket", or_manual:"— or pay manually —",
+       sec:"Secured by FastKesh. Your payment is verified automatically.", help:"Need help? Contact support",
+       m_title:"Contact support", s_go:"Send", s_ok:"Message sent. We'll email you." },
+  bn:{ loading:"পেমেন্ট লোড হচ্ছে…", pay_lbl:"যে পরিমাণ পাঠাবেন", send_exact:"ঠিক এই পরিমাণই পাঠান — শেষ দুই সংখ্যা আপনার পেমেন্ট শনাক্ত করে।",
+       step1:"১. পেমেন্ট পাঠান", to:"এই নম্বরে", step2:"২. ট্রানজেকশন আইডি দিন", trx_hint:"কনফার্মেশন SMS থেকে TrxID টি বসান।",
+       trx_ph:"যেমন 8K9J2L0M", go:"আমি পেমেন্ট করেছি", checking:"পেমেন্ট যাচাই হচ্ছে…", checking_sub:"সাধারণত ১০–৬০ সেকেন্ড লাগে। পেজটি খোলা রাখুন।",
+       done:"পেমেন্ট নিশ্চিত হয়েছে", done_sub:"আপনি দোকানে ফিরে যেতে পারেন।", expired:"পেমেন্টের সময় শেষ", expired_sub:"এই পেমেন্ট উইন্ডো বন্ধ হয়ে গেছে। নতুন পেমেন্ট শুরু করুন।",
+       failed:"পেমেন্ট সম্পন্ন হয়নি", failed_sub:"মিলে যাওয়া কোনো পেমেন্ট নিশ্চিত করা যায়নি। টাকা কেটে থাকলে সাপোর্টে যোগাযোগ করুন।",
+       need_trx:"আগে ট্রানজেকশন আইডি দিন।", err:"সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+       pay_bkash:"বিকাশ দিয়ে পে করুন", pay_nagad:"নগদ দিয়ে পে করুন", pay_rocket:"রকেট দিয়ে পে করুন", or_manual:"— অথবা নিজে পাঠান —",
+       sec:"FastKesh দ্বারা সুরক্ষিত। পেমেন্ট স্বয়ংক্রিয়ভাবে যাচাই হয়।", help:"সাহায্য দরকার? সাপোর্টে যোগাযোগ করুন",
+       m_title:"সাপোর্টে যোগাযোগ", s_go:"পাঠান", s_ok:"বার্তা পাঠানো হয়েছে। আমরা ইমেইল করব।" }
+};
+let lang = localStorage.getItem('fk_lang') === 'bn' ? 'bn' : 'en';
+const t = k => (I18N[lang][k] || I18N.en[k] || k);
+
+let txn = null, poll = null, timer = null, submitting = false;
+
+function toggleLang(){ lang = lang === 'en' ? 'bn' : 'en'; localStorage.setItem('fk_lang', lang);
+  document.documentElement.lang = lang; document.getElementById('lang').textContent = lang === 'en' ? 'বাংলা' : 'EN';
+  applyStatic(); render(); }
+
+function applyStatic(){
+  document.getElementById('foot-sec').textContent = t('sec');
+  document.getElementById('foot-help').textContent = t('help');
+  document.getElementById('m-title').textContent = t('m_title');
+  document.getElementById('s-go').textContent = t('s_go');
+  document.getElementById('loading').textContent = t('loading');
 }
 
-function closeSupport() {
-  document.getElementById('support-modal').style.display = 'none';
+function esc(s){ return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function money(v){
+  const n = Number(v || 0);
+  const s = n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const i = s.lastIndexOf('.');
+  return s.slice(0, i) + '<span class="marker">' + s.slice(i) + '</span>';
 }
 
-async function submitSupport() {
-  const name = document.getElementById('sup-name').value;
-  const email = document.getElementById('sup-email').value;
-  const subject = document.getElementById('sup-subject').value;
-  const message = document.getElementById('sup-message').value;
-
-  if (!email || !message) return alert('Email and message are required.');
-
-  const btn = document.getElementById('sup-submit-btn');
-  btn.disabled = true;
-  btn.textContent = 'Sending...';
-
-  try {
-    const r = await fetch(`${API}/api/public/support/tickets`, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        email, name, subject, message,
-        transactionId: txnData?.id
-      })
-    });
-    
-    if (r.ok) {
-      document.getElementById('support-form-container').innerHTML = `
-        <div style="text-align:center;padding:20px;">
-          <div style="font-size:48px;margin-bottom:16px;">✉️</div>
-          <div style="font-weight:700;font-size:18px;margin-bottom:8px;">Ticket Submitted</div>
-          <div style="color:var(--t3);font-size:13px;">We have received your query and will contact you at <strong>${email}</strong> shortly.</div>
-          <button onclick="closeSupport()" class="btn-verify" style="margin-top:24px;">Close</button>
-        </div>
-      `;
-    } else {
-      alert('Failed to send. Please try again.');
-      btn.disabled = false;
-      btn.textContent = 'Send Message';
-    }
-  } catch(e) {
-    alert('Network error.');
-    btn.disabled = false;
-    btn.textContent = 'Send Message';
-  }
+async function load(){
+  applyStatic();
+  if (!token){ fail(); return; }
+  try{
+    const r = await fetch(`${API}/api/pay/${token}`);
+    if (!r.ok) throw 0;
+    txn = await r.json();
+    document.getElementById('brand').textContent = txn.merchantName || 'FastKesh';
+    render(); startTimer(); startPoll();
+  }catch(e){ fail(); }
 }
 
-let txnData = null;
-let pollInterval = null;
+function render(){
+  const c = document.getElementById('card');
+  if (!txn){ return; }
+  const st = txn.state;
 
-async function init() {
-  if (!token) {
+  if (st === 'COMPLETED'){
+    c.innerHTML = state('✅', t('done'), t('done_sub'));
+    if (txn.redirectUrl) setTimeout(() => location.href = txn.redirectUrl, 2500);
     return;
   }
-  
-  try {
-    const fetchUrl = `${API}/api/pay/${token}`;
-    
-    const r = await fetch(fetchUrl);
-    if (!r.ok) {
-      throw new Error(`API returned ${r.status}`);
-    }
-    
-    txnData = await r.json();
-    
-    updateUI();
-    startTimer();
-    startPolling();
-  } catch(e) {
-    const shell = document.querySelector('.shell');
-    if (shell) {
-      shell.innerHTML = `<div class="card" style="padding:40px;text-align:center;">
-        <div style="font-size:48px;margin-bottom:20px;">⚠️</div>
-        <div class="overlay-title">Payment Link Error</div>
-        <div class="overlay-sub">This payment link is invalid, expired, or the server is unreachable.</div>
-        <button onclick="window.location.reload()" class="btn-verify" style="margin-top:20px;">Retry Connection</button>
-      </div>`;
-    }
+  if (st === 'PENDING_MATCH' || st === 'VERIFIED'){
+    c.innerHTML = `<div class="state"><div class="spin"></div><h2>${t('checking')}</h2><p>${t('checking_sub')}</p></div>`;
+    return;
   }
-}
+  if (st === 'EXPIRED'){ c.innerHTML = state('⏳', t('expired'), t('expired_sub')); return; }
+  if (st === 'FAILED' || st === 'REFUNDED' || st === 'DISPUTED'){ c.innerHTML = state('⚠️', t('failed'), t('failed_sub')); return; }
 
-function updateUI() {
-  if (!txnData) return;
+  // INIT / ASSIGNED — the pay form
+  const local = money(txn.localAmount);
+  const usd = Number(txn.usdAmount || 0).toFixed(2);
+  const num = esc(txn.agent && txn.agent.phone ? txn.agent.phone : '…');
+  const prov = (txn.provider || '').toUpperCase();
+  const chip = p => `<div class="chip${prov === p || (!prov && p === 'BKASH') ? ' on' : ''}">${p === 'BKASH' ? 'bKash' : p === 'NAGAD' ? 'Nagad' : 'Rocket'}</div>`;
 
-  const card = document.getElementById('main-card');
-  if (!card) return;
+  const bkashBtn = txn.bkashEnabled
+    ? `<button class="go" id="bkash-go" onclick="payWithBkash()" style="background:#e2136e;color:#fff;margin-bottom:8px">${t('pay_bkash')}</button>`
+    : '';
+  const nagadBtn = txn.nagadEnabled
+    ? `<button class="go" id="nagad-go" onclick="payWithNagad()" style="background:#ec1c24;color:#fff;margin-bottom:8px">${t('pay_nagad')}</button>`
+    : '';
+  const rocketBtn = txn.rocketEnabled
+    ? `<button class="go" id="rocket-go" onclick="payWithRocket()" style="background:#8c3494;color:#fff;margin-bottom:8px">${t('pay_rocket')}</button>`
+    : '';
+  const providerBtns = (bkashBtn || nagadBtn || rocketBtn)
+    ? `${bkashBtn}${nagadBtn}${rocketBtn}<div class="hint" style="text-align:center;margin-bottom:14px">${t('or_manual')}</div>`
+    : '';
 
-  document.getElementById('merchant-name').textContent = txnData.merchantName || 'FastKesh Merchant';
-  
-  const amtUsd = parseFloat(txnData.usdAmount || 0).toFixed(2);
-  const amtLocal = parseFloat(txnData.localAmount || 0).toFixed(0);
-  const phone = txnData.agent?.phone || 'Matching agent...';
-
-  if (txnData.state === 'COMPLETED') {
-    card.innerHTML = `<div class="overlay">
-      <div style="font-size:72px;margin-bottom:24px;">✅</div>
-      <div class="overlay-title">Payment Confirmed!</div>
-      <div class="overlay-sub">The atomic swap was successful.<br/>Redirecting...</div>
+  c.innerHTML = `
+    <div class="amt">
+      <div class="lbl">${t('pay_lbl')}</div>
+      <div class="big">৳${local}</div>
+      <div class="usd">≈ $${usd}</div>
+      <div class="warn">${t('send_exact')}</div>
+    </div>
+    <div class="body">
+      ${providerBtns}
+      <div class="chips">${chip('BKASH')}${chip('NAGAD')}${chip('ROCKET')}</div>
+      <div class="step">${t('step1')}</div>
+      <div class="hint">${t('to')}:</div>
+      <div class="copyrow"><span class="val" id="num">${num}</span><button onclick="copyNum()">Copy</button></div>
+      <div class="step" style="margin-top:16px">${t('step2')}</div>
+      <div class="hint">${t('trx_hint')}</div>
+      <input class="in" id="trx" placeholder="${t('trx_ph')}" maxlength="24" autocomplete="off" autocapitalize="characters"/>
+      <button class="go" id="go" onclick="submit()">${t('go')}</button>
+      <div class="err" id="err" hidden></div>
     </div>`;
-    if (txnData.redirectUrl) setTimeout(() => window.location.href = txnData.redirectUrl, 3000);
-    return;
-  }
-
-  if (txnData.state === 'VERIFIED') {
-    card.innerHTML = `<div class="overlay">
-      <div class="spinner"></div>
-      <div class="overlay-title">Verifying...</div>
-      <div class="overlay-sub">We're matching your TrxID with our agent's SMS.<br/>This usually takes 10-30 seconds.</div>
-    </div>`;
-    return;
-  }
-
-  card.innerHTML = `
-    <div class="amount-section">
-      <div class="amount-label">Pay to proceed</div>
-      <div class="amount-main">$${amtUsd}</div>
-      <div class="amount-sub">${amtLocal} BDT</div>
-      <div class="status-badge">Awaiting Payment</div>
-    </div>
-
-    <div class="methods-grid">
-      <button class="method-btn active">💸 bKash</button>
-      <button class="method-btn">🔥 Nagad</button>
-      <button class="method-btn">🚀 Rocket</button>
-    </div>
-
-    <div class="instr-panel">
-      <div class="instr-card">
-        <div style="margin-bottom:20px;">
-          <div style="font-size:14px;font-weight:600;margin-bottom:4px;">1. Send Payment</div>
-          <div style="font-size:12px;color:var(--t2);">Transfer exactly <strong>${amtLocal} BDT</strong> to:</div>
-          <div class="copy-field">
-            <div class="copy-val" id="agent-phone">${phone}</div>
-            <button class="copy-btn" onclick="copyText('agent-phone')">📋 Copy</button>
-          </div>
-        </div>
-
-        <div>
-          <div style="font-size:14px;font-weight:600;margin-bottom:4px;">2. Enter Transaction ID</div>
-          <div style="font-size:12px;color:var(--t2);">Paste the TrxID from your SMS.</div>
-          <input type="text" class="input-field" id="trx-id" placeholder="e.g. 8K9J2L0M" maxlength="16"/>
-        </div>
-
-        <button class="btn-verify" id="verify-btn" onclick="submitVerification()">
-          Verify Payment ⚡
-        </button>
-      </div>
-    </div>
-  `;
 }
 
-function selectMethod(m) {
-  document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
-  event.currentTarget.classList.add('active');
+function state(ico, h, p){ return `<div class="state"><div class="ico">${ico}</div><h2>${esc(h)}</h2><p>${esc(p)}</p></div>`; }
+
+function copyNum(){
+  const v = document.getElementById('num').textContent;
+  navigator.clipboard && navigator.clipboard.writeText(v);
+  const b = event.currentTarget; const o = b.textContent; b.textContent = '✓'; setTimeout(() => b.textContent = o, 1500);
 }
 
-function copyText(id) {
-  const val = document.getElementById(id).textContent;
-  navigator.clipboard.writeText(val);
-  const btn = event.currentTarget;
-  const oldText = btn.textContent;
-  btn.textContent = '✓ Copied';
-  setTimeout(() => btn.textContent = oldText, 2000);
-}
-
-async function submitVerification() {
-  const trxId = document.getElementById('trx-id').value.trim();
-  if (!trxId) return alert('Please enter your Transaction ID');
-
-  const btn = document.getElementById('verify-btn');
-  btn.disabled = true;
-  btn.textContent = 'Submitting...';
-
-  try {
+async function submit(){
+  if (submitting) return;
+  const trx = (document.getElementById('trx').value || '').trim();
+  const err = document.getElementById('err');
+  if (!trx){ err.textContent = t('need_trx'); err.hidden = false; return; }
+  err.hidden = true;
+  submitting = true;
+  const go = document.getElementById('go'); go.disabled = true;
+  try{
     const r = await fetch(`${API}/api/pay/${token}/confirm`, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ trxId })
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ trxId: trx })
     });
-    
-    if (r.ok) {
-      txnData.state = 'VERIFIED';
-      updateUI();
+    const d = await r.json().catch(() => ({}));
+    if (r.ok){
+      txn.state = (d.status === 'success') ? 'COMPLETED' : 'PENDING_MATCH';
+      render();
     } else {
-      const err = await r.json();
-      alert(err.error || 'Failed to submit. Try again.');
-      btn.disabled = false;
-      btn.textContent = 'Verify Payment ⚡';
+      err.textContent = d.error || t('err'); err.hidden = false;
+      go.disabled = false;
     }
-  } catch(e) {
-    alert('Network error. Please check your connection.');
-    btn.disabled = false;
-    btn.textContent = 'Verify Payment ⚡';
-  }
+  }catch(e){ err.textContent = t('err'); err.hidden = false; go.disabled = false; }
+  submitting = false;
 }
 
-function startPolling() {
-  pollInterval = setInterval(async () => {
-    try {
+async function payWithBkash(){
+  const b = document.getElementById('bkash-go');
+  if (b){ b.disabled = true; b.textContent = '…'; }
+  try{
+    const r = await fetch(`${API}/api/pay/${token}/bkash/create`, { method:'POST' });
+    const d = await r.json();
+    if (r.ok && d.bkashUrl){ location.href = d.bkashUrl; return; }
+    if (b){ b.disabled = false; b.textContent = t('pay_bkash'); }
+    alert(d.error || t('err'));
+  }catch(e){ if (b){ b.disabled = false; b.textContent = t('pay_bkash'); } alert(t('err')); }
+}
+
+async function payWithNagad(){
+  const b = document.getElementById('nagad-go');
+  if (b){ b.disabled = true; b.textContent = '…'; }
+  try{
+    const r = await fetch(`${API}/api/pay/${token}/nagad/create`, { method:'POST' });
+    const d = await r.json();
+    if (r.ok && d.nagadUrl){ location.href = d.nagadUrl; return; }
+    if (b){ b.disabled = false; b.textContent = t('pay_nagad'); }
+    alert(d.error || t('err'));
+  }catch(e){ if (b){ b.disabled = false; b.textContent = t('pay_nagad'); } alert(t('err')); }
+}
+
+async function payWithRocket(){
+  const b = document.getElementById('rocket-go');
+  if (b){ b.disabled = true; b.textContent = '…'; }
+  try{
+    const r = await fetch(`${API}/api/pay/${token}/rocket/create`, { method:'POST' });
+    const d = await r.json();
+    if (r.ok && d.rocketUrl){ location.href = d.rocketUrl; return; }
+    if (b){ b.disabled = false; b.textContent = t('pay_rocket'); }
+    alert(d.error || t('err'));
+  }catch(e){ if (b){ b.disabled = false; b.textContent = t('pay_rocket'); } alert(t('err')); }
+}
+
+function startPoll(){
+  clearInterval(poll);
+  poll = setInterval(async () => {
+    try{
       const r = await fetch(`${API}/api/pay/${token}/status`);
-      const data = await r.json();
-      if (data.state !== txnData.state) {
-        txnData.state = data.state;
-        updateUI();
-      }
-      if (data.state === 'COMPLETED') {
-        clearInterval(pollInterval);
-      }
-    } catch {}
-  }, 5000);
+      const d = await r.json();
+      if (d.state && d.state !== txn.state){ txn.state = d.state; render(); }
+      if (['COMPLETED','EXPIRED','FAILED','REFUNDED'].includes(txn.state)) clearInterval(poll);
+    }catch(e){}
+  }, 4000);
 }
 
-function startTimer() {
-  const expiry = new Date(txnData.expiresAt).getTime();
-  const timer = document.getElementById('timer');
+function startTimer(){
+  clearInterval(timer);
+  const el = document.getElementById('timer');
+  const end = txn.expiresAt ? new Date(txn.expiresAt).getTime() : 0;
   const tick = () => {
-    const diff = expiry - Date.now();
-    if (diff <= 0) { timer.textContent = '00:00'; return clearInterval(t); }
-    const m = Math.floor(diff / 60000);
-    const s = Math.floor((diff % 60000) / 1000);
-    timer.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (!end){ el.textContent = ''; return; }
+    const d = end - Date.now();
+    if (d <= 0){ el.textContent = '00:00'; clearInterval(timer); return; }
+    const m = Math.floor(d / 60000), s = Math.floor(d % 60000 / 1000);
+    el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
   };
-  const t = setInterval(tick, 1000);
-  tick();
+  tick(); timer = setInterval(tick, 1000);
 }
 
-init();
+function fail(){
+  document.getElementById('card').innerHTML = state('⚠️', t('failed'), t('failed_sub'));
+}
+
+// ── support ──
+function openSupport(){ document.getElementById('modal').classList.add('on'); }
+function closeSupport(){ document.getElementById('modal').classList.remove('on'); }
+async function submitSupport(){
+  const email = document.getElementById('s-email').value.trim();
+  const message = document.getElementById('s-msg').value.trim();
+  if (!email || !message) return;
+  const btn = document.getElementById('s-go'); btn.disabled = true;
+  try{
+    const r = await fetch(`${API}/api/public/support/tickets`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email, name: document.getElementById('s-name').value,
+        subject: document.getElementById('s-subject').value, message, transactionId: txn && txn.paymentId })
+    });
+    document.getElementById('m-body').innerHTML = `<div class="state" style="padding:24px"><div class="ico">✉️</div><p>${t('s_ok')}</p><button class="go" style="margin-top:16px" onclick="closeSupport()">OK</button></div>`;
+  }catch(e){ btn.disabled = false; }
+}
+
+if (localStorage.getItem('fk_lang') === 'bn'){ document.getElementById('lang').textContent = 'EN'; document.documentElement.lang = 'bn'; }
+load();
 </script>
 </body>
 </html>

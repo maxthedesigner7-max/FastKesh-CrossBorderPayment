@@ -34,12 +34,13 @@ public class MerchantPortalController {
         private final MerchantWithdrawalRepository withdrawalRepo;
         private final WebhookDeliveryRepository webhookDeliveryRepo;
         private final AnalyticsService analyticsService;
+        private final NotificationService notificationService;
 
         @GetMapping("/api-config")
         public ResponseEntity<?> getConfig() {
                 try {
                         Merchant merchant = getAuthenticatedMerchant();
-                        log.info("📡 [MerchantPortal] getConfig() success for: {}", merchant.getBusinessName());
+                        log.info("[MerchantPortal] getConfig() success for: {}", merchant.getBusinessName());
 
                         Map<String, Object> config = new HashMap<>();
                         config.put("apiKey", merchant.getApiKey() != null ? merchant.getApiKey() : "");
@@ -51,7 +52,7 @@ public class MerchantPortalController {
 
                         return ResponseEntity.ok(config);
                 } catch (Exception e) {
-                        log.error("💥 [MerchantPortal] getConfig error: {}", e.getMessage());
+                        log.error("[MerchantPortal] getConfig error: {}", e.getMessage());
                         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                                         .body(Map.of("message", "Internal error in config engine"));
                 }
@@ -156,7 +157,8 @@ public class MerchantPortalController {
         @GetMapping("/transactions")
         public ResponseEntity<?> getTransactions() {
                 Merchant merchant = getAuthenticatedMerchant();
-                return ResponseEntity.ok(txnRepo.findByMerchantIdOrderByCreatedAtDesc(merchant.getId()));
+                return ResponseEntity.ok(txnRepo.findByMerchantIdOrderByCreatedAtDesc(merchant.getId())
+                                .stream().map(this::txnRow).toList());
         }
 
         @PostMapping("/transactions/initiate")
@@ -178,7 +180,30 @@ public class MerchantPortalController {
                 auditService.log("TRANSACTION_INITIATED", "TRANSACTION", txn.getId().toString(),
                                 "Amount: " + usdAmount + " USD for " + targetCurrency);
 
-                return ResponseEntity.ok(txn);
+                return ResponseEntity.ok(txnRow(txn));
+        }
+
+        /** Shape a transaction for the merchant portal — the fields the pages read, plus the hosted-checkout URL. */
+        private Map<String, Object> txnRow(Transaction txn) {
+                Map<String, Object> m = new HashMap<>();
+                m.put("id", txn.getId());
+                m.put("paymentId", txn.getId());
+                m.put("externalId", txn.getExternalId());
+                m.put("state", txn.getState());
+                m.put("usdAmount", txn.getUsdAmount());
+                m.put("localAmount", txn.getLocalAmount());
+                m.put("targetCurrency", txn.getTargetCurrency());
+                m.put("fxRate", txn.getFxRate());
+                m.put("provider", txn.getProvider());
+                m.put("customerTrxId", txn.getCustomerTrxId());
+                m.put("failureReason", txn.getFailureReason());
+                m.put("redirectUrl", txn.getRedirectUrl());
+                m.put("paymentPageToken", txn.getPaymentPageToken());
+                m.put("paymentPageUrl", orchestrator.getPaymentPageUrl(txn));
+                m.put("expiresAt", txn.getExpiresAt());
+                m.put("createdAt", txn.getCreatedAt());
+                m.put("completedAt", txn.getCompletedAt());
+                return m;
         }
 
         @GetMapping("/settlements")
@@ -242,6 +267,24 @@ public class MerchantPortalController {
         return ResponseEntity.ok(Map.of("balance", balance, "currency", "USD"));
     }
 
+    @GetMapping("/balances")
+    public com.fastkesh.dto.response.BalancesResponse getBalances() {
+        Merchant merchant = getAuthenticatedMerchant();
+        String acct = merchant.getId().toString();
+        var rows = java.util.List.of("USD", "BDT").stream()
+                .map(ccy -> new com.fastkesh.dto.response.BalancesResponse.CurrencyBalance(
+                        ccy, ledgerService.getCurrentBalance(acct, ccy)))
+                .toList();
+        return new com.fastkesh.dto.response.BalancesResponse(merchant.getBusinessName(), rows);
+    }
+
+    @GetMapping("/customers")
+    public java.util.List<com.fastkesh.dto.response.CustomerView> getCustomers() {
+        Merchant merchant = getAuthenticatedMerchant();
+        return com.fastkesh.controller.admin.AdminCustomerController.aggregate(
+                withdrawalRepo.findByMerchantId(merchant.getId()));
+    }
+
     @GetMapping("/withdrawals")
     public ResponseEntity<?> getWithdrawals() {
         Merchant merchant = getAuthenticatedMerchant();
@@ -264,8 +307,13 @@ public class MerchantPortalController {
         withdrawal.setStatus(WithdrawalStatus.PENDING);
         withdrawalRepo.save(withdrawal);
 
-        auditService.log(AuditAction.WITHDRAWAL_REQUESTED, "MERCHANT_WITHDRAWAL", withdrawal.getId().toString(), 
+        auditService.log(AuditAction.WITHDRAWAL_REQUESTED, "MERCHANT_WITHDRAWAL", withdrawal.getId().toString(),
                 "Amount: " + amount + " USD");
+
+        notificationService.notifyAdmins("Merchant withdrawal request",
+                merchant.getBusinessName() + " requested a " + NotificationService.amt(amount)
+                        + " " + withdrawal.getCurrency() + " payout to " + withdrawal.getAccountName() + ".",
+                Notification.NotificationType.INFO);
 
         return ResponseEntity.ok(Map.of("message", "Withdrawal requested", "withdrawal", withdrawal));
     }

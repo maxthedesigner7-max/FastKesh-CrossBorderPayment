@@ -9,9 +9,9 @@
     "fastkesh-public"
   ],
   "scripts": {
-    "start:admin": "cd admin-portal && npm run dev -- --port 5173",
-    "start:merchant": "cd merchant-portal && npm run dev -- --port 5174",
-    "start:agent": "cd agent-portal && npm run dev -- --port 5175",
+    "start:admin": "cd admin-portal && npm run dev",
+    "start:merchant": "cd merchant-portal && npm run dev",
+    "start:agent": "cd agent-portal && npm run dev",
     "start:public": "cd fastkesh-public && npm run dev",
     "start:backend": "bash start-backend.sh",
     "start:webhook": "node demos/webhook-listener.js",

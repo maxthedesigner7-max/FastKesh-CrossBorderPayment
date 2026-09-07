@@ -1,0 +1,177 @@
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { Appear, Reveal } from './motion';
+
+export { Reveal, Appear, Stagger, Item, CountUp, Marquee } from './motion';
+
+export function Eyebrow({ children }: { children: ReactNode }) {
+  return <span className="eyebrow">{children}</span>;
+}
+
+/* A standard content section: eyebrow + heading + optional lede, then children. */
+export function Section({
+  id,
+  eyebrow,
+  title,
+  lede,
+  children,
+  className = '',
+  center = false,
+}: {
+  id?: string;
+  eyebrow?: string;
+  title?: ReactNode;
+  lede?: ReactNode;
+  children?: ReactNode;
+  className?: string;
+  center?: boolean;
+}) {
+  return (
+    <section id={id} className={`py-20 md:py-28 ${className}`}>
+      <div className="section">
+        {(eyebrow || title || lede) && (
+          <Reveal className={`max-w-2xl mb-14 ${center ? 'mx-auto text-center' : ''}`}>
+            {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+            {title && (
+              <h2 className="mt-4 text-3xl md:text-4xl leading-[1.15] text-balance">{title}</h2>
+            )}
+            {lede && <p className="mt-4 text-lg text-slate-600 leading-relaxed">{lede}</p>}
+          </Reveal>
+        )}
+        {children}
+      </div>
+    </section>
+  );
+}
+
+export function FeatureCard({
+  icon: Icon,
+  title,
+  children,
+}: {
+  icon: React.ComponentType<{ size?: number }>;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="card card-lift h-full">
+      <span className="icon-tile">
+        <Icon size={19} />
+      </span>
+      <h3 className="mt-4 text-base font-bold text-slate-900">{title}</h3>
+      <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">{children}</p>
+    </div>
+  );
+}
+
+export function Stat({ value, label }: { value: ReactNode; label: string }) {
+  return (
+    <div>
+      <div className="text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">{value}</div>
+      <div className="mt-1 text-sm text-slate-500">{label}</div>
+    </div>
+  );
+}
+
+/* Sub-page hero — animates on mount (above the fold). */
+export function PageHero({
+  eyebrow,
+  title,
+  lede,
+  children,
+  art,
+}: {
+  eyebrow?: string;
+  title: ReactNode;
+  lede?: ReactNode;
+  children?: ReactNode;
+  art?: ReactNode;
+}) {
+  return (
+    <header className="relative overflow-hidden border-b border-slate-100 bg-wash">
+      <div className="bg-dots absolute inset-0 opacity-70" aria-hidden="true" />
+      <div
+        className={`section relative pt-36 pb-16 md:pt-40 md:pb-20 ${
+          art ? 'grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center' : ''
+        }`}
+      >
+        <Appear>
+          {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+          <h1 className="mt-4 text-4xl md:text-5xl leading-[1.1] text-slate-900 text-balance max-w-3xl">
+            {title}
+          </h1>
+          {lede && (
+            <p className="mt-5 text-lg md:text-xl text-slate-600 leading-relaxed max-w-2xl">{lede}</p>
+          )}
+          {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
+        </Appear>
+        {art && (
+          <Appear delay={0.15} className="fk-float-slow">
+            {art}
+          </Appear>
+        )}
+      </div>
+    </header>
+  );
+}
+
+const CTA_STEPS = [
+  { n: '01', t: 'Apply', d: 'A short form — business, category, expected volume.' },
+  { n: '02', t: 'We verify', d: 'KYB review, then we set your spread and terms.' },
+  { n: '03', t: 'Go live', d: 'API key + webhook secret issued. Sandbox from day one.' },
+];
+
+export function CTA({
+  title = 'Ready to collect in Bangladesh?',
+  body = 'Tell us about your business. Every application is read by the team — most get a reply within a couple of working days.',
+}: {
+  title?: string;
+  body?: string;
+}) {
+  return (
+    <section className="py-20 md:py-28">
+      <div className="section">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-2xl bg-ink px-8 py-12 md:px-12 md:py-14">
+            <div
+              className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full opacity-40 blur-3xl"
+              style={{ background: 'radial-gradient(circle, #3b6be0, transparent 70%)' }}
+              aria-hidden="true"
+            />
+            <div
+              className="bg-grid pointer-events-none absolute inset-0 opacity-[0.06]"
+              aria-hidden="true"
+            />
+            <div className="relative grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+              <div>
+                <h2 className="text-3xl md:text-4xl text-white text-balance">{title}</h2>
+                <p className="mt-4 max-w-md leading-relaxed text-slate-300">{body}</p>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <Link to="/apply" className="btn-primary">
+                    Apply <ArrowRight size={16} />
+                  </Link>
+                  <Link
+                    to="/how-it-works"
+                    className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-2.5 font-semibold text-white transition-colors hover:bg-white/10"
+                  >
+                    How it works
+                  </Link>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3 lg:gap-4">
+                {CTA_STEPS.map((s) => (
+                  <div key={s.n} className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                    <div className="font-mono text-xs font-bold text-primary-soft">{s.n}</div>
+                    <div className="mt-2 text-sm font-bold text-white">{s.t}</div>
+                    <div className="mt-1 text-xs leading-relaxed text-slate-400">{s.d}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}

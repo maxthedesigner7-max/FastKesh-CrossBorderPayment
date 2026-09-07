@@ -2,9 +2,17 @@ package com.fastkesh.controller.publicapi;
 
 import com.fastkesh.entity.AgentProfile;
 import com.fastkesh.entity.Transaction;
+import com.fastkesh.entity.TransactionState;
 import com.fastkesh.repository.AgentProfileRepository;
 import com.fastkesh.repository.TransactionRepository;
+import com.fastkesh.provider.BkashClient;
+import com.fastkesh.provider.NagadClient;
+import com.fastkesh.provider.RocketClient;
+import com.fastkesh.service.MatchingEngine;
+import com.fastkesh.service.MerchantService;
 import com.fastkesh.service.TransactionOrchestrator;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,25 +25,28 @@ import java.util.Optional;
  * All endpoints are public (no auth). The payment token acts as the
  * bearer of access — it's a UUID that only the merchant and customer know.
  */
-@SuppressWarnings("all")
 @RestController
 @RequestMapping("/api/pay")
+@RequiredArgsConstructor
 public class PaymentDataController {
 
     private final TransactionRepository txnRepo;
     private final AgentProfileRepository agentRepo;
     private final com.fastkesh.repository.MerchantRepository merchantRepo;
     private final TransactionOrchestrator orchestrator;
+    private final MatchingEngine matchingEngine;
+    private final MerchantService merchantService;
+    private final BkashClient bkash;
+    private final NagadClient nagad;
+    private final RocketClient rocket;
 
-    public PaymentDataController(TransactionRepository txnRepo,
-                                 AgentProfileRepository agentRepo,
-                                 com.fastkesh.repository.MerchantRepository merchantRepo,
-                                 TransactionOrchestrator orchestrator) {
-        this.txnRepo = txnRepo;
-        this.agentRepo = agentRepo;
-        this.merchantRepo = merchantRepo;
-        this.orchestrator = orchestrator;
-    }
+    /**
+     * Sandbox escape hatch: when true, a customer's unverified claim completes the
+     * swap if no sighting matches. Default false — production requires a real
+     * sighting (or an agent's manual confirmation).
+     */
+    @Value("${app.payments.trust-customer-confirm:false}")
+    private boolean trustCustomerConfirm;
 
     /**
      * GET /api/pay/{token}
@@ -73,6 +84,10 @@ public class PaymentDataController {
         responseBody.put("localAmount", txn.getLocalAmount());
         responseBody.put("targetCurrency", txn.getTargetCurrency());
         responseBody.put("fxRate", txn.getFxRate());
+        responseBody.put("provider", txn.getProvider());   // BKASH / NAGAD / ROCKET once known
+        responseBody.put("bkashEnabled", bkash.isEnabled());
+        responseBody.put("nagadEnabled", nagad.isEnabled());
+        responseBody.put("rocketEnabled", rocket.isEnabled());
         responseBody.put("expiresAt", txn.getExpiresAt() != null ? txn.getExpiresAt().toString() : null);
         responseBody.put("completedAt", txn.getCompletedAt() != null ? txn.getCompletedAt().toString() : null);
         responseBody.put("agent", agentInfo);
@@ -100,43 +115,67 @@ public class PaymentDataController {
 
     /**
      * POST /api/pay/{token}/confirm
-     * Customer submits their TrxID after paying.
+     * Customer tells us they have paid, optionally with their provider TrxID.
+     *
+     * This never completes the swap on the customer's word alone: it moves the
+     * transaction to PENDING_MATCH and asks the MatchingEngine whether a real
+     * payment sighting already confirms it. If not, the sighting-arrival trigger
+     * or the 10s sweep finishes it; the page keeps polling /status.
      */
     @PostMapping("/{token}/confirm")
     public ResponseEntity<?> submitConfirmation(@PathVariable String token, @RequestBody Map<String, String> body) {
-        String trxId = body.get("trxId");
-        if (trxId == null || trxId.isBlank()) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Transaction ID is required"));
-        }
-
         Optional<Transaction> optTxn = txnRepo.findByPaymentPageToken(token);
         if (optTxn.isEmpty()) return ResponseEntity.status(404).build();
 
         Transaction txn = optTxn.get();
-        if (txn.getState() != com.fastkesh.entity.TransactionState.ASSIGNED) {
+        if (txn.getState() == TransactionState.COMPLETED) {
+            return ResponseEntity.ok(Map.of("status", "success", "message", "Payment already confirmed."));
+        }
+        if (txn.getState() != TransactionState.ASSIGNED && txn.getState() != TransactionState.PENDING_MATCH) {
             return ResponseEntity.badRequest().body(Map.of("error", "Transaction is not in a payable state"));
         }
 
-        // Persist the customer's TrxID first so the orchestrator can reference it
-        txn.setCustomerTrxId(trxId);
+        String trxId = body.get("trxId");
+        if (trxId != null && !trxId.isBlank()) {
+            txn.setCustomerTrxId(trxId.trim());
+        }
+        boolean firstTransition = txn.getState() == TransactionState.ASSIGNED;
+        if (firstTransition) {
+            txn.setState(TransactionState.PENDING_MATCH);
+        }
         txnRepo.save(txn);
 
-        // Trigger the full state machine: ASSIGNED → VERIFIED → COMPLETED
-        // This performs the atomic swap (agent BDT debited, merchant USD credited) and fires the webhook
-        try {
-            orchestrator.verifyPayment(txn.getId(), trxId, "CUSTOMER_CONFIRM");
-        } catch (Exception e) {
-            // Log but still return success — the scheduler will retry stale ASSIGNED txns
-            org.slf4j.LoggerFactory.getLogger(getClass())
-                    .error("[PaymentDataController] verifyPayment failed for {}: {}", txn.getId(), e.getMessage());
-            return ResponseEntity.ok(Map.of("status", "pending", "message", "Confirmation received. Processing..."));
+        if (firstTransition) {
+            try {
+                merchantService.notifyMerchant(txn, "payment.pending");
+            } catch (RuntimeException e) {
+                org.slf4j.LoggerFactory.getLogger(getClass())
+                        .warn("[PaymentDataController] payment.pending webhook failed for {}: {}", txn.getId(), e.getMessage());
+            }
         }
 
-        return ResponseEntity.ok(Map.of("status", "success", "message", "Payment confirmed and swap completed."));
+        boolean matched = matchingEngine.tryMatchTransaction(txn.getId());
+
+        if (!matched && trustCustomerConfirm) {
+            try {
+                orchestrator.verifyPayment(txn.getId(), trxId != null ? trxId : "CUSTOMER_CONFIRM", "CUSTOMER_CONFIRM");
+                matched = true;
+            } catch (RuntimeException e) {
+                org.slf4j.LoggerFactory.getLogger(getClass())
+                        .warn("[PaymentDataController] trust-mode verify failed for {}: {}", txn.getId(), e.getMessage());
+            }
+        }
+
+        if (matched) {
+            return ResponseEntity.ok(Map.of("status", "success", "message", "Payment confirmed."));
+        }
+        return ResponseEntity.ok(Map.of(
+                "status", "pending",
+                "message", "We are confirming your payment. This page will update automatically."));
     }
 
     /**
-     * Mask phone: +8801234567890 → +880 1234 ****890
+     * Mask phone: +8801234567890 +880 1234 ****890
      */
     private String maskPhone(String phone) {
         if (phone == null || phone.length() < 6) return "—";

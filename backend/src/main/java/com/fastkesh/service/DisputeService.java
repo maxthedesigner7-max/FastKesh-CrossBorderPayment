@@ -2,6 +2,7 @@ package com.fastkesh.service;
 
 import com.fastkesh.entity.*;
 import com.fastkesh.repository.DisputeRepository;
+import com.fastkesh.repository.MerchantRepository;
 import com.fastkesh.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,7 +11,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-@SuppressWarnings("all")
 @Service
 public class DisputeService {
 
@@ -18,15 +18,21 @@ public class DisputeService {
     private final TransactionRepository txnRepo;
     private final LedgerService ledgerService;
     private final AuditService auditService;
+    private final NotificationService notificationService;
+    private final MerchantRepository merchantRepo;
 
-    public DisputeService(DisputeRepository disputeRepo, 
-                          TransactionRepository txnRepo, 
+    public DisputeService(DisputeRepository disputeRepo,
+                          TransactionRepository txnRepo,
                           LedgerService ledgerService,
-                          AuditService auditService) {
+                          AuditService auditService,
+                          NotificationService notificationService,
+                          MerchantRepository merchantRepo) {
         this.disputeRepo = disputeRepo;
         this.txnRepo = txnRepo;
         this.ledgerService = ledgerService;
         this.auditService = auditService;
+        this.notificationService = notificationService;
+        this.merchantRepo = merchantRepo;
     }
 
     @Transactional
@@ -40,8 +46,13 @@ public class DisputeService {
         dispute.setMerchantName(merchant.getBusinessName());
         dispute.setReason(reason);
         dispute.setStatus(DisputeStatus.PENDING);
-        
-        return disputeRepo.save(dispute);
+
+        Dispute saved = disputeRepo.save(dispute);
+        notificationService.notifyAdmins("New dispute",
+                merchant.getBusinessName() + " disputed transaction " + txn.getExternalId()
+                        + (reason == null || reason.isBlank() ? "" : " — " + reason),
+                Notification.NotificationType.WARNING);
+        return saved;
     }
 
     @Transactional
@@ -61,7 +72,18 @@ public class DisputeService {
             auditService.log(AuditAction.REFUND_ISSUED, "Refunded txn " + dispute.getTransactionExternalId() + " due to dispute " + dispute.getId());
         }
 
-        return disputeRepo.save(dispute);
+        Dispute saved = disputeRepo.save(dispute);
+
+        merchantRepo.findById(dispute.getMerchantId()).ifPresent(m -> {
+            String state = newStatus.name().toLowerCase();
+            Notification.NotificationType type = (newStatus == DisputeStatus.REJECTED)
+                    ? Notification.NotificationType.WARNING : Notification.NotificationType.INFO;
+            notificationService.safeSend(m.getContactEmail(), "Dispute " + state,
+                    "Your dispute on transaction " + dispute.getTransactionExternalId() + " is now " + state
+                            + (notes == null || notes.isBlank() ? "." : ": " + notes),
+                    type);
+        });
+        return saved;
     }
 
     private void handleRefund(Dispute dispute) {

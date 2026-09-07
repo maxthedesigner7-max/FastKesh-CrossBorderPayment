@@ -2,7 +2,10 @@ spring:
   application:
     name: atomic-swap-engine
   profiles:
-    active: dev
+    # `seed` activates DataInitializer, which idempotently ensures the three
+    # portal login accounts exist. Override with SPRING_PROFILES_ACTIVE in a
+    # real deployment that provisions users another way.
+    active: ${SPRING_PROFILES_ACTIVE:seed}
 
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/atomicswap}
@@ -23,6 +26,10 @@ spring:
     enabled: true
     locations: classpath:db/migration
     baseline-on-migrate: true
+    # V13_1 reconciles schema drift retroactively (version < the latest already
+    # applied on existing DBs); allow it to apply out of order. Safe — it is
+    # fully idempotent (IF [NOT] EXISTS guards).
+    out-of-order: true
 
   data:
     redis:
@@ -39,10 +46,15 @@ server:
   port: 8080
   servlet:
     context-path: /
+  error:
+    # surface the reason on ResponseStatusException / validation failures so the
+    # portals can show "Still needed: …" instead of a bare "API error 422"
+    include-message: always
+    include-binding-errors: always
 
 app:
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5176}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5176,http://localhost:5177}
 
   jwt:
     secret: ${JWT_SECRET}   # REQUIRED — set via environment variable, no default
@@ -58,6 +70,82 @@ app:
   payment-page:
     base-url: ${PAYMENT_PAGE_BASE_URL:http://localhost:8080/pay}
 
+  payments:
+    # When true, a customer's unverified "I have paid" claim completes the swap
+    # if no real payment sighting matches. Sandbox only — keep false in production.
+    trust-customer-confirm: ${PAYMENTS_TRUST_CUSTOMER_CONFIRM:false}
+
+  payouts:
+    # DEPRECATED fiat customer-payout API (POST /api/v1/payouts/**). FastKesh
+    # settles merchants in crypto only; leave this false. When false the
+    # endpoints return 410 Gone.
+    fiat-enabled: ${FIAT_PAYOUTS_ENABLED:false}
+
+  agents:
+    # An agent whose forwarder hasn't pinged within this window can still take a
+    # payment but is ranked below live agents by the matcher.
+    heartbeat-stale-minutes: ${AGENT_HEARTBEAT_STALE_MINUTES:10}
+
+  crypto:
+    tron:
+      # mock  = fabricate tx hashes, confirm after a few seconds (local / test)
+      # live  = real reads via TronGrid; broadcasting needs TRON_HOT_KEY + a signer (follow-up)
+      mode: ${TRON_MODE:mock}
+      mock-confirm-after-seconds: ${TRON_MOCK_CONFIRM_AFTER_SECONDS:6}  # mock mode: delay before a tx reports CONFIRMED
+      grid-url: ${TRON_GRID_URL:https://api.shasta.trongrid.io}
+      usdt-contract: ${TRON_USDT_CONTRACT:}
+      hot-address: ${TRON_HOT_ADDRESS:}
+      hot-key: ${TRON_HOT_KEY:}                 # ENV ONLY — never commit, never store in the DB
+      confirmations-required: ${TRON_CONFIRMATIONS:19}
+    settlement:
+      min-usd: ${SETTLEMENT_MIN_USD:10}
+      auto-approve-below-usd: ${SETTLEMENT_AUTO_APPROVE_BELOW_USD:200}
+      # auto   = PayoutJobs broadcasts APPROVED payouts on-chain via the Tron client
+      # manual = the operator sends USDT from their own wallet, then records the
+      #          tx hash in the admin panel (POST /api/admin/settlements/{id}/mark-paid).
+      #          APPROVED payouts are left untouched by the job.
+      mode: ${SETTLEMENT_MODE:auto}
+
+  compliance:
+    # Business categories this platform will not onboard (comma-separated).
+    prohibited-categories: ${PROHIBITED_CATEGORIES:gambling,betting,casino,lottery,adult,forex,binary-options,crypto-exchange,unlicensed-lending}
+
+  observability:
+    # Raise a dashboard alert when the oldest unmatched wallet sighting is at least this old.
+    unmatched-age-alert-minutes: ${OBS_UNMATCHED_AGE_ALERT_MINUTES:15}
+    # Raise a dashboard alert when the Tron hot wallet holds less than this much USDT.
+    hot-wallet-low-usdt: ${OBS_HOT_WALLET_LOW_USDT:500}
+
+  provider:
+    bkash:
+      # mock  = local pay-now page, no credentials
+      # sandbox = real bKash sandbox (needs the four credentials below)
+      mode: ${BKASH_MODE:mock}
+      enabled: ${BKASH_ENABLED:false}
+      base-url: ${BKASH_BASE_URL:https://tokenized.sandbox.bka.sh/v1.2.0-beta}
+      app-key: ${BKASH_APP_KEY:}
+      app-secret: ${BKASH_APP_SECRET:}
+      username: ${BKASH_USERNAME:}
+      password: ${BKASH_PASSWORD:}
+    nagad:
+      # mock  = local pay-now page, no credentials
+      # sandbox = real Nagad DFS sandbox (needs merchant id + the RSA keys below)
+      mode: ${NAGAD_MODE:mock}
+      enabled: ${NAGAD_ENABLED:false}
+      base-url: ${NAGAD_BASE_URL:https://sandbox.mynagad.com/remote-payment-gateway-1.0/api/dfs}
+      merchant-id: ${NAGAD_MERCHANT_ID:}
+      merchant-private-key: ${NAGAD_MERCHANT_PRIVATE_KEY:}   # PKCS#8, base64, no PEM armor — ENV ONLY
+      nagad-public-key: ${NAGAD_PUBLIC_KEY:}                 # X.509, base64
+    rocket:
+      # mock  = local pay-now page, no credentials
+      # sandbox = real DBBL Rocket sandbox (needs merchant id + api key/secret below)
+      mode: ${ROCKET_MODE:mock}
+      enabled: ${ROCKET_ENABLED:false}
+      base-url: ${ROCKET_BASE_URL:https://sandbox.rocket.com.bd/merchant/api/v1}
+      merchant-id: ${ROCKET_MERCHANT_ID:}
+      api-key: ${ROCKET_API_KEY:}
+      api-secret: ${ROCKET_API_SECRET:}                      # HMAC signing secret — ENV ONLY
+
   internal:
     sms-gateway-secret: ${SMS_GATEWAY_SECRET}   # REQUIRED — set via environment variable, no default
 
@@ -72,10 +160,16 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics  # metrics is admin-only (see SecurityConfig)
   endpoint:
     health:
       show-details: never  # Don't leak DB/Redis details publicly
+  metrics:
+    distribution:
+      percentiles-histogram:
+        fastkesh.match.latency: true
+      percentiles:
+        fastkesh.match.latency: 0.5, 0.95, 0.99
 
 logging:
   level:

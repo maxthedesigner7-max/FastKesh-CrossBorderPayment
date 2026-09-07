@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getDashboard } from '../api';
 import AdminDashboard from './AdminDashboard';
@@ -9,14 +9,16 @@ export default function Dashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    getDashboard()
+  const load = useCallback(() => {
+    return getDashboard()
       .then(setData)
       .catch(() => setData({ error: true }))
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <Spin fullscreen tip="Loading Admin Platform Intelligence..." />;
+  useEffect(() => { load(); }, [load]);
 
-  return <AdminDashboard data={data} loading={loading} user={user} />;
+  if (loading) return <Spin fullscreen tip="Loading platform metrics…" />;
+
+  return <AdminDashboard data={data} loading={loading} user={user} onRefresh={load} />;
 }

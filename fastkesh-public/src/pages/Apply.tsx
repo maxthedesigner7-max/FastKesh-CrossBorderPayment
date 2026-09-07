@@ -1,206 +1,161 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, ShieldCheck, Loader2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowRight, CheckCircle2, Loader2 } from 'lucide-react';
+import { Reveal } from '../components/site';
+import { ApplySteps, OnApproval } from '../components/applyArt';
 
-const Apply = () => {
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
+const VOLUME_OPTIONS: Record<string, string> = {
+  'Under $50k / month': '50000',
+  '$50k – $250k / month': '250000',
+  '$250k – $1M / month': '1000000',
+  'Over $1M / month': '2000000',
+};
+
+const FIELD =
+  'w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 ' +
+  'placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition';
+
+export default function Apply() {
+  const [form, setForm] = useState({
+    businessName: '',
     email: '',
     website: '',
-    expectedVolume: 'Less than $50k'
+    category: '',
+    volume: 'Under $50k / month',
+    useCase: '',
   });
-
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
-  };
+  const set = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-
     try {
-      const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
-      const response = await fetch(`${baseUrl}/api/public/merchants/apply`, {
+      const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+      const res = await fetch(`${base}/api/public/merchants/apply`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData)
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          businessName: form.businessName,
+          email: form.email,
+          website: form.website || undefined,
+          category: form.category,
+          countryCode: 'BD',
+          useCase: form.useCase || undefined,
+          expectedMonthlyVolumeUsd: VOLUME_OPTIONS[form.volume],
+        }),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to submit application');
-      }
-
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
       setSuccess(true);
-    } catch (err: any) {
-      setError(err.message || 'A network error occurred. Please try again.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'A network error occurred. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="pt-32 pb-24 min-h-screen bg-slate-50 flex items-center justify-center">
-      <div className="max-w-5xl w-full mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
-        
-        {/* Onboarding Info */}
-        <div>
-          <h1 className="text-4xl md:text-5xl font-black mb-6 text-slate-900 leading-tight">
-            Start processing with <span className="text-primary">FastKesh</span>
+    <div className="bg-wash min-h-screen">
+      <div className="section grid gap-14 pt-36 pb-24 md:pt-40 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+        <Reveal>
+          <span className="eyebrow">Apply</span>
+          <h1 className="mt-4 text-3xl md:text-4xl leading-tight text-slate-900 text-balance">
+            Tell us about your business
           </h1>
-          <p className="text-slate-500 mb-10 text-lg leading-relaxed">
-            Join thousands of global merchants who trust FastKesh to scale their payment infrastructure.
+          <p className="mt-4 leading-relaxed text-slate-600">
+            Every application is read by the team. If it’s a fit, we verify your business, set your
+            terms, and issue your keys.
           </p>
-          
-          <ul className="space-y-6 mb-12">
-             {[
-               'Quick approval within 24 hours',
-               'Dedicated onboarding specialist',
-               'Access to sandbox environment instantly'
-             ].map((feature, i) => (
-               <li key={i} className="flex items-center gap-4 text-slate-700 font-bold">
-                 <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
-                   <CheckCircle2 size={16} />
-                 </div>
-                 {feature}
-               </li>
-             ))}
-          </ul>
 
-          <div className="flex items-center gap-3 text-sm font-bold text-slate-400 uppercase tracking-widest">
-             <ShieldCheck size={18} /> Bank-level security & encryption
+          <div className="mt-8">
+            <ApplySteps />
           </div>
-        </div>
 
-        {/* Form UI */}
-        <div className="bg-white p-10 rounded-[3rem] shadow-2xl border border-slate-100 relative overflow-hidden">
-           <AnimatePresence mode="wait">
-             {success ? (
-               <motion.div 
-                 key="success"
-                 initial={{ opacity: 0, scale: 0.9 }}
-                 animate={{ opacity: 1, scale: 1 }}
-                 className="text-center py-12"
-               >
-                 <div className="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
-                   <CheckCircle2 size={48} />
-                 </div>
-                 <h3 className="text-3xl font-black mb-4 text-slate-900">Application Received</h3>
-                 <p className="text-slate-500 text-lg leading-relaxed mb-8">
-                   Thank you for applying to FastKesh! Our onboarding team is reviewing your details and will be in touch within 24 hours.
-                 </p>
-                 <button 
-                    onClick={() => { setSuccess(false); setFormData({ firstName: '', lastName: '', email: '', website: '', expectedVolume: 'Less than $50k' }); }}
-                    className="text-primary font-bold hover:underline"
-                 >
-                   Submit another application
-                 </button>
-               </motion.div>
-             ) : (
-               <motion.div
-                 key="form"
-                 initial={{ opacity: 0 }}
-                 animate={{ opacity: 1 }}
-                 exit={{ opacity: 0 }}
-               >
-                 <h3 className="text-2xl font-black mb-8 text-slate-900">Tell us about your business</h3>
-                 
-                 {error && (
-                   <div className="mb-6 p-4 bg-red-50 text-red-600 rounded-xl text-sm font-bold border border-red-100">
-                     {error}
-                   </div>
-                 )}
+          <div className="mt-8">
+            <OnApproval />
+          </div>
+        </Reveal>
 
-                 <form className="space-y-6" onSubmit={handleSubmit}>
-                    <div className="grid grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <label className="text-xs font-bold text-slate-500 uppercase">First Name</label>
-                        <input 
-                          type="text" 
-                          name="firstName"
-                          value={formData.firstName}
-                          onChange={handleChange}
-                          required
-                          className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" 
-                          placeholder="John" 
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-xs font-bold text-slate-500 uppercase">Last Name</label>
-                        <input 
-                          type="text" 
-                          name="lastName"
-                          value={formData.lastName}
-                          onChange={handleChange}
-                          required
-                          className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" 
-                          placeholder="Doe" 
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold text-slate-500 uppercase">Work Email</label>
-                      <input 
-                        type="email" 
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" 
-                        placeholder="john@company.com" 
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold text-slate-500 uppercase">Company Website</label>
-                      <input 
-                        type="url" 
-                        name="website"
-                        value={formData.website}
-                        onChange={handleChange}
-                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" 
-                        placeholder="https://company.com" 
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-xs font-bold text-slate-500 uppercase">Expected Monthly Volume</label>
-                      <select 
-                        name="expectedVolume"
-                        value={formData.expectedVolume}
-                        onChange={handleChange}
-                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all text-slate-700"
-                      >
-                         <option>Less than $50k</option>
-                         <option>$50k - $250k</option>
-                         <option>$250k - $1M</option>
-                         <option>More than $1M</option>
-                      </select>
-                    </div>
-                    
-                    <button 
-                      type="submit" 
-                      disabled={loading}
-                      className="w-full btn-primary py-4 mt-8 flex justify-center items-center gap-2 text-lg disabled:opacity-70 disabled:cursor-not-allowed"
-                    >
-                       {loading ? <Loader2 size={20} className="animate-spin" /> : <>Submit Application <ArrowRight size={20} /></>}
-                    </button>
-                 </form>
-               </motion.div>
-             )}
-           </AnimatePresence>
-        </div>
-
+        <Reveal delay={0.05}>
+          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm md:p-8">
+            {success ? (
+              <div className="py-8 text-center">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10 text-success">
+                  <CheckCircle2 size={32} />
+                </div>
+                <h2 className="mt-5 text-xl font-bold text-slate-900">Application received</h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Thanks — we review every application and will be in touch by email.
+                </p>
+                <button
+                  onClick={() => {
+                    setSuccess(false);
+                    setForm({
+                      businessName: '',
+                      email: '',
+                      website: '',
+                      category: '',
+                      volume: 'Under $50k / month',
+                      useCase: '',
+                    });
+                  }}
+                  className="mt-5 text-sm font-semibold text-primary hover:underline"
+                >
+                  Submit another
+                </button>
+              </div>
+            ) : (
+              <form className="space-y-5" onSubmit={submit}>
+                {error && (
+                  <div className="rounded-lg border border-red-100 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-600">
+                    {error}
+                  </div>
+                )}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-500">Business name</label>
+                  <input name="businessName" value={form.businessName} onChange={set} required className={FIELD} placeholder="Acme Ltd" />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-500">Work email</label>
+                  <input type="email" name="email" value={form.email} onChange={set} required className={FIELD} placeholder="you@company.com" />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-500">Website</label>
+                  <input type="url" name="website" value={form.website} onChange={set} className={FIELD} placeholder="https://company.com" />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-500">What does your business sell?</label>
+                  <input name="category" value={form.category} onChange={set} required className={FIELD} placeholder="e.g. SaaS, digital goods, marketplace" />
+                  <p className="text-[11px] text-slate-400">
+                    We don’t onboard gambling, betting, adult content, unlicensed forex, crypto
+                    exchanges, or unlicensed lending.
+                  </p>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-500">Expected monthly volume</label>
+                  <select name="volume" value={form.volume} onChange={set} className={FIELD}>
+                    {Object.keys(VOLUME_OPTIONS).map((o) => (
+                      <option key={o}>{o}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-500">What are you building? <span className="font-normal text-slate-400">(optional)</span></label>
+                  <textarea name="useCase" value={form.useCase} onChange={set} rows={3} className={FIELD} placeholder="A sentence or two about how you'd use FastKesh." />
+                </div>
+                <button type="submit" disabled={loading} className="btn-primary w-full py-3 disabled:opacity-70">
+                  {loading ? <Loader2 size={18} className="animate-spin" /> : <>Submit application <ArrowRight size={16} /></>}
+                </button>
+              </form>
+            )}
+          </div>
+        </Reveal>
       </div>
     </div>
   );
-};
-
-export default Apply;
+}

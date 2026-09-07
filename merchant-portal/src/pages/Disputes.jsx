@@ -1,24 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { 
-  Typography, Space, Row, Col, Table, Tag, Button, 
-  Card, Statistic, Modal, Form, Input, message, Badge, Tooltip 
-} from 'antd';
-import { 
-  AlertCircle, 
-  CheckCircle2, 
-  XCircle, 
-  Clock, 
-  Search, 
-  Filter,
+import { Typography, Space, Row, Col, Table, Tag, Button, message, Tooltip } from 'antd';
+import {
+  AlertCircle,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Search,
   ShieldAlert,
-  MessageSquare,
   History as HistoryIcon,
-  LifeBuoy
 } from 'lucide-react';
 import { getDisputes } from '../api';
+import KpiCard from '@fastkesh/shared/KpiCard.jsx';
 import dayjs from 'dayjs';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 export default function Disputes() {
   const [loading, setLoading] = useState(true);
@@ -30,7 +25,7 @@ export default function Disputes() {
       const res = await getDisputes();
       setData(res);
     } catch (e) {
-      message.error('Failed to load disputes');
+      message.error("Couldn't load disputes");
     } finally {
       setLoading(false);
     }
@@ -40,55 +35,55 @@ export default function Disputes() {
 
   const columns = [
     {
-      title: 'DISPUTE ID',
+      title: 'Dispute ID',
       dataIndex: 'id',
       key: 'id',
-      render: (id) => <Text style={{ fontFamily: 'var(--fk-font-mono)', color: 'var(--fk-text-sub)', fontSize: 11, fontWeight: 700 }}>{id.substring(0, 8).toUpperCase()}</Text>
+      render: (id) => <Text style={{ fontFamily: 'var(--fk-font-mono)', color: 'var(--fk-text-secondary)', fontSize: 11, fontWeight: 600 }}>{id.substring(0, 8).toUpperCase()}</Text>
     },
     {
-      title: 'TRANSACTION REF',
+      title: 'Transaction ref',
       dataIndex: 'transactionExternalId',
       key: 'transactionExternalId',
-      render: (ref) => <span style={{ color: 'var(--fk-text-main)', fontWeight: 700, fontSize: 13, fontFamily: 'var(--fk-font-mono)' }}>{ref}</span>
+      render: (ref) => <span style={{ color: 'var(--fk-text-primary)', fontWeight: 600, fontSize: 13, fontFamily: 'var(--fk-font-mono)' }}>{ref}</span>
     },
     {
-      title: 'REASON',
+      title: 'Reason',
       dataIndex: 'reason',
       key: 'reason',
-      render: (text) => <Text ellipsis style={{ maxWidth: 220, color: 'var(--fk-text-main)', fontSize: 13, fontWeight: 500 }}>{text}</Text>
+      render: (text) => <Text ellipsis style={{ maxWidth: 220, color: 'var(--fk-text-primary)', fontSize: 13, fontWeight: 500 }}>{text}</Text>
     },
     {
-      title: 'DATE RAISED',
+      title: 'Raised',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      render: (date) => <Text style={{ color: 'var(--fk-text-sub)', fontSize: 12, fontWeight: 600 }}>{dayjs(date).format('MMM DD, HH:mm')}</Text>
+      render: (date) => <Text style={{ color: 'var(--fk-text-muted)', fontSize: 12, fontWeight: 600 }}>{dayjs(date).format('MMM DD, HH:mm')}</Text>
     },
     {
-      title: 'STATUS',
+      title: 'Status',
       dataIndex: 'status',
       key: 'status',
       render: (status) => {
         const config = {
-          PENDING: { color: 'warning', icon: <Clock size={12} />, label: 'PENDING_REVIEW' },
-          INVESTIGATING: { color: 'processing', icon: <Search size={12} />, label: 'INVESTIGATING' },
-          RESOLVED: { color: 'success', icon: <CheckCircle2 size={12} />, label: 'RESOLVED' },
-          REFUNDED: { color: 'purple', icon: <AlertCircle size={12} />, label: 'REFUNDED' },
-          REJECTED: { color: 'error', icon: <XCircle size={12} />, label: 'REJECTED' },
+          PENDING: { color: 'warning', icon: <Clock size={12} />, label: 'Pending review' },
+          INVESTIGATING: { color: 'processing', icon: <Search size={12} />, label: 'Investigating' },
+          RESOLVED: { color: 'success', icon: <CheckCircle2 size={12} />, label: 'Resolved' },
+          REFUNDED: { color: 'purple', icon: <AlertCircle size={12} />, label: 'Refunded' },
+          REJECTED: { color: 'error', icon: <XCircle size={12} />, label: 'Rejected' },
         };
         const { color, icon, label } = config[status] || config.PENDING;
         return (
-          <Tag color={color} style={{ borderRadius: 6, fontWeight: 800, fontSize: 9, border: 'none', padding: '2px 10px' }}>
+          <Tag color={color} style={{ borderRadius: 6, fontWeight: 600, fontSize: 11, border: 'none', padding: '2px 8px' }}>
             <Space size={6}>{icon} {label}</Space>
           </Tag>
         );
       }
     },
     {
-      title: 'RESOLUTION',
+      title: 'Resolution',
       dataIndex: 'adminNotes',
       key: 'adminNotes',
       align: 'right',
-      render: (text) => text ? <Tooltip title={text}><Text type="secondary" ellipsis style={{ maxWidth: 180, fontSize: 12, fontWeight: 500 }}>{text}</Text></Tooltip> : <span style={{ color: '#cbd5e1' }}>—</span>
+      render: (text) => text ? <Tooltip title={text}><Text type="secondary" ellipsis style={{ maxWidth: 180, fontSize: 12, fontWeight: 500 }}>{text}</Text></Tooltip> : <span style={{ color: 'var(--fk-text-muted)' }}>—</span>
     }
   ];
 
@@ -100,68 +95,32 @@ export default function Disputes() {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
         <div>
-          <h2 className="fk-page-title" style={{ margin: 0 }}>Dispute Resolution</h2>
-          <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 500 }}>Comprehensive claims management and transaction audit trail</div>
+          <h1 className="fk-page-title" style={{ margin: 0 }}>Disputes</h1>
+          <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 500 }}>Payment disputes you've raised and their outcomes.</div>
         </div>
-        <Button 
-          icon={<LifeBuoy size={16} />} 
-          style={{ borderRadius: 12, height: 44, fontWeight: 800, border: '1px solid var(--fk-border)', fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.5px' }}
-        >
-          Compliance Portal
-        </Button>
       </div>
 
       <Row gutter={[24, 24]} style={{ marginBottom: 24 }}>
         <Col xs={24} sm={8}>
-          <div className="fk-card" style={{ padding: '28px' }}>
-             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-                <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(245, 158, 11, 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                   <ShieldAlert size={20} color="#f59e0b" />
-                </div>
-                <div style={{ fontSize: 10, fontWeight: 900, color: 'var(--fk-text-sub)', letterSpacing: '1px', textTransform: 'uppercase' }}>Active Claims</div>
-             </div>
-             <div style={{ fontSize: 32, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-1px' }}>{activeCount}</div>
-             <div style={{ fontSize: 11, color: '#f59e0b', fontWeight: 700, marginTop: 8 }}>Awaiting terminal response</div>
-          </div>
+          <KpiCard title="Open" value={activeCount} icon={ShieldAlert} iconBg="var(--fk-warning-soft)" iconColor="var(--fk-warning)" subValue="awaiting review" />
         </Col>
         <Col xs={24} sm={8}>
-          <div className="fk-card" style={{ padding: '28px' }}>
-             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-                <div style={{ width: 40, height: 40, borderRadius: 12, background: 'var(--fk-primary-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                   <CheckCircle2 size={20} color="var(--fk-primary)" />
-                </div>
-                <div style={{ fontSize: 10, fontWeight: 900, color: 'var(--fk-text-sub)', letterSpacing: '1px', textTransform: 'uppercase' }}>Resolved Pipeline</div>
-             </div>
-             <div style={{ fontSize: 32, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-1px' }}>{resolvedCount}</div>
-             <div style={{ fontSize: 11, color: 'var(--fk-primary)', fontWeight: 700, marginTop: 8 }}>Settled in the last 30 days</div>
-          </div>
+          <KpiCard title="Resolved" value={resolvedCount} icon={CheckCircle2} iconBg="var(--fk-success-soft)" iconColor="var(--fk-success)" />
         </Col>
         <Col xs={24} sm={8}>
-          <div className="fk-card" style={{ padding: '28px' }}>
-             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-                <div style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(59, 130, 246, 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                   <HistoryIcon size={20} color="#3b82f6" />
-                </div>
-                <div style={{ fontSize: 10, fontWeight: 900, color: 'var(--fk-text-sub)', letterSpacing: '1px', textTransform: 'uppercase' }}>Network Dispute Rate</div>
-             </div>
-             <div style={{ fontSize: 32, fontWeight: 900, color: 'var(--fk-text-main)', letterSpacing: '-1px' }}>0.12<span style={{ fontSize: 16, opacity: 0.5 }}>%</span></div>
-             <div style={{ fontSize: 11, color: 'var(--fk-primary)', fontWeight: 700, marginTop: 8 }}>Optimized vs industrial avg</div>
-          </div>
+          <KpiCard title="Total" value={data.length} icon={HistoryIcon} iconBg="var(--fk-info-soft)" iconColor="var(--fk-info)" />
         </Col>
       </Row>
 
       <div className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
-        <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--fk-bg)' }}>
-           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <MessageSquare size={16} color="var(--fk-primary)" />
-              <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--fk-text-main)', letterSpacing: '1px', textTransform: 'uppercase' }}>Dispute Audit Journal</span>
-           </div>
-           <Button size="small" type="text" style={{ fontSize: 10, fontWeight: 800, color: 'var(--fk-primary)', letterSpacing: '0.5px' }}>EXPORT COMPLIANCE LOG</Button>
+        <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--fk-bg)' }}>
+           <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-primary)' }}>All disputes</span>
+           <Button size="small" style={{ borderRadius: 8, fontWeight: 600 }}>Export</Button>
         </div>
-        <Table 
-          columns={columns} 
-          dataSource={data} 
-          loading={loading} 
+        <Table
+          columns={columns}
+          dataSource={data}
+          loading={loading}
           rowKey="id"
           pagination={{ pageSize: 10, position: ['bottomRight'] }}
           className="fk-table-refined"

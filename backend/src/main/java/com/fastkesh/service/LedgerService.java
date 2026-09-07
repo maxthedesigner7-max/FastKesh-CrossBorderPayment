@@ -1,7 +1,12 @@
 package com.fastkesh.service;
 
 import com.fastkesh.entity.*;
-import com.fastkesh.repository.*;
+import com.fastkesh.repository.AgentCommissionRepository;
+import com.fastkesh.repository.AgentProfileRepository;
+import com.fastkesh.repository.LedgerEntryRepository;
+import com.fastkesh.repository.MerchantCorridorRateRepository;
+import com.fastkesh.repository.MerchantRepository;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -14,9 +19,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * LedgerService — The financial brain of the Atomic Swap Engine.
+ * LedgerService — the financial core of the Atomic Swap Engine. Every balance is
+ * derived from immutable {@link LedgerEntry} rows; there are no balance columns.
  */
 @Service
+@RequiredArgsConstructor
 public class LedgerService {
 
     private static final Logger log = LoggerFactory.getLogger(LedgerService.class);
@@ -26,25 +33,11 @@ public class LedgerService {
     private final AgentProfileRepository agentRepo;
     private final MerchantRepository merchantRepo;
     private final AgentCommissionRepository commissionRepo;
-    private final com.fastkesh.repository.MerchantCorridorRateRepository corridorRateRepo;
-
-    public LedgerService(LedgerEntryRepository ledgerRepo, 
-                         BalanceCacheService balanceCache,
-                         AgentProfileRepository agentRepo,
-                         MerchantRepository merchantRepo,
-                         AgentCommissionRepository commissionRepo,
-                         com.fastkesh.repository.MerchantCorridorRateRepository corridorRateRepo) {
-        this.ledgerRepo = ledgerRepo;
-        this.balanceCache = balanceCache;
-        this.agentRepo = agentRepo;
-        this.merchantRepo = merchantRepo;
-        this.commissionRepo = commissionRepo;
-        this.corridorRateRepo = corridorRateRepo;
-    }
+    private final MerchantCorridorRateRepository corridorRateRepo;
 
     @Transactional
     public void postAtomicSwap(Transaction txn) {
-        log.info("⚡ [Ledger] BEGIN ATOMIC SWAP — txn={} agent={} merchant={}",
+        log.info("[Ledger] BEGIN ATOMIC SWAP txn={} agent={} merchant={}",
                 txn.getId(), txn.getAssignedAgentId(), txn.getMerchantId());
 
         validate(txn);
@@ -79,13 +72,13 @@ public class LedgerService {
         post(txnId, AccountType.MERCHANT, merchantId, "USD", LedgerEntryType.CREDIT, merchantPayout, merchantUsdAfter, "Merchant payout");
 
         if (spread.compareTo(BigDecimal.ZERO) > 0) {
-            // 💰 [Dynamic Model] Calculate cuts based on profile settings
-            // Check for Corridor-Specific Override first
+            // Commission cuts are driven by each party's configured rate, with an
+            // optional per-corridor override for the merchant.
             BigDecimal merchantRateVal = merchant.getCommissionRate();
             var corridorOpt = corridorRateRepo.findByMerchantIdAndTargetCurrency(merchant.getId(), localCcy);
             if (corridorOpt.isPresent()) {
                 merchantRateVal = corridorOpt.get().getCommissionRate();
-                log.info("🎯 [Ledger] Using Corridor-Specific Rate for merchant {}: {}% for {}", 
+                log.info("[Ledger] Using corridor-specific rate for merchant {}: {}% ({})",
                         merchant.getBusinessName(), merchantRateVal, localCcy);
             }
 
@@ -94,21 +87,17 @@ public class LedgerService {
 
             BigDecimal merchantCut = spread.multiply(merchantRate).setScale(4, RoundingMode.HALF_UP);
             BigDecimal agentCut    = spread.multiply(agentRate).setScale(4, RoundingMode.HALF_UP);
-            BigDecimal platformCut = spread.subtract(merchantCut).subtract(agentCut); 
+            BigDecimal platformCut = spread.subtract(merchantCut).subtract(agentCut);
 
-            // ── Entry 4: CREDIT Agent USD commission (3%) ───────────
-            // Use the running balance (agentUsdAfter) from Entry 2
+            // ── Entry 4: CREDIT Agent USD commission ──────────────────────────
             BigDecimal agentUsdAfterComm = agentUsdAfter.add(agentCut);
             post(txnId, AccountType.AGENT, agentId, "USD", LedgerEntryType.CREDIT, agentCut, agentUsdAfterComm, "Agent commission");
-            agentUsdAfter = agentUsdAfterComm; // Update running balance
 
-            // ── Entry 5: CREDIT Merchant USD commission (90%) ────────
-            // Use the running balance (merchantUsdAfter) from Entry 3
+            // ── Entry 5: CREDIT Merchant USD commission ───────────────────────
             BigDecimal merchantUsdAfterComm = merchantUsdAfter.add(merchantCut);
             post(txnId, AccountType.MERCHANT, merchantId, "USD", LedgerEntryType.CREDIT, merchantCut, merchantUsdAfterComm, "Merchant commission");
-            merchantUsdAfter = merchantUsdAfterComm; // Update running balance
 
-            // ── Entry 6: CREDIT Platform USD (7%) ───────────────────
+            // ── Entry 6: CREDIT Platform USD ──────────────────────────────────
             BigDecimal platformBefore = getCurrentBalance("PLATFORM", "USD");
             BigDecimal platformAfter  = platformBefore.add(platformCut);
             post(txnId, AccountType.PLATFORM, "PLATFORM", "USD", LedgerEntryType.CREDIT, platformCut, platformAfter, "Platform fee revenue");
@@ -122,7 +111,7 @@ public class LedgerService {
             commissionRepo.save(commission);
         }
 
-        log.info("✅ [Ledger] ATOMIC SWAP COMPLETE — txn={}", txn.getId());
+        log.info("[Ledger] ATOMIC SWAP COMPLETE txn={}", txn.getId());
     }
 
     @Transactional
@@ -133,7 +122,7 @@ public class LedgerService {
         BigDecimal newBalance = type == LedgerEntryType.CREDIT ? current.add(amount) : current.subtract(amount);
         return post(null, accountType, accountId, currency, type, amount, newBalance, description);
     }
-  
+
     private void lockAccount(AccountType type, String id) {
         if (id.equals("PLATFORM")) return;
         try {
@@ -159,8 +148,8 @@ public class LedgerService {
     }
 
     private LedgerEntry post(UUID txnId, AccountType accountType, String accountId,
-                              String currency, LedgerEntryType type, BigDecimal amount,
-                              BigDecimal balanceAfter, String description) {
+                             String currency, LedgerEntryType type, BigDecimal amount,
+                             BigDecimal balanceAfter, String description) {
         LedgerEntry entry = new LedgerEntry();
         entry.setTransactionId(txnId);
         entry.setAccountType(accountType);
@@ -174,10 +163,10 @@ public class LedgerService {
         LedgerEntry saved = ledgerRepo.save(entry);
         balanceCache.updateBalance(accountId, currency, balanceAfter);
 
-        log.debug("   📒 {} {} {} {} → balance={}", type, amount, currency, accountId, balanceAfter);
+        log.debug("   [Ledger] {} {} {} {} -> balance={}", type, amount, currency, accountId, balanceAfter);
         return saved;
     }
-  
+
     private void validate(Transaction txn) {
         if (txn.getAssignedAgentId() == null)
             throw new IllegalStateException("Cannot post swap: no agent assigned for txn " + txn.getId());
@@ -189,4 +178,3 @@ public class LedgerService {
             throw new IllegalStateException("Cannot post swap: invalid local amount for txn " + txn.getId());
     }
 }
-

@@ -1,44 +1,46 @@
 package com.fastkesh.controller;
 
+import com.fastkesh.dto.response.CountResponse;
+import com.fastkesh.entity.Notification;
 import com.fastkesh.service.NotificationService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/notifications")
+@RequiredArgsConstructor
 public class NotificationController {
 
     private final NotificationService notificationService;
 
-    public NotificationController(NotificationService notificationService) {
-        this.notificationService = notificationService;
+    private static String currentUserEmail() {
+        return SecurityContextHolder.getContext().getAuthentication().getName();
     }
 
     @GetMapping
-    public ResponseEntity<?> getNotifications() {
-        String email = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName();
-        return ResponseEntity.ok(notificationService.getNotificationsForUser(email));
+    public List<Notification> getNotifications() {
+        return notificationService.getNotificationsForUser(currentUserEmail());
     }
 
     @GetMapping("/unread-count")
-    public ResponseEntity<?> getUnreadCount() {
-        String email = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName();
-        return ResponseEntity.ok(Map.of("count", notificationService.getUnreadCount(email)));
+    public CountResponse getUnreadCount() {
+        return new CountResponse(notificationService.getUnreadCount(currentUserEmail()));
     }
 
     @PostMapping("/{id}/read")
-    public ResponseEntity<?> markAsRead(@PathVariable UUID id) {
-        notificationService.markAsRead(java.util.Objects.requireNonNull(id));
+    public ResponseEntity<Void> markAsRead(@PathVariable UUID id) {
+        notificationService.markAsRead(id);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/read-all")
-    public ResponseEntity<?> markAllAsRead() {
-        String email = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName();
-        notificationService.markAllAsRead(email);
+    public ResponseEntity<Void> markAllAsRead() {
+        notificationService.markAllAsRead(currentUserEmail());
         return ResponseEntity.ok().build();
     }
 }

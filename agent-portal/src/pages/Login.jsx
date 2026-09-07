@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
-import { Form, Input, Button, Checkbox, Typography, Space, App, Tag } from 'antd';
-import { Lock, Mail, ShieldCheck, ArrowRight, Shield, Activity, Globe } from 'lucide-react';
+import { Form, Input, Button, Checkbox, Typography, App } from 'antd';
+import { Lock, Mail, ShieldCheck, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { login } from '../api';
 import { useAuth } from '../context/AuthContext';
 import FastKeshLogo from '../components/FastKeshLogo';
 
 const { Text, Title } = Typography;
+
+const TOKEN_KEY = 'fk_agent_token';
+const USER_KEY = 'fk_agent_user';
+const PORTAL = 'Agent Portal';
 
 export default function Login() {
   const [loading, setLoading] = useState(false);
@@ -22,151 +26,117 @@ export default function Login() {
     try {
       const payload = requiresMfa ? { ...credentials, mfaCode: values.mfaCode } : values;
       const res = await login(payload.email, payload.password, payload.mfaCode);
-      
+
       if (res.requiresMfa) {
         setRequiresMfa(true);
         setCredentials(values);
-        message.info('Terminal security challenge: Enter your authenticator code');
+        message.info('Enter the 6-digit code from your authenticator app');
         return;
       }
 
-      localStorage.setItem('fk_agent_token', res.token);
-      localStorage.setItem('fk_agent_user', JSON.stringify(res.user));
+      localStorage.setItem(TOKEN_KEY, res.token);
+      localStorage.setItem(USER_KEY, JSON.stringify(res.user));
       setUser(res.user);
-      message.success('Agent terminal authorized');
+      message.success('Signed in');
       navigate('/');
     } catch (e) {
-      message.error(e.message || 'Invalid agent credentials or access node');
+      message.error(e.message || 'Sign-in failed. Check your credentials.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={{ 
-      height: '100vh', 
-      display: 'flex', 
-      alignItems: 'center', 
-      justifyContent: 'center', 
-      background: '#f8fafc',
-      backgroundImage: 'linear-gradient(#f1f5f9 1px, transparent 1px), linear-gradient(90deg, #f1f5f9 1px, transparent 1px)',
+    <div style={{
+      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      background: 'var(--fk-bg)',
+      backgroundImage:
+        'linear-gradient(var(--fk-border-light) 1px, transparent 1px), linear-gradient(90deg, var(--fk-border-light) 1px, transparent 1px)',
       backgroundSize: '40px 40px',
-      position: 'relative',
-      overflow: 'hidden'
+      padding: 20,
     }}>
-      
-      {/* Decorative Branding Orbs (Subtle Light) */}
-      <div style={{ position: 'absolute', top: '-10%', left: '-5%', width: '40%', height: '40%', background: 'radial-gradient(circle, rgba(34, 197, 94, 0.03) 0%, transparent 70%)', filter: 'blur(60px)' }} />
-      <div style={{ position: 'absolute', bottom: '-10%', right: '-5%', width: '40%', height: '40%', background: 'radial-gradient(circle, rgba(59, 130, 246, 0.03) 0%, transparent 70%)', filter: 'blur(60px)' }} />
-
-      <div className="fade-in" style={{ width: '95%', maxWidth: 360, padding: '20px', zIndex: 10 }}>
-        
-        {/* The Official Logo — Compact & Impactful */}
-        <div style={{ textAlign: 'center', marginBottom: 32 }}>
-           <FastKeshLogo size={280} />
+      <div className="fade-in" style={{ width: '100%', maxWidth: 380 }}>
+        <div style={{ textAlign: 'center', marginBottom: 28 }}>
+          <FastKeshLogo width={200} />
         </div>
 
-        {/* The Ultra-Compact Card */}
-        <div style={{ 
-          background: '#ffffff', 
-          padding: '32px 24px', 
-          borderRadius: 20,
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02)'
+        <div style={{
+          background: 'var(--fk-surface)', padding: '32px 28px', borderRadius: 12,
+          border: '1px solid var(--fk-border)',
+          boxShadow: 'var(--fk-shadow-lg, 0 12px 32px -8px rgba(0, 0, 0, 0.12))',
         }}>
-          
           <div style={{ marginBottom: 24, textAlign: 'center' }}>
-            <Title level={4} style={{ margin: 0, fontWeight: 800, color: '#0f172a', fontSize: 20, letterSpacing: '-0.5px' }}>
-              Terminal Access
-            </Title>
-            <Text type="secondary" style={{ fontSize: 13 }}>Agent Infrastructure Node</Text>
+            <Title level={4} style={{ margin: 0, fontWeight: 700, color: 'var(--fk-text-primary)' }}>Welcome back</Title>
+            <Text type="secondary" style={{ fontSize: 13 }}>Sign in to the FastKesh {PORTAL}</Text>
           </div>
 
           <Form layout="vertical" onFinish={handleFinish} requiredMark={false}>
             {!requiresMfa ? (
               <>
-                <Form.Item 
-                  name="email" 
-                  label={<span style={{ fontWeight: 600, fontSize: 12, color: '#64748b' }}>Agent Identifier</span>}
-                  rules={[{ required: true, type: 'email', message: 'Required' }]}
+                <Form.Item
+                  name="email"
+                  label={<span style={{ fontWeight: 600, fontSize: 12, color: 'var(--fk-text-muted)' }}>Email</span>}
+                  rules={[{ required: true, type: 'email', message: 'Enter a valid email' }]}
                   style={{ marginBottom: 16 }}
                 >
-                  <Input 
-                    prefix={<Mail size={14} color="#94a3b8" style={{ marginRight: 4 }} />} 
-                    placeholder="agent@fastkesh.com"
-                    style={{ height: 44, borderRadius: 10, border: '1px solid #e2e8f0', background: '#fcfdfe' }}
+                  <Input
+                    prefix={<Mail size={14} style={{ color: 'var(--fk-text-muted)', marginRight: 4 }} />}
+                    placeholder="you@company.com"
+                    autoComplete="username"
+                    style={{ height: 44, borderRadius: 8 }}
                   />
                 </Form.Item>
-    
-                <Form.Item 
-                  name="password" 
-                  label={<span style={{ fontWeight: 600, fontSize: 12, color: '#64748b' }}>Access Token / Key</span>}
-                  rules={[{ required: true, message: 'Required' }]}
-                  style={{ marginBottom: 20 }}
+
+                <Form.Item
+                  name="password"
+                  label={<span style={{ fontWeight: 600, fontSize: 12, color: 'var(--fk-text-muted)' }}>Password</span>}
+                  rules={[{ required: true, message: 'Password is required' }]}
+                  style={{ marginBottom: 18 }}
                 >
-                  <Input.Password 
-                    prefix={<Lock size={14} color="#94a3b8" style={{ marginRight: 4 }} />} 
+                  <Input.Password
+                    prefix={<Lock size={14} style={{ color: 'var(--fk-text-muted)', marginRight: 4 }} />}
                     placeholder="••••••••"
-                    style={{ height: 44, borderRadius: 10, border: '1px solid #e2e8f0', background: '#fcfdfe' }}
+                    autoComplete="current-password"
+                    style={{ height: 44, borderRadius: 8 }}
                   />
                 </Form.Item>
-    
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-                  <Form.Item name="remember" valuePropName="checked" noStyle>
-                    <Checkbox style={{ fontSize: 12, color: '#64748b' }}>Remember terminal</Checkbox>
-                  </Form.Item>
-                  <Tag color="success" style={{ borderRadius: 4, border: 'none', background: '#f0fdf4', color: '#16a34a', fontSize: 10, fontWeight: 700 }}>
-                    SECURED
-                  </Tag>
-                </div>
+
+                <Form.Item name="remember" valuePropName="checked" style={{ marginBottom: 20 }}>
+                  <Checkbox style={{ fontSize: 12, color: 'var(--fk-text-muted)' }}>Keep me signed in</Checkbox>
+                </Form.Item>
               </>
             ) : (
-              <div style={{ animation: 'slideUp 0.4s ease' }}>
-                <Form.Item 
-                  name="mfaCode" 
-                  label={<span style={{ fontWeight: 700, fontSize: 11, color: '#22c55e', letterSpacing: '0.5px' }}>TERMINAL CHALLENGE CODE</span>}
-                  rules={[{ required: true, len: 6, message: 'Enter 6-digit code' }]}
-                  style={{ marginBottom: 24 }}
-                >
-                  <Input 
-                    prefix={<ShieldCheck size={18} color="#22c55e" style={{ marginRight: 8 }} />} 
-                    placeholder="000000"
-                    autoFocus
-                    style={{ height: 56, borderRadius: 12, border: '2px solid #22c55e', background: '#f0fdf4', fontSize: 24, fontWeight: 800, textAlign: 'center', letterSpacing: '8px' }}
-                  />
-                </Form.Item>
-                <div style={{ textAlign: 'center', marginBottom: 24 }}>
-                   <Text type="secondary" style={{ fontSize: 12 }}>Enter the code from your security device</Text>
-                </div>
-              </div>
+              <Form.Item
+                name="mfaCode"
+                label={<span style={{ fontWeight: 600, fontSize: 12, color: 'var(--fk-text-muted)' }}>Authentication code</span>}
+                rules={[{ required: true, len: 6, message: 'Enter the 6-digit code' }]}
+                style={{ marginBottom: 20 }}
+              >
+                <Input
+                  prefix={<ShieldCheck size={18} style={{ color: 'var(--fk-primary)', marginRight: 8 }} />}
+                  placeholder="000000"
+                  autoFocus
+                  inputMode="numeric"
+                  maxLength={6}
+                  style={{ height: 52, borderRadius: 8, fontSize: 22, fontWeight: 700, textAlign: 'center', letterSpacing: '8px' }}
+                />
+              </Form.Item>
             )}
 
-            <Button 
-              type="primary" 
-              htmlType="submit" 
+            <Button
+              type="primary"
+              htmlType="submit"
               loading={loading}
               block
-              style={{ 
-                height: 48, 
-                borderRadius: 10, 
-                background: '#22c55e', 
-                border: 'none',
-                fontSize: 15,
-                fontWeight: 700,
-                boxShadow: '0 8px 16px -4px rgba(34, 197, 94, 0.25)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8
-              }}
+              style={{ height: 46, borderRadius: 8, fontSize: 15, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
             >
-              {requiresMfa ? 'Verify & Authorize' : 'Initialize Terminal'} <ArrowRight size={16} />
+              {requiresMfa ? 'Verify' : 'Sign in'} <ArrowRight size={16} />
             </Button>
           </Form>
         </div>
 
-        <div style={{ textAlign: 'center', marginTop: 32 }}>
-           <Text style={{ fontSize: 11, color: '#94a3b8' }}>&copy; {new Date().getFullYear()} FastKesh Settlement Infrastructure.</Text>
+        <div style={{ textAlign: 'center', marginTop: 20 }}>
+          <Text style={{ fontSize: 11, color: 'var(--fk-text-muted)' }}>© {new Date().getFullYear()} FastKesh</Text>
         </div>
       </div>
     </div>

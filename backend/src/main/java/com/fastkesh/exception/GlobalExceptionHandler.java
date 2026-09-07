@@ -1,154 +1,136 @@
 package com.fastkesh.exception;
 
+import com.fastkesh.dto.ErrorResponse;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.util.Map;
+import java.util.List;
 import java.util.NoSuchElementException;
 
 /**
- * GlobalExceptionHandler — Centralized error management for the FastKesh API.
- * This removes the need for repetitive null checks and manual error responses in controllers.
+ * GlobalExceptionHandler — centralized error management for the FastKesh API.
+ *
+ * Every handler returns the same {@link ErrorResponse} shape so clients have one
+ * error contract to parse. This removes the need for repetitive null checks and
+ * manual error responses in controllers.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    @ExceptionHandler(NoSuchElementException.class)
-    public ResponseEntity<?> handleNotFound(NoSuchElementException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Map.of(
-                    "status", 404,
-                    "error", "Resource Not Found",
-                    "message", ex.getMessage() != null ? ex.getMessage() : "The requested resource could not be found."
-                ));
+    private static ResponseEntity<ErrorResponse> body(HttpStatus status, String message, HttpServletRequest req) {
+        return ResponseEntity.status(status).body(ErrorResponse.of(status, message, req.getRequestURI()));
+    }
+
+    @ExceptionHandler({
+            NoSuchElementException.class,
+            EntityNotFoundException.class,                       // jakarta.persistence
+            com.fastkesh.exception.EntityNotFoundException.class // domain — previously fell through to a 500
+    })
+    public ResponseEntity<ErrorResponse> handleNotFound(RuntimeException ex, HttpServletRequest req) {
+        String msg = ex.getMessage() != null ? ex.getMessage() : "The requested resource could not be found.";
+        return body(HttpStatus.NOT_FOUND, msg, req);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<?> handleBadRequest(IllegalArgumentException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of(
-                    "status", 400,
-                    "error", "Bad Request",
-                    "message", ex.getMessage()
-                ));
+    public ResponseEntity<ErrorResponse> handleBadRequest(IllegalArgumentException ex, HttpServletRequest req) {
+        return body(HttpStatus.BAD_REQUEST, ex.getMessage(), req);
     }
 
     @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<?> handleConflict(IllegalStateException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of(
-                    "status", 409,
-                    "error", "System Conflict",
-                    "message", ex.getMessage()
-                ));
+    public ResponseEntity<ErrorResponse> handleConflict(IllegalStateException ex, HttpServletRequest req) {
+        return body(HttpStatus.CONFLICT, ex.getMessage(), req);
     }
 
-    @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException.class)
-    public ResponseEntity<?> handleValidationErrors(org.springframework.web.bind.MethodArgumentNotValidException ex) {
-        java.util.List<String> errors = ex.getBindingResult().getFieldErrors()
-                .stream().map(error -> error.getField() + ": " + error.getDefaultMessage())
-                .collect(java.util.stream.Collectors.toList());
-        
+    @ExceptionHandler({BadCredentialsException.class, UsernameNotFoundException.class, AuthenticationException.class})
+    public ResponseEntity<ErrorResponse> handleAuthFailure(Exception ex, HttpServletRequest req) {
+        // Never echo the underlying reason (e.g. "User not found") — always the same generic 401.
+        return body(HttpStatus.UNAUTHORIZED, "Invalid credentials", req);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidationErrors(MethodArgumentNotValidException ex, HttpServletRequest req) {
+        List<String> errors = ex.getBindingResult().getFieldErrors().stream()
+                .map(e -> e.getField() + ": " + e.getDefaultMessage())
+                .toList();
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of(
-                    "status", 400,
-                    "error", "Validation Failed",
-                    "message", "Please correct the following errors",
-                    "details", errors
-                ));
+                .body(ErrorResponse.of(HttpStatus.BAD_REQUEST, "Please correct the highlighted fields", req.getRequestURI(), errors));
     }
 
-    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
-    public ResponseEntity<?> handleDatabaseConflict(org.springframework.dao.DataIntegrityViolationException ex) {
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDatabaseConflict(DataIntegrityViolationException ex, HttpServletRequest req) {
         String msg = "A database conflict occurred. This might be due to a duplicate record.";
         Throwable rootCause = ex.getRootCause();
         if (rootCause != null && rootCause.getMessage() != null && rootCause.getMessage().contains("duplicate key")) {
             msg = "Duplicate entry detected. This record already exists in the system.";
         }
-        
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of(
-                    "status", 409,
-                    "error", "Conflict",
-                    "message", msg
-                ));
+        return body(HttpStatus.CONFLICT, msg, req);
     }
 
-    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
-    public ResponseEntity<?> handleAccessDenied(org.springframework.security.access.AccessDeniedException ex) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(Map.of(
-                    "status", 403,
-                    "error", "Forbidden",
-                    "message", "You do not have permission to perform this action."
-                ));
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex, HttpServletRequest req) {
+        // Surface a message we set on purpose (e.g. "account suspended", portal
+        // mismatch); fall back to the generic text for Spring's own "Access Denied".
+        String msg = ex.getMessage();
+        if (msg == null || msg.isBlank() || msg.equalsIgnoreCase("Access Denied")) {
+            msg = "You do not have permission to perform this action.";
+        }
+        return body(HttpStatus.FORBIDDEN, msg, req);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<?> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
-        String msg = String.format("Invalid value '%s' for parameter '%s'", ex.getValue(), ex.getName());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("status", 400, "error", "Bad Request", "message", msg));
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest req) {
+        return body(HttpStatus.BAD_REQUEST,
+                String.format("Invalid value '%s' for parameter '%s'", ex.getValue(), ex.getName()), req);
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
-    public ResponseEntity<?> handleMissingParam(MissingServletRequestParameterException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("status", 400, "error", "Bad Request", "message", "Required parameter missing: " + ex.getParameterName()));
+    public ResponseEntity<ErrorResponse> handleMissingParam(MissingServletRequestParameterException ex, HttpServletRequest req) {
+        return body(HttpStatus.BAD_REQUEST, "Required parameter missing: " + ex.getParameterName(), req);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<?> handleUnreadableBody(HttpMessageNotReadableException ex) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("status", 400, "error", "Bad Request", "message", "Malformed or unreadable request body."));
+    public ResponseEntity<ErrorResponse> handleUnreadableBody(HttpMessageNotReadableException ex, HttpServletRequest req) {
+        return body(HttpStatus.BAD_REQUEST, "Malformed or unreadable request body.", req);
     }
 
-    @ExceptionHandler(jakarta.persistence.EntityNotFoundException.class)
-    public ResponseEntity<?> handleEntityNotFound(jakarta.persistence.EntityNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Map.of("status", 404, "error", "Not Found", "message", ex.getMessage() != null ? ex.getMessage() : "Resource not found."));
-    }
-
-    @ExceptionHandler(org.springframework.web.context.request.async.AsyncRequestTimeoutException.class)
-    public ResponseEntity<?> handleTimeout(org.springframework.web.context.request.async.AsyncRequestTimeoutException ex) {
+    @ExceptionHandler(AsyncRequestTimeoutException.class)
+    public ResponseEntity<ErrorResponse> handleTimeout(AsyncRequestTimeoutException ex, HttpServletRequest req) {
         log.warn("[Timeout] Async request timed out: {}", ex.getMessage());
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-                .body(Map.of("status", 503, "error", "Service Unavailable", "message", "The request timed out. Please try again."));
+        return body(HttpStatus.SERVICE_UNAVAILABLE, "The request timed out. Please try again.", req);
     }
 
     /**
-     * Handles requests to URLs that don't match any controller or static resource.
-     * Logged at DEBUG to avoid polluting logs when someone hits a wrong URL directly.
+     * Requests to URLs that match no controller or static resource. Logged at DEBUG
+     * so a mistyped URL does not pollute logs.
      */
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<?> handleNoResource(NoResourceFoundException ex) {
+    public ResponseEntity<ErrorResponse> handleNoResource(NoResourceFoundException ex, HttpServletRequest req) {
         log.debug("[404] No route for {} {}", ex.getHttpMethod(), ex.getResourcePath());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Map.of(
-                    "status", 404,
-                    "error", "Not Found",
-                    "message", "The requested endpoint does not exist: " + ex.getResourcePath()
-                ));
+        return body(HttpStatus.NOT_FOUND, "The requested endpoint does not exist: " + ex.getResourcePath(), req);
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<?> handleGenericError(Exception ex) {
-        log.error("Unhandled Exception: {}", ex.getMessage(), ex);
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of(
-                    "status", 500,
-                    "error", "Internal Server Error",
-                    "message", "An unexpected error occurred in the settlement engine."
-                ));
+    public ResponseEntity<ErrorResponse> handleGenericError(Exception ex, HttpServletRequest req) {
+        log.error("Unhandled exception on {} {}", req.getMethod(), req.getRequestURI(), ex);
+        return body(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred in the settlement engine.", req);
     }
 }

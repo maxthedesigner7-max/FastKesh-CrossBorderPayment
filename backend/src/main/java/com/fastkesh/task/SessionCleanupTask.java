@@ -33,7 +33,7 @@ public class SessionCleanupTask {
         long count = sessionRepo.deleteByRevokedTrueAndLastActiveAtBefore(cutoff);
         
         if (count > 0) {
-            log.info("🧹 [Cleanup] Purged {} revoked sessions older than 30 days", count);
+            log.info("[Cleanup] Purged {} revoked sessions older than 30 days", count);
         }
     }
 
@@ -45,7 +45,7 @@ public class SessionCleanupTask {
     public void startupCleanup() {
         long count = sessionRepo.deleteByRevokedTrue();
         if (count > 0) {
-            log.info("🧹 [Cleanup] Startup purge: Removed {} revoked sessions", count);
+            log.info("[Cleanup] Startup purge: Removed {} revoked sessions", count);
         }
     }
 }

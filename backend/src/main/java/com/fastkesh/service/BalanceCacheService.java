@@ -12,13 +12,12 @@ import java.time.Duration;
 /**
  * BalanceCacheService — Redis-backed float balance cache.
  *
- * Strategy: Redis (fast) → Ledger (source of truth) → 0.00 (default)
+ * Strategy: Redis (fast) Ledger (source of truth) 0.00 (default)
  *
  * Why cache? The liquidity check (does the agent have enough float?)
  * happens before EVERY transaction assignment. At scale, this is
  * thousands of reads per second. Redis handles it in ~1ms vs ~20ms for DB.
  */
-@SuppressWarnings("all")
 @Service
 public class BalanceCacheService {
 
@@ -42,10 +41,10 @@ public class BalanceCacheService {
         String key = buildKey(accountId, currency);
         String value = redisTemplate.opsForValue().get(key);
         if (value == null) {
-            log.debug("🔴 [Cache] MISS: {}", key);
+            log.debug("[Cache] MISS: {}", key);
             return null;
         }
-        log.debug("🟢 [Cache] HIT: {} = {}", key, value);
+        log.debug("[Cache] HIT: {} = {}", key, value);
         return new BigDecimal(value);
     }
 
@@ -55,7 +54,7 @@ public class BalanceCacheService {
     public void updateBalance(String accountId, String currency, BigDecimal newBalance) {
         String key = buildKey(accountId, currency);
         redisTemplate.opsForValue().set(key, newBalance.toPlainString(), Duration.ofSeconds(ttlSeconds));
-        log.debug("✏️  [Cache] SET: {} = {}", key, newBalance);
+        log.debug("[Cache] SET: {} = {}", key, newBalance);
     }
 
     /**
@@ -64,7 +63,7 @@ public class BalanceCacheService {
     public void evict(String accountId, String currency) {
         String key = buildKey(accountId, currency);
         redisTemplate.delete(key);
-        log.debug("🗑️  [Cache] EVICT: {}", key);
+        log.debug("[Cache] EVICT: {}", key);
     }
 
     private String buildKey(String accountId, String currency) {

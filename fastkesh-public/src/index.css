@@ -1,63 +1,414 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@800&display=swap');
 
 @theme {
-  --color-primary: #10b981;
-  --color-primary-dark: #059669;
-  --color-secondary: #0f172a;
-  --color-light-bg: #f8fafc;
+  --color-primary: #2457d6;
+  --color-primary-dark: #1b47b5;
+  --color-primary-soft: #eef2fe;
+  --color-ink: #0f172a;
+  --color-success: #16a34a;
 
-  --font-outfit: "Outfit", sans-serif;
-  --font-inter: "Inter", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
   body {
-    @apply bg-white text-slate-600 font-inter antialiased overflow-x-hidden;
+    @apply bg-white text-slate-600 antialiased;
+    font-family: var(--font-sans);
   }
 
-  h1,
-  h2,
-  h3,
-  h4 {
-    @apply font-outfit text-slate-900 tracking-tight;
+  h1, h2, h3, h4, h5 {
+    @apply text-slate-900 font-extrabold tracking-tight;
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-primary) 22%, transparent);
   }
 }
 
 @layer components {
-  .section-container {
-    @apply max-w-7xl mx-auto px-6 py-24;
+  .section {
+    @apply max-w-6xl mx-auto px-6;
   }
 
-  .card-premium {
-    @apply bg-white border border-slate-100 rounded-[2rem] p-8 shadow-sm hover:shadow-xl hover:shadow-primary/5 hover:border-primary/20 transition-all duration-500;
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary;
   }
 
   .btn-primary {
-    @apply bg-primary hover:bg-primary-dark text-white font-bold px-8 py-4 rounded-full transition-all duration-300 shadow-lg shadow-primary/20 flex items-center gap-2;
+    @apply inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark
+           text-white font-semibold px-5 py-2.5 rounded-lg transition-colors
+           shadow-sm shadow-primary/20;
   }
 
   .btn-outline {
-    @apply border-2 border-slate-200 hover:border-primary hover:text-primary text-slate-900 font-bold px-8 py-4 rounded-full transition-all duration-300 flex items-center gap-2;
+    @apply inline-flex items-center justify-center gap-2 border border-slate-200
+           hover:border-primary hover:text-primary text-slate-900 font-semibold
+           px-5 py-2.5 rounded-lg transition-colors bg-white;
   }
 
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-500;
+  .btn-ghost {
+    @apply inline-flex items-center gap-1.5 text-primary font-semibold hover:gap-2.5 transition-all;
   }
 
-  .badge-new {
-    @apply inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-xs font-bold text-primary uppercase tracking-widest mb-8;
+  .card {
+    @apply bg-white border border-slate-200 rounded-xl p-6;
+  }
+
+  .card-soft {
+    @apply bg-slate-50 border border-slate-100 rounded-xl p-6;
+  }
+
+  /* Interactive card: lifts and warms its border on hover */
+  .card-lift {
+    @apply transition-all duration-300;
+  }
+  .card-lift:hover {
+    @apply -translate-y-1 border-primary/40;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 40px -18px rgba(36, 87, 214, 0.28);
+  }
+
+  .icon-tile {
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-xl text-primary;
+    background: linear-gradient(140deg, #eef2fe, #dbe6ff);
   }
 }
 
-/* Light mode backgrounds */
-.bg-mesh {
+.text-gradient {
+  background: linear-gradient(120deg, var(--color-primary) 20%, #4f7ff0 60%, #6fbf3f 130%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Decorative faint dot field, for section backdrops */
+.bg-dots {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 75%);
+}
+
+/* Seamless marquee */
+.fk-marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.fk-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 3rem;
+  animation: fk-scroll linear infinite;
+}
+.fk-marquee:hover .fk-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes fk-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* Soft float for decorative shapes */
+@keyframes fk-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+.fk-float { animation: fk-float 6s ease-in-out infinite; }
+.fk-float-slow { animation: fk-float 9s ease-in-out infinite; }
+
+/* Brand wordmark — the real asset (see Logo.tsx). Dark artwork on transparency;
+   the light tone inverts it to white for use on dark grounds. */
+.fk-logo-img {
+  display: block;
+  width: auto;
+  height: 1.7rem;
+}
+.fk-logo-img[data-tone="light"] {
+  filter: brightness(0) invert(1);
+}
+
+/* Subtle page-background wash for hero/section use */
+.bg-wash {
+  background:
+    radial-gradient(60rem 40rem at 100% -10%, rgba(36, 87, 214, 0.06), transparent 60%),
+    radial-gradient(50rem 30rem at -10% 0%, rgba(36, 87, 214, 0.04), transparent 55%);
+}
+
+.bg-grid {
   background-image:
-    radial-gradient(at 0% 0%, rgba(34, 197, 94, 0.05) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+    linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
 }
 
-.bg-dot {
-  background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
-  background-size: 24px 24px;
+/* Decorative fade + rise on mount. The keyframe has no fill mode and no `to`,
+   so the element animates *toward* its normal style and, whenever the
+   animation is not running, simply shows that normal (visible) style — nothing
+   is ever parked invisible. */
+@keyframes fk-rise {
+  from { opacity: 0; transform: translateY(12px); }
 }
+.reveal,
+.fk-appear {
+  animation: fk-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  .reveal {
+    animation: none !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ── Print (used to export the marketing site to a shareable PDF) ──
+   Light touch: keep the brand colours and layout, just make a static
+   page flow — drop the fixed navbar, settle every entrance animation,
+   and stop sections from splitting mid-figure. */
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+  /* drop the site chrome — the export has its own cover + footer line */
+  header.fixed { display: none !important; }
+  footer { display: none !important; }
+
+  /* the hero's top padding cleared a fixed navbar that is now hidden */
+  [class*="pt-36"] { padding-top: 2.5rem !important; }
+
+  /* tighten the scroll-designed vertical rhythm for a paged document */
+  section[class*="py-20"],
+  section[class*="py-2"] { padding-top: 3rem !important; padding-bottom: 3rem !important; }
+
+  /* entrance animations resolved to their final, visible state */
+  .reveal,
+  .fk-appear,
+  [class*="fk-float"],
+  [style*="opacity"],
+  [style*="translate"] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .fk-marquee-track { animation: none !important; }
+
+  svg, figure, .card, .card-soft, .card-lift, pre, table,
+  .icon-tile, blockquote { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Documentation prose (/docs) — rendered Markdown
+   ───────────────────────────────────────────────────────────── */
+.doc-prose {
+  color: #334155;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.doc-prose :is(h1, h2, h3, h4) {
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 7rem;
+  font-weight: 800;
+}
+.doc-prose :is(h1, h2, h3, h4) a {
+  color: inherit;
+  text-decoration: none;
+}
+.doc-prose h1 {
+  font-size: 2.25rem;
+  font-weight: 900;
+  line-height: 1.15;
+  margin-bottom: 0.75rem;
+}
+.doc-prose h1 + p {
+  font-size: 1.05rem;
+  color: #64748b;
+}
+.doc-prose h2 {
+  font-size: 1.5rem;
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid #f1f5f9;
+}
+.doc-prose h3 {
+  font-size: 1.15rem;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+.doc-prose h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+.doc-prose p,
+.doc-prose ul,
+.doc-prose ol {
+  margin-bottom: 1.15rem;
+}
+.doc-prose ul,
+.doc-prose ol {
+  padding-left: 1.4rem;
+}
+.doc-prose ul { list-style: disc; }
+.doc-prose ol { list-style: decimal; }
+.doc-prose li { margin-bottom: 0.4rem; }
+.doc-prose li > ul,
+.doc-prose li > ol {
+  margin-top: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+.doc-prose a {
+  color: var(--color-primary-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+.doc-prose a:hover {
+  text-decoration-color: var(--color-primary);
+}
+.doc-prose strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+.doc-prose hr {
+  border: 0;
+  border-top: 1px solid #e2e8f0;
+  margin: 2.5rem 0;
+}
+.doc-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+}
+.doc-code {
+  position: relative;
+  margin: 1.25rem 0 1.5rem;
+}
+.doc-code-lang {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.7rem;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7d8590;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.1rem 0.4rem;
+  border-radius: 5px;
+}
+.doc-prose .doc-code .doc-pre,
+.doc-prose .doc-pre,
+.doc-pre {
+  background: #0d1117;
+  color: #e6edf3;
+  border-radius: 1rem;
+  padding: 1.15rem 1.25rem;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.6;
+  margin: 0;
+}
+.doc-pre code {
+  font-family: var(--font-mono);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+}
+/* Callout blockquote */
+.doc-prose blockquote {
+  position: relative;
+  margin: 1.5rem 0;
+  padding: 0.9rem 1.1rem 0.9rem 2.6rem;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, #e2e8f0);
+  border-left: 3px solid var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 5%, #fff);
+  border-radius: 0.75rem;
+  color: #475569;
+  font-size: 0.92rem;
+}
+.doc-prose blockquote::before {
+  content: "i";
+  position: absolute;
+  left: 0.85rem;
+  top: 0.95rem;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-style: normal;
+}
+.doc-prose blockquote p { margin-bottom: 0.5rem; }
+.doc-prose blockquote p:last-child { margin-bottom: 0; }
+.doc-table-wrap {
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.9rem;
+}
+.doc-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+.doc-table-wrap th {
+  background: #f8fafc;
+  font-weight: 700;
+  color: #0f172a;
+  text-align: left;
+}
+.doc-table-wrap :is(th, td) {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: top;
+}
+.doc-table-wrap tbody tr:nth-child(even) { background: #fcfdff; }
+.doc-table-wrap tbody tr:hover { background: color-mix(in srgb, var(--color-primary) 4%, #fff); }
+.doc-table-wrap tr:last-child td { border-bottom: 0; }
+.doc-mermaid {
+  margin: 1.5rem 0 1.75rem;
+  padding: 1.25rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  overflow-x: auto;
+  text-align: center;
+}
+.doc-mermaid svg { max-width: 100%; height: auto; }
+.doc-mermaid text,
+.doc-mermaid .nodeLabel,
+.doc-mermaid .edgeLabel,
+.doc-mermaid .messageText,
+.doc-mermaid .labelText,
+.doc-mermaid .loopText,
+.doc-mermaid .noteText,
+.doc-mermaid .actor > tspan,
+.doc-mermaid text.actor > tspan {
+  fill: #1e293b !important;
+  color: #1e293b !important;
+}
+.doc-mermaid .edgeLabel .label rect,
+.doc-mermaid .edgeLabels .label .labelBkg {
+  fill: #f8fafc !important;
+  background-color: #f8fafc !important;
+}
+.doc-mermaid .sequenceNumber { fill: #ffffff !important; }
