@@ -6,6 +6,16 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* Interactive .fk-* controls are authored as <button> for keyboard access;
+   neutralise the UA button chrome at zero specificity so the class rules paint. */
+:where(
+  button.fk-nav-item, button.fk-header-icon-btn, button.fk-header-user,
+  button.fk-sidebar-collapse-btn, button.fk-header-menu-btn, button.fk-header-search-btn
+) {
+  appearance: none; background: none; border: 0; padding: 0; margin: 0;
+  font: inherit; color: inherit; letter-spacing: inherit; text-align: inherit;
+}
+
 html, body, #root {
   height: 100%;
   font-family: var(--fk-font-main);
@@ -356,3 +366,106 @@ a { color: var(--fk-primary); }
 *::-webkit-scrollbar { width: 6px; height: 6px; }
 *::-webkit-scrollbar-track { background: transparent; }
 *::-webkit-scrollbar-thumb { background: var(--fk-scrollbar); border-radius: 4px; }
+
+/* ============================================================
+   Keyboard focus — a visible ring on every interactive surface.
+   The custom .fk-* controls sit inside overflow:hidden ancestors,
+   so their ring is an *inset* outline that can't be clipped.
+   AntD keeps its own focus treatment.
+   ============================================================ */
+:focus-visible {
+  outline: 2px solid var(--fk-primary);
+  outline-offset: 2px;
+  border-radius: var(--fk-radius-sm);
+}
+.fk-nav-item:focus-visible,
+.fk-sidebar-footer .fk-nav-item:focus-visible,
+.fk-sidebar-collapse-btn:focus-visible,
+.fk-header-icon-btn:focus-visible,
+.fk-header-menu-btn:focus-visible,
+.fk-header-search:focus-visible,
+.fk-header-search-btn:focus-visible,
+.fk-header-user:focus-visible,
+.fk-cmdk-item:focus-visible,
+.fk-footer-link:focus-visible {
+  outline: 2px solid var(--fk-primary);
+  outline-offset: -2px;
+}
+:where(
+  .ant-btn, .ant-input, .ant-input-affix-wrapper, .ant-input-number,
+  .ant-select-selector, .ant-picker, .ant-checkbox-wrapper, .ant-radio-wrapper,
+  .ant-switch, .ant-pagination-item, .ant-tabs-tab, .ant-menu-item
+):focus-visible {
+  outline: none;
+}
+
+/* ============================================================
+   Responsive shell — below 900px the sidebar becomes an
+   off-canvas drawer over a scrim, opened by the header menu button.
+   Keep the breakpoint in sync with MOBILE_MQ in PortalLayout.jsx.
+   ============================================================ */
+.fk-scrim { display: none; }
+
+.fk-header-menu-btn,
+.fk-header-search-btn {
+  display: none;
+  align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 8px; cursor: pointer;
+  color: var(--fk-text-secondary);
+  border: 1px solid transparent; flex-shrink: 0;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.fk-header-menu-btn:hover,
+.fk-header-search-btn:hover {
+  background: var(--fk-surface-2); color: var(--fk-text-primary); border-color: var(--fk-border);
+}
+
+@media (max-width: 899px) {
+  .fk-sidebar {
+    position: fixed; inset: 0 auto 0 0;
+    width: var(--fk-sidebar-width); min-width: var(--fk-sidebar-width);
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+    box-shadow: var(--fk-shadow-lg);
+    z-index: 300;
+  }
+  .fk-sidebar.is-mobile-open { transform: translateX(0); }
+
+  /* the 60px desktop rail is meaningless inside the drawer — always show full content */
+  .fk-sidebar.is-collapsed { width: var(--fk-sidebar-width); min-width: var(--fk-sidebar-width); }
+  .fk-sidebar.is-collapsed .fk-nav-text,
+  .fk-sidebar.is-collapsed .fk-sidebar-user-meta { display: block; }
+  .fk-sidebar.is-collapsed .fk-nav-item { padding: 9px 12px; margin: 2px 10px; justify-content: flex-start; gap: 11px; }
+  .fk-sidebar.is-collapsed .fk-nav-label { padding: 16px 22px 6px; text-align: left; font-size: 11.5px; }
+  .fk-sidebar.is-collapsed .fk-nav-label::after { content: none; }
+  .fk-sidebar.is-collapsed .fk-sidebar-logo { padding: 0 18px; justify-content: flex-start; }
+
+  .fk-scrim {
+    display: block; position: fixed; inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.22s ease;
+    z-index: 290;
+  }
+  .fk-scrim.is-open { opacity: 1; pointer-events: auto; }
+
+  .fk-header-menu-btn,
+  .fk-header-search-btn { display: flex; }
+  .fk-sidebar-collapse-btn { display: none; }
+  .fk-header-search { display: none; }
+  .fk-header .ant-breadcrumb { display: none; }
+
+  .fk-header { padding: 0 10px; gap: 8px; }
+  .fk-content { padding: 20px 16px; }
+  .fk-page-header { flex-direction: column; align-items: stretch; }
+}
+
+@media (max-width: 560px) {
+  .fk-content { padding: 16px 12px; }
+  .fk-footer-right { display: none; }
+  .fk-header-user-name { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fk-sidebar, .fk-scrim { transition: none; }
+}

@@ -3,11 +3,15 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Avatar, Breadcrumb, Button, Dropdown, Popover, List, Tooltip } from 'antd';
 import {
   ChevronDown, LogOut, User, Settings, HelpCircle, Sun, Moon,
-  PanelLeftClose, PanelLeftOpen,
+  PanelLeftClose, PanelLeftOpen, Menu, Search,
 } from 'lucide-react';
 import { avatarDataUri } from './InitialsAvatar.jsx';
 import { useFKTheme } from './ThemeProvider.jsx';
 import CommandPalette from './CommandPalette.jsx';
+
+// Below this width the sidebar becomes an off-canvas drawer.
+// Keep in sync with the @media block in styles/base.css.
+const MOBILE_MQ = '(max-width: 899px)';
 
 /* ── nav rendering ─────────────────────────────────────── */
 function NavItem({ item, pathname, navigate, collapsed }) {
@@ -76,6 +80,13 @@ export default function PortalLayout({
     try { return localStorage.getItem('fk-sidebar-collapsed') === '1'; } catch { return false; }
   });
   const [cmdkOpen, setCmdkOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(
+    () => (typeof window !== 'undefined' ? window.matchMedia(MOBILE_MQ).matches : false),
+  );
+
+  // the 60px rail is a desktop affordance; on mobile the drawer always shows full content
+  const railCollapsed = collapsed && !isMobile;
 
   const setCollapsedPersist = useCallback((v) => {
     setCollapsed(v);
@@ -83,10 +94,24 @@ export default function PortalLayout({
   }, []);
 
   useEffect(() => {
+    const mq = window.matchMedia(MOBILE_MQ);
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  // close the drawer on route change or when leaving the mobile breakpoint
+  useEffect(() => { setMobileOpen(false); }, [location.pathname]);
+  useEffect(() => { if (!isMobile) setMobileOpen(false); }, [isMobile]);
+
+  useEffect(() => {
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCmdkOpen((o) => !o);
+      } else if (e.key === 'Escape') {
+        setMobileOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -152,14 +177,14 @@ export default function PortalLayout({
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden' }}>
       {banner}
       <div className="fk-layout" style={{ flex: 1, minHeight: 0, height: 'auto' }}>
-        <aside className={`fk-sidebar ${collapsed ? 'is-collapsed' : ''}`}>
+        <aside className={`fk-sidebar ${railCollapsed ? 'is-collapsed' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`}>
           <div className="fk-sidebar-logo">
-            {collapsed
+            {railCollapsed
               ? <div style={{ width: 24, height: 24, borderRadius: 7, background: 'var(--fk-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--fk-on-primary)', fontWeight: 800, fontSize: 13 }}>F</div>
               : (brand || <span style={{ fontWeight: 800, letterSpacing: '-0.02em' }}>FastKesh</span>)}
           </div>
 
-          {!collapsed && (
+          {!railCollapsed && (
             <div className="fk-sidebar-user">
               <Avatar size={30} src={avatarDataUri(user?.fullName || appName)} style={{ borderRadius: 8, flexShrink: 0 }} />
               <div className="fk-sidebar-user-meta" style={{ flex: 1, minWidth: 0 }}>
@@ -172,25 +197,45 @@ export default function PortalLayout({
           <nav className="fk-nav">
             {nav.map((item, i) =>
               item.children
-                ? <NavGroup key={i} item={item} pathname={location.pathname} navigate={navigate} collapsed={collapsed} />
-                : <NavItem key={i} item={item} pathname={location.pathname} navigate={navigate} collapsed={collapsed} />
+                ? <NavGroup key={i} item={item} pathname={location.pathname} navigate={navigate} collapsed={railCollapsed} />
+                : <NavItem key={i} item={item} pathname={location.pathname} navigate={navigate} collapsed={railCollapsed} />
             )}
           </nav>
 
           <div className="fk-sidebar-footer">
-            <div className="fk-nav-item" onClick={onLogout}>
+            <button type="button" className="fk-nav-item" onClick={onLogout}>
               <span className="nav-icon"><LogOut size={15} /></span>
               <span className="fk-nav-text">Sign Out</span>
-            </div>
+            </button>
           </div>
         </aside>
+
+        <div
+          className={`fk-scrim ${mobileOpen ? 'is-open' : ''}`}
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
 
         <main className="fk-main">
           <header className="fk-header">
             <div className="fk-header-left" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <div className="fk-sidebar-collapse-btn" onClick={() => setCollapsedPersist(!collapsed)}>
+              <button
+                type="button"
+                className="fk-header-menu-btn"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open navigation menu"
+                aria-expanded={mobileOpen}
+              >
+                <Menu size={18} />
+              </button>
+              <button
+                type="button"
+                className="fk-sidebar-collapse-btn"
+                onClick={() => setCollapsedPersist(!collapsed)}
+                aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              >
                 {collapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
-              </div>
+              </button>
               <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                 <Breadcrumb items={crumbs} separator="/" style={{ fontSize: 11 }} />
                 <div className="fk-header-page-title">{meta.label}</div>
@@ -212,24 +257,39 @@ export default function PortalLayout({
             </div>
 
             <div className="fk-header-right">
+              <button
+                type="button"
+                className="fk-header-search-btn"
+                onClick={() => setCmdkOpen(true)}
+                aria-label="Search and jump"
+              >
+                <Search size={17} />
+              </button>
               {helpContent && (
                 <Popover content={helpContent} trigger="click" placement="bottomRight" styles={{ body: { padding: 0 } }}>
-                  <Tooltip title="Help"><div className="fk-header-icon-btn"><HelpCircle size={17} /></div></Tooltip>
+                  <Tooltip title="Help">
+                    <button type="button" className="fk-header-icon-btn" aria-label="Help"><HelpCircle size={17} /></button>
+                  </Tooltip>
                 </Popover>
               )}
               <Tooltip title={resolved === 'dark' ? 'Light mode' : 'Dark mode'}>
-                <div className="fk-header-icon-btn" onClick={toggle}>
+                <button
+                  type="button"
+                  className="fk-header-icon-btn"
+                  onClick={toggle}
+                  aria-label={resolved === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                >
                   {resolved === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-                </div>
+                </button>
               </Tooltip>
               {notifications}
               <div className="fk-header-divider" />
               <Dropdown menu={{ items: userMenuItems }} trigger={['click']} placement="bottomRight">
-                <div className="fk-header-user">
+                <button type="button" className="fk-header-user" aria-label="Account menu" aria-haspopup="menu">
                   <Avatar size={26} src={avatarDataUri(user?.fullName || appName)} style={{ borderRadius: 6 }} />
                   <span className="fk-header-user-name">{user?.fullName?.split(' ')[0] || 'User'}</span>
                   <ChevronDown size={12} color="var(--fk-text-muted)" />
-                </div>
+                </button>
               </Dropdown>
             </div>
           </header>
