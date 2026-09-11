@@ -1,4 +1,4 @@
-import { createApiClient } from '@fastkesh/shared/api.js';
+import { createApiClient, createDownloader } from '@fastkesh/shared/api.js';
 
 const api = createApiClient('fk_agent_token');
 
@@ -63,3 +63,8 @@ export const uploadKycDoc = (type, file) => {
   return api('/api/agent/kyc/documents', { method: 'POST', body: fd }, true);
 };
 export const deleteKycDoc = (id) => api(`/api/agent/kyc/documents/${id}`, { method: 'DELETE' });
+
+// CSV statements (Reports page). from / to: inclusive YYYY-MM-DD.
+const download = createDownloader('fk_agent_token');
+export const downloadReport = (type, from, to) =>
+  download(`/api/agent/reports/${type}?from=${from}&to=${to}`, `fastkesh-${type}.csv`);

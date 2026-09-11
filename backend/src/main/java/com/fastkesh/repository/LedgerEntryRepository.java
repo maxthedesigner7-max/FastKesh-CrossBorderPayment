@@ -26,6 +26,14 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, UUID> 
 
     boolean existsByReference(String reference);
 
+    List<LedgerEntry> findByAccountIdAndCreatedAtBetweenOrderByCreatedAtAscSeqAsc(String accountId, java.time.LocalDateTime from, java.time.LocalDateTime to);
+
+    /** Per transaction, what an account was credited (the merchant's net for a payment). Rows: [transactionId, sum]. */
+    @Query("SELECT e.transactionId, SUM(e.amount) FROM LedgerEntry e WHERE e.accountId = :accountId "
+            + "AND e.entryType = com.fastkesh.entity.LedgerEntryType.CREDIT AND e.transactionId IN :txnIds "
+            + "GROUP BY e.transactionId")
+    List<Object[]> sumCreditsByTransaction(@Param("accountId") String accountId, @Param("txnIds") java.util.Collection<UUID> txnIds);
+
     @Query("SELECT COUNT(e) FROM LedgerEntry e WHERE e.transactionId = :txnId")
     int countByTransactionId(@Param("txnId") UUID transactionId);
 }

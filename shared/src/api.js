@@ -48,3 +48,50 @@ export function createApiClient(tokenKey) {
     return data ?? (raw || null);
   };
 }
+
+/**
+ * createDownloader — authenticated file download (e.g. CSV statements) that
+ * saves under the server's Content-Disposition filename. Resolves with
+ * { filename, rows } (rows from X-Row-Count when the server sends it).
+ */
+export function createDownloader(tokenKey) {
+  const BASE = import.meta.env.VITE_API_BASE_URL || '';
+
+  return async function download(path, fallbackName = 'download.csv') {
+    const token = localStorage.getItem(tokenKey);
+    const res = await fetch(`${BASE}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+
+    if (res.status === 401 && window.location.pathname !== '/login') {
+      localStorage.removeItem(tokenKey);
+      window.location.replace('/login');
+      return new Promise(() => {});
+    }
+    if (!res.ok) {
+      let message = `Download failed (${res.status})`;
+      try {
+        const data = JSON.parse(await res.text());
+        message = data.message || data.error || message;
+      } catch { /* not JSON */ }
+      const err = new Error(message);
+      err.status = res.status;
+      throw err;
+    }
+
+    const blob = await res.blob();
+    const disposition = res.headers.get('Content-Disposition') || '';
+    const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+    const filename = match ? decodeURIComponent(match[1]) : fallbackName;
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    const rows = Number(res.headers.get('X-Row-Count'));
+    return { filename, rows: Number.isFinite(rows) ? rows : null };
+  };
+}

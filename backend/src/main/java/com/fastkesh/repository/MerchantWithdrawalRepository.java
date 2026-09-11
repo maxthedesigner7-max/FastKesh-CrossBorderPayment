@@ -19,4 +19,8 @@ public interface MerchantWithdrawalRepository extends JpaRepository<MerchantWith
     boolean existsByExternalId(String externalId);
     java.util.List<MerchantWithdrawal> findByMerchantId(UUID merchantId);
     java.util.List<MerchantWithdrawal> findByAssignedAgentId(UUID assignedAgentId);
+
+    java.util.List<MerchantWithdrawal> findByMerchantIdAndCreatedAtBetweenOrderByCreatedAtAsc(UUID merchantId, java.time.LocalDateTime from, java.time.LocalDateTime to);
+
+    java.util.List<MerchantWithdrawal> findByAssignedAgentIdAndCreatedAtBetweenOrderByCreatedAtAsc(UUID agentId, java.time.LocalDateTime from, java.time.LocalDateTime to);
 }

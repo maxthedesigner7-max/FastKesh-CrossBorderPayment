@@ -27,4 +27,6 @@ public interface BankDepositRepository extends JpaRepository<BankDeposit, UUID> 
     List<BankDeposit> findByAgentReferenceAndStatus(String agentReference, DepositStatus status);
 
     List<BankDeposit> findByMatchedAgentIdOrderByCreatedAtDesc(UUID matchedAgentId);
+
+    List<BankDeposit> findByCreatedAtBetweenOrderByCreatedAtAsc(java.time.LocalDateTime from, java.time.LocalDateTime to);
 }

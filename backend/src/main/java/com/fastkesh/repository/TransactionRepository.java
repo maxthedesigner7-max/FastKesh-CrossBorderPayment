@@ -69,4 +69,13 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
 
     // ── Efficient queries for AgentPortalController ───────────────────────────
     List<Transaction> findByAssignedAgentIdOrderByCreatedAtDesc(UUID agentId);
+
+    // ── Statements (reports): bounded by a date range, oldest first ─────────
+    List<Transaction> findByMerchantIdAndCreatedAtBetweenOrderByCreatedAtAsc(UUID merchantId, LocalDateTime from, LocalDateTime to);
+
+    List<Transaction> findByAssignedAgentIdAndCreatedAtBetweenOrderByCreatedAtAsc(UUID agentId, LocalDateTime from, LocalDateTime to);
+
+    List<Transaction> findByCreatedAtBetweenOrderByCreatedAtAsc(LocalDateTime from, LocalDateTime to);
+
+    List<Transaction> findByStateAndCompletedAtBetweenOrderByCompletedAtAsc(TransactionState state, LocalDateTime from, LocalDateTime to);
 }
