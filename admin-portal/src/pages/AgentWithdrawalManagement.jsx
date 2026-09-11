@@ -85,13 +85,13 @@ export default function AgentWithdrawalManagement() {
     if (!rejectReason) return message.warning('Please provide a reason for rejection');
     setActionLoading(true);
     try {
-      await rejectAgentWithdrawal(selectedTx.id, { reason: rejectReason });
+      await rejectAgentWithdrawal(selectedTx.id, rejectReason);
       message.success('Withdrawal rejected and refunded');
       setIsDrawerOpen(false);
       setRejectReason('');
       loadData();
     } catch (e) {
-      message.error("Couldn't reject that withdrawal");
+      message.error(e.message || "Couldn't reject that withdrawal");
     } finally {
       setActionLoading(false);
     }

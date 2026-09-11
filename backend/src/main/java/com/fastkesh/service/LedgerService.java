@@ -11,6 +11,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -21,6 +23,13 @@ import java.util.UUID;
 /**
  * LedgerService — the financial core of the Atomic Swap Engine. Every balance is
  * derived from immutable {@link LedgerEntry} rows; there are no balance columns.
+ *
+ * <p>Balances have two readers. {@link #getCurrentBalance} is the fast path for
+ * display and liquidity checks and may be served from Redis. Every <em>write</em>
+ * computes its running {@code balance_after} from the ledger itself, under the
+ * account lock, and the cache is only refreshed once the write has committed —
+ * so a rolled-back swap can never leave a phantom balance that later entries
+ * would chain from.
  */
 @Service
 @RequiredArgsConstructor
@@ -63,18 +72,18 @@ public class LedgerService {
         UUID txnId        = txn.getId();
 
         // ── Entry 1: CREDIT Agent local currency ──────────────────────────────
-        BigDecimal agentLocalBefore = getCurrentBalance(agentId, localCcy);
+        BigDecimal agentLocalBefore = ledgerBalance(agentId, localCcy);
         BigDecimal agentLocalAfter  = agentLocalBefore.add(local);
         post(txnId, AccountType.AGENT, agentId, localCcy, LedgerEntryType.CREDIT, local, agentLocalAfter, "Customer payment received");
 
         // ── Entry 2: DEBIT Agent USD float ────────────────────────────────────
-        BigDecimal agentUsdBefore = getCurrentBalance(agentId, "USD");
+        BigDecimal agentUsdBefore = ledgerBalance(agentId, "USD");
         BigDecimal agentUsdAfter  = agentUsdBefore.subtract(usd);
         post(txnId, AccountType.AGENT, agentId, "USD", LedgerEntryType.DEBIT, usd, agentUsdAfter, "Principal settlement");
 
         // ── Entry 3: CREDIT Merchant USD ──────────────────────────────────────
         BigDecimal merchantPayout = usd.subtract(spread);
-        BigDecimal merchantUsdBefore = getCurrentBalance(merchantId, "USD");
+        BigDecimal merchantUsdBefore = ledgerBalance(merchantId, "USD");
         BigDecimal merchantUsdAfter  = merchantUsdBefore.add(merchantPayout);
         post(txnId, AccountType.MERCHANT, merchantId, "USD", LedgerEntryType.CREDIT, merchantPayout, merchantUsdAfter, "Merchant payout");
 
@@ -105,7 +114,7 @@ public class LedgerService {
             post(txnId, AccountType.MERCHANT, merchantId, "USD", LedgerEntryType.CREDIT, merchantCut, merchantUsdAfterComm, "Merchant commission");
 
             // ── Entry 6: CREDIT Platform USD ──────────────────────────────────
-            BigDecimal platformBefore = getCurrentBalance("PLATFORM", "USD");
+            BigDecimal platformBefore = ledgerBalance("PLATFORM", "USD");
             BigDecimal platformAfter  = platformBefore.add(platformCut);
             post(txnId, AccountType.PLATFORM, "PLATFORM", "USD", LedgerEntryType.CREDIT, platformCut, platformAfter, "Platform fee revenue");
 
@@ -124,10 +133,49 @@ public class LedgerService {
     @Transactional
     public LedgerEntry postManualEntry(String accountId, String currency, BigDecimal amount,
                                        LedgerEntryType type, AccountType accountType, String description) {
+        return postManualEntry(accountId, currency, amount, type, accountType, description, null);
+    }
+
+    /**
+     * As above, tagging the entry with a {@code reference} that names the money
+     * movement it belongs to (e.g. {@code merchant-withdrawal:<id>}), so the whole
+     * movement can later be found — and reversed exactly — by {@link #reverseByReference}.
+     */
+    @Transactional
+    public LedgerEntry postManualEntry(String accountId, String currency, BigDecimal amount,
+                                       LedgerEntryType type, AccountType accountType, String description,
+                                       String reference) {
         lockAccount(accountType, accountId);
-        BigDecimal current = getCurrentBalance(accountId, currency);
+        BigDecimal current = ledgerBalance(accountId, currency);
         BigDecimal newBalance = type == LedgerEntryType.CREDIT ? current.add(amount) : current.subtract(amount);
-        return post(null, accountType, accountId, currency, type, amount, newBalance, description);
+        return post(null, accountType, accountId, currency, type, amount, newBalance, description, reference);
+    }
+
+    /**
+     * Post the exact opposite of every entry tagged {@code reference}, each tagged
+     * {@code reference + ":reversal"}. Refuses if the movement was never posted
+     * (nothing to undo) or has already been reversed.
+     *
+     * @return the number of entries reversed
+     */
+    @Transactional
+    public int reverseByReference(String reference, String why) {
+        String reversalRef = reference + ":reversal";
+        if (ledgerRepo.existsByReference(reversalRef)) {
+            throw new IllegalStateException("Ledger movement " + reference + " was already reversed");
+        }
+        List<LedgerEntry> original = ledgerRepo.findByReferenceOrderByCreatedAtAscSeqAsc(reference);
+        if (original.isEmpty()) {
+            throw new IllegalStateException("No ledger entries found for " + reference + " — nothing to reverse");
+        }
+        for (LedgerEntry e : original) {
+            LedgerEntryType opposite = e.getEntryType() == LedgerEntryType.CREDIT
+                    ? LedgerEntryType.DEBIT : LedgerEntryType.CREDIT;
+            postManualEntry(e.getAccountId(), e.getCurrency(), e.getAmount(), opposite, e.getAccountType(),
+                    "Reversal (" + why + "): " + e.getDescription(), reversalRef);
+        }
+        log.info("[Ledger] reversed {} entries of {} ({})", original.size(), reference, why);
+        return original.size();
     }
 
     private void lockAccount(AccountType type, String id) {
@@ -141,22 +189,34 @@ public class LedgerService {
         }
     }
 
+    /** Fast read for display and liquidity checks — may come from the cache. Never use it to compute a new entry. */
     public BigDecimal getCurrentBalance(String accountId, String currency) {
         BigDecimal cached = balanceCache.getBalance(accountId, currency);
         if (cached != null) return cached;
-        Optional<LedgerEntry> latest = ledgerRepo.findTopByAccountIdAndCurrencyOrderByCreatedAtDesc(accountId, currency);
-        BigDecimal balance = latest.map(LedgerEntry::getBalanceAfter).orElse(BigDecimal.ZERO);
+        BigDecimal balance = ledgerBalance(accountId, currency);
         balanceCache.updateBalance(accountId, currency, balance);
         return balance;
     }
 
+    /** Authoritative balance straight from the ledger (latest entry's running total). */
+    private BigDecimal ledgerBalance(String accountId, String currency) {
+        Optional<LedgerEntry> latest = ledgerRepo.findTopByAccountIdAndCurrencyOrderByCreatedAtDescSeqDesc(accountId, currency);
+        return latest.map(LedgerEntry::getBalanceAfter).orElse(BigDecimal.ZERO);
+    }
+
     public List<LedgerEntry> getEntriesForAccount(String accountId, String currency) {
-        return ledgerRepo.findByAccountIdAndCurrencyOrderByCreatedAtDesc(accountId, currency);
+        return ledgerRepo.findByAccountIdAndCurrencyOrderByCreatedAtDescSeqDesc(accountId, currency);
     }
 
     private LedgerEntry post(UUID txnId, AccountType accountType, String accountId,
                              String currency, LedgerEntryType type, BigDecimal amount,
                              BigDecimal balanceAfter, String description) {
+        return post(txnId, accountType, accountId, currency, type, amount, balanceAfter, description, null);
+    }
+
+    private LedgerEntry post(UUID txnId, AccountType accountType, String accountId,
+                             String currency, LedgerEntryType type, BigDecimal amount,
+                             BigDecimal balanceAfter, String description, String reference) {
         LedgerEntry entry = new LedgerEntry();
         entry.setTransactionId(txnId);
         entry.setAccountType(accountType);
@@ -166,12 +226,36 @@ public class LedgerService {
         entry.setAmount(amount);
         entry.setBalanceAfter(balanceAfter);
         entry.setDescription(description);
+        entry.setReference(reference);
 
         LedgerEntry saved = ledgerRepo.save(entry);
-        balanceCache.updateBalance(accountId, currency, balanceAfter);
+        cacheAfterCommit(accountId, currency, balanceAfter);
 
         log.debug("   [Ledger] {} {} {} {} -> balance={}", type, amount, currency, accountId, balanceAfter);
         return saved;
+    }
+
+    /**
+     * Publish the new balance to the cache only once the entry has committed; on
+     * rollback, drop the key so the next read goes to the ledger. Several entries
+     * for one account in the same transaction run in order, so the last one wins.
+     */
+    private void cacheAfterCommit(String accountId, String currency, BigDecimal balanceAfter) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            balanceCache.updateBalance(accountId, currency, balanceAfter);
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                balanceCache.updateBalance(accountId, currency, balanceAfter);
+            }
+
+            @Override
+            public void afterCompletion(int status) {
+                if (status != STATUS_COMMITTED) balanceCache.evict(accountId, currency);
+            }
+        });
     }
 
     private void validate(Transaction txn) {

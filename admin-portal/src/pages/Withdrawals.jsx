@@ -173,7 +173,9 @@ export default function Withdrawals() {
             onClick: () => {
               Modal.confirm({
                 title: 'Reject withdrawal',
-                content: 'Are you sure you want to reject this request?',
+                content: record.status === 'APPROVED'
+                  ? 'This payout is already approved. Rejecting it reverses the ledger: the merchant gets the USD back and the agent\'s float movements are undone.'
+                  : 'Are you sure you want to reject this request?',
                 onOk: async () => {
                   try {
                     await rejectWithdrawal(record.id, 'Manually rejected by admin');

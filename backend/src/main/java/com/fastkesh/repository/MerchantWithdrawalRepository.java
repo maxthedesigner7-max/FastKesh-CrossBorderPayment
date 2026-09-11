@@ -1,12 +1,21 @@
 package com.fastkesh.repository;
 
 import com.fastkesh.entity.MerchantWithdrawal;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.UUID;
 
 @Repository
 public interface MerchantWithdrawalRepository extends JpaRepository<MerchantWithdrawal, UUID> {
+
+    /** SELECT ... FOR UPDATE — serialises approve / reject / complete on one row. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select x from MerchantWithdrawal x where x.id = :id")
+    java.util.Optional<MerchantWithdrawal> findAndLockById(UUID id);
+
     boolean existsByExternalId(String externalId);
     java.util.List<MerchantWithdrawal> findByMerchantId(UUID merchantId);
     java.util.List<MerchantWithdrawal> findByAssignedAgentId(UUID assignedAgentId);
