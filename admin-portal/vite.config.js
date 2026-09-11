@@ -5,6 +5,9 @@ import { fileURLToPath } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
+// Dev proxy target — override to run a second backend side by side (e.g. another worktree).
+const API_TARGET = process.env.FASTKESH_API_TARGET || 'http://localhost:8080'
+
 const securityHeaders = {
   'X-Frame-Options': 'DENY',
   'X-Content-Type-Options': 'nosniff',
@@ -38,12 +41,12 @@ export default defineConfig({
     headers: securityHeaders,
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: API_TARGET,
         changeOrigin: true,
         secure: false,
       },
       '/ws': {
-        target: 'http://localhost:8080',
+        target: API_TARGET,
         ws: true,
         changeOrigin: true,
       },

@@ -87,7 +87,7 @@ function AppShell() {
     return (
       <ForcePasswordChange
         email={user.email}
-        logo={<FastKeshLogo width={200} />}
+        logo={<FastKeshLogo width={180} center />}
         changePassword={changePassword}
         onDone={() => { setUser({ ...user, mustChangePassword: false }); message.success('Password updated'); }}
         onLogout={handleLogout}
