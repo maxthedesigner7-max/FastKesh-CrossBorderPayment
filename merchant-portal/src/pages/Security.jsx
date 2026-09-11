@@ -37,14 +37,6 @@ export default function Security() {
   const [sessLoading, setSessLoading] = useState(true);
   const { message } = App.useApp();
 
-  useEffect(() => {
-    const saved = localStorage.getItem('fk_merchant_user');
-    if (saved) {
-      try { setTwoFA(JSON.parse(saved).twoFactorEnabled || false); } catch { /* ignore */ }
-    }
-    loadSessions();
-  }, []);
-
   const loadSessions = async () => {
     setSessLoading(true);
     try {
@@ -55,6 +47,14 @@ export default function Security() {
       setSessLoading(false);
     }
   };
+
+  useEffect(() => {
+    const saved = localStorage.getItem('fk_merchant_user');
+    if (saved) {
+      try { setTwoFA(JSON.parse(saved).twoFactorEnabled || false); } catch { /* ignore */ }
+    }
+    loadSessions();
+  }, []);
 
   const handleChangePassword = async (values) => {
     setSaving(true);

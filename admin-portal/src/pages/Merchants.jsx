@@ -39,7 +39,7 @@ export default function Merchants() {
     try {
       const res = await getMerchants();
       setData(Array.isArray(res) ? res : []);
-    } catch (e) {
+    } catch {
       message.error("Couldn't load merchants");
     } finally {
       setLoading(false);
@@ -186,7 +186,7 @@ export default function Merchants() {
 
       const logs = await getMerchantWebhookLogs(merchant.id);
       setWebhookLogs(Array.isArray(logs) ? logs : []);
-    } catch (e) {
+    } catch {
       setMerchantDetails(null);
       setWebhookLogs([]);
       message.error("Couldn't load the details");

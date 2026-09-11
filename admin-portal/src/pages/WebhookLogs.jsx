@@ -38,7 +38,7 @@ export default function AdminWebhookLogs() {
     try {
       const data = await getWebhookLogs();
       setLogs(data);
-    } catch (e) {
+    } catch {
       message.error("Couldn't load webhook logs");
     } finally {
       setLoading(false);
@@ -261,7 +261,7 @@ export default function AdminWebhookLogs() {
                   try {
                     const p = typeof selectedLog.payload === 'string' ? JSON.parse(selectedLog.payload) : selectedLog.payload;
                     return JSON.stringify(p, null, 2);
-                  } catch (e) {
+                  } catch {
                     return selectedLog.payload || '{}';
                   }
                 })()}

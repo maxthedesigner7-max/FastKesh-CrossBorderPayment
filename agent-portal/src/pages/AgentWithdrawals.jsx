@@ -44,7 +44,7 @@ export default function AgentWithdrawals() {
       ]);
       setData(withdrawals);
       setBalance(dashboard.currentBalance);
-    } catch (e) {
+    } catch {
       message.error("Couldn't load payouts");
     } finally {
       setLoading(false);
@@ -64,7 +64,7 @@ export default function AgentWithdrawals() {
       setIsModalOpen(false);
       form.resetFields();
       loadData();
-    } catch (e) {
+    } catch {
       message.error("Couldn't submit your payout request");
     }
   };

@@ -19,7 +19,7 @@ export default function RiskRadar() {
     try {
       const res = await getRiskAlerts();
       setAlerts(Array.isArray(res) ? res : []);
-    } catch (e) {
+    } catch {
       message.error("Couldn't load risk alerts");
     } finally {
       setLoading(false);

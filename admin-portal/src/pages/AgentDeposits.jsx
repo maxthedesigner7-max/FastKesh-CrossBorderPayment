@@ -25,7 +25,7 @@ export default function AgentDeposits() {
     try {
       const res = await getDeposits();
       setData(Array.isArray(res) ? res : []);
-    } catch (e) {
+    } catch {
       message.error("Couldn't load deposits");
     } finally {
       setLoading(false);
@@ -51,7 +51,7 @@ export default function AgentDeposits() {
       message.success('Deposit approved. Agent float credited.');
       setIsDrawerOpen(false);
       loadData();
-    } catch (e) {
+    } catch {
       message.error("Couldn't approve that deposit");
     } finally {
       setActionLoading(false);
@@ -67,7 +67,7 @@ export default function AgentDeposits() {
       setIsDrawerOpen(false);
       setRejectReason('');
       loadData();
-    } catch (e) {
+    } catch {
       message.error("Couldn't reject that deposit");
     } finally {
       setActionLoading(false);

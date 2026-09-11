@@ -23,7 +23,7 @@ export default function Earnings() {
     try {
       const res = await getEarnings();
       setData(res);
-    } catch (e) {
+    } catch {
       message.error("Couldn't load your earnings");
     } finally {
       setLoading(false);

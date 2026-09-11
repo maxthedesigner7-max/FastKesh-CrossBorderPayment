@@ -12,7 +12,7 @@ import {
 } from '../api';
 
 /* Grouped sidebar navigation (Overview · People · Money · Operations · Settings). */
-export const NAV = [
+const NAV = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
   {
     label: 'People',
@@ -63,7 +63,7 @@ export const NAV = [
   },
 ];
 
-export const ROUTE_META = {
+const ROUTE_META = {
   __profilePath: '/settings/profile',
   __securityPath: '/settings/security',
   '/':                            { label: 'Dashboard' },

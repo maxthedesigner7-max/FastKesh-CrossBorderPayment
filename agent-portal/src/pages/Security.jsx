@@ -85,7 +85,7 @@ export default function Security() {
       message.success('Password updated.');
       pwForm.resetFields();
       setNewPw('');
-    } catch (err) {
+    } catch {
       message.error("Couldn't update your password");
     } finally {
       setSaving(false);
@@ -97,7 +97,7 @@ export default function Security() {
       const data = await setupMfa();
       setMfaData(data);
       setMfaModal(true);
-    } catch (err) {
+    } catch {
       message.error("Couldn't start two-factor setup");
     }
   };
@@ -111,7 +111,7 @@ export default function Security() {
       setMfaModal(false);
       setMfaCode('');
       setTwoFA(true);
-    } catch (err) {
+    } catch {
       message.error('Invalid verification code');
     } finally {
       setVerifying(false);
@@ -125,7 +125,7 @@ export default function Security() {
       await revokeSession(id);
       message.success('Session revoked');
       loadSessions();
-    } catch (err) {
+    } catch {
       message.error("Couldn't revoke that session");
     }
   };

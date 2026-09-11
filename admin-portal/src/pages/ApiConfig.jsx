@@ -39,10 +39,6 @@ export default function ApiConfig() {
   const [newKeyData, setNewKeyData] = useState(null);
   const [showModal, setShowModal] = useState(false);
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
   const loadData = async () => {
     setLoading(true);
     try {
@@ -60,6 +56,10 @@ export default function ApiConfig() {
     }
   };
 
+  useEffect(() => {
+    loadData();
+  }, []);
+
   const handleCreateKey = async () => {
     try {
       const values = await form.validateFields();
@@ -72,7 +72,7 @@ export default function ApiConfig() {
       
       form.resetFields();
       loadData();
-    } catch (error) {
+    } catch {
       message.error('Failed to create API key');
     } finally {
       setCreating(false);
@@ -84,7 +84,7 @@ export default function ApiConfig() {
       await revokeApiKey(id);
       message.success('API key revoked successfully');
       loadData();
-    } catch (error) {
+    } catch {
       message.error('Failed to revoke API key');
     }
   };
@@ -99,7 +99,7 @@ export default function ApiConfig() {
       message.success('Global Webhook added');
       webhookForm.resetFields();
       loadData();
-    } catch (error) {
+    } catch {
       message.error('Failed to add webhook');
     }
   };
@@ -109,7 +109,7 @@ export default function ApiConfig() {
       await deletePlatformWebhook(id);
       message.success('Webhook removed');
       loadData();
-    } catch (error) {
+    } catch {
       message.error('Failed to remove webhook');
     }
   };

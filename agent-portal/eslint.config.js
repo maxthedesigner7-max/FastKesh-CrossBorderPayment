@@ -24,6 +24,11 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // React Compiler rule: flags the fetch-on-mount pattern every page uses
+      // (a load() that calls setLoading(true) from a mount effect). It's a
+      // render-performance hint, not a correctness bug — keep it visible as a
+      // warning until pages move to a data-fetching hook.
+      'react-hooks/set-state-in-effect': 'warn',
     },
   },
 ])

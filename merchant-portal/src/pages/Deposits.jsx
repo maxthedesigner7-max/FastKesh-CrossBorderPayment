@@ -42,7 +42,7 @@ export default function Deposits() {
       // Deposits = transactions where the merchant receives funds
       const deposits = res.filter(t => t.state === 'COMPLETED' || t.state === 'VERIFIED');
       setData(deposits);
-    } catch { } finally { setLoading(false); }
+    } catch { /* keep the last list on a failed refresh */ } finally { setLoading(false); }
   }, []);
 
   useEffect(() => { load(); }, [load]);

@@ -88,7 +88,7 @@ export default function FxControl() {
     try {
       const res = await getFxRates();
       setRates(Array.isArray(res) ? res : []);
-    } catch (e) {
+    } catch {
       message.error("Couldn't load rates");
     } finally {
       setLoading(false);

@@ -74,7 +74,7 @@ export default function Profile() {
     try {
       const data = await getActiveSessions();
       setSessions(data);
-    } catch (err) {
+    } catch {
       message.error("Couldn't load active sessions");
     } finally {
       setSessionsLoading(false);
@@ -108,7 +108,7 @@ export default function Profile() {
       });
       setProfile(prev => ({ ...prev, ...updated }));
       message.success('Profile updated.');
-    } catch (err) {
+    } catch {
       message.error("Couldn't update your profile");
     } finally {
       setSaving(false);
@@ -120,7 +120,7 @@ export default function Profile() {
       await revokeSession(id);
       message.success('Session revoked');
       loadSessions();
-    } catch (err) {
+    } catch {
       message.error("Couldn't revoke that session");
     }
   };
@@ -131,7 +131,7 @@ export default function Profile() {
       const data = await setupMfa();
       setMfaData(data);
       setMfaModalVisible(true);
-    } catch (err) {
+    } catch {
       message.error("Couldn't start two-factor setup");
     } finally {
       setMfaLoading(false);
@@ -147,7 +147,7 @@ export default function Profile() {
       setMfaModalVisible(false);
       setMfaCode('');
       loadProfile();
-    } catch (err) {
+    } catch {
       message.error("That code didn't match. Try again.");
     } finally {
       setMfaLoading(false);

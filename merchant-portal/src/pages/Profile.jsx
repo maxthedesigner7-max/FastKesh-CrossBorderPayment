@@ -107,7 +107,7 @@ export default function Profile() {
         localStorage.setItem('fk_merchant_user', JSON.stringify({ ...parsed, fullName: updated.fullName }));
       }
       msg.success('Profile updated.');
-    } catch (err) {
+    } catch {
       msg.error("Couldn't update your profile");
     } finally {
       setSaving(false);
@@ -119,7 +119,7 @@ export default function Profile() {
       await revokeSession(id);
       msg.success('Session revoked');
       loadSessions();
-    } catch (err) {
+    } catch {
       msg.error("Couldn't revoke that session");
     }
   };
@@ -129,7 +129,7 @@ export default function Profile() {
       const data = await setupMfa();
       setMfaData(data);
       setMfaModal(true);
-    } catch (err) {
+    } catch {
       msg.error("Couldn't start two-factor setup");
     }
   };
@@ -143,7 +143,7 @@ export default function Profile() {
       setMfaModal(false);
       setMfaCode('');
       loadProfile();
-    } catch (err) {
+    } catch {
       msg.error('Invalid verification code');
     } finally {
       setVerifying(false);

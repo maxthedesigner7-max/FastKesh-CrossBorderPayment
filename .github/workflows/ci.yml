@@ -3,8 +3,7 @@
 #   backend   : `mvn verify` on JDK 21 with throwaway Postgres + Redis service
 #               containers, so the full-pipeline integration tests (*IT.java)
 #               actually run instead of self-skipping.
-#   frontend  : per-app `npm ci` + `npm run build` (hard gate) and `npm run lint`
-#               (advisory for now — see the note on that step).
+#   frontend  : per-app `npm ci`, `npm run lint` and `npm run build` (all hard gates).
 #
 # The agent-mobile RN app lives in its own git repo and is not covered here.
 #
@@ -122,13 +121,10 @@ jobs:
         # climbs to the root and `npm ci` fails against the child lockfile.
         run: npm ci --no-workspaces
 
-      - name: Lint (advisory)
+      - name: Lint
         working-directory: ${{ matrix.app }}
-        # admin / merchant / agent portals carry ~120 pre-existing ESLint errors.
-        # This step surfaces NEW problems in the log without blocking the build.
-        # Once the backlog is cleared, delete `continue-on-error` to make lint a
-        # hard gate.
-        continue-on-error: true
+        # Hard gate: errors fail the job. Warnings (react-hooks exhaustive-deps /
+        # set-state-in-effect) are reported but don't block.
         run: npm run lint
 
       - name: Build

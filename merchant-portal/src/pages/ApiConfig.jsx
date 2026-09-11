@@ -53,7 +53,7 @@ export default function ApiConfig() {
       setNewKey(res.apiKey);
       setConfig({ ...config, apiKeyPrefix: res.apiKey ? `${res.apiKey.slice(0, 16)}...` : config?.apiKeyPrefix });
       msg.success('New API key generated');
-    } catch (e) {
+    } catch {
       msg.error("Couldn't regenerate the API key");
     }
   };
@@ -73,7 +73,7 @@ export default function ApiConfig() {
       const ipList = (values.allowedIps || '').split(',').map(s => s.trim()).filter(s => s);
       await updateMerchantSecurityIps({ allowedIps: ipList.join(', ') });
       msg.success('Allowed IPs updated');
-    } catch (e) {
+    } catch {
       msg.error("Couldn't update the allowed IPs");
     } finally {
       setSavingIps(false);
@@ -86,7 +86,7 @@ export default function ApiConfig() {
       setConfig({ ...config, sandboxMode: res.sandboxMode });
       msg.success(`Switched to ${res.sandboxMode ? 'sandbox' : 'production'} mode`);
       window.location.reload();
-    } catch (e) {
+    } catch {
       msg.error("Couldn't switch mode");
     }
   };
@@ -96,7 +96,7 @@ export default function ApiConfig() {
     try {
       await fireTestWebhook();
       msg.success('Test webhook sent');
-    } catch (e) {
+    } catch {
       msg.error('Test webhook failed');
     } finally {
       setTestingWebhook(false);

@@ -40,7 +40,7 @@ export default function Agents() {
         currentBalance: item.currentBalance
       }));
       setData(normalizedData);
-    } catch (e) {
+    } catch {
       message.error("Couldn't load agents");
     } finally {
       setLoading(false);
@@ -133,7 +133,7 @@ export default function Agents() {
     try {
       const res = await getAgentLedger(agent.id);
       setLedgerData(res);
-    } catch (e) {
+    } catch {
       setLedgerData(null);
       message.error("Couldn't load the ledger");
     } finally {
@@ -146,7 +146,7 @@ export default function Agents() {
     try {
       const res = await getAgentDevices(agentId);
       setDevices(Array.isArray(res) ? res : []);
-    } catch (e) {
+    } catch {
       setDevices([]);
     } finally {
       setDevicesLoading(false);

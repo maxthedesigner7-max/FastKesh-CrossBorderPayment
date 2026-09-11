@@ -28,7 +28,7 @@ export default function Support() {
     try {
       const tickets = await getTickets();
       setData(tickets);
-    } catch (err) {
+    } catch {
       message.error("Couldn't load tickets");
     } finally {
       setLoading(false);
@@ -50,7 +50,7 @@ export default function Support() {
     try {
       const fullTicket = await getTicket(ticket.id);
       setSelectedTicket(fullTicket);
-    } catch (err) {
+    } catch {
       message.error("Couldn't load the ticket");
     }
   };
@@ -64,7 +64,7 @@ export default function Support() {
       setSelectedTicket(updated);
       setReplyText('');
       message.success('Reply sent');
-    } catch (err) {
+    } catch {
       message.error("Couldn't send your reply");
     } finally {
       setSubmitting(false);
@@ -77,7 +77,7 @@ export default function Support() {
       setSelectedTicket({ ...selectedTicket, status });
       loadData();
       message.success('Status updated');
-    } catch (err) {
+    } catch {
       message.error("Couldn't update the status");
     }
   };
