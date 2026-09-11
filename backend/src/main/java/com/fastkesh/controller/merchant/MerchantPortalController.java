@@ -35,6 +35,7 @@ public class MerchantPortalController {
         private final WebhookDeliveryRepository webhookDeliveryRepo;
         private final AnalyticsService analyticsService;
         private final NotificationService notificationService;
+        private final com.fastkesh.service.WebhookUrlPolicy webhookUrlPolicy;
 
         @GetMapping("/api-config")
         public ResponseEntity<?> getConfig() {
@@ -71,6 +72,7 @@ public class MerchantPortalController {
         @PostMapping("/webhook")
         public ResponseEntity<?> updateWebhook(@RequestBody Map<String, String> body) {
                 Merchant merchant = getAuthenticatedMerchant();
+                webhookUrlPolicy.validate(body.get("webhookUrl")); // 400 for internal / non-http targets
                 merchant.setWebhookUrl(body.get("webhookUrl"));
                 merchantRepo.save(merchant);
                 auditService.log(AuditAction.WEBHOOK_UPDATED, "MERCHANT", merchant.getId().toString(),

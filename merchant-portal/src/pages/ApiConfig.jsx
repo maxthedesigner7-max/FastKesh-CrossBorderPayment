@@ -63,7 +63,7 @@ export default function ApiConfig() {
       await updateMerchantWebhook(values);
       msg.success('Webhook URL updated');
     } catch (e) {
-      msg.error("Couldn't update the webhook");
+      msg.error(e.message || "Couldn't update the webhook");
     }
   };
 

@@ -92,6 +92,8 @@ public abstract class AbstractPipelineIT {
         registry.add("app.provider.bkash.mode", () -> "mock");
         registry.add("app.provider.bkash.enabled", () -> "true");
         registry.add("app.payments.trust-customer-confirm", () -> "false");
+        // The webhook sink lives on localhost; production refuses private targets.
+        registry.add("app.webhook.allow-private-targets", () -> "true");
     }
 
     private static synchronized void recreateDatabaseOnce(String host, String port, String user, String pass) {

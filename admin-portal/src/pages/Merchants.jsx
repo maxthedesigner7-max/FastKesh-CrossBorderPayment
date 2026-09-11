@@ -168,7 +168,7 @@ export default function Merchants() {
       message.success('Webhook URL updated');
       openDrawer(selectedMerchant); // Refresh details
     } catch (e) {
-      message.error("Couldn't update the webhook URL");
+      message.error(e.message || "Couldn't update the webhook URL");
     } finally {
       setWebhookSaving(false);
     }

@@ -77,7 +77,7 @@ export default function AdminWebhookLogs() {
     try {
       await updatePlatformWebhook(h.id, { url: h.url, events: h.events ?? null, active: !h.active });
       loadHooks();
-    } catch (e) { message.error('Could not update the webhook'); }
+    } catch (e) { message.error(e?.message || 'Could not update the webhook'); }
   };
 
   const removeHook = async (id) => {

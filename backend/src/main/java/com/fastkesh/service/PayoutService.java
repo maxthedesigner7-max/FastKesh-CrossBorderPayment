@@ -10,6 +10,7 @@ import com.fastkesh.entity.PayoutStatus;
 import com.fastkesh.repository.MerchantRepository;
 import com.fastkesh.repository.MerchantSettlementConfigRepository;
 import com.fastkesh.repository.PayoutRequestRepository;
+import com.fastkesh.util.AfterCommit;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -205,7 +206,7 @@ public class PayoutService {
         pr.setConfirmedAt(LocalDateTime.now());
         payoutRepo.save(pr);
         log.info("[Payout] {} CONFIRMED manually by {} tx={}", pr.getId(), adminEmail, pr.getTxHash());
-        merchantService.notifyPayout(pr, "payout.completed");
+        AfterCommit.run(() -> merchantService.notifyPayout(pr, "payout.completed"));
         notifyMerchant(pr, "Settlement paid",
                 usd(pr.getAmountUsd()) + " USDT has been sent to your wallet. Tx: " + shortHash(pr.getTxHash()),
                 Notification.NotificationType.SUCCESS);
@@ -249,7 +250,7 @@ public class PayoutService {
                 pr.setConfirmedAt(LocalDateTime.now());
                 payoutRepo.save(pr);
                 log.info("[Payout] {} CONFIRMED ({} confs)", pr.getId(), st.confirmations());
-                merchantService.notifyPayout(pr, "payout.completed");
+                AfterCommit.run(() -> merchantService.notifyPayout(pr, "payout.completed"));
                 notifyMerchant(pr, "Settlement paid",
                         usd(pr.getAmountUsd()) + " USDT has been sent to your wallet. Tx: " + shortHash(pr.getTxHash()),
                         Notification.NotificationType.SUCCESS);
@@ -306,7 +307,7 @@ public class PayoutService {
         ledgerService.postManualEntry(pr.getMerchantId().toString(), "USD", pr.getAmountUsd(),
                 LedgerEntryType.CREDIT, AccountType.MERCHANT, "Settlement reversal (" + terminal + ")");
         log.info("[Payout] {} {} — reserve credited back: {}", pr.getId(), terminal, reason);
-        merchantService.notifyPayout(pr, "payout.failed");
+        AfterCommit.run(() -> merchantService.notifyPayout(pr, "payout.failed"));
         String verb = terminal == PayoutStatus.REJECTED ? "declined" : "failed";
         notifyMerchant(pr, "Settlement " + verb,
                 "Your " + usd(pr.getAmountUsd()) + " settlement was " + verb

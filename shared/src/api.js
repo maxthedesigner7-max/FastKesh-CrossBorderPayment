@@ -28,20 +28,23 @@ export function createApiClient(tokenKey) {
       return new Promise(() => {});
     }
 
-    if (!res.ok) {
-      let errorText = `API error ${res.status}`;
-      try {
-        const data = await res.json();
-        errorText = data.message || errorText;
-      } catch {
-        try {
-          const text = await res.text();
-          if (text) errorText = text;
-        } catch {}
-      }
-      throw new Error(errorText);
+    // Read the body once: an empty 200/204 (e.g. some DELETEs) is fine, and a
+    // non-JSON error body can still become the message.
+    const raw = await res.text();
+    let data = null;
+    if (raw) {
+      try { data = JSON.parse(raw); } catch { data = null; }
     }
 
-    return res.json();
+    if (!res.ok) {
+      // Endpoints answer errors as { message } (ErrorResponse) or { error }.
+      const plain = !data && raw && raw.length <= 200 ? raw : '';
+      const err = new Error((data && (data.message || data.error)) || plain || `API error ${res.status}`);
+      err.status = res.status;
+      err.body = data;
+      throw err;
+    }
+
+    return data ?? (raw || null);
   };
 }

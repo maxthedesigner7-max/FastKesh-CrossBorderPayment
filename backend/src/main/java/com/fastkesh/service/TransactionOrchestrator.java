@@ -4,6 +4,7 @@ import com.fastkesh.entity.*;
 import com.fastkesh.exception.EntityNotFoundException;
 import com.fastkesh.repository.AgentProfileRepository;
 import com.fastkesh.repository.TransactionRepository;
+import com.fastkesh.util.AfterCommit;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +44,7 @@ public class TransactionOrchestrator {
     private final MerchantService merchantService;
     private final AgentProfileRepository agentRepo;
     private final NotificationService notificationService;
+    private final WebhookUrlPolicy webhookUrlPolicy;
 
     @Value("${app.payment-page.base-url:http://localhost:8080/pay}")
     private String paymentPageBaseUrl;
@@ -55,6 +57,11 @@ public class TransactionOrchestrator {
                                            String metadata, String redirectUrl, String callbackUrl) {
         log.info("[Orchestrator] INIT externalId={} merchant={} amount={} {}",
                 externalId, merchantId, usdAmount, targetCurrency);
+
+        // callbackUrl is a webhook target chosen per payment — same rules as the merchant's webhook.
+        String callback = callbackUrl == null || callbackUrl.isBlank() ? null : callbackUrl.trim();
+        String redirect = redirectUrl == null || redirectUrl.isBlank() ? null : redirectUrl.trim();
+        webhookUrlPolicy.validate(callback);
 
         // Idempotent: a repeated externalId returns the existing transaction.
         return txnRepo.findByExternalId(externalId).orElseGet(() -> {
@@ -74,8 +81,8 @@ public class TransactionOrchestrator {
             txn.setState(TransactionState.INIT);
             txn.setPaymentPageToken(UUID.randomUUID().toString());
             txn.setMetadata(metadata);
-            txn.setRedirectUrl(redirectUrl);
-            txn.setCallbackUrl(callbackUrl);
+            txn.setRedirectUrl(redirect);
+            txn.setCallbackUrl(callback);
             txn.setExpiresAt(LocalDateTime.now().plusMinutes(30));
 
             Transaction saved = txnRepo.save(txn);
@@ -162,7 +169,8 @@ public class TransactionOrchestrator {
 
         log.info("[Orchestrator] COMPLETED txn={} merchant={}", transactionId, txn.getMerchantId());
 
-        merchantService.notifyMerchant(txn);
+        // After commit: never announce a completion that could still roll back.
+        AfterCommit.run(() -> merchantService.notifyMerchant(txn));
 
         if (txn.getAssignedAgentId() != null) {
             agentRepo.findById(txn.getAssignedAgentId()).ifPresent(agent -> {
@@ -221,11 +229,13 @@ public class TransactionOrchestrator {
             }
 
             log.info("[Orchestrator] expired txn={}", txn.getId());
-            try {
-                merchantService.notifyMerchant(txn, "payment.failed");
-            } catch (RuntimeException e) {
-                log.warn("[Orchestrator] payment.failed webhook for txn {} failed: {}", txn.getId(), e.getMessage());
-            }
+            AfterCommit.run(() -> {
+                try {
+                    merchantService.notifyMerchant(txn, "payment.failed");
+                } catch (RuntimeException e) {
+                    log.warn("[Orchestrator] payment.failed webhook for txn {} failed: {}", txn.getId(), e.getMessage());
+                }
+            });
         }
     }
 
