@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -32,8 +31,8 @@ public class ApplicationConfig {
                 .map(user -> {
                     String role = user.getRole();
                     if (!role.startsWith("ROLE_")) role = "ROLE_" + role;
-                    return new User(user.getEmail(), user.getPasswordHash(),
-                            List.of(new SimpleGrantedAuthority(role)));
+                    return new FkUserDetails(user.getEmail(), user.getPasswordHash(),
+                            List.of(new SimpleGrantedAuthority(role)), user.isMustChangePassword());
                 })
                 .orElseThrow(() -> new UsernameNotFoundException("Admin not found: " + username));
     }

@@ -108,6 +108,34 @@ class AuthHardeningIT extends AbstractPipelineIT {
                 .getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
+    @Test
+    void aTemporaryPasswordOnlyUnlocksTheChangePasswordScreen() {
+        createLogin("temp@fastkesh.test", "MERCHANT", "temporary-pw-0001");
+        SystemUser u = userRepo.findByEmail("temp@fastkesh.test").orElseThrow();
+        u.setMustChangePassword(true);
+        userRepo.save(u);
+
+        ResponseEntity<Map> signIn = attempt("temp@fastkesh.test", "temporary-pw-0001", "MERCHANT", null, null);
+        assertThat(signIn.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(((Map<?, ?>) signIn.getBody().get("user")).get("mustChangePassword")).isEqualTo(true);
+        String jwt = (String) signIn.getBody().get("token");
+
+        // Anything but "who am I" and "change it" is refused by the API itself.
+        ResponseEntity<Map> blocked = rest.exchange(base() + "/api/merchant/balances", HttpMethod.GET,
+                new HttpEntity<>(bearer(jwt)), Map.class);
+        assertThat(blocked.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(blocked.getBody().get("error")).isEqualTo("PASSWORD_CHANGE_REQUIRED");
+        assertThat(rest.exchange(base() + "/api/auth/me", HttpMethod.GET, new HttpEntity<>(bearer(jwt)), Map.class)
+                .getBody().get("mustChangePassword")).isEqualTo(true);
+
+        assertThat(rest.exchange(base() + "/api/user/security/change-password", HttpMethod.POST,
+                new HttpEntity<>(Map.of("currentPassword", "temporary-pw-0001", "newPassword", "my-own-password-42"), bearer(jwt)),
+                Map.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        assertThat(rest.exchange(base() + "/api/merchant/balances", HttpMethod.GET, new HttpEntity<>(bearer(jwt)), Map.class)
+                .getStatusCode()).isNotEqualTo(HttpStatus.FORBIDDEN);
+    }
+
     private static String currentCode(String secret) throws Exception {
         long bucket = Math.floorDiv(System.currentTimeMillis() / 1000, 30);
         return new DefaultCodeGenerator().generate(secret, bucket);
