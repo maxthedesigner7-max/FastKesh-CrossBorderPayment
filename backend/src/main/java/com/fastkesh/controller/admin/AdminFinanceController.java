@@ -1,20 +1,25 @@
 package com.fastkesh.controller.admin;
 
+import com.fastkesh.dto.response.PageResponse;
 import com.fastkesh.entity.*;
 import com.fastkesh.repository.AgentWithdrawalRepository;
 import com.fastkesh.repository.BankDepositRepository;
 import com.fastkesh.repository.FxRateRepository;
-import com.fastkesh.repository.MerchantWithdrawalRepository;
 import com.fastkesh.repository.MerchantRepository;
+import com.fastkesh.repository.MerchantWithdrawalRepository;
 import com.fastkesh.service.LedgerService;
 import com.fastkesh.service.NotificationService;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
+import com.fastkesh.util.Paging;
+import com.fastkesh.util.Specs;
+import com.fastkesh.util.Summaries;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -67,11 +72,21 @@ public class AdminFinanceController {
         this.fxRateRepo = fxRateRepo;
     }
 
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "createdAt");
+
     // ── Agent Deposits (Bank Ingestion) ──────────────────────────────────────
 
+    /** Agent float deposits, newest first. {@code q}: agent reference or bank transaction id. */
     @GetMapping("/deposits")
-    public List<BankDeposit> getAllDeposits() {
-        return depositRepo.findAll();
+    public PageResponse<BankDeposit> getAllDeposits(@RequestParam(required = false) Integer page,
+                                                    @RequestParam(required = false) Integer size,
+                                                    @RequestParam(required = false) String status,
+                                                    @RequestParam(required = false) String q) {
+        var spec = Specs.<BankDeposit>all(
+                Specs.eq("status", Paging.parseEnum(DepositStatus.class, status, "status")),
+                Specs.search(q, "agentReference", "bankTxnId"));
+        return PageResponse.of(depositRepo.findAll(spec, Paging.of(page, size, NEWEST_FIRST)),
+                Summaries.countsAndAmounts(depositRepo.summarizeByStatusAndCurrency()));
     }
 
     @PostMapping("/deposits/{id}/approve")
@@ -148,9 +163,17 @@ public class AdminFinanceController {
 
     // ── Merchant Withdrawals ────────────────────────────────────────────────
 
+    /** Merchant payouts to customers, newest first. {@code q}: recipient, account, merchant, reference or id. */
     @GetMapping("/withdrawals")
-    public List<MerchantWithdrawal> getAllWithdrawals() {
-        return withdrawalRepo.findAll();
+    public PageResponse<MerchantWithdrawal> getAllWithdrawals(@RequestParam(required = false) Integer page,
+                                                              @RequestParam(required = false) Integer size,
+                                                              @RequestParam(required = false) String status,
+                                                              @RequestParam(required = false) String q) {
+        var spec = Specs.<MerchantWithdrawal>all(
+                Specs.eq("status", Paging.parseEnum(WithdrawalStatus.class, status, "status")),
+                Specs.search(q, "accountName", "accountNumber", "merchantName", "externalId", "id"));
+        return PageResponse.of(withdrawalRepo.findAll(spec, Paging.of(page, size, NEWEST_FIRST)),
+                Summaries.countsAndAmounts(withdrawalRepo.summarizeByStatusAndCurrency()));
     }
 
     @PostMapping("/withdrawals/{id}/approve")
@@ -305,9 +328,17 @@ public class AdminFinanceController {
 
     // ── Agent Withdrawals ───────────────────────────────────────────────────
 
+    /** Agent commission payouts, newest first. {@code q}: agent name or id. */
     @GetMapping("/agent-withdrawals")
-    public List<AgentWithdrawal> getAllAgentWithdrawals() {
-        return agentWithdrawalRepo.findAll();
+    public PageResponse<AgentWithdrawal> getAllAgentWithdrawals(@RequestParam(required = false) Integer page,
+                                                                @RequestParam(required = false) Integer size,
+                                                                @RequestParam(required = false) String status,
+                                                                @RequestParam(required = false) String q) {
+        var spec = Specs.<AgentWithdrawal>all(
+                Specs.eq("status", Paging.parseEnum(WithdrawalStatus.class, status, "status")),
+                Specs.search(q, "agentName", "agentId"));
+        return PageResponse.of(agentWithdrawalRepo.findAll(spec, Paging.of(page, size, NEWEST_FIRST)),
+                Summaries.countsAndAmounts(agentWithdrawalRepo.summarizeByStatusAndCurrency()));
     }
 
     @PostMapping("/agent-withdrawals/{id}/approve")
@@ -385,9 +416,17 @@ public class AdminFinanceController {
 
     // ── Disputes ────────────────────────────────────────────────────────────
 
+    /** Disputes, newest first. {@code q}: merchant, transaction reference or reason. */
     @GetMapping("/disputes")
-    public List<com.fastkesh.entity.Dispute> getAllDisputes() {
-        return disputeRepo.findAll();
+    public PageResponse<com.fastkesh.entity.Dispute> getAllDisputes(@RequestParam(required = false) Integer page,
+                                                                    @RequestParam(required = false) Integer size,
+                                                                    @RequestParam(required = false) String status,
+                                                                    @RequestParam(required = false) String q) {
+        var spec = Specs.<com.fastkesh.entity.Dispute>all(
+                Specs.eq("status", Paging.parseEnum(com.fastkesh.entity.DisputeStatus.class, status, "status")),
+                Specs.search(q, "merchantName", "transactionExternalId", "reason"));
+        return PageResponse.of(disputeRepo.findAll(spec, Paging.of(page, size, NEWEST_FIRST)),
+                Summaries.counts(disputeRepo.countByStatus()));
     }
 
     @PostMapping("/disputes/{id}/resolve")

@@ -95,3 +95,16 @@ export function createDownloader(tokenKey) {
     return { filename, rows: Number.isFinite(rows) ? rows : null };
   };
 }
+
+/**
+ * toQuery — `?a=1&b=x` from an object, skipping empty values and the 'ALL'
+ * pseudo-filter. Used by the paged admin lists.
+ */
+export function toQuery(params) {
+  const u = new URLSearchParams();
+  Object.entries(params || {}).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '' && v !== 'ALL') u.append(k, String(v));
+  });
+  const s = u.toString();
+  return s ? `?${s}` : '';
+}

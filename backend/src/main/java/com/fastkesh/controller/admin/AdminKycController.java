@@ -1,5 +1,6 @@
 package com.fastkesh.controller.admin;
 
+import com.fastkesh.dto.response.PageResponse;
 import com.fastkesh.entity.KycApplication;
 import com.fastkesh.entity.KycDocument;
 import com.fastkesh.entity.KycStatus;
@@ -28,7 +29,9 @@ public class AdminKycController {
 
     /** ?status=SUBMITTED to filter; omit for everything, newest first. */
     @GetMapping
-    public List<KycApplication> list(@RequestParam(required = false) String status) {
+    public PageResponse<KycApplication> list(@RequestParam(required = false) String status,
+                                             @RequestParam(required = false) Integer page,
+                                             @RequestParam(required = false) Integer size) {
         KycStatus s = null;
         if (status != null && !status.isBlank()) {
             try { s = KycStatus.valueOf(status.trim().toUpperCase()); }
@@ -36,7 +39,7 @@ public class AdminKycController {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown status: " + status);
             }
         }
-        return kyc.list(s);
+        return PageResponse.of(kyc.list(s, page, size));
     }
 
     @GetMapping("/stats")

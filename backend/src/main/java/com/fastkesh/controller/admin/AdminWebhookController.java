@@ -1,45 +1,66 @@
 package com.fastkesh.controller.admin;
 
+import com.fastkesh.dto.response.PageResponse;
 import com.fastkesh.entity.WebhookDelivery;
 import com.fastkesh.repository.WebhookDeliveryRepository;
+import com.fastkesh.service.WebhookRetryService;
+import com.fastkesh.util.Paging;
+import com.fastkesh.util.Specs;
+import com.fastkesh.util.Summaries;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
- * AdminWebhookController
- * 
- * Provides administrative visibility into webhook delivery status and history.
+ * Admin visibility into webhook deliveries across all merchants.
+ *
+ * <p>Lives under {@code /api/admin/**} (admin roles only). It used to sit at
+ * {@code /api/merchant/webhooks/admin}, which any merchant login could reach —
+ * exposing every merchant's delivery payloads and retries.
  */
 @RestController
-@RequestMapping("/api/merchant/webhooks/admin")
+@RequestMapping("/api/admin/webhook-deliveries")
 public class AdminWebhookController {
 
-    private final WebhookDeliveryRepository webhookRepo;
-    private final com.fastkesh.service.WebhookRetryService retryService;
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "createdAt");
 
-    public AdminWebhookController(WebhookDeliveryRepository webhookRepo, com.fastkesh.service.WebhookRetryService retryService) {
+    private final WebhookDeliveryRepository webhookRepo;
+    private final WebhookRetryService retryService;
+
+    public AdminWebhookController(WebhookDeliveryRepository webhookRepo, WebhookRetryService retryService) {
         this.webhookRepo = webhookRepo;
         this.retryService = retryService;
     }
 
-    /**
-     * Get webhook logs for a specific merchant.
-     * Note: In this system, WebhookDelivery is linked to Transaction, which has merchantId.
-     */
-    @GetMapping("/logs")
-    public List<WebhookDelivery> getAllLogs() {
-        return webhookRepo.findAll();
+    /** All deliveries, newest first. {@code status}: DELIVERED | RETRYING | FAILED; {@code q}: event, URL, merchant or transaction id. */
+    @GetMapping
+    public PageResponse<WebhookDelivery> list(@RequestParam(required = false) Integer page,
+                                              @RequestParam(required = false) Integer size,
+                                              @RequestParam(required = false) String status,
+                                              @RequestParam(required = false) String q) {
+        String st = status == null || status.isBlank() || status.equalsIgnoreCase("ALL")
+                ? null : status.trim().toUpperCase(Locale.ROOT);
+        var spec = Specs.<WebhookDelivery>all(Specs.eq("status", st),
+                Specs.search(q, "eventType", "url", "merchantId", "transactionId"));
+        return PageResponse.of(webhookRepo.findAll(spec, Paging.of(page, size, NEWEST_FIRST)),
+                Summaries.counts(webhookRepo.countByStatus()));
     }
 
-    @GetMapping("/logs/{merchantId}")
-    public List<WebhookDelivery> getMerchantLogs(@PathVariable String merchantId) {
-        return webhookRepo.findByMerchantIdOrderByCreatedAtDesc(merchantId);
+    /** One merchant's deliveries (admin merchant drawer). */
+    @GetMapping("/merchant/{merchantId}")
+    public PageResponse<WebhookDelivery> forMerchant(@PathVariable String merchantId,
+                                                     @RequestParam(required = false) Integer page,
+                                                     @RequestParam(required = false) Integer size) {
+        return PageResponse.of(webhookRepo.findAll(Specs.<WebhookDelivery>eq("merchantId", merchantId),
+                Paging.of(page, size, NEWEST_FIRST)));
     }
 
-    @PostMapping("/retry/{id}")
-    public org.springframework.http.ResponseEntity<?> retryWebhook(@PathVariable String id) {
+    @PostMapping("/{id}/retry")
+    public ResponseEntity<?> retryWebhook(@PathVariable String id) {
         retryService.retryManual(id);
-        return org.springframework.http.ResponseEntity.ok(java.util.Map.of("message", "Retry attempt triggered"));
+        return ResponseEntity.ok(Map.of("message", "Retry attempt triggered"));
     }
 }

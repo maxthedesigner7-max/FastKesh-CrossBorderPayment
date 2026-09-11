@@ -48,10 +48,13 @@ public class AdminDashboardController {
 
     @GetMapping("/dashboard")
     public ResponseEntity<?> getDashboard() {
-        List<Merchant> merchants = merchantRepo.findAll();
-        Map<UUID, String> merchantNames = merchants.stream()
-                .filter(m -> m.getId() != null)
-                .collect(Collectors.toMap(Merchant::getId, Merchant::getBusinessName, (a, b) -> a));
+        // Names only for the merchants in the recent-transactions list, counts by status in SQL.
+        List<Transaction> recent = txnRepo.findTop5ByOrderByCreatedAtDesc();
+        Map<UUID, String> merchantNames = merchantRepo.findAllById(recent.stream()
+                        .map(Transaction::getMerchantId).filter(java.util.Objects::nonNull).distinct().toList())
+                .stream().collect(Collectors.toMap(Merchant::getId, Merchant::getBusinessName, (a, b) -> a));
+        Map<String, Long> merchantsByStatus = new HashMap<>();
+        merchantRepo.countByStatus().forEach(r -> merchantsByStatus.put(String.valueOf(r[0]), ((Number) r[1]).longValue()));
 
         LocalDateTime sevenDaysAgo = LocalDateTime.now().minusDays(7);
         Map<String, Object> metrics = analyticsService.getBasicMetrics(null, true, sevenDaysAgo);
@@ -61,7 +64,7 @@ public class AdminDashboardController {
         BigDecimal platformBalance = ledgerService.getCurrentBalance("PLATFORM", "USD");
 
         List<Map<String, Object>> recentTxns = new ArrayList<>();
-        for (Transaction t : txnRepo.findTop5ByOrderByCreatedAtDesc()) {
+        for (Transaction t : recent) {
             Map<String, Object> map = new HashMap<>();
             map.put("id", t.getId());
             map.put("externalId", t.getExternalId());
@@ -103,8 +106,8 @@ public class AdminDashboardController {
                 .collect(Collectors.toList());
 
         Map<String, Object> response = new HashMap<>();
-        response.put("totalMerchants", (long) merchants.size());
-        response.put("activeMerchants", merchants.stream().filter(m -> m.getStatus() == MerchantStatus.ACTIVE).count());
+        response.put("totalMerchants", merchantsByStatus.values().stream().mapToLong(Long::longValue).sum());
+        response.put("activeMerchants", merchantsByStatus.getOrDefault(MerchantStatus.ACTIVE.name(), 0L));
         response.put("totalTransactions", metrics.get("totalTransactions"));
         response.put("completedTransactions", metrics.get("completedTransactions"));
         response.put("platformBalanceUsd", platformBalance);
@@ -123,18 +126,14 @@ public class AdminDashboardController {
 
     @GetMapping("/analytics/corridors")
     public ResponseEntity<?> getCorridorAnalytics() {
-        Map<String, Map<String, Object>> corridorStats = txnRepo.findAll().stream()
-                .collect(Collectors.groupingBy(
-                        Transaction::getTargetCurrency,
-                        Collectors.collectingAndThen(Collectors.toList(), list -> {
-                            BigDecimal totalBdt = list.stream()
-                                    .map(t -> t.getLocalAmount() != null ? t.getLocalAmount() : BigDecimal.ZERO)
-                                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-                            Map<String, Object> m = new HashMap<>();
-                            m.put("volumeBdt", totalBdt);
-                            m.put("txnCount", (long) list.size());
-                            return m;
-                        })));
+        // One GROUP BY instead of loading every transaction.
+        Map<String, Map<String, Object>> corridorStats = new HashMap<>();
+        for (Object[] r : txnRepo.corridorTotals()) {
+            Map<String, Object> m = new HashMap<>();
+            m.put("volumeBdt", r[2]);
+            m.put("txnCount", ((Number) r[1]).longValue());
+            corridorStats.put(String.valueOf(r[0]), m);
+        }
         return ResponseEntity.ok(corridorStats);
     }
 

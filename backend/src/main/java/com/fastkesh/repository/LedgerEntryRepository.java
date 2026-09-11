@@ -26,6 +26,9 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, UUID> 
 
     boolean existsByReference(String reference);
 
+    org.springframework.data.domain.Page<LedgerEntry> findByAccountIdAndCurrency(String accountId, String currency,
+                                                                                  org.springframework.data.domain.Pageable pageable);
+
     List<LedgerEntry> findByAccountIdAndCreatedAtBetweenOrderByCreatedAtAscSeqAsc(String accountId, java.time.LocalDateTime from, java.time.LocalDateTime to);
 
     /** Per transaction, what an account was credited (the merchant's net for a payment). Rows: [transactionId, sum]. */

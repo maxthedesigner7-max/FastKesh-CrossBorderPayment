@@ -1,17 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Typography, Space, Table, Tag, Button, Form, Input, Select, Descriptions, Row, Col, Drawer, App } from 'antd';
 import { ShieldAlert, CheckCircle2, Clock, Search, Gavel, AlertTriangle, RefreshCw } from 'lucide-react';
 import { getAdminDisputes, resolveDispute } from '../api';
 import dayjs from 'dayjs';
 import KpiCard from '@fastkesh/shared/KpiCard.jsx';
+import useServerTable, { countOf } from '@fastkesh/shared/useServerTable.js';
+import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
 
 const { Text } = Typography;
 
 export default function Disputes() {
   const { message } = App.useApp();
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState([]);
   const [search, setSearch] = useState('');
+  const q = useDebouncedValue(search.trim());
 
   // Drawer/Modal state
   const [resolveDrawer, setResolveDrawer] = useState(null);
@@ -21,28 +22,13 @@ export default function Disputes() {
   // Form watcher for warning banner
   const statusValue = Form.useWatch('status', form);
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const res = await getAdminDisputes();
-      setData(Array.isArray(res) ? res : []);
-    } catch {
-      message.error("Couldn't load disputes");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Server-paged; the KPI summary covers every dispute, not just this page.
+  const { rows, summary, loading, pagination, reload: loadData } =
+    useServerTable(getAdminDisputes, { filters: { q } });
 
-  useEffect(() => { loadData(); }, []);
-
-  const filteredData = data.filter(d =>
-    d.merchantName?.toLowerCase().includes(search.toLowerCase()) ||
-    d.transactionExternalId?.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const totalDisputes = data.length;
-  const pendingDisputes = data.filter(d => d.status === 'PENDING' || d.status === 'INVESTIGATING').length;
-  const resolvedDisputes = data.filter(d => d.status === 'RESOLVED' || d.status === 'REFUNDED').length;
+  const totalDisputes = summary?.total ?? 0;
+  const pendingDisputes = countOf(summary, 'PENDING') + countOf(summary, 'INVESTIGATING');
+  const resolvedDisputes = countOf(summary, 'RESOLVED') + countOf(summary, 'REFUNDED');
 
   const handleResolve = async (values) => {
     setResolving(true);
@@ -156,10 +142,10 @@ export default function Disputes() {
         </div>
         <Table
           columns={columns}
-          dataSource={filteredData}
+          dataSource={rows}
           loading={loading}
           rowKey="id"
-          pagination={{ pageSize: 15 }}
+          pagination={pagination}
           size="small"
         />
       </div>

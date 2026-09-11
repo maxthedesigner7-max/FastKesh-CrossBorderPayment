@@ -1,15 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Table, Button, Space, Tag, Avatar, Input, InputNumber, Select, Switch, App, Modal, Drawer, Form, Dropdown, Row, Col, Descriptions, Badge } from 'antd';
 import { Plus, Search, MoreHorizontal, Store, Globe, CheckCircle, XCircle, Mail, Phone, RefreshCw, AlertCircle, Key, KeyRound, ShieldCheck, Link2, Pencil } from 'lucide-react';
 import { getMerchants, createMerchant, updateMerchant, activateMerchant, resetMerchantPassword, approveKyc, suspendMerchant, regenApiKey, getMerchant, updateWebhookUrl, getMerchantWebhookLogs } from '../api';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 import KpiCard from '@fastkesh/shared/KpiCard.jsx';
+import useServerTable, { countOf } from '@fastkesh/shared/useServerTable.js';
+import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
 
 export default function Merchants() {
   const { message } = App.useApp();
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const q = useDebouncedValue(search.trim());
 
   // Modal state
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -34,28 +35,13 @@ export default function Merchants() {
   const [webhookLogs, setWebhookLogs] = useState([]);
   const [webhookLogsLoading, setWebhookLogsLoading] = useState(false);
 
-  const load = async () => {
-    setLoading(true);
-    try {
-      const res = await getMerchants();
-      setData(Array.isArray(res) ? res : []);
-    } catch {
-      message.error("Couldn't load merchants");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Server-paged and searched; the KPI counts cover every merchant.
+  const { rows, summary, loading, pagination, reload: load } =
+    useServerTable(getMerchants, { pageSize: 10, filters: { q } });
 
-  useEffect(() => { load(); }, []);
-
-  const filteredData = data.filter(d =>
-    d.businessName?.toLowerCase().includes(search.toLowerCase()) ||
-    d.contactEmail?.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const totalMerchants = data.length;
-  const activeMerchants = data.filter(d => d.isActive || d.status === 'ACTIVE').length;
-  const suspendedMerchants = totalMerchants - activeMerchants;
+  const totalMerchants = summary?.total ?? 0;
+  const activeMerchants = countOf(summary, 'ACTIVE');
+  const suspendedMerchants = countOf(summary, 'SUSPENDED');
 
   /* ── Actions ── */
   const handleAddSubmit = async (values) => {
@@ -184,8 +170,8 @@ export default function Merchants() {
       setMerchantDetails(res);
       setWebhookEdit(res?.webhookUrl || '');
 
-      const logs = await getMerchantWebhookLogs(merchant.id);
-      setWebhookLogs(Array.isArray(logs) ? logs : []);
+      const logs = await getMerchantWebhookLogs(merchant.id, { size: 25 });
+      setWebhookLogs(logs?.items ?? []);
     } catch {
       setMerchantDetails(null);
       setWebhookLogs([]);
@@ -293,10 +279,10 @@ export default function Merchants() {
         </div>
         <Table
           columns={columns}
-          dataSource={filteredData}
+          dataSource={rows}
           loading={loading}
           rowKey="id"
-          pagination={{ pageSize: 10 }}
+          pagination={pagination}
         />
       </div>
 

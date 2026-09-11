@@ -1,5 +1,6 @@
 package com.fastkesh.controller.admin;
 
+import com.fastkesh.dto.response.PageResponse;
 import com.fastkesh.entity.SupportTicket;
 import com.fastkesh.entity.TicketStatus;
 import com.fastkesh.service.SupportService;
@@ -19,8 +20,13 @@ public class SupportController {
     private final SupportService supportService;
 
     @GetMapping("/tickets")
-    public ResponseEntity<?> getAllTickets() {
-        return ResponseEntity.ok(supportService.getAllTickets());
+    public ResponseEntity<?> getAllTickets(@RequestParam(required = false) String status,
+                                           @RequestParam(required = false) String q,
+                                           @RequestParam(required = false) Integer page,
+                                           @RequestParam(required = false) Integer size) {
+        TicketStatus st = com.fastkesh.util.Paging.parseEnum(TicketStatus.class, status, "status");
+        return ResponseEntity.ok(PageResponse.of(supportService.getTickets(st, q, page, size),
+                com.fastkesh.util.Summaries.counts(supportService.countByStatus())));
     }
 
     @GetMapping("/tickets/{id}")

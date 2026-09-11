@@ -1,49 +1,31 @@
-import React, { useState, useEffect } from 'react';
-import { Table, Button, Tag, Space, Typography, Input, Row, Col, Dropdown, Modal, App } from 'antd';
-import { Download, RefreshCw, Filter, ArrowDownLeft, MoreHorizontal, Activity, CheckCircle, Clock, Building2, Coins } from 'lucide-react';
+import React, { useState } from 'react';
+import { Table, Button, Tag, Space, Typography, Input, Row, Col, Dropdown, Modal, App, Select } from 'antd';
+import { RefreshCw, ArrowDownLeft, MoreHorizontal, Activity, CheckCircle, Clock, Building2, Coins, Search } from 'lucide-react';
 import { KpiCard, MonoId } from '../components/FKComponents';
 import { getWithdrawals, approveWithdrawal, completeWithdrawal, rejectWithdrawal } from '../api';
-import { fmtBDT, fmtUSD, bdtToUsd } from '@fastkesh/shared/utils.js';
+import { fmtBDT, fmtUSD, bdtToUsd, usdToBdt } from '@fastkesh/shared/utils.js';
+import useServerTable, { countOf, amountOf } from '@fastkesh/shared/useServerTable.js';
+import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
 import dayjs from 'dayjs';
 
 const { Text } = Typography;
 
 export default function Withdrawals() {
   const { message } = App.useApp();
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('ALL');
+  const q = useDebouncedValue(search.trim());
 
-  const load = async () => {
-    setLoading(true);
-    try {
-      const res = await getWithdrawals();
-      setData(Array.isArray(res) ? res : []);
-    } catch {
-      message.error("Couldn't load withdrawals");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Server-paged; the KPI summary covers every payout, not just this page.
+  const { rows, summary, loading, pagination, reload: load } =
+    useServerTable(getWithdrawals, { filters: { q, status } });
 
-  useEffect(() => { load(); }, []);
-
-  const filteredData = data.filter(d =>
-    d.id?.toLowerCase().includes(search.toLowerCase()) ||
-    d.accountName?.toLowerCase().includes(search.toLowerCase()) ||
-    d.accountNumber?.toLowerCase().includes(search.toLowerCase()) ||
-    d.merchantName?.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const totalDispatched = data.reduce((acc, curr) =>
-    acc + (curr.status === 'COMPLETED' ? (parseFloat(curr.amount) || 0) : 0), 0);
-
-  const pendingAmount = data.reduce((acc, curr) =>
-    acc + ((curr.status === 'PENDING' || curr.status === 'APPROVED') ? (parseFloat(curr.amount) || 0) : 0), 0);
-
-  const successRate = data.length
-    ? ((data.filter(d => d.status === 'COMPLETED').length / data.length) * 100).toFixed(1)
-    : 0;
+  // Payout amounts are local (BDT); fold any USD rows in at the display rate.
+  const bdtFor = (st) => amountOf(summary, st, 'BDT') + usdToBdt(amountOf(summary, st, 'USD'));
+  const totalDispatched = bdtFor('COMPLETED');
+  const pendingAmount = bdtFor('PENDING') + bdtFor('APPROVED');
+  const total = summary?.total ?? 0;
+  const successRate = total ? ((countOf(summary, 'COMPLETED') / total) * 100).toFixed(1) : 0;
 
   const columns = [
     {
@@ -216,9 +198,6 @@ export default function Withdrawals() {
           <Button icon={<RefreshCw size={14} />} onClick={load} loading={loading} style={{ borderRadius: 8 }}>
             Refresh
           </Button>
-          <Button icon={<Download size={14} />} style={{ borderRadius: 8 }}>
-            Export
-          </Button>
         </Space>
       </div>
 
@@ -256,7 +235,7 @@ export default function Withdrawals() {
         <Col xs={24} sm={12} lg={6}>
           <KpiCard
             title="Total"
-            value={data.length}
+            value={total.toLocaleString()}
             icon={Activity}
             iconBg="var(--fk-surface-2)"
             iconColor="var(--fk-text-secondary)"
@@ -269,33 +248,27 @@ export default function Withdrawals() {
         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <Space size="middle" wrap>
             <Input
-              placeholder="Recipient name or account"
-              style={{ width: 220, borderRadius: 8 }}
+              allowClear
+              prefix={<Search size={14} style={{ color: 'var(--fk-text-muted)' }} />}
+              placeholder="Recipient, account, merchant or ID"
+              style={{ width: 320, borderRadius: 8 }}
               value={search}
               onChange={e => setSearch(e.target.value)}
             />
-            <Input placeholder="Merchant name" style={{ width: 200, borderRadius: 8 }} />
-            <Input placeholder="Withdrawal ID" style={{ width: 200, borderRadius: 8 }} />
+            <Select value={status} onChange={setStatus} style={{ width: 170 }}
+              options={[['ALL', 'All statuses'], ['PENDING', 'Pending'], ['APPROVED', 'Approved'], ['COMPLETED', 'Completed'], ['REJECTED', 'Rejected']]
+                .map(([value, label]) => ({ value, label }))} />
           </Space>
-          <Space>
-            <Button type="primary" style={{ borderRadius: 8, fontWeight: 600 }}>Apply</Button>
-            <Button type="text" style={{ fontWeight: 600 }}>Reset</Button>
-          </Space>
-        </div>
-        <div style={{ padding: '12px 20px', borderBottom: '1px solid var(--fk-border-light)' }}>
-          <Space>
-            <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }} icon={<Filter size={10} />}>Payment method</Button>
-            <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }}>Status</Button>
-            <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }}>Date</Button>
-            <Button type="link" size="small" style={{ fontSize: 12 }}>More filters</Button>
-          </Space>
+          {(search || status !== 'ALL') && (
+            <Button type="text" onClick={() => { setSearch(''); setStatus('ALL'); }} style={{ fontWeight: 600 }}>Reset</Button>
+          )}
         </div>
         <Table
           columns={columns}
-          dataSource={filteredData}
+          dataSource={rows}
           rowKey="id"
           loading={loading}
-          pagination={{ pageSize: 12 }}
+          pagination={pagination}
           size="small"
           scroll={{ x: 'max-content' }}
         />

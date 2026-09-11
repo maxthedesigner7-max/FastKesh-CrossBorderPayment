@@ -9,35 +9,25 @@ import {
 import { getTickets, getTicket, replyTicket, updateTicketStatus } from '../api';
 import dayjs from 'dayjs';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
+import useServerTable from '@fastkesh/shared/useServerTable.js';
+import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
 
 const { Title, Text } = Typography;
 
 export default function Support() {
   const { message } = App.useApp();
-  const [loading, setLoading] = useState(false);
-  const [data, setData] = useState([]);
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [replyText, setReplyText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [filter, setFilter] = useState('ALL');
+  const [search, setSearch] = useState('');
+  const q = useDebouncedValue(search.trim());
   const chatEndRef = useRef(null);
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const tickets = await getTickets();
-      setData(tickets);
-    } catch {
-      message.error("Couldn't load tickets");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
-  }, []);
+  // Server-paged, filtered and searched.
+  const { rows, loading, pagination, reload: loadData } =
+    useServerTable(getTickets, { pageSize: 10, filters: { status: filter, q } });
 
   useEffect(() => {
     if (chatEndRef.current) {
@@ -146,8 +136,6 @@ export default function Support() {
     }
   ];
 
-  const filteredData = filter === 'ALL' ? data : data.filter(t => t.status === filter);
-
   return (
     <div className="fade-in">
       <div style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
@@ -168,16 +156,18 @@ export default function Support() {
               { value: 'CLOSED', label: 'Closed' },
             ]}
           />
-          <Button icon={<Search size={16} />} />
+          <Input allowClear value={search} onChange={(e) => setSearch(e.target.value)}
+                 prefix={<Search size={14} style={{ color: 'var(--fk-text-muted)' }} />}
+                 placeholder="Customer, subject or reference" style={{ width: 260 }} />
         </Space>
       </div>
 
       <Table
         columns={columns}
-        dataSource={filteredData}
+        dataSource={rows}
         loading={loading}
         rowKey="id"
-        pagination={{ pageSize: 10 }}
+        pagination={pagination}
         className="fk-table-premium"
       />
 

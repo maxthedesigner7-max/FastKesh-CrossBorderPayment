@@ -7,11 +7,11 @@ import com.fastkesh.repository.KycDocumentRepository;
 import com.fastkesh.repository.MerchantRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
 
 import java.util.*;
 
@@ -220,10 +220,13 @@ public class KycService {
     //  Admin side
     // ────────────────────────────────────────────────────────────
 
-    public List<KycApplication> list(KycStatus status) {
-        return status == null
-                ? appRepo.findAllByOrderByUpdatedAtDesc()
-                : appRepo.findByStatusOrderBySubmittedAtDesc(status);
+    /** A status is a review queue (latest submission first); no status is everything, latest change first. */
+    public org.springframework.data.domain.Page<KycApplication> list(KycStatus status, Integer page, Integer size) {
+        org.springframework.data.domain.Sort sort = status == null
+                ? org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "updatedAt")
+                : org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "submittedAt");
+        return appRepo.findAll(com.fastkesh.util.Specs.<KycApplication>eq("status", status),
+                com.fastkesh.util.Paging.of(page, size, sort));
     }
 
     public KycApplication get(UUID id) {

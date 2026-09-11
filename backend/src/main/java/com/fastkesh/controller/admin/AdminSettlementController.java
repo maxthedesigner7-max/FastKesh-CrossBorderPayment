@@ -1,12 +1,17 @@
 package com.fastkesh.controller.admin;
 
+import com.fastkesh.dto.response.PageResponse;
 import com.fastkesh.dto.response.PayoutView;
 import com.fastkesh.entity.PayoutStatus;
 import com.fastkesh.repository.PayoutRequestRepository;
 import com.fastkesh.service.AuditService;
 import com.fastkesh.service.PayoutService;
+import com.fastkesh.util.Paging;
+import com.fastkesh.util.Specs;
+import com.fastkesh.util.Summaries;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
@@ -49,12 +54,21 @@ public class AdminSettlementController {
                 "autoApproveBelowUsd", autoApproveBelow);
     }
 
+    /**
+     * One status is a work queue — oldest first; all statuses is history — newest first.
+     * {@code q}: address or transaction hash.
+     */
     @GetMapping
-    public List<PayoutView> list(@RequestParam(required = false) String status) {
-        var rows = (status != null && !status.isBlank())
-                ? payoutRepo.findByStatusOrderByCreatedAtAsc(PayoutStatus.valueOf(status.toUpperCase()))
-                : payoutRepo.findByStatusInOrderByCreatedAtDesc(List.of(PayoutStatus.values()));
-        return rows.stream().map(PayoutView::of).toList();
+    public PageResponse<PayoutView> list(@RequestParam(required = false) String status,
+                                         @RequestParam(required = false) Integer page,
+                                         @RequestParam(required = false) Integer size,
+                                         @RequestParam(required = false) String q) {
+        PayoutStatus st = Paging.parseEnum(PayoutStatus.class, status, "status");
+        var spec = Specs.<com.fastkesh.entity.PayoutRequest>all(Specs.eq("status", st),
+                Specs.search(q, "toAddress", "txHash", "merchantId"));
+        Sort sort = st != null ? Sort.by(Sort.Direction.ASC, "createdAt") : Sort.by(Sort.Direction.DESC, "createdAt");
+        return PageResponse.of(payoutRepo.findAll(spec, Paging.of(page, size, sort)), PayoutView::of,
+                Summaries.counts(payoutRepo.countGroupedByStatus()));
     }
 
     @PostMapping("/{id}/approve")

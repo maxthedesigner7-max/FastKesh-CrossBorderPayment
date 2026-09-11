@@ -9,8 +9,9 @@ import {
 } from 'lucide-react';
 import dayjs from 'dayjs';
 
+import useServerTable from '@fastkesh/shared/useServerTable.js';
 import {
-  getWebhookLogs,
+  getWebhookLogs, redeliverWebhook,
   getPlatformWebhooks, createPlatformWebhook, updatePlatformWebhook, deletePlatformWebhook,
 } from '../api';
 
@@ -21,9 +22,13 @@ const maskSecret = (s) => (s ? `${s.slice(0, 14)}…${s.slice(-4)}` : '—');
 
 export default function AdminWebhookLogs() {
   const { message } = App.useApp();
-  const [loading, setLoading] = useState(false);
-  const [logs, setLogs] = useState([]);
+  const [status, setStatus] = useState('ALL');
   const [selectedLog, setSelectedLog] = useState(null);
+  const [redelivering, setRedelivering] = useState(false);
+
+  // Every delivery, server-paged (this used to download the whole table).
+  const { rows: logs, loading, pagination, reload: loadLogs } =
+    useServerTable(getWebhookLogs, { filters: { status } });
 
   // Platform webhooks (global outbound endpoints)
   const [hooks, setHooks] = useState([]);
@@ -33,15 +38,17 @@ export default function AdminWebhookLogs() {
   const [adding, setAdding] = useState(false);
   const [newSecret, setNewSecret] = useState(null);
 
-  const loadLogs = async () => {
-    setLoading(true);
+  const redeliver = async () => {
+    setRedelivering(true);
     try {
-      const data = await getWebhookLogs();
-      setLogs(data);
-    } catch {
-      message.error("Couldn't load webhook logs");
+      await redeliverWebhook(selectedLog.id);
+      message.success('Redelivery attempted — see the status in the list');
+      setSelectedLog(null);
+      loadLogs();
+    } catch (e) {
+      message.error(e.message || "Couldn't redeliver");
     } finally {
-      setLoading(false);
+      setRedelivering(false);
     }
   };
 
@@ -53,7 +60,6 @@ export default function AdminWebhookLogs() {
   }, []);
 
   useEffect(() => {
-    loadLogs();
     loadHooks();
   }, [loadHooks]);
 
@@ -162,9 +168,11 @@ export default function AdminWebhookLogs() {
           <Text style={{ color: 'var(--fk-text-muted)' }}>Delivery status for every merchant notification.</Text>
         </div>
         <Space>
-          <Select defaultValue="all" style={{ width: 150 }}>
-            <Option value="all">All merchants</Option>
-            <Option value="active">Errors only</Option>
+          <Select value={status} onChange={setStatus} style={{ width: 170 }}>
+            <Option value="ALL">All deliveries</Option>
+            <Option value="FAILED">Failed</Option>
+            <Option value="RETRYING">Retrying</Option>
+            <Option value="DELIVERED">Delivered</Option>
           </Select>
           <Button icon={<RefreshCw size={14} />} style={{ borderRadius: 8 }}
                   onClick={() => { loadLogs(); loadHooks(); }}>Refresh</Button>
@@ -205,7 +213,7 @@ export default function AdminWebhookLogs() {
           columns={columns}
           dataSource={logs}
           loading={loading}
-          pagination={{ pageSize: 10 }}
+          pagination={pagination}
           rowKey="id"
           size="middle"
         />
@@ -268,7 +276,8 @@ export default function AdminWebhookLogs() {
               </pre>
             </div>
 
-            <Button block type="primary" icon={<RefreshCw size={14} />} style={{ fontWeight: 600 }}>
+            <Button block type="primary" icon={<RefreshCw size={14} />} style={{ fontWeight: 600 }}
+                    onClick={redeliver} loading={redelivering}>
               Redeliver
             </Button>
           </div>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import useServerTable from '@fastkesh/shared/useServerTable.js';
 import {
   Table, Tag, Drawer, Descriptions, Button, Input, Space, Segmented, App, Badge, Empty, Modal,
 } from 'antd';
@@ -29,9 +30,9 @@ const DOC_LABEL = {
 export default function KycReview() {
   const { message, modal } = App.useApp();
   const [filter, setFilter] = useState('SUBMITTED');
-  const [rows, setRows] = useState([]);
   const [stats, setStats] = useState({});
-  const [loading, setLoading] = useState(true);
+  const { rows, loading, pagination, reload } =
+    useServerTable(getKycApplications, { pageSize: 15, filters: { status: filter } });
 
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState(null);   // { application, documents }
@@ -39,26 +40,13 @@ export default function KycReview() {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const fetchRows = useCallback(async () => {
-    const [list, s] = await Promise.all([
-      getKycApplications(filter === 'ALL' ? undefined : filter),
-      getKycStats().catch(() => ({})),
-    ]);
-    setRows(Array.isArray(list) ? list : []);
-    setStats(s || {});
-  }, [filter]);
+  const loadStats = useCallback(() => {
+    getKycStats().then((s) => setStats(s || {})).catch(() => setStats({}));
+  }, []);
 
-  useEffect(() => {
-    let alive = true;
-    // fetchRows only sets state after an await — no synchronous cascade here.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchRows()
-      .catch((e) => { if (alive) message.error(e.message || 'Could not load applications'); })
-      .finally(() => { if (alive) setLoading(false); });
-    return () => { alive = false; };
-  }, [fetchRows, message]);
+  useEffect(() => { loadStats(); }, [loadStats]);
 
-  const changeFilter = (v) => { setLoading(true); setFilter(v); };
+  const changeFilter = (v) => setFilter(v);
 
   const openDrawer = async (id) => {
     setOpen(true);
@@ -93,8 +81,8 @@ export default function KycReview() {
             : 'Sent back to the applicant',
         );
         setOpen(false);
-        setLoading(true);
-        fetchRows().catch(() => {}).finally(() => setLoading(false));
+        reload();
+        loadStats();
       } catch (e) {
         message.error(e.message || 'Could not record the decision');
       } finally {
@@ -173,7 +161,7 @@ export default function KycReview() {
           columns={columns}
           dataSource={rows}
           onRow={(r) => ({ onClick: () => openDrawer(r.id), style: { cursor: 'pointer' } })}
-          pagination={{ pageSize: 15, hideOnSinglePage: true }}
+          pagination={{ ...pagination, hideOnSinglePage: true }}
           locale={{ emptyText: <Empty description="Nothing here" /> }}
         />
       </div>

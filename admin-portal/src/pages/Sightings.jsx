@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import useServerTable from '@fastkesh/shared/useServerTable.js';
 import { Table, Tag, Segmented, Button, Row, Col } from 'antd';
 import { RefreshCw, Radio, AlertTriangle } from 'lucide-react';
 import PageHeader from '@fastkesh/shared/PageHeader.jsx';
@@ -8,20 +9,18 @@ import { getSightings, getSightingStats } from '../api';
 const COLOR = { UNMATCHED: 'warning', MATCHED: 'success', IGNORED: 'default', DUPLICATE: 'default' };
 
 export default function Sightings() {
-  const [rows, setRows] = useState([]);
   const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('ALL');
+  const { rows, total, loading, pagination, reload } =
+    useServerTable(getSightings, { pageSize: 20, filters: { status: filter } });
 
-  const load = useCallback(() => {
-    setLoading(true);
-    Promise.all([
-      getSightings(filter === 'ALL' ? undefined : filter).then((r) => setRows(Array.isArray(r) ? r : [])).catch(() => setRows([])),
-      getSightingStats().then(setStats).catch(() => setStats(null)),
-    ]).finally(() => setLoading(false));
-  }, [filter]);
+  const loadStats = useCallback(() => {
+    getSightingStats().then(setStats).catch(() => setStats(null));
+  }, []);
+  // The table loads itself (and on every page/filter change); stats once, then with the poll.
+  const load = useCallback(() => { reload(); loadStats(); }, [reload, loadStats]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { loadStats(); }, [loadStats]);
   useEffect(() => { const t = setInterval(load, 10000); return () => clearInterval(t); }, [load]);
 
   const cols = [
@@ -48,10 +47,10 @@ export default function Sightings() {
       </Row>
       <div className="fk-card">
         <div className="fk-card-header">
-          <div className="fk-card-title">{rows.length} sighting{rows.length !== 1 ? 's' : ''}</div>
+          <div className="fk-card-title">{total.toLocaleString()} sighting{total !== 1 ? 's' : ''}</div>
           <Segmented size="small" value={filter} onChange={setFilter} options={['ALL', 'UNMATCHED', 'MATCHED', 'IGNORED', 'DUPLICATE']} />
         </div>
-        <Table dataSource={rows} columns={cols} rowKey="id" size="small" loading={loading} pagination={{ pageSize: 20 }} />
+        <Table dataSource={rows} columns={cols} rowKey="id" size="small" loading={loading} pagination={pagination} />
       </div>
     </div>
   );

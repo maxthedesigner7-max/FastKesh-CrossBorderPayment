@@ -57,11 +57,11 @@ export default function Profile() {
   const loadProfile = () => {
     Promise.all([
       getProfile(),
-      getAdminLogs().catch(() => [])
+      getAdminLogs({ size: 50 }).catch(() => ({ items: [] }))
     ])
       .then(([data, logsData]) => {
         setProfile(data);
-        setLogs(Array.isArray(logsData) ? logsData : []);
+        setLogs(logsData?.items ?? []);
       })
       .catch(() => {
         message.error("Couldn't load your profile");
@@ -301,7 +301,7 @@ export default function Profile() {
                 <div style={{ paddingBottom: 8 }}>
                   <Text strong style={{ fontSize: 13 }}>{log.action}</Text>
                   <div style={{ color: 'var(--fk-text-muted)', fontSize: 12 }}>{log.details}</div>
-                  <div style={{ color: 'var(--fk-text-muted)', fontSize: 11 }}>{formatDate(log.createdAt)} • IP: {log.ipAddress}</div>
+                  <div style={{ color: 'var(--fk-text-muted)', fontSize: 11 }}>{formatDate(log.timestamp)} • IP: {log.ipAddress}</div>
                 </div>
               )
             }))}

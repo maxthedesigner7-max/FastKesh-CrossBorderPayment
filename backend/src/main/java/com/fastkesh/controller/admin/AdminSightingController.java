@@ -1,10 +1,15 @@
 package com.fastkesh.controller.admin;
 
+import com.fastkesh.dto.response.PageResponse;
 import com.fastkesh.entity.SightingStatus;
 import com.fastkesh.entity.WalletSighting;
 import com.fastkesh.repository.AgentProfileRepository;
 import com.fastkesh.repository.WalletSightingRepository;
+import com.fastkesh.util.Paging;
+import com.fastkesh.util.Specs;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -26,16 +31,24 @@ public class AdminSightingController {
     private final WalletSightingRepository sightingRepo;
     private final AgentProfileRepository agentRepo;
 
+    /** Newest first (it used to stop at the latest 200). {@code q}: trx id or provider. */
     @GetMapping
-    public List<Map<String, Object>> list(@RequestParam(required = false) String status) {
-        List<WalletSighting> rows = (status != null && !status.isBlank())
-                ? sightingRepo.findTop200ByStatusOrderBySightedAtDesc(SightingStatus.valueOf(status.toUpperCase()))
-                : sightingRepo.findTop200ByOrderBySightedAtDesc();
+    public PageResponse<Map<String, Object>> list(@RequestParam(required = false) String status,
+                                                  @RequestParam(required = false) Integer page,
+                                                  @RequestParam(required = false) Integer size,
+                                                  @RequestParam(required = false) String q) {
+        var spec = Specs.<WalletSighting>all(
+                Specs.eq("status", Paging.parseEnum(SightingStatus.class, status, "status")),
+                Specs.search(q, "trxId", "provider", "sender"));
+        Page<WalletSighting> rows = sightingRepo.findAll(spec,
+                Paging.of(page, size, Sort.by(Sort.Direction.DESC, "sightedAt")));
 
-        Map<UUID, String> agentNames = agentRepo.findAll().stream()
-                .collect(Collectors.toMap(a -> a.getId(), a -> a.getFullName(), (a, b) -> a));
+        // Names for the agents on this page only — not the whole agent table.
+        Map<UUID, String> agentNames = agentRepo.findAllById(rows.getContent().stream()
+                        .map(WalletSighting::getAgentId).filter(java.util.Objects::nonNull).distinct().toList())
+                .stream().collect(Collectors.toMap(a -> a.getId(), a -> a.getFullName(), (a, b) -> a));
 
-        return rows.stream().map(s -> {
+        return PageResponse.of(rows, s -> {
             Map<String, Object> m = new HashMap<>();
             m.put("id", s.getId());
             m.put("source", s.getSource());
@@ -50,7 +63,7 @@ public class AdminSightingController {
             m.put("sightedAt", s.getSightedAt());
             m.put("matchedAt", s.getMatchedAt());
             return m;
-        }).toList();
+        }, null);
     }
 
     @GetMapping("/stats")

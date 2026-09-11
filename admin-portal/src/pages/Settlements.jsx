@@ -1,4 +1,5 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
+import useServerTable from '@fastkesh/shared/useServerTable.js';
 import { Table, Tag, Button, Segmented, App, Modal, Input, Tooltip, Alert } from 'antd';
 import { Check, X, ExternalLink, RefreshCw, Wallet } from 'lucide-react';
 import PageHeader from '@fastkesh/shared/PageHeader.jsx';
@@ -14,20 +15,13 @@ const TRONSCAN = 'https://tronscan.org/#/transaction/';
 
 export default function Settlements() {
   const { message, modal } = App.useApp();
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('ALL');
   const [mode, setMode] = useState('auto');
 
-  const load = useCallback(() => {
-    setLoading(true);
-    getSettlements(filter === 'ALL' ? undefined : filter)
-      .then((r) => setRows(Array.isArray(r) ? r : []))
-      .catch(() => setRows([]))
-      .finally(() => setLoading(false));
-  }, [filter]);
+  // One status = work queue (oldest first); all = history (newest first) — paged on the server.
+  const { rows, total, loading, pagination, reload: load } =
+    useServerTable(getSettlements, { pageSize: 15, filters: { status: filter } });
 
-  useEffect(() => { load(); }, [load]);
   useEffect(() => { const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
   useEffect(() => { getSettlementMode().then((m) => setMode(m?.mode || 'auto')).catch(() => {}); }, []);
 
@@ -127,11 +121,11 @@ export default function Settlements() {
       )}
       <div className="fk-card">
         <div className="fk-card-header">
-          <div className="fk-card-title">{rows.length} request{rows.length !== 1 ? 's' : ''}</div>
+          <div className="fk-card-title">{total.toLocaleString()} request{total !== 1 ? 's' : ''}</div>
           <Segmented size="small" value={filter} onChange={setFilter}
             options={['ALL', 'REQUESTED', 'APPROVED', 'SUBMITTED', 'CONFIRMED', 'FAILED', 'REJECTED']} />
         </div>
-        <Table dataSource={rows} columns={cols} rowKey="id" size="small" loading={loading} pagination={{ pageSize: 15 }} />
+        <Table dataSource={rows} columns={cols} rowKey="id" size="small" loading={loading} pagination={pagination} />
       </div>
     </div>
   );

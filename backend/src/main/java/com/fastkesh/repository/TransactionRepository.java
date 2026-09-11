@@ -4,6 +4,7 @@ import com.fastkesh.entity.Transaction;
 import com.fastkesh.entity.TransactionState;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -15,7 +16,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public interface TransactionRepository extends JpaRepository<Transaction, UUID> {
+public interface TransactionRepository extends JpaRepository<Transaction, UUID>, JpaSpecificationExecutor<Transaction> {
 
     /**
      * SELECT ... FOR UPDATE. Every state transition that can lead to the atomic
@@ -78,4 +79,12 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
     List<Transaction> findByCreatedAtBetweenOrderByCreatedAtAsc(LocalDateTime from, LocalDateTime to);
 
     List<Transaction> findByStateAndCompletedAtBetweenOrderByCompletedAtAsc(TransactionState state, LocalDateTime from, LocalDateTime to);
+
+    /** KPI rollup for the admin transactions list: [state, count, sum(usd), sum(local)]. */
+    @Query("select t.state, count(t), coalesce(sum(t.usdAmount), 0), coalesce(sum(t.localAmount), 0) from Transaction t group by t.state")
+    List<Object[]> summarizeByState();
+
+    /** Per target currency: [currency, count, sum(local)]. */
+    @Query("select t.targetCurrency, count(t), coalesce(sum(t.localAmount), 0) from Transaction t group by t.targetCurrency")
+    List<Object[]> corridorTotals();
 }
