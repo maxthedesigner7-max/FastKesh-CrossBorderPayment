@@ -6,6 +6,7 @@ import com.fastkesh.entity.SightingStatus;
 import com.fastkesh.entity.WalletSighting;
 import com.fastkesh.repository.PayoutRequestRepository;
 import com.fastkesh.repository.WalletSightingRepository;
+import com.fastkesh.service.LedgerIntegrityService;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
@@ -57,15 +58,18 @@ public class OpsMetrics {
     private BigDecimal hotWalletLowUsdt;
 
     private Timer matchLatency;
+    private final LedgerIntegrityService ledgerIntegrity;
 
     public OpsMetrics(MeterRegistry registry,
                       WalletSightingRepository sightingRepo,
                       PayoutRequestRepository payoutRepo,
-                      TronClient tron) {
+                      TronClient tron,
+                      LedgerIntegrityService ledgerIntegrity) {
         this.registry = registry;
         this.sightingRepo = sightingRepo;
         this.payoutRepo = payoutRepo;
         this.tron = tron;
+        this.ledgerIntegrity = ledgerIntegrity;
     }
 
     @PostConstruct
@@ -134,6 +138,12 @@ public class OpsMetrics {
             alerts.add("Oldest unmatched sighting is " + oldestMin + " min old (>= " + unmatchedAgeAlertMinutes
                     + "). A confirmation may be stuck — check the wallet sightings monitor.");
         }
+        LedgerIntegrityService.Report integrity = ledgerIntegrity.lastReport();
+        if (integrity != null && !integrity.ok()) {
+            alerts.add("Ledger integrity check found " + integrity.chainBreakCount() + " balance-chain break(s) and "
+                    + integrity.swapAnomalyCount() + " malformed payment swap(s). Balances may be wrong — "
+                    + "see GET /api/admin/ledger/integrity before moving more money.");
+        }
         if (hot != null && hot.compareTo(hotWalletLowUsdt) < 0) {
             alerts.add("Hot wallet USDT balance is " + hot.toPlainString() + " (< " + hotWalletLowUsdt.toPlainString()
                     + "). Top it up or settlements will start failing at broadcast.");
@@ -152,6 +162,7 @@ public class OpsMetrics {
         out.put("settlementsInFlightUsdt", inFlight);
         out.put("settlementsFailedLast24h", failed24h);
         out.put("hotWalletUsdt", hot);            // null => unknown (mock / unconfigured)
+        out.put("ledgerIntegrity", ledgerIntegrity.summary());
         out.put("alerts", alerts);
         out.put("generatedAt", LocalDateTime.now().toString());
         return out;

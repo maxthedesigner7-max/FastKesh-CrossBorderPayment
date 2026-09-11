@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Row, Col, Alert, Tooltip } from 'antd';
-import { Gauge, Timer, AlertTriangle, Layers, Coins, XCircle, Wallet } from 'lucide-react';
+import { Gauge, Timer, AlertTriangle, Layers, Coins, XCircle, Wallet, ShieldCheck } from 'lucide-react';
 import StatTile from '@fastkesh/shared/StatTile.jsx';
 import { getObservability } from '../api';
 
@@ -36,6 +36,10 @@ export default function OpsHealthPanel() {
   const lat = snap?.matchLatency || {};
   const alerts = snap?.alerts || [];
   const hotKnown = snap && Object.prototype.hasOwnProperty.call(snap, 'hotWalletUsdt') && snap.hotWalletUsdt != null;
+  const ledger = snap?.ledgerIntegrity;
+  const ledgerProblems = ledger ? (ledger.chainBreaks ?? 0) + (ledger.swapAnomalies ?? 0) : 0;
+  const ledgerValue = !ledger || ledger.status === 'PENDING' ? '—' : ledgerProblems === 0 ? 'OK' : `${ledgerProblems} issue${ledgerProblems === 1 ? '' : 's'}`;
+  const ledgerSub = ledger?.checkedAt ? `checked ${new Date(ledger.checkedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'first check pending';
 
   const tiles = [
     { label: 'Match latency (mean)', value: ms(lat.meanMs), sub: `${num(lat.count)} matched`, icon: Timer, accent: 'var(--fk-info)' },
@@ -45,6 +49,7 @@ export default function OpsHealthPanel() {
     { label: 'In-flight USDT', value: usd(snap?.settlementsInFlightUsdt), sub: 'broadcast, unconfirmed', icon: Coins, accent: '#6366f1' },
     { label: 'Failed settlements (24h)', value: num(snap?.settlementsFailedLast24h), sub: 'failed + rejected', icon: XCircle, accent: (snap?.settlementsFailedLast24h ?? 0) > 0 ? 'var(--fk-danger)' : 'var(--fk-success)' },
     { label: 'Hot wallet USDT', value: hotKnown ? usd(snap.hotWalletUsdt) : '—', sub: hotKnown ? 'on-chain balance' : 'unknown (mock / unset)', icon: Wallet, accent: 'var(--fk-success)' },
+    { label: 'Ledger integrity', value: ledgerValue, sub: ledgerSub, icon: ShieldCheck, accent: ledgerProblems > 0 ? 'var(--fk-danger)' : 'var(--fk-success)' },
   ];
 
   return (
