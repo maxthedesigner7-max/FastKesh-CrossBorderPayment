@@ -44,6 +44,7 @@ public class MerchantService {
     private final com.fastkesh.repository.PlatformWebhookRepository platformWebhookRepo;
     private final com.fastkesh.repository.UserSessionRepository sessionRepo;
     private final com.fasterxml.jackson.databind.ObjectMapper objectMapper;
+    private final WebhookUrlPolicy webhookUrlPolicy;
 
     public MerchantService(MerchantRepository merchantRepo,
                            LedgerService ledgerService,
@@ -57,7 +58,8 @@ public class MerchantService {
                            com.fastkesh.repository.MerchantWithdrawalRepository withdrawalRepo,
                            com.fastkesh.repository.PlatformWebhookRepository platformWebhookRepo,
                            com.fastkesh.repository.UserSessionRepository sessionRepo,
-                           com.fasterxml.jackson.databind.ObjectMapper objectMapper) {
+                           com.fasterxml.jackson.databind.ObjectMapper objectMapper,
+                           WebhookUrlPolicy webhookUrlPolicy) {
         this.merchantRepo = merchantRepo;
         this.ledgerService = ledgerService;
         this.restTemplate = restTemplate;
@@ -71,19 +73,7 @@ public class MerchantService {
         this.platformWebhookRepo = platformWebhookRepo;
         this.sessionRepo = sessionRepo;
         this.objectMapper = objectMapper;
-    }
-
-    @jakarta.annotation.PostConstruct
-    public void migrateExistingKeys() {
-        log.info("[Security] Checking for unhashed API keys...");
-        merchantRepo.findAll().stream()
-                .filter(m -> (m.getApiKeyHash() == null && m.getApiKey() != null) || (m.getApiKeyPrefix() == null && m.getApiKey() != null))
-                .forEach(m -> {
-                    log.info("[Security] Updating security metadata for merchant: {}", m.getBusinessName());
-                    if (m.getApiKeyHash() == null) m.setApiKeyHash(apiKeyService.hashKey(m.getApiKey()));
-                    if (m.getApiKeyPrefix() == null) m.setApiKeyPrefix(apiKeyService.getPrefix(m.getApiKey()));
-                    merchantRepo.save(m);
-                });
+        this.webhookUrlPolicy = webhookUrlPolicy;
     }
 
     @Transactional
@@ -96,6 +86,7 @@ public class MerchantService {
         merchant.setApiKeyPrefix(null);
         merchant.setWebhookSecret(null);
         merchant.setKycVerified(false);
+        webhookUrlPolicy.validate(merchant.getWebhookUrl());
 
         if (merchantRepo.existsByContactEmail(merchant.getContactEmail())) {
             throw new IllegalStateException("Merchant already exists: " + merchant.getContactEmail());
@@ -137,11 +128,6 @@ public class MerchantService {
     public Merchant findById(UUID id) {
         return merchantRepo.findById(id)
                 .orElseThrow(() -> new java.util.NoSuchElementException("Merchant not found: " + id));
-    }
-
-    public Merchant findByApiKey(String apiKey) {
-        return merchantRepo.findByApiKey(apiKey)
-                .orElseThrow(() -> new RuntimeException("Invalid API key"));
     }
 
     public BigDecimal getMerchantBalance(UUID merchantId) {
@@ -269,6 +255,7 @@ public class MerchantService {
 
     @Transactional
     public Merchant updateWebhookUrl(UUID merchantId, String url) {
+        webhookUrlPolicy.validate(url);
         Merchant m = findById(merchantId);
         m.setWebhookUrl(url);
         Merchant saved = merchantRepo.save(m);
@@ -390,8 +377,10 @@ public class MerchantService {
         Merchant merchant = merchantRepo.findById(txn.getMerchantId()).orElse(null);
         if (merchant == null) return;
 
-        String targetUrl = txn.getCallbackUrl() != null ? txn.getCallbackUrl() : merchant.getWebhookUrl();
-        if (targetUrl == null) {
+        // A per-payment callbackUrl overrides the merchant's webhook; a blank one doesn't.
+        String targetUrl = txn.getCallbackUrl() != null && !txn.getCallbackUrl().isBlank()
+                ? txn.getCallbackUrl() : merchant.getWebhookUrl();
+        if (targetUrl == null || targetUrl.isBlank()) {
             log.warn("[Merchant] No webhook URL for merchant={}. Skipping {}.", merchant.getBusinessName(), event);
             return;
         }

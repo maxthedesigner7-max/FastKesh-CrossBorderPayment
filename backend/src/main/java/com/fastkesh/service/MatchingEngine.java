@@ -9,6 +9,8 @@ import com.fastkesh.observability.OpsMetrics;
 import com.fastkesh.repository.AgentProfileRepository;
 import com.fastkesh.repository.TransactionRepository;
 import com.fastkesh.repository.WalletSightingRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,6 +49,7 @@ public class MatchingEngine {
     private final AgentProfileRepository agentRepo;
     private final TransactionOrchestrator orchestrator;
     private final OpsMetrics metrics;
+    private final EntityManager entityManager;
 
     // ── Ingest ────────────────────────────────────────────────────────────────
 
@@ -181,6 +184,15 @@ public class MatchingEngine {
     // ── Shared completion path ────────────────────────────────────────────────
 
     private boolean complete(Transaction t, WalletSighting s) {
+        // The candidate was read without a lock. Lock the row and re-read it: if a
+        // racing trigger (sweep, second SMS, agent, admin) completed or expired it
+        // meanwhile, leave this sighting UNMATCHED rather than touching the ledger.
+        entityManager.refresh(t, LockModeType.PESSIMISTIC_WRITE);
+        if (!isOpen(t)) {
+            log.info("[Matching] txn {} is no longer open ({}) — sighting {} left unmatched",
+                    t.getId(), t.getState(), s.getId());
+            return false;
+        }
         if (t.getCustomerTrxId() == null || t.getCustomerTrxId().isBlank()) {
             t.setCustomerTrxId(s.getTrxId());
         }

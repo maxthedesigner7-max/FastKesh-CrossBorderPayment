@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Table, Button, Space, Tag, Avatar, Input, InputNumber, Select, Switch, App, Modal, Drawer, Form, Dropdown, Row, Col, Descriptions, Badge } from 'antd';
-import { Plus, Search, MoreHorizontal, Store, Globe, CheckCircle, XCircle, Mail, Phone, RefreshCw, AlertCircle, Key, KeyRound, ShieldCheck, Link2, Eye, Pencil } from 'lucide-react';
+import { Plus, Search, MoreHorizontal, Store, Globe, CheckCircle, XCircle, Mail, Phone, RefreshCw, AlertCircle, Key, KeyRound, ShieldCheck, Link2, Pencil } from 'lucide-react';
 import { getMerchants, createMerchant, updateMerchant, activateMerchant, resetMerchantPassword, approveKyc, suspendMerchant, regenApiKey, getMerchant, updateWebhookUrl, getMerchantWebhookLogs } from '../api';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 import KpiCard from '@fastkesh/shared/KpiCard.jsx';
@@ -39,7 +39,7 @@ export default function Merchants() {
     try {
       const res = await getMerchants();
       setData(Array.isArray(res) ? res : []);
-    } catch (e) {
+    } catch {
       message.error("Couldn't load merchants");
     } finally {
       setLoading(false);
@@ -168,7 +168,7 @@ export default function Merchants() {
       message.success('Webhook URL updated');
       openDrawer(selectedMerchant); // Refresh details
     } catch (e) {
-      message.error("Couldn't update the webhook URL");
+      message.error(e.message || "Couldn't update the webhook URL");
     } finally {
       setWebhookSaving(false);
     }
@@ -186,7 +186,7 @@ export default function Merchants() {
 
       const logs = await getMerchantWebhookLogs(merchant.id);
       setWebhookLogs(Array.isArray(logs) ? logs : []);
-    } catch (e) {
+    } catch {
       setMerchantDetails(null);
       setWebhookLogs([]);
       message.error("Couldn't load the details");
@@ -493,30 +493,9 @@ export default function Merchants() {
                <div style={{ fontSize: 12, color: 'var(--fk-text-muted)', marginBottom: 8, fontWeight: 600 }}>API key</div>
                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                  <code style={{ fontSize: 13, background: 'var(--fk-surface)', padding: '4px 8px', borderRadius: 4, border: '1px solid var(--fk-border)', flex: 1 }}>
-                   {merchantDetails?.apiKeyPrefix ? `${merchantDetails.apiKeyPrefix}••••••••` : 'Not generated yet'}
+                   {merchantDetails?.apiKeyPrefix ? `${merchantDetails.apiKeyPrefix.replace(/\.\.\.$/, '')}••••••••` : 'Not generated yet'}
                  </code>
                  <Space>
-                   {merchantDetails?.apiKey && (
-                     <Button
-                       size="small"
-                       icon={<Eye size={14} />}
-                       onClick={() => {
-                         Modal.info({
-                           title: 'Merchant API key',
-                           content: (
-                             <div style={{ marginTop: 20 }}>
-                               <p><strong>Merchant:</strong> {selectedMerchant.businessName}</p>
-                               <div style={{ background: 'var(--fk-surface-2)', padding: 16, borderRadius: 8, border: '1px solid var(--fk-border)' }}>
-                                 <code style={{ wordBreak: 'break-all', fontWeight: 600 }}>{merchantDetails.apiKey}</code>
-                               </div>
-                             </div>
-                           )
-                         });
-                       }}
-                     >
-                       View
-                     </Button>
-                   )}
                    <Button size="small" onClick={() => handleAction(selectedMerchant.id, 'regenKey')}>Regenerate</Button>
                  </Space>
                </div>

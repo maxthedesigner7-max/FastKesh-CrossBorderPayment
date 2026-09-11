@@ -13,6 +13,7 @@ import {
 } from '../api';
 import { QRCodeSVG } from 'qrcode.react';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
+import MfaCodeModal from '@fastkesh/shared/MfaCodeModal.jsx';
 
 const { Title, Text } = Typography;
 
@@ -41,6 +42,7 @@ export default function Profile() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [disableMfaOpen, setDisableMfaOpen] = useState(false);
 
   // Security state
   const [sessions, setSessions] = useState([]);
@@ -105,7 +107,7 @@ export default function Profile() {
         localStorage.setItem('fk_merchant_user', JSON.stringify({ ...parsed, fullName: updated.fullName }));
       }
       msg.success('Profile updated.');
-    } catch (err) {
+    } catch {
       msg.error("Couldn't update your profile");
     } finally {
       setSaving(false);
@@ -117,7 +119,7 @@ export default function Profile() {
       await revokeSession(id);
       msg.success('Session revoked');
       loadSessions();
-    } catch (err) {
+    } catch {
       msg.error("Couldn't revoke that session");
     }
   };
@@ -127,7 +129,7 @@ export default function Profile() {
       const data = await setupMfa();
       setMfaData(data);
       setMfaModal(true);
-    } catch (err) {
+    } catch {
       msg.error("Couldn't start two-factor setup");
     }
   };
@@ -141,22 +143,14 @@ export default function Profile() {
       setMfaModal(false);
       setMfaCode('');
       loadProfile();
-    } catch (err) {
+    } catch {
       msg.error('Invalid verification code');
     } finally {
       setVerifying(false);
     }
   };
 
-  const handleDisableMfa = async () => {
-    try {
-      await disableMfa();
-      msg.success('Two-factor turned off');
-      loadProfile();
-    } catch (err) {
-      msg.error("Couldn't turn off two-factor");
-    }
-  };
+  const handleDisableMfa = () => setDisableMfaOpen(true);
 
   const sessionColumns = [
     {
@@ -340,6 +334,21 @@ export default function Profile() {
           </div>
         </div>
       )}
+
+      <MfaCodeModal
+        open={disableMfaOpen}
+        title="Turn off two-factor?"
+        description="This makes your account less secure. Enter a current code from your authenticator app to confirm."
+        okText="Turn off"
+        danger
+        onCancel={() => setDisableMfaOpen(false)}
+        onConfirm={async (code) => {
+          await disableMfa(code);
+          setDisableMfaOpen(false);
+          msg.success('Two-factor turned off');
+          loadProfile();
+        }}
+      />
 
       {/* MFA modal */}
       <Modal

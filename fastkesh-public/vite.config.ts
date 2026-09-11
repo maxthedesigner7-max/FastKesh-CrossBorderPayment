@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+// The Apply form posts straight to the API (VITE_API_BASE_URL); the dev CSP must allow it.
+const API_ORIGIN = process.env.VITE_API_BASE_URL || 'http://localhost:8080'
+
 const securityHeaders = {
   'X-Frame-Options': 'SAMEORIGIN',   // public site may be embedded in own iframes
   'X-Content-Type-Options': 'nosniff',
@@ -14,7 +17,7 @@ const securityHeaders = {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' data: https:",
     "font-src 'self' data: https://fonts.gstatic.com",
-    "connect-src 'self' http://localhost:8080",
+    `connect-src 'self' ${API_ORIGIN}`,
     "frame-ancestors 'self'",
   ].join('; '),
 }

@@ -35,6 +35,7 @@ public class MerchantPortalController {
         private final WebhookDeliveryRepository webhookDeliveryRepo;
         private final AnalyticsService analyticsService;
         private final NotificationService notificationService;
+        private final com.fastkesh.service.WebhookUrlPolicy webhookUrlPolicy;
 
         @GetMapping("/api-config")
         public ResponseEntity<?> getConfig() {
@@ -43,7 +44,8 @@ public class MerchantPortalController {
                         log.info("[MerchantPortal] getConfig() success for: {}", merchant.getBusinessName());
 
                         Map<String, Object> config = new HashMap<>();
-                        config.put("apiKey", merchant.getApiKey() != null ? merchant.getApiKey() : "");
+                        // Only the prefix: the secret is shown once, when it is generated.
+                        config.put("apiKeyPrefix", merchant.getApiKeyPrefix() != null ? merchant.getApiKeyPrefix() : "");
                         config.put("webhookUrl", merchant.getWebhookUrl() != null ? merchant.getWebhookUrl() : "");
                         config.put("webhookSecret",
                                         merchant.getWebhookSecret() != null ? merchant.getWebhookSecret() : "");
@@ -70,6 +72,7 @@ public class MerchantPortalController {
         @PostMapping("/webhook")
         public ResponseEntity<?> updateWebhook(@RequestBody Map<String, String> body) {
                 Merchant merchant = getAuthenticatedMerchant();
+                webhookUrlPolicy.validate(body.get("webhookUrl")); // 400 for internal / non-http targets
                 merchant.setWebhookUrl(body.get("webhookUrl"));
                 merchantRepo.save(merchant);
                 auditService.log(AuditAction.WEBHOOK_UPDATED, "MERCHANT", merchant.getId().toString(),

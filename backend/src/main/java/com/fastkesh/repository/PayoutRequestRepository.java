@@ -18,6 +18,8 @@ public interface PayoutRequestRepository extends JpaRepository<PayoutRequest, UU
 
     List<PayoutRequest> findByMerchantIdOrderByCreatedAtDesc(UUID merchantId);
 
+    List<PayoutRequest> findByMerchantIdAndCreatedAtBetweenOrderByCreatedAtAsc(UUID merchantId, java.time.LocalDateTime from, java.time.LocalDateTime to);
+
     List<PayoutRequest> findByStatus(PayoutStatus status);
 
     List<PayoutRequest> findByStatusOrderByCreatedAtAsc(PayoutStatus status);

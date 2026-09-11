@@ -9,7 +9,6 @@ import com.fastkesh.repository.MerchantRepository;
 import com.fastkesh.repository.TransactionRepository;
 import com.fastkesh.service.AnalyticsService;
 import com.fastkesh.service.LedgerService;
-import com.fastkesh.service.ReportingService;
 import com.fastkesh.service.RiskService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -45,16 +44,7 @@ public class AdminDashboardController {
     private final TransactionRepository txnRepo;
     private final AgentProfileRepository agentRepo;
     private final RiskService riskService;
-    private final ReportingService reportingService;
     private final AnalyticsService analyticsService;
-
-    @GetMapping("/reports/transactions/csv")
-    public ResponseEntity<String> downloadTransactionReport() {
-        return ResponseEntity.ok()
-                .header("Content-Disposition", "attachment; filename=transactions_report.csv")
-                .header("Content-Type", "text/csv")
-                .body(reportingService.generateTransactionCsv());
-    }
 
     @GetMapping("/dashboard")
     public ResponseEntity<?> getDashboard() {

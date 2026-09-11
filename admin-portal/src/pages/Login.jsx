@@ -57,7 +57,7 @@ export default function Login() {
     }}>
       <div className="fade-in" style={{ width: '100%', maxWidth: 380 }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <FastKeshLogo width={200} />
+          <FastKeshLogo width={180} center />
         </div>
 
         <div style={{

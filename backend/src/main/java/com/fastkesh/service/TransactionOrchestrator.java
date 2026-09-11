@@ -4,6 +4,7 @@ import com.fastkesh.entity.*;
 import com.fastkesh.exception.EntityNotFoundException;
 import com.fastkesh.repository.AgentProfileRepository;
 import com.fastkesh.repository.TransactionRepository;
+import com.fastkesh.util.AfterCommit;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +44,7 @@ public class TransactionOrchestrator {
     private final MerchantService merchantService;
     private final AgentProfileRepository agentRepo;
     private final NotificationService notificationService;
+    private final WebhookUrlPolicy webhookUrlPolicy;
 
     @Value("${app.payment-page.base-url:http://localhost:8080/pay}")
     private String paymentPageBaseUrl;
@@ -55,6 +57,11 @@ public class TransactionOrchestrator {
                                            String metadata, String redirectUrl, String callbackUrl) {
         log.info("[Orchestrator] INIT externalId={} merchant={} amount={} {}",
                 externalId, merchantId, usdAmount, targetCurrency);
+
+        // callbackUrl is a webhook target chosen per payment — same rules as the merchant's webhook.
+        String callback = callbackUrl == null || callbackUrl.isBlank() ? null : callbackUrl.trim();
+        String redirect = redirectUrl == null || redirectUrl.isBlank() ? null : redirectUrl.trim();
+        webhookUrlPolicy.validate(callback);
 
         // Idempotent: a repeated externalId returns the existing transaction.
         return txnRepo.findByExternalId(externalId).orElseGet(() -> {
@@ -74,8 +81,8 @@ public class TransactionOrchestrator {
             txn.setState(TransactionState.INIT);
             txn.setPaymentPageToken(UUID.randomUUID().toString());
             txn.setMetadata(metadata);
-            txn.setRedirectUrl(redirectUrl);
-            txn.setCallbackUrl(callbackUrl);
+            txn.setRedirectUrl(redirect);
+            txn.setCallbackUrl(callback);
             txn.setExpiresAt(LocalDateTime.now().plusMinutes(30));
 
             Transaction saved = txnRepo.save(txn);
@@ -121,7 +128,7 @@ public class TransactionOrchestrator {
 
     @Transactional
     public Transaction verifyPayment(UUID transactionId, String providerReference, String provider) {
-        Transaction txn = getTransaction(transactionId);
+        Transaction txn = lockTransaction(transactionId);
         assertState(txn, TransactionState.ASSIGNED, TransactionState.PENDING_MATCH,
                 TransactionState.VERIFIED, TransactionState.EXPIRED);
 
@@ -142,7 +149,7 @@ public class TransactionOrchestrator {
 
     @Transactional
     public Transaction completeTransaction(UUID transactionId) {
-        Transaction txn = getTransaction(transactionId);
+        Transaction txn = lockTransaction(transactionId);
 
         if (txn.getState() == TransactionState.COMPLETED) {
             log.info("[Orchestrator] txn={} already COMPLETED, skipping", transactionId);
@@ -162,7 +169,8 @@ public class TransactionOrchestrator {
 
         log.info("[Orchestrator] COMPLETED txn={} merchant={}", transactionId, txn.getMerchantId());
 
-        merchantService.notifyMerchant(txn);
+        // After commit: never announce a completion that could still roll back.
+        AfterCommit.run(() -> merchantService.notifyMerchant(txn));
 
         if (txn.getAssignedAgentId() != null) {
             agentRepo.findById(txn.getAssignedAgentId()).ifPresent(agent -> {
@@ -183,23 +191,31 @@ public class TransactionOrchestrator {
         LocalDateTime now = LocalDateTime.now();
 
         // ASSIGNED past its window — the agent never confirmed. Penalise the agent.
-        expireBatch(txnRepo.findByStateAndExpiresAtBefore(TransactionState.ASSIGNED, now),
-                "Agent did not confirm within time window", true);
+        expireBatch(txnRepo.findIdsByStateAndExpiresAtBefore(TransactionState.ASSIGNED, now),
+                TransactionState.ASSIGNED, now, "Agent did not confirm within time window", true);
 
         // PENDING_MATCH past its window — the customer said they paid but no sighting
         // confirmed it. No agent penalty.
-        expireBatch(txnRepo.findByStateAndExpiresAtBefore(TransactionState.PENDING_MATCH, now),
-                "No matching payment was received within the time window", false);
+        expireBatch(txnRepo.findIdsByStateAndExpiresAtBefore(TransactionState.PENDING_MATCH, now),
+                TransactionState.PENDING_MATCH, now, "No matching payment was received within the time window", false);
 
         // INIT past its window — customer never proceeded, or no agent was found.
-        expireBatch(txnRepo.findByStateAndExpiresAtBefore(TransactionState.INIT, now),
-                "Customer did not proceed or no agent was found in time", false);
+        expireBatch(txnRepo.findIdsByStateAndExpiresAtBefore(TransactionState.INIT, now),
+                TransactionState.INIT, now, "Customer did not proceed or no agent was found in time", false);
     }
 
-    private void expireBatch(List<Transaction> stale, String reason, boolean penaliseAgent) {
-        if (stale.isEmpty()) return;
-        log.info("[Orchestrator] expiring {} stale transactions ({})", stale.size(), reason);
-        for (Transaction txn : stale) {
+    private void expireBatch(List<UUID> candidateIds, TransactionState expected, LocalDateTime now,
+                             String reason, boolean penaliseAgent) {
+        if (candidateIds.isEmpty()) return;
+        log.info("[Orchestrator] expiring up to {} stale transactions ({})", candidateIds.size(), reason);
+        for (UUID id : candidateIds) {
+            // Re-read under the row lock: a matcher/agent may have completed it since
+            // the unlocked scan, and blindly saving a stale copy would flip a
+            // COMPLETED (already credited) payment to EXPIRED and fire payment.failed.
+            Transaction txn = lockTransaction(id);
+            if (txn.getState() != expected || txn.getExpiresAt() == null || !txn.getExpiresAt().isBefore(now)) {
+                continue;
+            }
             txn.setState(TransactionState.EXPIRED);
             txn.setFailureReason(reason);
             txnRepo.save(txn);
@@ -213,11 +229,13 @@ public class TransactionOrchestrator {
             }
 
             log.info("[Orchestrator] expired txn={}", txn.getId());
-            try {
-                merchantService.notifyMerchant(txn, "payment.failed");
-            } catch (RuntimeException e) {
-                log.warn("[Orchestrator] payment.failed webhook for txn {} failed: {}", txn.getId(), e.getMessage());
-            }
+            AfterCommit.run(() -> {
+                try {
+                    merchantService.notifyMerchant(txn, "payment.failed");
+                } catch (RuntimeException e) {
+                    log.warn("[Orchestrator] payment.failed webhook for txn {} failed: {}", txn.getId(), e.getMessage());
+                }
+            });
         }
     }
 
@@ -235,6 +253,12 @@ public class TransactionOrchestrator {
 
     public Transaction getTransaction(UUID id) {
         return txnRepo.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Transaction not found: " + id));
+    }
+
+    /** Row-locked read for state transitions; must run inside a transaction. */
+    private Transaction lockTransaction(UUID id) {
+        return txnRepo.findAndLockById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Transaction not found: " + id));
     }
 

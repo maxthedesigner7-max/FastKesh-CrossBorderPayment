@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
   Card, Button, Space, Form, Input, Popconfirm, Typography,
-  App, Switch, Row, Col, Spin
+  App, Switch, Row, Col, Spin, Alert
 } from 'antd';
-import { Key, RefreshCcw, Globe, Lock, Copy, Eye, EyeOff, RefreshCw } from 'lucide-react';
+import { Key, RefreshCcw, Globe, Lock, Copy, RefreshCw } from 'lucide-react';
 import {
   getMerchantApiConfig, regenerateMerchantApiKey, updateMerchantWebhook,
   updateMerchantSecurityIps, toggleSandboxMode, fireTestWebhook
@@ -15,7 +15,7 @@ export default function ApiConfig() {
   const { message: msg } = App.useApp();
   const [loading, setLoading] = useState(true);
   const [config, setConfig] = useState(null);
-  const [showKey, setShowKey] = useState(false);
+  const [newKey, setNewKey] = useState(null); // shown once, right after it is generated
   const [savingIps, setSavingIps] = useState(false);
   const [testingWebhook, setTestingWebhook] = useState(false);
 
@@ -50,9 +50,10 @@ export default function ApiConfig() {
   const handleRegenerate = async () => {
     try {
       const res = await regenerateMerchantApiKey();
-      setConfig({ ...config, apiKey: res.apiKey });
+      setNewKey(res.apiKey);
+      setConfig({ ...config, apiKeyPrefix: res.apiKey ? `${res.apiKey.slice(0, 16)}...` : config?.apiKeyPrefix });
       msg.success('New API key generated');
-    } catch (e) {
+    } catch {
       msg.error("Couldn't regenerate the API key");
     }
   };
@@ -62,7 +63,7 @@ export default function ApiConfig() {
       await updateMerchantWebhook(values);
       msg.success('Webhook URL updated');
     } catch (e) {
-      msg.error("Couldn't update the webhook");
+      msg.error(e.message || "Couldn't update the webhook");
     }
   };
 
@@ -72,7 +73,7 @@ export default function ApiConfig() {
       const ipList = (values.allowedIps || '').split(',').map(s => s.trim()).filter(s => s);
       await updateMerchantSecurityIps({ allowedIps: ipList.join(', ') });
       msg.success('Allowed IPs updated');
-    } catch (e) {
+    } catch {
       msg.error("Couldn't update the allowed IPs");
     } finally {
       setSavingIps(false);
@@ -85,7 +86,7 @@ export default function ApiConfig() {
       setConfig({ ...config, sandboxMode: res.sandboxMode });
       msg.success(`Switched to ${res.sandboxMode ? 'sandbox' : 'production'} mode`);
       window.location.reload();
-    } catch (e) {
+    } catch {
       msg.error("Couldn't switch mode");
     }
   };
@@ -95,7 +96,7 @@ export default function ApiConfig() {
     try {
       await fireTestWebhook();
       msg.success('Test webhook sent');
-    } catch (e) {
+    } catch {
       msg.error('Test webhook failed');
     } finally {
       setTestingWebhook(false);
@@ -131,6 +132,15 @@ export default function ApiConfig() {
               </div>
               <div style={{ padding: '24px' }}>
                 <Text type="secondary" style={{ fontSize: 13, display: 'block', marginBottom: 12 }}>Your secret key has full access to your account. Never share it.</Text>
+                {newKey && (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    style={{ marginBottom: 12, borderRadius: 8 }}
+                    message="Copy your new key now"
+                    description="For your security we only show a secret key once. If you lose it, generate a new one."
+                  />
+                )}
                 <div style={{
                   background: 'var(--fk-surface-2)',
                   borderRadius: 8,
@@ -140,17 +150,16 @@ export default function ApiConfig() {
                   justifyContent: 'space-between',
                   border: '1px solid var(--fk-border)'
                 }}>
-                  <div style={{ fontFamily: 'var(--fk-font-mono)', fontSize: 14, fontWeight: 600 }}>
-                    {showKey ? config?.apiKey : 'fk_live_••••••••••••••••••••••••••••'}
+                  <div style={{ fontFamily: 'var(--fk-font-mono)', fontSize: 14, fontWeight: 600, wordBreak: 'break-all' }}>
+                    {newKey || (config?.apiKeyPrefix ? `${config.apiKeyPrefix.replace(/\.\.\.$/, '')}••••••••••••` : 'No key yet — generate one')}
                   </div>
-                  <Space>
-                    <Button type="text" icon={showKey ? <EyeOff size={16} /> : <Eye size={16} />} onClick={() => setShowKey(!showKey)} />
-                    <Button type="text" icon={<Copy size={16} />} onClick={() => { navigator.clipboard.writeText(config?.apiKey || ''); msg.success('Copied'); }} />
-                  </Space>
+                  {newKey && (
+                    <Button type="text" icon={<Copy size={16} />} onClick={() => { navigator.clipboard.writeText(newKey); msg.success('Copied'); }} />
+                  )}
                 </div>
                 <div style={{ marginTop: 20 }}>
-                  <Popconfirm title="Regenerate API key?" description="Your existing key stops working immediately." onConfirm={handleRegenerate} okText="Regenerate" cancelText="Cancel">
-                    <Button danger ghost icon={<RefreshCcw size={14} />} style={{ borderRadius: 8, fontWeight: 600 }}>Regenerate key</Button>
+                  <Popconfirm title="Generate a new API key?" description="Your existing key stops working immediately." onConfirm={handleRegenerate} okText="Generate" cancelText="Cancel">
+                    <Button danger ghost icon={<RefreshCcw size={14} />} style={{ borderRadius: 8, fontWeight: 600 }}>{config?.apiKeyPrefix ? 'Roll key' : 'Generate key'}</Button>
                   </Popconfirm>
                 </div>
               </div>

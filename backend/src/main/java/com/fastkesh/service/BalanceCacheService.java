@@ -17,6 +17,9 @@ import java.time.Duration;
  * Why cache? The liquidity check (does the agent have enough float?)
  * happens before EVERY transaction assignment. At scale, this is
  * thousands of reads per second. Redis handles it in ~1ms vs ~20ms for DB.
+ *
+ * Fail-soft: the ledger is the source of truth, so a Redis outage degrades to
+ * ledger reads instead of failing money movement.
  */
 @Service
 public class BalanceCacheService {
@@ -39,7 +42,13 @@ public class BalanceCacheService {
      */
     public BigDecimal getBalance(String accountId, String currency) {
         String key = buildKey(accountId, currency);
-        String value = redisTemplate.opsForValue().get(key);
+        String value;
+        try {
+            value = redisTemplate.opsForValue().get(key);
+        } catch (RuntimeException e) {
+            log.warn("[Cache] read failed for {} — falling back to the ledger: {}", key, e.getMessage());
+            return null;
+        }
         if (value == null) {
             log.debug("[Cache] MISS: {}", key);
             return null;
@@ -53,8 +62,12 @@ public class BalanceCacheService {
      */
     public void updateBalance(String accountId, String currency, BigDecimal newBalance) {
         String key = buildKey(accountId, currency);
-        redisTemplate.opsForValue().set(key, newBalance.toPlainString(), Duration.ofSeconds(ttlSeconds));
-        log.debug("[Cache] SET: {} = {}", key, newBalance);
+        try {
+            redisTemplate.opsForValue().set(key, newBalance.toPlainString(), Duration.ofSeconds(ttlSeconds));
+            log.debug("[Cache] SET: {} = {}", key, newBalance);
+        } catch (RuntimeException e) {
+            log.warn("[Cache] write failed for {}: {}", key, e.getMessage());
+        }
     }
 
     /**
@@ -62,8 +75,12 @@ public class BalanceCacheService {
      */
     public void evict(String accountId, String currency) {
         String key = buildKey(accountId, currency);
-        redisTemplate.delete(key);
-        log.debug("[Cache] EVICT: {}", key);
+        try {
+            redisTemplate.delete(key);
+            log.debug("[Cache] EVICT: {}", key);
+        } catch (RuntimeException e) {
+            log.warn("[Cache] evict failed for {}: {}", key, e.getMessage());
+        }
     }
 
     private String buildKey(String accountId, String currency) {

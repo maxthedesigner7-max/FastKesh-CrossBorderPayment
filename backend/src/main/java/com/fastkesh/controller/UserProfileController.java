@@ -11,6 +11,7 @@ import com.fastkesh.entity.UserSession;
 import com.fastkesh.repository.SystemUserRepository;
 import com.fastkesh.repository.UserSessionRepository;
 import com.fastkesh.service.AuditService;
+import com.fastkesh.service.LoginAttemptService;
 import dev.samstevens.totp.code.CodeVerifier;
 import dev.samstevens.totp.code.DefaultCodeGenerator;
 import dev.samstevens.totp.code.DefaultCodeVerifier;
@@ -42,6 +43,7 @@ public class UserProfileController {
     private final UserSessionRepository sessionRepo;
     private final PasswordEncoder passwordEncoder;
     private final AuditService auditService;
+    private final LoginAttemptService loginAttempts;
 
     private SystemUser current(Authentication auth) {
         return userRepo.findByEmail(auth.getName()).orElseThrow();
@@ -71,7 +73,12 @@ public class UserProfileController {
         String currentPw = body.get("currentPassword");
         String newPw = body.get("newPassword");
 
-        if (!passwordEncoder.matches(currentPw, user.getPasswordHash())) {
+        // Same throttle as sign-in, so a stolen session can't guess the password here.
+        if (loginAttempts.blockedFor(user.getEmail(), request.getRemoteAddr()).isPresent()) {
+            return tooMany(request);
+        }
+        if (currentPw == null || !passwordEncoder.matches(currentPw, user.getPasswordHash())) {
+            loginAttempts.recordFailure(user.getEmail(), request.getRemoteAddr());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(ErrorResponse.of(HttpStatus.UNAUTHORIZED, "Incorrect current password", request.getRequestURI()));
         }
@@ -80,18 +87,41 @@ public class UserProfileController {
                     .body(ErrorResponse.of(HttpStatus.BAD_REQUEST, "New password must be at least 12 characters", request.getRequestURI()));
         }
 
+        if (passwordEncoder.matches(newPw, user.getPasswordHash())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ErrorResponse.of(HttpStatus.BAD_REQUEST, "Choose a password you haven't used here before", request.getRequestURI()));
+        }
+
         user.setPasswordHash(passwordEncoder.encode(newPw));
         user.setMustChangePassword(false);
         userRepo.save(user);
-        auditService.log(AuditAction.CHANGE_PASSWORD, "USER", user.getId().toString(), "Password changed");
+
+        // A new password should end every other session (e.g. one an attacker holds).
+        Object currentSession = request.getAttribute("sessionId");
+        int revoked = 0;
+        for (UserSession s : sessionRepo.findByUserEmailAndRevokedFalseOrderByLastActiveAtDesc(user.getEmail())) {
+            if (currentSession != null && s.getId().toString().equals(currentSession.toString())) continue;
+            s.setRevoked(true);
+            sessionRepo.save(s);
+            revoked++;
+        }
+        auditService.log(AuditAction.CHANGE_PASSWORD, "USER", user.getId().toString(),
+                "Password changed; " + revoked + " other session(s) signed out");
         return ResponseEntity.ok(MessageResponse.of("Password updated successfully"));
     }
 
     // ── MFA management ───────────────────────────────────────────────────────
 
     @PostMapping("/mfa/setup")
-    public MfaSetupResponse setupMfa(Authentication auth) {
+    public ResponseEntity<?> setupMfa(Authentication auth, HttpServletRequest request) {
         SystemUser user = current(auth);
+        if (user.isTwoFactorEnabled()) {
+            // Re-running setup would silently replace the live secret: the owner's
+            // authenticator stops matching and whoever called this now holds 2FA.
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(ErrorResponse.of(HttpStatus.CONFLICT,
+                            "Two-factor is already on. Turn it off first to set up a new device.", request.getRequestURI()));
+        }
         String secret = new DefaultSecretGenerator().generate();
         user.setTwoFactorSecret(secret);
         userRepo.save(user);
@@ -104,7 +134,7 @@ public class UserProfileController {
                 .period(30)
                 .algorithm(HashingAlgorithm.SHA1)
                 .build();
-        return new MfaSetupResponse(secret, data.getUri());
+        return ResponseEntity.ok(new MfaSetupResponse(secret, data.getUri()));
     }
 
     @PostMapping("/mfa/verify")
@@ -122,14 +152,36 @@ public class UserProfileController {
         return ResponseEntity.ok(ActionResponse.ok());
     }
 
+    /** Turning 2FA off needs a current code — a session alone (possibly stolen) is not enough. */
     @PostMapping("/mfa/disable")
-    public ActionResponse disableMfa(Authentication auth) {
+    public ResponseEntity<?> disableMfa(Authentication auth, @RequestBody(required = false) Map<String, String> body,
+                                        HttpServletRequest request) {
         SystemUser user = current(auth);
+        if (!user.isTwoFactorEnabled()) {
+            return ResponseEntity.ok(ActionResponse.ok());
+        }
+        if (loginAttempts.blockedFor(user.getEmail(), request.getRemoteAddr()).isPresent()) {
+            return tooMany(request);
+        }
+        String code = body != null ? body.get("code") : null;
+        CodeVerifier verifier = new DefaultCodeVerifier(new DefaultCodeGenerator(), new SystemTimeProvider());
+        if (code == null || code.isBlank() || !verifier.isValidCode(user.getTwoFactorSecret(), code.trim())) {
+            loginAttempts.recordFailure(user.getEmail(), request.getRemoteAddr());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ErrorResponse.of(HttpStatus.BAD_REQUEST,
+                            "Enter a current code from your authenticator app to turn off two-factor.", request.getRequestURI()));
+        }
         user.setTwoFactorEnabled(false);
         user.setTwoFactorSecret(null);
         userRepo.save(user);
         auditService.log(AuditAction.SYSTEM_CONFIG_CHANGE, "USER", user.getId().toString(), "MFA Disabled");
-        return ActionResponse.ok();
+        return ResponseEntity.ok(ActionResponse.ok());
+    }
+
+    private static ResponseEntity<ErrorResponse> tooMany(HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .body(ErrorResponse.of(HttpStatus.TOO_MANY_REQUESTS,
+                        "Too many failed attempts. Try again in a few minutes.", request.getRequestURI()));
     }
 
     // ── Sessions ────────────────────────────────────────────────────────────

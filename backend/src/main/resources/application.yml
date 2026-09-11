@@ -37,6 +37,13 @@ spring:
       port: 6379
       timeout: 2000ms
 
+  task:
+    scheduling:
+      # Default is ONE thread for every @Scheduled job (matching sweep, expiry,
+      # payouts, webhook retries, reconciliation) — one slow job stalls them all.
+      pool:
+        size: 4
+
   jackson:
     serialization:
       write-dates-as-timestamps: false
@@ -64,8 +71,16 @@ app:
     balance-ttl-seconds: 300  # 5 minutes cache TTL for agent float balances
 
   webhook:
-    retry-attempts: 3
-    retry-delay-ms: 1000
+    # Refuse webhook / callback URLs that resolve to loopback, private or
+    # link-local (cloud metadata) addresses — they would turn webhook delivery
+    # into a request-forgery primitive. true only for local development against
+    # a receiver on localhost.
+    allow-private-targets: ${WEBHOOK_ALLOW_PRIVATE_TARGETS:false}
+
+  http:
+    # Every outbound call (webhooks, payment providers, TronGrid).
+    connect-timeout-ms: 5000
+    read-timeout-ms: 10000
 
   payment-page:
     base-url: ${PAYMENT_PAGE_BASE_URL:http://localhost:8080/pay}

@@ -10,7 +10,9 @@ import com.fastkesh.entity.FxRate;
 import com.fastkesh.repository.AgentProfileRepository;
 import com.fastkesh.repository.FxRateRepository;
 import com.fastkesh.repository.MerchantRepository;
+import com.fastkesh.entity.SystemUser;
 import com.fastkesh.repository.PayoutRequestRepository;
+import com.fastkesh.repository.SystemUserRepository;
 import com.fastkesh.repository.TransactionRepository;
 import com.fastkesh.repository.WalletSightingRepository;
 import com.fastkesh.service.ApiKeyService;
@@ -27,7 +29,10 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -36,6 +41,7 @@ import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -87,6 +93,8 @@ public abstract class AbstractPipelineIT {
         registry.add("app.provider.bkash.mode", () -> "mock");
         registry.add("app.provider.bkash.enabled", () -> "true");
         registry.add("app.payments.trust-customer-confirm", () -> "false");
+        // The webhook sink lives on localhost; production refuses private targets.
+        registry.add("app.webhook.allow-private-targets", () -> "true");
     }
 
     private static synchronized void recreateDatabaseOnce(String host, String port, String user, String pass) {
@@ -120,10 +128,12 @@ public abstract class AbstractPipelineIT {
     @Autowired protected RedisConnectionFactory redisConnectionFactory;
     @Autowired protected JdbcTemplate jdbc;
     @Autowired protected WebhookSink webhookSink;
+    @Autowired protected SystemUserRepository userRepo;
+    @Autowired protected PasswordEncoder passwordEncoder;
 
     private static final String TRUNCATE = "TRUNCATE transactions, wallet_sightings, payout_requests, "
             + "ledger_entries, agent_commissions, merchant_settlement_config, webhook_deliveries, "
-            + "merchant_profiles, agent_profiles RESTART IDENTITY CASCADE";
+            + "merchant_profiles, agent_profiles, system_users, user_sessions RESTART IDENTITY CASCADE";
 
     @BeforeEach
     void resetState() {
@@ -134,6 +144,9 @@ public abstract class AbstractPipelineIT {
         }
         seedBdtFxRate();
         webhookSink.clear();
+        // java.net.http client: the default HttpURLConnection throws on a 401 to a
+        // POST with a body instead of returning it, and several tests assert 401s.
+        rest.getRestTemplate().setRequestFactory(new JdkClientHttpRequestFactory());
     }
 
     /** V1 normally seeds this; with Flyway off the test provides it. */
@@ -177,9 +190,13 @@ public abstract class AbstractPipelineIT {
     protected record AgentCtx(UUID id, String phone) {}
 
     protected AgentCtx seedAgent(String phone, BigDecimal usdFloat) {
+        return seedAgent(phone, usdFloat, "it-" + UUID.randomUUID() + "@agents.fastkesh.test");
+    }
+
+    protected AgentCtx seedAgent(String phone, BigDecimal usdFloat, String email) {
         AgentProfile a = new AgentProfile();
         a.setFullName("IT Agent");
-        a.setEmail("it-" + UUID.randomUUID() + "@agents.fastkesh.test");
+        a.setEmail(email);
         a.setPhone(phone);
         a.setCountryCode("BD");
         a.setSupportedCurrency("BDT");
@@ -192,6 +209,34 @@ public abstract class AbstractPipelineIT {
         ledgerService.postManualEntry(a.getId().toString(), "USD", usdFloat,
                 LedgerEntryType.CREDIT, AccountType.AGENT, "IT float seed");
         return new AgentCtx(a.getId(), phone);
+    }
+
+    /** Portal login row for {@code email} with the given role (MERCHANT / AGENT / SUPER_ADMIN …). */
+    protected void createLogin(String email, String role, String password) {
+        SystemUser u = new SystemUser();
+        u.setEmail(email);
+        u.setFullName(role + " " + email);
+        u.setRole(role);
+        u.setPasswordHash(passwordEncoder.encode(password));
+        userRepo.save(u);
+    }
+
+    /** Real portal login over HTTP; returns the bearer JWT. */
+    @SuppressWarnings("unchecked")
+    protected String login(String email, String password, String role) {
+        ResponseEntity<Map> res = rest.postForEntity(base() + "/api/auth/login",
+                Map.of("email", email, "password", password, "requiredRole", role), Map.class);
+        if (!res.getStatusCode().is2xxSuccessful() || res.getBody() == null || res.getBody().get("token") == null) {
+            throw new IllegalStateException("login failed for " + email + ": " + res.getStatusCode() + " " + res.getBody());
+        }
+        return (String) res.getBody().get("token");
+    }
+
+    protected HttpHeaders bearer(String jwt) {
+        HttpHeaders h = new HttpHeaders();
+        h.setBearerAuth(jwt);
+        h.set("Content-Type", "application/json");
+        return h;
     }
 
     protected HttpHeaders apiKeyAuth(String apiKey) {

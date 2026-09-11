@@ -27,6 +27,8 @@ public class AdminApiKey {
     @Column(nullable = false)
     private String label;
     
+    /** Plaintext — only in the create response; never persisted (see V36). */
+    @Transient
     private String apiKey;
     
     private String apiKeyPrefix;

@@ -10,5 +10,9 @@ import java.util.UUID;
 @Repository
 public interface AgentCommissionRepository extends JpaRepository<AgentCommission, UUID> {
     List<AgentCommission> findByAgentIdOrderByCreatedAtDesc(UUID agentId);
+
+    List<AgentCommission> findByAgentIdAndCreatedAtBetweenOrderByCreatedAtAsc(UUID agentId, java.time.LocalDateTime from, java.time.LocalDateTime to);
+
+    List<AgentCommission> findByCreatedAtBetween(java.time.LocalDateTime from, java.time.LocalDateTime to);
     List<AgentCommission> findByAgentIdAndStatus(UUID agentId, AgentCommission.CommissionStatus status);
 }

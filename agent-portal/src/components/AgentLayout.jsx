@@ -7,7 +7,7 @@ import {
   getNotifications, getUnreadCount, markAsRead, markAllAsRead,
 } from '../api';
 
-export const NAV = [
+const NAV = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/verification', label: 'Verification', icon: ShieldCheck },
   {
@@ -38,7 +38,7 @@ export const NAV = [
   },
 ];
 
-export const ROUTE_META = {
+const ROUTE_META = {
   __profilePath: '/profile',
   __securityPath: '/security',
   '/':                        { label: 'Dashboard' },

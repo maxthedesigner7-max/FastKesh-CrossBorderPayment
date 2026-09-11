@@ -62,6 +62,13 @@ public class LedgerEntry {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    /**
+     * Database-assigned insertion order (V35). Two entries for the same account can
+     * share a created_at; seq makes "the latest entry" — and so the balance — exact.
+     */
+    @Column(name = "seq", insertable = false, updatable = false, columnDefinition = "bigserial")
+    private Long seq;
+
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) createdAt = LocalDateTime.now();

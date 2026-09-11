@@ -75,14 +75,20 @@ public class AdminFinanceController {
     }
 
     @PostMapping("/deposits/{id}/approve")
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<?> approveDeposit(@PathVariable UUID id) {
-        BankDeposit deposit = depositRepo.findById(id).orElseThrow();
-        
-        // Safety: Prevent double-crediting if already matched or approved
-        if (deposit.getStatus() == DepositStatus.MATCHED || deposit.getStatus() == DepositStatus.APPROVED) {
-            deposit.setStatus(DepositStatus.APPROVED);
-            depositRepo.save(deposit);
+        // Row lock: a double-click (or two admins) must not credit the float twice.
+        BankDeposit deposit = depositRepo.findAndLockById(id).orElseThrow();
+
+        if (deposit.getStatus() == DepositStatus.MATCHED || deposit.getStatus() == DepositStatus.APPROVED
+                || deposit.getStatus() == DepositStatus.COMPLETED) {
             return ResponseEntity.ok(Map.of("message", "Deposit already processed and credited"));
+        }
+        if (deposit.getStatus() != DepositStatus.PENDING) {
+            return conflict("Deposit is " + deposit.getStatus() + " — only a pending deposit can be approved");
+        }
+        if (deposit.getMatchedAgentId() == null) {
+            return conflict("Deposit has no agent to credit — assign it from Reconciliation instead");
         }
 
         deposit.setStatus(DepositStatus.APPROVED);
@@ -110,8 +116,14 @@ public class AdminFinanceController {
     }
 
     @PostMapping("/deposits/{id}/reject")
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<?> rejectDeposit(@PathVariable UUID id, @RequestBody Map<String, String> body) {
-        BankDeposit deposit = depositRepo.findById(id).orElseThrow();
+        BankDeposit deposit = depositRepo.findAndLockById(id).orElseThrow();
+        if (deposit.getStatus() != DepositStatus.PENDING) {
+            // An approved deposit is already on the agent's float; flipping it to
+            // REJECTED would leave the credit in place and let it be approved again.
+            return conflict("Deposit is " + deposit.getStatus() + " — only a pending deposit can be rejected");
+        }
         deposit.setStatus(DepositStatus.REJECTED);
         deposit.setRejectionReason(body.get("reason"));
         deposit.setProcessedAt(LocalDateTime.now());
@@ -144,7 +156,7 @@ public class AdminFinanceController {
     @PostMapping("/withdrawals/{id}/approve")
     @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<?> approveWithdrawal(@PathVariable UUID id) {
-        MerchantWithdrawal w = withdrawalRepo.findById(id).orElseThrow();
+        MerchantWithdrawal w = withdrawalRepo.findAndLockById(id).orElseThrow();
 
         if (w.getStatus() != WithdrawalStatus.PENDING) {
             return ResponseEntity.badRequest().body(Map.of("error", "Withdrawal is not in PENDING state"));
@@ -202,25 +214,29 @@ public class AdminFinanceController {
         String agentId = selectedAgent.getId().toString();
 
         // ── REVERSE ATOMIC SWAP ──────────────────────────────────────────────
+        // Every entry carries the withdrawal's reference so a later reject can
+        // reverse exactly these four (see rejectWithdrawal).
+        String ref = merchantWithdrawalRef(w.getId());
+
         // Entry 1: DEBIT Merchant USD (merchant funds the payout)
         ledgerService.postManualEntry(merchantId, "USD", usdGross,
             LedgerEntryType.DEBIT, AccountType.MERCHANT,
-            "Customer payout: " + w.getAccountName() + " via " + w.getBankName());
+            "Customer payout: " + w.getAccountName() + " via " + w.getBankName(), ref);
 
         // Entry 2: DEBIT Agent BDT (agent delivers BDT cash to end-customer)
         ledgerService.postManualEntry(agentId, "BDT", bdtAmount,
             LedgerEntryType.DEBIT, AccountType.AGENT,
-            "Cash delivered to customer: " + w.getAccountName() + " (" + w.getAccountNumber() + ")");
+            "Cash delivered to customer: " + w.getAccountName() + " (" + w.getAccountNumber() + ")", ref);
 
         // Entry 3: CREDIT Agent USD (agent's float replenished in USD)
         ledgerService.postManualEntry(agentId, "USD", usdNet,
             LedgerEntryType.CREDIT, AccountType.AGENT,
-            "USD float replenishment for payout: " + w.getId());
+            "USD float replenishment for payout: " + w.getId(), ref);
 
-        // Entry 4: CREDIT Platform USD (0.5% fee)
+        // Entry 4: CREDIT Platform USD (payout fee)
         ledgerService.postManualEntry("PLATFORM", "USD", platformFee,
             LedgerEntryType.CREDIT, AccountType.PLATFORM,
-            "Platform fee on withdrawal: " + w.getId());
+            "Platform fee on withdrawal: " + w.getId(), ref);
 
         // ── Update withdrawal record ─────────────────────────────────────────
         w.setStatus(WithdrawalStatus.APPROVED);
@@ -252,9 +268,23 @@ public class AdminFinanceController {
     }
 
     @PostMapping("/withdrawals/{id}/reject")
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<?> rejectWithdrawal(@PathVariable UUID id, @RequestBody Map<String, String> body) {
-        MerchantWithdrawal withdrawal = withdrawalRepo.findById(id).orElseThrow();
-        
+        MerchantWithdrawal withdrawal = withdrawalRepo.findAndLockById(id).orElseThrow();
+
+        if (withdrawal.getStatus() == WithdrawalStatus.APPROVED) {
+            // The reverse swap already moved money (merchant USD out, agent BDT out,
+            // agent USD + platform fee in). Undo exactly those entries.
+            try {
+                ledgerService.reverseByReference(merchantWithdrawalRef(id), "payout rejected");
+            } catch (IllegalStateException e) {
+                return conflict("This payout was approved before automatic reversal existed and must be "
+                        + "reversed manually in the ledger: " + e.getMessage());
+            }
+        } else if (withdrawal.getStatus() != WithdrawalStatus.PENDING) {
+            return conflict("Withdrawal is " + withdrawal.getStatus() + " and can no longer be rejected");
+        }
+
         withdrawal.setStatus(WithdrawalStatus.REJECTED);
         withdrawal.setNotes(body.get("reason"));
         withdrawal.setProcessedAt(LocalDateTime.now());
@@ -283,7 +313,7 @@ public class AdminFinanceController {
     @PostMapping("/agent-withdrawals/{id}/approve")
     @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<?> approveAgentWithdrawal(@PathVariable UUID id) {
-        AgentWithdrawal w = agentWithdrawalRepo.findById(id).orElseThrow();
+        AgentWithdrawal w = agentWithdrawalRepo.findAndLockById(id).orElseThrow();
         
         if (w.getStatus() != WithdrawalStatus.PENDING) {
             return ResponseEntity.badRequest().body("Withdrawal is not pending");
@@ -302,7 +332,8 @@ public class AdminFinanceController {
             w.getAmount(),
             LedgerEntryType.DEBIT,
             AccountType.AGENT,
-            "Withdrawal approved: " + w.getAccountDetails()
+            "Withdrawal approved: " + w.getAccountDetails(),
+            agentWithdrawalRef(w.getId())
         );
 
         w.setStatus(WithdrawalStatus.APPROVED);
@@ -323,9 +354,22 @@ public class AdminFinanceController {
     }
 
     @PostMapping("/agent-withdrawals/{id}/reject")
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<?> rejectAgentWithdrawal(@PathVariable UUID id, @RequestBody Map<String, String> body) {
-        AgentWithdrawal withdrawal = agentWithdrawalRepo.findById(id).orElseThrow();
-        
+        AgentWithdrawal withdrawal = agentWithdrawalRepo.findAndLockById(id).orElseThrow();
+
+        if (withdrawal.getStatus() == WithdrawalStatus.APPROVED) {
+            // Approval debited the agent; give it back.
+            try {
+                ledgerService.reverseByReference(agentWithdrawalRef(id), "payout declined");
+            } catch (IllegalStateException e) {
+                return conflict("This payout was approved before automatic reversal existed and must be "
+                        + "reversed manually in the ledger: " + e.getMessage());
+            }
+        } else if (withdrawal.getStatus() != WithdrawalStatus.PENDING) {
+            return conflict("Withdrawal is " + withdrawal.getStatus() + " and can no longer be rejected");
+        }
+
         withdrawal.setStatus(WithdrawalStatus.REJECTED);
         withdrawal.setNotes(body.get("reason"));
         withdrawal.setProcessedAt(LocalDateTime.now());
@@ -366,7 +410,11 @@ public class AdminFinanceController {
     @PostMapping("/withdrawals/{id}/complete")
     @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<?> completeWithdrawalManual(@PathVariable UUID id) {
-        MerchantWithdrawal withdrawal = withdrawalRepo.findById(id).orElseThrow();
+        MerchantWithdrawal withdrawal = withdrawalRepo.findAndLockById(id).orElseThrow();
+        if (withdrawal.getStatus() != WithdrawalStatus.APPROVED) {
+            // PENDING -> COMPLETED would skip the reverse swap entirely.
+            return conflict("Withdrawal is " + withdrawal.getStatus() + " — approve it before marking it completed");
+        }
         withdrawal.setStatus(WithdrawalStatus.COMPLETED);
         withdrawal.setProcessedAt(LocalDateTime.now());
         withdrawalRepo.save(withdrawal);
@@ -382,7 +430,11 @@ public class AdminFinanceController {
     @PostMapping("/agent-withdrawals/{id}/complete")
     @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<?> completeAgentWithdrawalManual(@PathVariable UUID id) {
-        AgentWithdrawal withdrawal = agentWithdrawalRepo.findById(id).orElseThrow();
+        AgentWithdrawal withdrawal = agentWithdrawalRepo.findAndLockById(id).orElseThrow();
+        if (withdrawal.getStatus() != WithdrawalStatus.APPROVED) {
+            // PENDING -> COMPLETED would pay out without ever debiting the agent.
+            return conflict("Withdrawal is " + withdrawal.getStatus() + " — approve it before marking it completed");
+        }
         withdrawal.setStatus(WithdrawalStatus.COMPLETED);
         withdrawal.setProcessedAt(LocalDateTime.now());
         agentWithdrawalRepo.save(withdrawal);
@@ -392,5 +444,15 @@ public class AdminFinanceController {
                 Notification.NotificationType.SUCCESS);
 
         return ResponseEntity.ok(Map.of("message", "Agent withdrawal marked as completed"));
+    }
+
+    // ── helpers ─────────────────────────────────────────────────────────────
+
+    static String merchantWithdrawalRef(UUID id) { return "merchant-withdrawal:" + id; }
+
+    static String agentWithdrawalRef(UUID id) { return "agent-withdrawal:" + id; }
+
+    private static ResponseEntity<Map<String, String>> conflict(String message) {
+        return ResponseEntity.status(org.springframework.http.HttpStatus.CONFLICT).body(Map.of("error", message));
     }
 }

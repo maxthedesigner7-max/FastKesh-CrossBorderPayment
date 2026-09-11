@@ -15,9 +15,24 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, UUID> 
 
     List<LedgerEntry> findByTransactionIdOrderByCreatedAtAsc(UUID transactionId);
 
-    List<LedgerEntry> findByAccountIdAndCurrencyOrderByCreatedAtDesc(String accountId, String currency);
+    /** Newest first; {@code seq} breaks created_at ties in insertion order. */
+    List<LedgerEntry> findByAccountIdAndCurrencyOrderByCreatedAtDescSeqDesc(String accountId, String currency);
 
-    Optional<LedgerEntry> findTopByAccountIdAndCurrencyOrderByCreatedAtDesc(String accountId, String currency);
+    /** The latest entry — its {@code balance_after} is the account's balance. */
+    Optional<LedgerEntry> findTopByAccountIdAndCurrencyOrderByCreatedAtDescSeqDesc(String accountId, String currency);
+
+    /** Entries a money movement tagged with its reference (e.g. {@code merchant-withdrawal:<id>}). */
+    List<LedgerEntry> findByReferenceOrderByCreatedAtAscSeqAsc(String reference);
+
+    boolean existsByReference(String reference);
+
+    List<LedgerEntry> findByAccountIdAndCreatedAtBetweenOrderByCreatedAtAscSeqAsc(String accountId, java.time.LocalDateTime from, java.time.LocalDateTime to);
+
+    /** Per transaction, what an account was credited (the merchant's net for a payment). Rows: [transactionId, sum]. */
+    @Query("SELECT e.transactionId, SUM(e.amount) FROM LedgerEntry e WHERE e.accountId = :accountId "
+            + "AND e.entryType = com.fastkesh.entity.LedgerEntryType.CREDIT AND e.transactionId IN :txnIds "
+            + "GROUP BY e.transactionId")
+    List<Object[]> sumCreditsByTransaction(@Param("accountId") String accountId, @Param("txnIds") java.util.Collection<UUID> txnIds);
 
     @Query("SELECT COUNT(e) FROM LedgerEntry e WHERE e.transactionId = :txnId")
     int countByTransactionId(@Param("txnId") UUID transactionId);

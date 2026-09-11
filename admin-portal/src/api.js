@@ -1,4 +1,4 @@
-import { createApiClient } from '@fastkesh/shared/api.js';
+import { createApiClient, createDownloader } from '@fastkesh/shared/api.js';
 
 export const api = createApiClient('fk_admin_token');
 
@@ -25,19 +25,6 @@ export const getCustomers       = () => api('/api/admin/customers');
 export const getUsers           = () => api('/api/admin/users');
 export const updateUser         = (id, data) => api(`/api/admin/users/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 export const resetUserPassword  = (id) => api(`/api/admin/users/${id}/reset-password`, { method: 'POST' });
-
-export async function downloadTxnReport() {
-  const token = localStorage.getItem('fk_admin_token');
-  const res = await fetch('/api/admin/reports/transactions/csv', { headers: token ? { Authorization: `Bearer ${token}` } : {} });
-  if (!res.ok) throw new Error(`Report download failed (${res.status})`);
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `transactions_${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
-}
 
 export const getDashboard    = () => api('/api/admin/dashboard');
 export const getAgents       = () => api('/api/admin/agents');
@@ -111,7 +98,7 @@ export const getActiveSessions = () => api('/api/user/sessions');
 export const revokeSession    = (id) => api(`/api/user/sessions/${id}/revoke`, { method: 'POST' });
 export const setupMfa = () => api('/api/user/mfa/setup', { method: 'POST' });
 export const verifyMfa = (code) => api('/api/user/mfa/verify', { method: 'POST', body: JSON.stringify({ code }) });
-export const disableMfa = () => api('/api/user/mfa/disable', { method: 'POST' });
+export const disableMfa = (code) => api('/api/user/mfa/disable', { method: 'POST', body: JSON.stringify({ code }) });
 
 // API Config APIs
 export const getApiKeys = () => api('/api/admin/api-keys');
@@ -172,3 +159,8 @@ export const openKycDocument    = async (id, docId) => {
   window.open(url, '_blank', 'noopener');
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 };
+
+// CSV statements (Reports page). from / to: inclusive YYYY-MM-DD.
+const download = createDownloader('fk_admin_token');
+export const downloadReport = (type, from, to) =>
+  download(`/api/admin/reports/${type}?from=${from}&to=${to}`, `fastkesh-${type}.csv`);

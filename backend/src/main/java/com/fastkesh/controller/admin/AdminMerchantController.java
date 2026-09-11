@@ -51,9 +51,11 @@ public class AdminMerchantController {
     @PostMapping("/{id}/approve-kyc")
     public ResponseEntity<?> approveMerchant(@PathVariable UUID id) {
         Merchant merchant = merchantService.approveKyc(id);
+        // The secret key is never stored in plaintext, so it can't be echoed here —
+        // the merchant generates / rolls it in their portal (API keys).
         return ResponseEntity.ok(Map.of(
                 "message", "Merchant approved and activated",
-                "apiKey", merchant.getApiKey()
+                "apiKeyPrefix", merchant.getApiKeyPrefix() != null ? merchant.getApiKeyPrefix() : ""
         ));
     }
 

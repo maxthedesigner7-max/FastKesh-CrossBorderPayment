@@ -70,7 +70,7 @@ present. Today the only supported value is `BDT`.
 | `targetCurrency` | string | yes*   | ISO-4217, uppercase. `BDT`. Not required if given in the path. |
 | `metadata`    | string  | no       | Free-form, ≤ 500 chars. Returned as-is on reads and webhooks. |
 | `redirectUrl` | string  | no       | Where the hosted checkout sends the customer when done. ≤ 2048 chars. |
-| `callbackUrl` | string  | no       | Per-payment webhook URL. Overrides your account webhook URL for this payment only. ≤ 2048 chars. |
+| `callbackUrl` | string  | no       | Per-payment webhook URL. Overrides your account webhook URL for this payment only. ≤ 2048 chars; must be a public http(s) URL (see [Allowed URLs](#delivery)) or the request is rejected with `400`. |
 
 ```bash
 curl -X POST http://localhost:8080/api/v1/payments \
@@ -346,11 +346,19 @@ FastKesh POSTs a JSON body to your webhook URL (account-level, or the payment's
 - Headers:
   - `X-FastKesh-Signature` — lowercase hex HMAC-SHA256 (see below).
   - `X-FastKesh-Timestamp` — Unix seconds, the value signed alongside the body.
-- Respond `2xx` quickly (do your work asynchronously). Any non-2xx or a timeout
-  is a failure.
-- **Retries:** up to 5 attempts with backoff ~1m, 5m, 15m, 1h. After the last
-  failed attempt the delivery is marked `FAILED` and not retried — reconcile via
+- Sent as soon as the change is committed — the first attempt is immediate.
+- Respond `2xx` quickly (do your work asynchronously). Any non-2xx, a connect
+  timeout (5 s) or a read timeout (10 s) is a failure; the status code your
+  endpoint returned is shown in the portal's webhook log.
+- **Retries:** up to 5 attempts in total — after the first failure, again at
+  1 min, 5 min, 15 min and 1 h. After the last failed attempt the delivery is
+  marked `FAILED` and not retried — reconcile via
   `GET /api/v1/payments/events` or `GET /api/v1/settlements`.
+- **Allowed URLs:** `https://` (or `http://`) to a host that resolves to a
+  public internet address. URLs pointing at localhost, private / link-local
+  networks, or containing a username/password are rejected with `400` when you
+  save them (and refused at delivery time). This applies to the account webhook
+  and to a payment's `callbackUrl`.
 - Deliveries are **not ordered** and may arrive more than once. De-duplicate on
   (`event`, `paymentId`/`payoutId`, `status`) and treat webhooks as hints to go
   read the authoritative resource.

@@ -469,3 +469,13 @@ a { color: var(--fk-primary); }
 @media (prefers-reduced-motion: reduce) {
   .fk-sidebar, .fk-scrim { transition: none; }
 }
+
+/* ── Logo: dark-ink wordmark on light, light-ink on dark (FastKeshLogo) ── */
+.fk-logo img { display: block; max-width: 100%; }
+.fk-logo .fk-logo-dark { display: none; }
+:root[data-theme="dark"] .fk-logo .fk-logo-light { display: none; }
+:root[data-theme="dark"] .fk-logo .fk-logo-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .fk-logo .fk-logo-light { display: none; }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .fk-logo .fk-logo-dark { display: block; }
+}

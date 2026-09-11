@@ -99,6 +99,14 @@ public class Transaction {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    /**
+     * Optimistic-lock version. A write from a stale copy (read before a racing
+     * completer committed) fails instead of posting a second atomic swap.
+     */
+    @Version
+    @Column(name = "version", nullable = false)
+    private long version;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

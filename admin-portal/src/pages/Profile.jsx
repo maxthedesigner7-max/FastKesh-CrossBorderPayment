@@ -13,6 +13,7 @@ import {
   getActiveSessions, revokeSession, setupMfa, verifyMfa, disableMfa
 } from '../api';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
+import MfaCodeModal from '@fastkesh/shared/MfaCodeModal.jsx';
 
 const { Title, Text } = Typography;
 
@@ -51,6 +52,7 @@ export default function Profile() {
   const [mfaData, setMfaData] = useState(null);
   const [mfaLoading, setMfaLoading] = useState(false);
   const [mfaCode, setMfaCode] = useState('');
+  const [disableMfaOpen, setDisableMfaOpen] = useState(false);
 
   const loadProfile = () => {
     Promise.all([
@@ -72,7 +74,7 @@ export default function Profile() {
     try {
       const data = await getActiveSessions();
       setSessions(data);
-    } catch (err) {
+    } catch {
       message.error("Couldn't load active sessions");
     } finally {
       setSessionsLoading(false);
@@ -106,7 +108,7 @@ export default function Profile() {
       });
       setProfile(prev => ({ ...prev, ...updated }));
       message.success('Profile updated.');
-    } catch (err) {
+    } catch {
       message.error("Couldn't update your profile");
     } finally {
       setSaving(false);
@@ -118,7 +120,7 @@ export default function Profile() {
       await revokeSession(id);
       message.success('Session revoked');
       loadSessions();
-    } catch (err) {
+    } catch {
       message.error("Couldn't revoke that session");
     }
   };
@@ -129,7 +131,7 @@ export default function Profile() {
       const data = await setupMfa();
       setMfaData(data);
       setMfaModalVisible(true);
-    } catch (err) {
+    } catch {
       message.error("Couldn't start two-factor setup");
     } finally {
       setMfaLoading(false);
@@ -145,30 +147,14 @@ export default function Profile() {
       setMfaModalVisible(false);
       setMfaCode('');
       loadProfile();
-    } catch (err) {
+    } catch {
       message.error("That code didn't match. Try again.");
     } finally {
       setMfaLoading(false);
     }
   };
 
-  const handleDisableMfa = async () => {
-    Modal.confirm({
-      title: 'Turn off two-factor?',
-      content: 'This makes your account less secure.',
-      okText: 'Turn off',
-      okType: 'danger',
-      onOk: async () => {
-        try {
-          await disableMfa();
-          message.success('Two-factor turned off');
-          loadProfile();
-        } catch (err) {
-          message.error("Couldn't turn off two-factor");
-        }
-      }
-    });
-  };
+  const handleDisableMfa = () => setDisableMfaOpen(true);
 
   const items = [
     {
@@ -362,6 +348,21 @@ export default function Profile() {
               </div>
             </Col>
           </Row>
+
+          <MfaCodeModal
+            open={disableMfaOpen}
+            title="Turn off two-factor?"
+            description="This makes your account less secure. Enter a current code from your authenticator app to confirm."
+            okText="Turn off"
+            danger
+            onCancel={() => setDisableMfaOpen(false)}
+            onConfirm={async (code) => {
+              await disableMfa(code);
+              setDisableMfaOpen(false);
+              message.success('Two-factor turned off');
+              loadProfile();
+            }}
+          />
 
           <Modal
             title={<Space><Shield color="var(--fk-success)" size={20}/>Set up two-factor</Space>}

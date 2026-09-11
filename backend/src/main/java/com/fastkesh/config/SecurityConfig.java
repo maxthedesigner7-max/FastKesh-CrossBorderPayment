@@ -51,7 +51,6 @@ public class SecurityConfig {
                 .requestMatchers("/pay/**", "/api/pay/**").permitAll()
                 .requestMatchers("/api/v1/**").authenticated()
                 .requestMatchers("/error").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/agent/confirm/**").permitAll()
                 .requestMatchers("/api/user/**").authenticated()
                 .requestMatchers("/api/admin/**").hasAnyAuthority("ROLE_SUPER_ADMIN", "ROLE_ADMIN")
                 .requestMatchers("/api/merchant/**").hasAnyAuthority("ROLE_MERCHANT", "ROLE_SUPER_ADMIN")
@@ -92,6 +91,8 @@ public class SecurityConfig {
         config.setAllowedOrigins(allowedOrigins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Requested-With"));
+        // Statement downloads name their file; the login throttle says when to retry.
+        config.setExposedHeaders(List.of("Content-Disposition", "X-Row-Count", "Retry-After"));
         config.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);

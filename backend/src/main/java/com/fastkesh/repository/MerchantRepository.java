@@ -22,7 +22,6 @@ public interface MerchantRepository extends JpaRepository<Merchant, UUID> {
 
     Optional<Merchant> findByContactEmail(String email);
 
-    Optional<Merchant> findByApiKey(String apiKey);
 
     Optional<Merchant> findByApiKeyHash(String apiKeyHash);
 

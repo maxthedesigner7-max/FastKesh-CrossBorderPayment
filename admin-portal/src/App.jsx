@@ -8,6 +8,9 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/en';
 import './index.css';
 
+import ForcePasswordChange from '@fastkesh/shared/ForcePasswordChange.jsx';
+import FastKeshLogo from './components/FastKeshLogo';
+import { changePassword } from './api';
 import { useAuth } from './context/AuthContext';
 import AdminLayout from './components/AdminLayout';
 import Dashboard from './pages/Dashboard';
@@ -77,6 +80,19 @@ function AppShell() {
 
   if (location.pathname === '/login') {
     return <Login />;
+  }
+
+  // Still on a temporary password: the API refuses everything else, so this is the only screen.
+  if (user?.mustChangePassword) {
+    return (
+      <ForcePasswordChange
+        email={user.email}
+        logo={<FastKeshLogo width={180} center />}
+        changePassword={changePassword}
+        onDone={() => { setUser({ ...user, mustChangePassword: false }); message.success('Password updated'); }}
+        onLogout={handleLogout}
+      />
+    );
   }
 
   return (

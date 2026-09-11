@@ -33,10 +33,6 @@ export default function AuditLogs() {
   const [selectedLog, setSelectedLog] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  useEffect(() => {
-    loadLogs();
-  }, []);
-
   const loadLogs = async () => {
     setLoading(true);
     try {
@@ -48,6 +44,10 @@ export default function AuditLogs() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadLogs();
+  }, []);
 
   const filteredLogs = logs.filter(log =>
     log.performerEmail?.toLowerCase().includes(searchText.toLowerCase()) ||

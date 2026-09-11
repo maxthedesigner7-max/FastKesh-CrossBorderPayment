@@ -76,7 +76,7 @@ export default function Profile() {
         localStorage.setItem('fk_admin_user', JSON.stringify({ ...parsed, fullName: updated.fullName }));
       }
       message.success('Profile updated.');
-    } catch (err) {
+    } catch {
       message.error("Couldn't update your profile");
     } finally {
       setSaving(false);

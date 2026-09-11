@@ -18,6 +18,7 @@ public class PlatformWebhookController {
 
     private final PlatformWebhookRepository repository;
     private final com.fastkesh.service.AuditService auditService;
+    private final com.fastkesh.service.WebhookUrlPolicy webhookUrlPolicy;
 
     @GetMapping
     public List<PlatformWebhook> getAll() {
@@ -26,6 +27,7 @@ public class PlatformWebhookController {
 
     @PostMapping
     public PlatformWebhook create(@RequestBody PlatformWebhook webhook) {
+        webhookUrlPolicy.validate(webhook.getUrl());
         if (webhook.getSecret() == null) {
             webhook.setSecret(generateSecret());
         }
@@ -37,7 +39,10 @@ public class PlatformWebhookController {
     @PutMapping("/{id}")
     public ResponseEntity<?> update(@PathVariable UUID id, @RequestBody PlatformWebhook patch) {
         return repository.findById(id).map(existing -> {
-            if (patch.getUrl() != null && !patch.getUrl().isBlank()) existing.setUrl(patch.getUrl().trim());
+            if (patch.getUrl() != null && !patch.getUrl().isBlank()) {
+                webhookUrlPolicy.validate(patch.getUrl());
+                existing.setUrl(patch.getUrl().trim());
+            }
             if (patch.getEvents() != null) existing.setEvents(patch.getEvents());
             existing.setActive(patch.isActive());
             existing.setUpdatedAt(java.time.LocalDateTime.now());

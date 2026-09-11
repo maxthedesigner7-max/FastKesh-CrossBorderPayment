@@ -35,7 +35,7 @@ export default function AgentWithdrawalManagement() {
     try {
       const res = await getAllAgentWithdrawals();
       setData(Array.isArray(res) ? res : []);
-    } catch (e) {
+    } catch {
       message.error("Couldn't load withdrawals");
     } finally {
       setLoading(false);
@@ -60,7 +60,7 @@ export default function AgentWithdrawalManagement() {
       message.success('Withdrawal approved.');
       setIsDrawerOpen(false);
       loadData();
-    } catch (e) {
+    } catch {
       message.error("Couldn't approve that withdrawal");
     } finally {
       setActionLoading(false);
@@ -74,7 +74,7 @@ export default function AgentWithdrawalManagement() {
       message.success('Withdrawal marked as completed');
       setIsDrawerOpen(false);
       loadData();
-    } catch (e) {
+    } catch {
       message.error("Couldn't complete that withdrawal");
     } finally {
       setActionLoading(false);
@@ -85,13 +85,13 @@ export default function AgentWithdrawalManagement() {
     if (!rejectReason) return message.warning('Please provide a reason for rejection');
     setActionLoading(true);
     try {
-      await rejectAgentWithdrawal(selectedTx.id, { reason: rejectReason });
+      await rejectAgentWithdrawal(selectedTx.id, rejectReason);
       message.success('Withdrawal rejected and refunded');
       setIsDrawerOpen(false);
       setRejectReason('');
       loadData();
     } catch (e) {
-      message.error("Couldn't reject that withdrawal");
+      message.error(e.message || "Couldn't reject that withdrawal");
     } finally {
       setActionLoading(false);
     }

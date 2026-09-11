@@ -71,15 +71,29 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                         return;
                     }
                     
-                    // Update last active time
+                    // Update last active time — at most once a minute, not a DB write per request.
                     com.fastkesh.entity.UserSession s = session.get();
-                    s.setLastActiveAt(java.time.LocalDateTime.now());
-                    sessionRepo.save(s);
+                    java.time.LocalDateTime now = java.time.LocalDateTime.now();
+                    if (s.getLastActiveAt() == null || s.getLastActiveAt().isBefore(now.minusMinutes(1))) {
+                        s.setLastActiveAt(now);
+                        sessionRepo.save(s);
+                    }
                     
                     request.setAttribute("sessionId", sessionId);
                 }
 
                 if (jwtService.isTokenValid(jwt, userDetails)) {
+                    // Still on a temporary (admin-issued) password: the session can
+                    // only be used to set a new one. Enforced here, not just in the UI,
+                    // so a leaked temp password is useless against the API.
+                    if (userDetails instanceof FkUserDetails fk && fk.isMustChangePassword()
+                            && !allowedBeforePasswordChange(request)) {
+                        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                        response.setContentType("application/json");
+                        response.getWriter().write("{\"status\":403,\"error\":\"PASSWORD_CHANGE_REQUIRED\","
+                                + "\"message\":\"Set a new password to continue.\"}");
+                        return;
+                    }
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                             userDetails,
                             null,
@@ -94,5 +108,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    /** What a user on a temporary password may still call: who am I, and change it. */
+    private static boolean allowedBeforePasswordChange(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return path.equals("/api/auth/me")
+                || path.equals("/api/user/profile")
+                || path.equals("/api/user/security/change-password");
     }
 }

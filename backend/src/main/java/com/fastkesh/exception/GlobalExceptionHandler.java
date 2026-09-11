@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -83,6 +84,13 @@ public class GlobalExceptionHandler {
             msg = "Duplicate entry detected. This record already exists in the system.";
         }
         return body(HttpStatus.CONFLICT, msg, req);
+    }
+
+    /** A write lost a race against a concurrent update of the same row (e.g. a payment completed meanwhile). */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> handleStaleWrite(OptimisticLockingFailureException ex, HttpServletRequest req) {
+        log.info("[Conflict] stale write on {} {}: {}", req.getMethod(), req.getRequestURI(), ex.getMessage());
+        return body(HttpStatus.CONFLICT, "This record was changed by another request. Refresh and try again.", req);
     }
 
     @ExceptionHandler(AccessDeniedException.class)

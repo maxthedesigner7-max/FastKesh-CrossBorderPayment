@@ -26,7 +26,7 @@ export default function Disputes() {
     try {
       const res = await getAdminDisputes();
       setData(Array.isArray(res) ? res : []);
-    } catch (e) {
+    } catch {
       message.error("Couldn't load disputes");
     } finally {
       setLoading(false);
@@ -52,7 +52,7 @@ export default function Disputes() {
       setResolveDrawer(null);
       form.resetFields();
       loadData();
-    } catch (e) {
+    } catch {
       message.error("Couldn't resolve the dispute");
     } finally {
       setResolving(false);

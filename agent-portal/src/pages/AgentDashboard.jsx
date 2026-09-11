@@ -21,18 +21,16 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { KpiCard } from '../components/FKComponents';
-import { getAgentDashboard, getCommissionHistory, submitDepositRequest, verifyTransaction, getDeposits, getForecast } from '../api';
+import { getAgentDashboard, submitDepositRequest, verifyTransaction, getDeposits, getForecast } from '../api';
 import { fmt, fmtUSD, fmtBDT, usdToBdt, bdtToUsd } from '@fastkesh/shared/utils.js';
 import dayjs from 'dayjs';
 
 const { Text } = Typography;
 
-export default function AgentDashboard({ user }) {
+export default function AgentDashboard() {
   const [data, setData] = useState(null);
-  const [commissions, setCommissions] = useState([]);
   const [deposits, setDeposits] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [commLoading, setCommLoading] = useState(false);
   const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
   const [depositForm] = Form.useForm();
   const { message } = App.useApp();
@@ -51,7 +49,7 @@ export default function AgentDashboard({ user }) {
       setData(dashboard);
       setDeposits(deps);
       setForecast(forecastData);
-    } catch (e) {
+    } catch {
       message.error("Couldn't load your dashboard");
     } finally {
       setLoading(false);
@@ -60,22 +58,9 @@ export default function AgentDashboard({ user }) {
 
   useEffect(() => {
     loadData();
-    loadCommissions();
     const id = setInterval(loadData, 30000);
     return () => clearInterval(id);
   }, []);
-
-  const loadCommissions = async () => {
-    setCommLoading(true);
-    try {
-      const res = await getCommissionHistory();
-      setCommissions(res);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setCommLoading(false);
-    }
-  };
 
   const [isFulfillModalOpen, setIsFulfillModalOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -90,7 +75,7 @@ export default function AgentDashboard({ user }) {
       setIsDepositModalOpen(false);
       depositForm.resetFields();
       loadData();
-    } catch (e) {
+    } catch {
       message.error("Couldn't submit your float request");
     }
   };
@@ -118,7 +103,6 @@ export default function AgentDashboard({ user }) {
       fulfillForm.resetFields();
       setSelectedTxnId(null);
       loadData();
-      loadCommissions();
     } catch (e) {
       message.error({ content: "Couldn't confirm the payout: " + (e.message || 'unknown error'), key: 'verify', duration: 3 });
     }

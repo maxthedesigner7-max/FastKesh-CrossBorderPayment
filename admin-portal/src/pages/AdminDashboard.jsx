@@ -44,7 +44,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 /* ══════════════════════════════════════════════════════
    MAIN DASHBOARD
 ══════════════════════════════════════════════════════ */
-export default function AdminDashboard({ data, loading, onRefresh }) {
+export default function AdminDashboard({ data, onRefresh }) {
   const [refreshing, setRefreshing] = useState(false);
   const stats = data?.error ? null : data;
 

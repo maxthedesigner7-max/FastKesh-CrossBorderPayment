@@ -43,15 +43,6 @@ export default function Security() {
   const [sessions, setSessions]    = useState([]);
   const [sessLoading, setSessLoading] = useState(true);
 
-  // Load 2FA state from localStorage profile
-  useEffect(() => {
-    const saved = localStorage.getItem('fk_admin_user');
-    if (saved) {
-      try { setTwoFA(JSON.parse(saved).twoFactorEnabled || false); } catch (_) {}
-    }
-    loadSessions();
-  }, []);
-
   const loadSessions = async () => {
     setSessLoading(true);
     try {
@@ -63,6 +54,15 @@ export default function Security() {
       setSessLoading(false);
     }
   };
+
+  // Load 2FA state from localStorage profile
+  useEffect(() => {
+    const saved = localStorage.getItem('fk_admin_user');
+    if (saved) {
+      try { setTwoFA(JSON.parse(saved).twoFactorEnabled || false); } catch { /* stale / malformed cache */ }
+    }
+    loadSessions();
+  }, []);
 
   const handleChangePassword = async (values) => {
     setSaving(true);
@@ -89,7 +89,7 @@ export default function Security() {
       await revokeSession(id);
       setSessions(prev => prev.filter(s => s.id !== id));
       message.success('Session revoked');
-    } catch (err) {
+    } catch {
       message.error("Couldn't revoke that session");
     }
   };

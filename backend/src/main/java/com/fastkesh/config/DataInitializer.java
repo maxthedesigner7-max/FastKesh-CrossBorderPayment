@@ -31,7 +31,6 @@ public class DataInitializer implements CommandLineRunner {
     private final MerchantRepository merchantRepo;
     private final AgentProfileRepository agentRepo;
     private final PasswordEncoder passwordEncoder;
-    private final com.fastkesh.service.MerchantService merchantService;
     private final ApiKeyService apiKeyService;
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
@@ -49,9 +48,6 @@ public class DataInitializer implements CommandLineRunner {
         ensureSystemUser("admin@fastkesh.com", "Super Admin", "SUPER_ADMIN");
         ensureSystemUser("merchant@fastkesh.com", "Standard Merchant", "MERCHANT");
         ensureSystemUser("agent@fastkesh.com", "Active Agent", "AGENT");
-
-        log.info("[Security] Synchronizing API key metadata...");
-        merchantService.migrateExistingKeys();
 
         log.info("[Security] System accounts synchronized.");
     }
@@ -100,7 +96,6 @@ public class DataInitializer implements CommandLineRunner {
             m.setContactEmail(email);
             // Generate a properly hashed API key immediately — never store raw key without hash
             String plainKey = apiKeyService.generatePlainKey(false);
-            m.setApiKey(plainKey);                               // shown once in portal
             m.setApiKeyHash(apiKeyService.hashKey(plainKey));    // used for auth
             m.setApiKeyPrefix(apiKeyService.getPrefix(plainKey)); // displayed in key list
             m.setWebhookSecret("wh_sec_" + UUID.randomUUID().toString().replace("-", ""));

@@ -17,8 +17,7 @@ import {
   Key, 
   Delete,
   Globe,
-  Copy,
-  Eye
+  Copy
 } from 'lucide-react';
 import { 
   getApiKeys, 
@@ -40,10 +39,6 @@ export default function ApiConfig() {
   const [newKeyData, setNewKeyData] = useState(null);
   const [showModal, setShowModal] = useState(false);
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
   const loadData = async () => {
     setLoading(true);
     try {
@@ -61,6 +56,10 @@ export default function ApiConfig() {
     }
   };
 
+  useEffect(() => {
+    loadData();
+  }, []);
+
   const handleCreateKey = async () => {
     try {
       const values = await form.validateFields();
@@ -73,7 +72,7 @@ export default function ApiConfig() {
       
       form.resetFields();
       loadData();
-    } catch (error) {
+    } catch {
       message.error('Failed to create API key');
     } finally {
       setCreating(false);
@@ -85,7 +84,7 @@ export default function ApiConfig() {
       await revokeApiKey(id);
       message.success('API key revoked successfully');
       loadData();
-    } catch (error) {
+    } catch {
       message.error('Failed to revoke API key');
     }
   };
@@ -100,7 +99,7 @@ export default function ApiConfig() {
       message.success('Global Webhook added');
       webhookForm.resetFields();
       loadData();
-    } catch (error) {
+    } catch {
       message.error('Failed to add webhook');
     }
   };
@@ -110,7 +109,7 @@ export default function ApiConfig() {
       await deletePlatformWebhook(id);
       message.success('Webhook removed');
       loadData();
-    } catch (error) {
+    } catch {
       message.error('Failed to remove webhook');
     }
   };
@@ -153,34 +152,10 @@ export default function ApiConfig() {
           pagination={false}
           columns={[
             { title: 'Label', dataIndex: 'label', key: 'label' },
-            { title: 'Key Preview', dataIndex: 'apiKeyPrefix', key: 'apiKeyPrefix', render: (t) => <code>{t}...</code> },
+            { title: 'Key preview', dataIndex: 'apiKeyPrefix', key: 'apiKeyPrefix', render: (t) => <code>{t}</code> },
             { title: 'Status', dataIndex: 'status', key: 'status', render: (s) => renderKeyStatus(s) },
             { title: 'Actions', key: 'actions', render: (_, r) => (
               <Space size="middle">
-                {r.apiKey && (
-                  <Button 
-                    size="small" 
-                    icon={<Eye size={16} />} 
-                    onClick={() => {
-                      Modal.info({
-                        title: 'API Key Details',
-                        content: (
-                          <div style={{ marginTop: 20 }}>
-                            <p><strong>Label:</strong> {r.label || r.businessName}</p>
-                            <div style={{ background: 'var(--fk-surface-2)', padding: 16, borderRadius: 8, border: '1px solid var(--fk-border)', position: 'relative' }}>
-                              <code style={{ wordBreak: 'break-all', fontWeight: 600 }}>{r.apiKey}</code>
-                            </div>
-                            <p style={{ marginTop: 12, fontSize: 12, color: 'var(--fk-text-muted)' }}>
-                              Warning: Keep this key secure.
-                            </p>
-                          </div>
-                        )
-                      });
-                    }}
-                  >
-                    View
-                  </Button>
-                )}
                 <Popconfirm title="Revoke this key?" onConfirm={() => handleRevokeKey(r.id)}>
                   <Button size="small" danger icon={<Delete size={16} />}>Revoke</Button>
                 </Popconfirm>
@@ -253,7 +228,7 @@ export default function ApiConfig() {
               size="small" 
               icon={<Copy size={14} />} 
               onClick={() => {
-                navigator.clipboard.writeText(newKeyData?.apiKey);
+                navigator.clipboard.writeText(newKeyData?.rawKey);
                 message.success('Copied to clipboard');
               }}
             >
@@ -261,7 +236,7 @@ export default function ApiConfig() {
             </Button>
           </div>
           <code style={{ fontSize: 16, color: 'var(--fk-text-primary)', wordBreak: 'break-all', fontWeight: 600 }}>
-            {newKeyData?.apiKey}
+            {newKeyData?.rawKey}
           </code>
         </div>
       </Modal>

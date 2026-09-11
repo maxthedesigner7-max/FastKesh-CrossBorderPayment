@@ -3,7 +3,7 @@ import { List, Button, Tag, Space, Typography, Input, Row, Col, Tooltip, Modal, 
 import { Download, FileSpreadsheet, ArrowDownToLine, Filter, Activity, Clock, Coins, Zap, ShieldCheck } from 'lucide-react';
 import { KpiCard } from '../components/FKComponents';
 import { getTransactions } from '../api';
-import { fmtBDT, fmtUSD, bdtToUsd, fmt } from '@fastkesh/shared/utils.js';
+import { fmtBDT, fmtUSD, bdtToUsd } from '@fastkesh/shared/utils.js';
 import dayjs from 'dayjs';
 
 const { Text } = Typography;

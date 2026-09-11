@@ -36,7 +36,7 @@ export default function AgentDeposits() {
     try {
       const res = await getDeposits();
       setData(res);
-    } catch (e) {
+    } catch {
       message.error("Couldn't load deposits");
     } finally {
       setLoading(false);
@@ -52,7 +52,7 @@ export default function AgentDeposits() {
       setIsDepositModalOpen(false);
       depositForm.resetFields();
       loadData();
-    } catch (e) {
+    } catch {
       message.error("Couldn't submit your float request");
     }
   };

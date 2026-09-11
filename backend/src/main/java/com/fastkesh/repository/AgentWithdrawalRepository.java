@@ -2,6 +2,9 @@ package com.fastkesh.repository;
 
 import com.fastkesh.entity.AgentWithdrawal;
 import com.fastkesh.entity.WithdrawalStatus;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -10,6 +13,12 @@ import java.util.UUID;
 
 @Repository
 public interface AgentWithdrawalRepository extends JpaRepository<AgentWithdrawal, UUID> {
+
+    /** SELECT ... FOR UPDATE — serialises approve / reject / complete on one row. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select x from AgentWithdrawal x where x.id = :id")
+    java.util.Optional<AgentWithdrawal> findAndLockById(UUID id);
+
     List<AgentWithdrawal> findByAgentIdOrderByCreatedAtDesc(UUID agentId);
     List<AgentWithdrawal> findByStatusOrderByCreatedAtDesc(WithdrawalStatus status);
 }

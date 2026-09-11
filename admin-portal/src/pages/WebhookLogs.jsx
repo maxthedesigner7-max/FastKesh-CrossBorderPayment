@@ -38,7 +38,7 @@ export default function AdminWebhookLogs() {
     try {
       const data = await getWebhookLogs();
       setLogs(data);
-    } catch (e) {
+    } catch {
       message.error("Couldn't load webhook logs");
     } finally {
       setLoading(false);
@@ -77,7 +77,7 @@ export default function AdminWebhookLogs() {
     try {
       await updatePlatformWebhook(h.id, { url: h.url, events: h.events ?? null, active: !h.active });
       loadHooks();
-    } catch (e) { message.error('Could not update the webhook'); }
+    } catch (e) { message.error(e?.message || 'Could not update the webhook'); }
   };
 
   const removeHook = async (id) => {
@@ -261,7 +261,7 @@ export default function AdminWebhookLogs() {
                   try {
                     const p = typeof selectedLog.payload === 'string' ? JSON.parse(selectedLog.payload) : selectedLog.payload;
                     return JSON.stringify(p, null, 2);
-                  } catch (e) {
+                  } catch {
                     return selectedLog.payload || '{}';
                   }
                 })()}
