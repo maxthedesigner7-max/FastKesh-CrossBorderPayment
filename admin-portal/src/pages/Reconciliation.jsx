@@ -5,7 +5,7 @@ import {
 import { RefreshCw, Upload as UploadIcon, UserPlus, Trash2, AlertTriangle } from 'lucide-react';
 import PageHeader from '@fastkesh/shared/PageHeader.jsx';
 import StatTile from '@fastkesh/shared/StatTile.jsx';
-import { getReconciliationPending, uploadBankStatement, assignReconciliationDeposit, dismissReconciliationDeposit, getAgents } from '../api';
+import { getReconciliationPending, uploadBankStatement, assignReconciliationDeposit, dismissReconciliationDeposit, getAgentOptions } from '../api';
 
 const fmtAmt = (v, c) => `${c === 'BDT' ? '৳' : c === 'USD' ? '$' : ''}${Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}${c && c !== 'BDT' && c !== 'USD' ? ' ' + c : ''}`;
 
@@ -24,7 +24,9 @@ export default function Reconciliation() {
     setLoading(true);
     Promise.all([
       getReconciliationPending().then((r) => setRows(Array.isArray(r) ? r : [])).catch(() => setRows([])),
-      getAgents().then((a) => setAgents(Array.isArray(a) ? a : [])).catch(() => setAgents([])),
+      // Active agents only, as {id, fullName, uniqueReference} — the old call returned
+      // {agent, currentBalance} rows, so every option's value was undefined.
+      getAgentOptions().then((a) => setAgents(Array.isArray(a) ? a : [])).catch(() => setAgents([])),
     ]).finally(() => setLoading(false));
   }, []);
 

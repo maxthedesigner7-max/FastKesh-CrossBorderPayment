@@ -74,13 +74,23 @@ public class SupportService {
         });
     }
 
+    /** Newest first. {@code q}: customer, subject or transaction reference. */
     @Transactional(readOnly = true)
-    public List<SupportTicket> getAllTickets() {
-        List<SupportTicket> tickets = ticketRepo.findAll();
-        // Force-initialise lazy `responses` collection while the Hibernate session
-        // is still open, so Jackson can serialise it after the transaction closes.
+    public org.springframework.data.domain.Page<SupportTicket> getTickets(TicketStatus status, String q,
+                                                                          Integer page, Integer size) {
+        var spec = com.fastkesh.util.Specs.<SupportTicket>all(com.fastkesh.util.Specs.eq("status", status),
+                com.fastkesh.util.Specs.search(q, "customerEmail", "customerName", "subject", "transactionExternalId"));
+        var tickets = ticketRepo.findAll(spec, com.fastkesh.util.Paging.of(page, size,
+                org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt")));
+        // Force-initialise the lazy `responses` of this page's tickets while the
+        // session is open, so Jackson can serialise them after the transaction closes.
         tickets.forEach(t -> t.getResponses().size());
         return tickets;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Object[]> countByStatus() {
+        return ticketRepo.countByStatus();
     }
 
     @Transactional(readOnly = true)

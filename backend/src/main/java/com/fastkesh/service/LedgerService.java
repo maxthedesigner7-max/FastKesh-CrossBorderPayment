@@ -204,6 +204,11 @@ public class LedgerService {
         return latest.map(LedgerEntry::getBalanceAfter).orElse(BigDecimal.ZERO);
     }
 
+    public org.springframework.data.domain.Page<LedgerEntry> getEntriesPage(String accountId, String currency,
+                                                                            org.springframework.data.domain.Pageable pageable) {
+        return ledgerRepo.findByAccountIdAndCurrency(accountId, currency, pageable);
+    }
+
     public List<LedgerEntry> getEntriesForAccount(String accountId, String currency) {
         return ledgerRepo.findByAccountIdAndCurrencyOrderByCreatedAtDescSeqDesc(accountId, currency);
     }

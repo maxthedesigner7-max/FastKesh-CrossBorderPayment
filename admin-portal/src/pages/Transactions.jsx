@@ -1,42 +1,42 @@
-import React, { useState, useEffect } from 'react';
-import { Table, Button, Tag, Space, Typography, Input, Row, Col, Dropdown, App } from 'antd';
-import { Download, Filter, ArrowUpRight, MoreHorizontal, Activity, CheckCircle, Clock } from 'lucide-react';
+import React, { useState } from 'react';
+import { Table, Button, Tag, Space, Typography, Input, Row, Col, Dropdown, App, Select } from 'antd';
+import { Download, ArrowUpRight, MoreHorizontal, Activity, CheckCircle, Clock, Search } from 'lucide-react';
 import { KpiCard, StatusBadge, MonoId } from '../components/FKComponents';
-import { fmtBDT, fmtUSD, bdtToUsd } from '@fastkesh/shared/utils.js';
-import { getTransactions, verifyTransaction, completeTransaction } from '../api';
+import { fmtBDT, fmtUSD } from '@fastkesh/shared/utils.js';
+import useServerTable from '@fastkesh/shared/useServerTable.js';
+import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
+import { getTransactions, verifyTransaction, completeTransaction, downloadReport } from '../api';
 import dayjs from 'dayjs';
+
+const STATES = ['ALL', 'INIT', 'ASSIGNED', 'PENDING_MATCH', 'VERIFIED', 'COMPLETED', 'EXPIRED', 'DISPUTED', 'REFUNDED'];
 
 const { Text } = Typography;
 
 export default function Transactions() {
   const { message } = App.useApp();
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [state, setState] = useState('ALL');
+  const [exporting, setExporting] = useState(false);
+  const q = useDebouncedValue(search.trim());
 
-  const load = async () => {
-    setLoading(true);
+  // Paged, filtered and searched on the server; the KPI summary covers every transaction.
+  const { rows, summary, loading, pagination, reload: load, error } =
+    useServerTable(getTransactions, { filters: { q, state } });
+  const s = summary || {};
+
+  const exportCsv = async () => {
+    setExporting(true);
     try {
-      const res = await getTransactions();
-      setData(Array.isArray(res) ? res : []);
-    } catch {
-      message.error("Couldn't load transactions");
+      const to = dayjs().format('YYYY-MM-DD');
+      const from = dayjs().subtract(29, 'day').format('YYYY-MM-DD');
+      const res = await downloadReport('transactions', from, to);
+      message.success(res?.rows != null ? `Exported ${res.rows} transactions from the last 30 days` : 'Exported the last 30 days');
+    } catch (e) {
+      message.error(e.message || 'Export failed');
     } finally {
-      setLoading(false);
+      setExporting(false);
     }
   };
-
-  useEffect(() => { load(); }, []);
-
-  const filteredData = data.filter(d =>
-    d.externalId?.toLowerCase().includes(search.toLowerCase()) ||
-    d.beneficiaryNumber?.toLowerCase().includes(search.toLowerCase()) ||
-    d.providerReference?.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const totalVolume = data.reduce((acc, curr) => acc + (curr.state === 'COMPLETED' ? (parseFloat(curr.localAmount) || 0) : 0), 0);
-  const pendingVolume = data.reduce((acc, curr) => acc + ((curr.state === 'ASSIGNED' || curr.state === 'VERIFIED') ? (parseFloat(curr.localAmount) || 0) : 0), 0);
-  const successRate = data.length ? ((data.filter(d => d.state === 'COMPLETED').length / data.length) * 100).toFixed(1) : 0;
 
   const columns = [
     {
@@ -175,7 +175,7 @@ export default function Transactions() {
           <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>Every customer payment settled to a merchant.</Text>
         </div>
         <Space>
-           <Button icon={<Download size={14} />} style={{ borderRadius: 8, fontWeight: 600 }}>Export</Button>
+           <Button icon={<Download size={14} />} onClick={exportCsv} loading={exporting} style={{ borderRadius: 8, fontWeight: 600 }}>Export (30 days)</Button>
         </Space>
       </div>
 
@@ -183,59 +183,52 @@ export default function Transactions() {
         <Col xs={24} sm={12} lg={6}>
           <KpiCard
             title="Total volume"
-            value={fmtUSD(bdtToUsd(totalVolume))}
+            value={fmtUSD(s.completedUsd ?? 0)}
             icon={ArrowUpRight}
             iconBg="var(--fk-success-soft)"
             iconColor="var(--fk-success)"
-            subValue={`≈ ${fmtBDT(totalVolume)}`}
+            subValue={`≈ ${fmtBDT(s.completedLocal ?? 0)}`}
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
           <KpiCard
             title="Pending"
-            value={fmtUSD(bdtToUsd(pendingVolume))}
+            value={fmtUSD(s.pendingUsd ?? 0)}
             icon={Clock}
             iconBg="var(--fk-warning-soft)"
             iconColor="var(--fk-warning)"
-            subValue={`≈ ${fmtBDT(pendingVolume)}`}
+            subValue={`≈ ${fmtBDT(s.pendingLocal ?? 0)}`}
           />
         </Col>
-        <Col xs={24} sm={12} lg={6}><KpiCard title="Success rate" value={`${successRate}%`} icon={CheckCircle} iconBg="var(--fk-info-soft)" iconColor="var(--fk-info)" /></Col>
-        <Col xs={24} sm={12} lg={6}><KpiCard title="Total" value={data.length} icon={Activity} iconBg="var(--fk-surface-2)" iconColor="var(--fk-text-secondary)" /></Col>
+        <Col xs={24} sm={12} lg={6}><KpiCard title="Success rate" value={`${s.successRate ?? 0}%`} icon={CheckCircle} iconBg="var(--fk-info-soft)" iconColor="var(--fk-info)" /></Col>
+        <Col xs={24} sm={12} lg={6}><KpiCard title="Total" value={(s.total ?? 0).toLocaleString()} icon={Activity} iconBg="var(--fk-surface-2)" iconColor="var(--fk-text-secondary)" /></Col>
       </Row>
 
       <div className="fk-card" style={{ padding: 0 }}>
         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <Space size="middle" wrap>
             <Input
-              placeholder="Transaction ID"
-              style={{ width: 200, borderRadius: 8 }}
+              allowClear
+              prefix={<Search size={14} style={{ color: 'var(--fk-text-muted)' }} />}
+              placeholder="Transaction ID, provider or customer trx ID"
+              style={{ width: 320, borderRadius: 8 }}
               value={search}
               onChange={e => setSearch(e.target.value)}
             />
-            <Input placeholder="Merchant ID" style={{ width: 200, borderRadius: 8 }} />
-            <Input placeholder="Bank transaction ID" style={{ width: 200, borderRadius: 8 }} />
-            <Input placeholder="Customer number" style={{ width: 200, borderRadius: 8 }} />
+            <Select value={state} onChange={setState} style={{ width: 180 }}
+              options={STATES.map(v => ({ value: v, label: v === 'ALL' ? 'All statuses' : v.replace('_', ' ').toLowerCase().replace(/^./, c => c.toUpperCase()) }))} />
           </Space>
-          <Space>
-            <Button type="primary" style={{ borderRadius: 8, fontWeight: 600 }}>Apply</Button>
-            <Button type="text" style={{ fontWeight: 600 }}>Reset</Button>
-          </Space>
+          {(search || state !== 'ALL') && (
+            <Button type="text" onClick={() => { setSearch(''); setState('ALL'); }} style={{ fontWeight: 600 }}>Reset</Button>
+          )}
         </div>
-        <div style={{ padding: '12px 20px', borderBottom: '1px solid var(--fk-border-light)' }}>
-           <Space>
-              <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }} icon={<Filter size={10} />}>Payment method</Button>
-              <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }}>Status</Button>
-              <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }}>Date</Button>
-              <Button type="link" size="small" style={{ fontSize: 12 }}>More filters</Button>
-           </Space>
-        </div>
+        {error && <div style={{ padding: '10px 20px', color: 'var(--fk-danger)', fontSize: 13 }}>Couldn't load transactions: {error.message}</div>}
         <Table
           columns={columns}
-          dataSource={filteredData}
+          dataSource={rows}
           rowKey="id"
           loading={loading}
-          pagination={{ pageSize: 12 }}
+          pagination={pagination}
           size="small"
           scroll={{ x: 'max-content' }}
         />

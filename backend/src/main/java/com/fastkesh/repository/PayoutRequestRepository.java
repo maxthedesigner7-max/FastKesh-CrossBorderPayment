@@ -3,6 +3,7 @@ package com.fastkesh.repository;
 import com.fastkesh.entity.PayoutRequest;
 import com.fastkesh.entity.PayoutStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
@@ -12,7 +13,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public interface PayoutRequestRepository extends JpaRepository<PayoutRequest, UUID> {
+public interface PayoutRequestRepository extends JpaRepository<PayoutRequest, UUID>, JpaSpecificationExecutor<PayoutRequest> {
 
     Optional<PayoutRequest> findByMerchantIdAndIdempotencyKey(UUID merchantId, String idempotencyKey);
 
@@ -42,4 +43,7 @@ public interface PayoutRequestRepository extends JpaRepository<PayoutRequest, UU
     @org.springframework.data.jpa.repository.Query(
         "SELECT COALESCE(SUM(p.amountToken), 0) FROM PayoutRequest p WHERE p.status = 'SUBMITTED'")
     BigDecimal inFlightTokenAmount();
+
+    @org.springframework.data.jpa.repository.Query("select p.status, count(p) from PayoutRequest p group by p.status")
+    List<Object[]> countGroupedByStatus();
 }

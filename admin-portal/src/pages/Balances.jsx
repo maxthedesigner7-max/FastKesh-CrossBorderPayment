@@ -6,15 +6,16 @@ import StatTile from '@fastkesh/shared/StatTile.jsx';
 import EmptyState from '@fastkesh/shared/EmptyState.jsx';
 import { getBalances, getBalanceLedger } from '../api';
 import { fmt } from '@fastkesh/shared/utils.js';
+import useServerTable from '@fastkesh/shared/useServerTable.js';
 
 export default function Balances() {
   const [data, setData] = useState(null);
   const [ccy, setCcy] = useState('USD');
-  const [ledger, setLedger] = useState([]);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => { getBalances().then(setData).catch(() => setData({ balances: [] })).finally(() => setLoading(false)); }, []);
-  useEffect(() => { getBalanceLedger(ccy).then(setLedger).catch(() => setLedger([])); }, [ccy]);
+  useEffect(() => { getBalances().then(setData).catch(() => setData({ balances: [] })); }, []);
+  // The platform ledger, a page at a time (it used to load every entry to show 50).
+  const { rows: ledger, total, loading, pagination } =
+    useServerTable(getBalanceLedger, { pageSize: 12, filters: { currency: ccy } });
 
   const symbol = (c) => (c === 'USD' ? '$' : c === 'BDT' ? '৳' : `${c} `);
   const cols = [
@@ -45,10 +46,10 @@ export default function Balances() {
           <div className="fk-card-title">Ledger activity</div>
           <Segmented size="small" value={ccy} onChange={setCcy} options={(data?.balances || [{ currency: 'USD' }]).map((b) => b.currency)} />
         </div>
-        {ledger.length === 0 ? (
+        {!loading && total === 0 ? (
           <EmptyState title="No ledger entries yet" hint="Movements appear here once transactions settle in this currency." />
         ) : (
-          <Table dataSource={ledger} columns={cols} rowKey="id" size="small" pagination={{ pageSize: 12 }} loading={loading} />
+          <Table dataSource={ledger} columns={cols} rowKey="id" size="small" pagination={pagination} loading={loading} />
         )}
       </div>
     </div>

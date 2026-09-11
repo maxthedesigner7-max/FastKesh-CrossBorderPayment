@@ -1,13 +1,19 @@
 package com.fastkesh.controller.admin;
 
 import com.fastkesh.dto.response.CredentialResetResponse;
+import com.fastkesh.dto.response.PageResponse;
 import com.fastkesh.entity.AgentDevice;
 import com.fastkesh.entity.AgentProfile;
 import com.fastkesh.entity.AgentStatus;
+import com.fastkesh.repository.AgentProfileRepository;
 import com.fastkesh.service.AgentDeviceService;
 import com.fastkesh.service.AgentService;
 import com.fastkesh.service.LedgerService;
+import com.fastkesh.util.Paging;
+import com.fastkesh.util.Specs;
+import com.fastkesh.util.Summaries;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,20 +34,35 @@ import java.util.stream.Collectors;
 public class AdminAgentController {
 
     private final AgentService agentService;
+    private final AgentProfileRepository agentRepo;
     private final LedgerService ledgerService;
     private final AgentDeviceService agentDeviceService;
 
+    /** Newest first, each with its current float. {@code q}: name, email or phone. */
     @GetMapping
-    public ResponseEntity<?> listAgents() {
-        List<AgentProfile> agents = agentService.findAll();
-        List<Map<String, Object>> response = agents.stream().map(agent -> {
-            BigDecimal balance = agentService.getFloatBalance(agent.getId());
-            return Map.of(
-                "agent", agent,
-                "currentBalance", balance
-            );
-        }).collect(Collectors.toList());
-        return ResponseEntity.ok(response);
+    public PageResponse<Map<String, Object>> listAgents(@RequestParam(required = false) Integer page,
+                                                        @RequestParam(required = false) Integer size,
+                                                        @RequestParam(required = false) String status,
+                                                        @RequestParam(required = false) String q) {
+        var spec = Specs.<AgentProfile>all(
+                Specs.eq("status", Paging.parseEnum(AgentStatus.class, status, "status")),
+                Specs.search(q, "fullName", "email", "phone"));
+        return PageResponse.of(
+                agentRepo.findAll(spec, Paging.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))),
+                agent -> Map.<String, Object>of(
+                        "agent", agent,
+                        "currentBalance", agentService.getFloatBalance(agent.getId())),
+                Summaries.counts(agentRepo.countByStatus()));
+    }
+
+    /** Lightweight id → name list of active agents, for pickers (e.g. assigning a bank line). */
+    @GetMapping("/options")
+    public List<Map<String, Object>> agentOptions() {
+        return agentRepo.findAll(Specs.<AgentProfile>eq("status", AgentStatus.ACTIVE), Sort.by("fullName")).stream()
+                .map(a -> Map.<String, Object>of("id", a.getId(), "fullName", a.getFullName(),
+                        "phone", a.getPhone() == null ? "" : a.getPhone(),
+                        "uniqueReference", a.getUniqueReference() == null ? "" : a.getUniqueReference()))
+                .toList();
     }
 
     @GetMapping("/{id}")

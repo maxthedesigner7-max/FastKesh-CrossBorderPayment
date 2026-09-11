@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Table,
   Tag,
@@ -22,39 +22,21 @@ import {
 import { getAuditLogs } from '../api';
 import dayjs from 'dayjs';
 import KpiCard from '@fastkesh/shared/KpiCard.jsx';
+import useServerTable from '@fastkesh/shared/useServerTable.js';
+import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
 
 const { Text } = Typography;
 
 export default function AuditLogs() {
-  const [logs, setLogs] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [searchText, setSearchText] = useState('');
+  const q = useDebouncedValue(searchText.trim());
 
   const [selectedLog, setSelectedLog] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const loadLogs = async () => {
-    setLoading(true);
-    try {
-      const data = await getAuditLogs();
-      setLogs(Array.isArray(data) ? data : []);
-    } catch (error) {
-      console.error('Failed to load logs:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadLogs();
-  }, []);
-
-  const filteredLogs = logs.filter(log =>
-    log.performerEmail?.toLowerCase().includes(searchText.toLowerCase()) ||
-    log.action?.toLowerCase().includes(searchText.toLowerCase()) ||
-    log.details?.toLowerCase().includes(searchText.toLowerCase()) ||
-    log.ipAddress?.includes(searchText)
-  );
+  // The whole trail, server-paged (it used to stop at the latest 100 events).
+  const { rows, summary, loading, pagination, reload: loadLogs } =
+    useServerTable(getAuditLogs, { filters: { q } });
 
   const openDrawer = (log) => {
     setSelectedLog(log);
@@ -151,9 +133,9 @@ export default function AuditLogs() {
       </div>
 
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col xs={24} sm={8}><KpiCard title="Total events" value={logs.length} icon={ShieldAlert} iconBg="var(--fk-danger-soft)" iconColor="var(--fk-danger)" /></Col>
-        <Col xs={24} sm={8}><KpiCard title="Today" value={logs.filter(l => dayjs(l.timestamp).isSame(dayjs(), 'day')).length} icon={Activity} iconBg="var(--fk-info-soft)" iconColor="var(--fk-info)" /></Col>
-        <Col xs={24} sm={8}><KpiCard title="Admins" value={new Set(logs.map(l => l.performerEmail)).size} icon={User} iconBg="var(--fk-surface-2)" iconColor="var(--fk-text-secondary)" /></Col>
+        <Col xs={24} sm={8}><KpiCard title="Total events" value={(summary?.total ?? 0).toLocaleString()} icon={ShieldAlert} iconBg="var(--fk-danger-soft)" iconColor="var(--fk-danger)" /></Col>
+        <Col xs={24} sm={8}><KpiCard title="Today" value={summary?.today ?? 0} icon={Activity} iconBg="var(--fk-info-soft)" iconColor="var(--fk-info)" /></Col>
+        <Col xs={24} sm={8}><KpiCard title="Admins" value={summary?.performers ?? 0} icon={User} iconBg="var(--fk-surface-2)" iconColor="var(--fk-text-secondary)" /></Col>
       </Row>
 
       <div className="fk-card" style={{ padding: 0 }}>
@@ -170,10 +152,10 @@ export default function AuditLogs() {
 
         <Table
           columns={columns}
-          dataSource={filteredLogs}
+          dataSource={rows}
           loading={loading}
           rowKey="id"
-          pagination={{ pageSize: 15 }}
+          pagination={pagination}
           size="small"
         />
       </div>

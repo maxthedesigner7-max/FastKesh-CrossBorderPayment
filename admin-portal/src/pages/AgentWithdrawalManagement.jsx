@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Typography, Space, Row, Col, Table, Tag, Button, Input, Drawer, Descriptions, Avatar, App } from 'antd';
 import { ArrowUpToLine, Clock, Search, FileText, Send, Wallet, RefreshCw, AlertTriangle } from 'lucide-react';
 import { getAllAgentWithdrawals, approveAgentWithdrawal, completeAgentWithdrawal, rejectAgentWithdrawal } from '../api';
@@ -6,6 +6,8 @@ import { fmtUSD, fmtBDT, usdToBdt } from '@fastkesh/shared/utils.js';
 import dayjs from 'dayjs';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 import KpiCard from '@fastkesh/shared/KpiCard.jsx';
+import useServerTable, { countOf, amountOf } from '@fastkesh/shared/useServerTable.js';
+import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
 
 const { Text } = Typography;
 
@@ -20,9 +22,8 @@ const statusColor = (s) =>
 
 export default function AgentWithdrawalManagement() {
   const { message } = App.useApp();
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState([]);
   const [search, setSearch] = useState('');
+  const q = useDebouncedValue(search.trim());
 
   // Drawer state
   const [selectedTx, setSelectedTx] = useState(null);
@@ -30,28 +31,13 @@ export default function AgentWithdrawalManagement() {
   const [rejectReason, setRejectReason] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const res = await getAllAgentWithdrawals();
-      setData(Array.isArray(res) ? res : []);
-    } catch {
-      message.error("Couldn't load withdrawals");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Server-paged; the KPI summary covers every payout, not just this page.
+  const { rows, summary, loading, pagination, reload: loadData } =
+    useServerTable(getAllAgentWithdrawals, { filters: { q } });
 
-  useEffect(() => { loadData(); }, []);
-
-  const filteredData = data.filter(d =>
-    d.agentName?.toLowerCase().includes(search.toLowerCase()) ||
-    d.agentId?.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const totalPayouts = data.reduce((acc, curr) => acc + (curr.status === 'COMPLETED' ? curr.amount : 0), 0);
-  const pendingCount = data.filter(d => d.status === 'PENDING').length;
-  const processingCount = data.filter(d => d.status === 'APPROVED').length;
+  const totalPayouts = amountOf(summary, 'COMPLETED', 'USD');
+  const pendingCount = countOf(summary, 'PENDING');
+  const processingCount = countOf(summary, 'APPROVED');
 
   const handleApprove = async () => {
     setActionLoading(true);
@@ -213,10 +199,10 @@ export default function AgentWithdrawalManagement() {
         </div>
         <Table
           columns={columns}
-          dataSource={filteredData}
+          dataSource={rows}
           loading={loading}
           rowKey="id"
-          pagination={{ pageSize: 15 }}
+          pagination={pagination}
           size="small"
         />
       </div>

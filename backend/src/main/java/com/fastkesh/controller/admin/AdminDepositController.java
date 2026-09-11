@@ -1,7 +1,10 @@
 package com.fastkesh.controller.admin;
 
+import com.fastkesh.dto.response.PageResponse;
 import com.fastkesh.entity.Deposit;
 import com.fastkesh.repository.DepositRepository;
+import com.fastkesh.util.Paging;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,8 +20,8 @@ public class AdminDepositController {
     }
 
     @GetMapping
-    public List<Deposit> listDeposits() {
-        // In a real system, we would add pagination and filtering here.
-        return depositRepo.findAll();
+    public PageResponse<Deposit> listDeposits(@RequestParam(required = false) Integer page,
+                                              @RequestParam(required = false) Integer size) {
+        return PageResponse.of(depositRepo.findAll(Paging.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))));
     }
 }

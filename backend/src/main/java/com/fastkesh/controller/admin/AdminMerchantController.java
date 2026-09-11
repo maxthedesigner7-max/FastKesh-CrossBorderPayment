@@ -1,11 +1,16 @@
 package com.fastkesh.controller.admin;
 
 import com.fastkesh.dto.response.MessageResponse;
+import com.fastkesh.dto.response.PageResponse;
 import com.fastkesh.entity.Merchant;
 import com.fastkesh.entity.MerchantStatus;
 import com.fastkesh.repository.MerchantRepository;
 import com.fastkesh.service.MerchantService;
+import com.fastkesh.util.Paging;
+import com.fastkesh.util.Specs;
+import com.fastkesh.util.Summaries;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,9 +30,18 @@ public class AdminMerchantController {
     private final MerchantRepository merchantRepo;
     private final MerchantService merchantService;
 
+    /** Newest first. {@code q}: business name or contact email. */
     @GetMapping
-    public List<Merchant> listMerchants() {
-        return merchantRepo.findAll();
+    public PageResponse<Merchant> listMerchants(@RequestParam(required = false) Integer page,
+                                                @RequestParam(required = false) Integer size,
+                                                @RequestParam(required = false) String status,
+                                                @RequestParam(required = false) String q) {
+        var spec = Specs.<Merchant>all(
+                Specs.eq("status", Paging.parseEnum(MerchantStatus.class, status, "status")),
+                Specs.search(q, "businessName", "contactEmail"));
+        return PageResponse.of(merchantRepo.findAll(spec,
+                        Paging.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))),
+                Summaries.counts(merchantRepo.countByStatus()));
     }
 
     @GetMapping("/{id}")

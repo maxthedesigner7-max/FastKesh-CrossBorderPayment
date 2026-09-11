@@ -1,16 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Table, Button, Space, Tag, Avatar, Input, InputNumber, Select, App, Modal, Drawer, Form, Dropdown, Row, Col, Descriptions, Popconfirm } from 'antd';
 import { Plus, Search, MoreHorizontal, Users, MapPin, Activity, CheckCircle, XCircle, Mail, Phone, RefreshCw, AlertCircle, Edit3, KeyRound, Pencil, Smartphone } from 'lucide-react';
 import { getAgents, createAgent, updateAgent, activateAgent, suspendAgent, resetAgentPassword, getAgentLedger, getAgentDevices, revokeAgentDevice } from '../api';
+import useServerTable, { countOf } from '@fastkesh/shared/useServerTable.js';
+import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
+
+// Each row is { agent, currentBalance } — flatten for the table.
+const fetchAgents = async (params) => {
+  const res = await getAgents(params);
+  return { ...res, items: (res?.items ?? []).map((item) => ({ ...(item.agent || item), currentBalance: item.currentBalance })) };
+};
 import { fmtUSD, fmtBDT, usdToBdt, bdtToUsd, fmt } from '@fastkesh/shared/utils.js';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 import KpiCard from '@fastkesh/shared/KpiCard.jsx';
 
 export default function Agents() {
   const { message } = App.useApp();
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const q = useDebouncedValue(search.trim());
 
   // Modal state
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -30,32 +37,12 @@ export default function Agents() {
   const [editForm] = Form.useForm();
   const [editing, setEditing] = useState(false);
 
-  const load = async () => {
-    setLoading(true);
-    try {
-      const res = await getAgents();
-      // Backend returns [{ agent: {...}, currentBalance: 0 }]
-      const normalizedData = (Array.isArray(res) ? res : []).map(item => ({
-        ...(item.agent || item),
-        currentBalance: item.currentBalance
-      }));
-      setData(normalizedData);
-    } catch {
-      message.error("Couldn't load agents");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Server-paged and searched; the KPI counts cover every agent.
+  const { rows, summary, loading, pagination, reload: load } =
+    useServerTable(fetchAgents, { pageSize: 10, filters: { q } });
 
-  useEffect(() => { load(); }, []);
-
-  const filteredData = data.filter(d =>
-    d.fullName?.toLowerCase().includes(search.toLowerCase()) ||
-    d.email?.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const totalAgents = data.length;
-  const activeAgents = data.filter(d => d.status === 'ACTIVE').length;
+  const totalAgents = summary?.total ?? 0;
+  const activeAgents = countOf(summary, 'ACTIVE');
   const inactiveAgents = totalAgents - activeAgents;
 
   /* ── Actions ── */
@@ -286,10 +273,10 @@ export default function Agents() {
         </div>
         <Table
           columns={columns}
-          dataSource={filteredData}
+          dataSource={rows}
           loading={loading}
           rowKey="id"
-          pagination={{ pageSize: 10 }}
+          pagination={pagination}
         />
       </div>
 

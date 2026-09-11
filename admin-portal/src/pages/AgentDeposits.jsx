@@ -1,18 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Typography, Space, Row, Col, Table, Tag, Button, Input, Drawer, Descriptions, Upload, App } from 'antd';
 import { ArrowDownToLine, CheckCircle2, Clock, Search, FileText, Banknote, RefreshCw, Info, AlertTriangle, Upload as UploadIcon } from 'lucide-react';
 import { getDeposits, approveDeposit, rejectDeposit, uploadBankStatement } from '../api';
 import { fmtBDT, fmtUSD, bdtToUsd, usdToBdt } from '@fastkesh/shared/utils.js';
 import dayjs from 'dayjs';
 import KpiCard from '@fastkesh/shared/KpiCard.jsx';
+import useServerTable, { countOf, amountOf } from '@fastkesh/shared/useServerTable.js';
+import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
 
 const { Text } = Typography;
 
 export default function AgentDeposits() {
   const { message } = App.useApp();
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState([]);
   const [search, setSearch] = useState('');
+  const q = useDebouncedValue(search.trim());
 
   // Drawer state
   const [selectedTx, setSelectedTx] = useState(null);
@@ -20,29 +21,14 @@ export default function AgentDeposits() {
   const [rejectReason, setRejectReason] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const res = await getDeposits();
-      setData(Array.isArray(res) ? res : []);
-    } catch {
-      message.error("Couldn't load deposits");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Server-paged; the KPI summary covers every deposit, not just this page.
+  const { rows, summary, loading, pagination, reload: loadData } =
+    useServerTable(getDeposits, { filters: { q } });
 
-  useEffect(() => { loadData(); }, []);
-
-  const filteredData = data.filter(d =>
-    d.agentReference?.toLowerCase().includes(search.toLowerCase()) ||
-    d.bankTxnId?.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const pendingCount = data.filter(d => d.status === 'PENDING').length;
-  const autoMatchedCount = data.filter(d => d.status === 'MATCHED').length;
-  const approvedBdt = data.reduce((acc, curr) => acc + (curr.status === 'APPROVED' ? (curr.currency === 'BDT' ? parseFloat(curr.amount) : usdToBdt(curr.amount)) : 0), 0);
-  const approvedUsd = data.reduce((acc, curr) => acc + (curr.status === 'APPROVED' ? (curr.currency === 'BDT' ? bdtToUsd(curr.amount) : parseFloat(curr.amount)) : 0), 0);
+  const pendingCount = countOf(summary, 'PENDING');
+  const autoMatchedCount = countOf(summary, 'MATCHED');
+  const approvedBdt = amountOf(summary, 'APPROVED', 'BDT') + usdToBdt(amountOf(summary, 'APPROVED', 'USD'));
+  const approvedUsd = amountOf(summary, 'APPROVED', 'USD') + bdtToUsd(amountOf(summary, 'APPROVED', 'BDT'));
 
   const handleApprove = async () => {
     setActionLoading(true);
@@ -208,10 +194,10 @@ export default function AgentDeposits() {
         </div>
         <Table
           columns={columns}
-          dataSource={filteredData}
+          dataSource={rows}
           loading={loading}
           rowKey="id"
-          pagination={{ pageSize: 15 }}
+          pagination={pagination}
           size="small"
         />
       </div>
