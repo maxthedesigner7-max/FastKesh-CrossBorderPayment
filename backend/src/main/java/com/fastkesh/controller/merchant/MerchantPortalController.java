@@ -43,7 +43,8 @@ public class MerchantPortalController {
                         log.info("[MerchantPortal] getConfig() success for: {}", merchant.getBusinessName());
 
                         Map<String, Object> config = new HashMap<>();
-                        config.put("apiKey", merchant.getApiKey() != null ? merchant.getApiKey() : "");
+                        // Only the prefix: the secret is shown once, when it is generated.
+                        config.put("apiKeyPrefix", merchant.getApiKeyPrefix() != null ? merchant.getApiKeyPrefix() : "");
                         config.put("webhookUrl", merchant.getWebhookUrl() != null ? merchant.getWebhookUrl() : "");
                         config.put("webhookSecret",
                                         merchant.getWebhookSecret() != null ? merchant.getWebhookSecret() : "");

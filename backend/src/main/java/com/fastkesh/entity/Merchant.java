@@ -47,8 +47,11 @@ public class Merchant {
     @Column(name = "currency", nullable = false, length = 3)
     private String currency = "USD";
 
-    /** Plaintext API key — surfaced to the caller only on create / regenerate, never accepted as input. */
-    @Column(name = "api_key", unique = true, length = 255)
+    /**
+     * Plaintext API key — set only in the create / regenerate response and never
+     * persisted (only {@link #apiKeyHash} is). V36 wiped the plaintext column.
+     */
+    @Transient
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String apiKey;
 

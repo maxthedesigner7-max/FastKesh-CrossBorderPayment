@@ -73,19 +73,6 @@ public class MerchantService {
         this.objectMapper = objectMapper;
     }
 
-    @jakarta.annotation.PostConstruct
-    public void migrateExistingKeys() {
-        log.info("[Security] Checking for unhashed API keys...");
-        merchantRepo.findAll().stream()
-                .filter(m -> (m.getApiKeyHash() == null && m.getApiKey() != null) || (m.getApiKeyPrefix() == null && m.getApiKey() != null))
-                .forEach(m -> {
-                    log.info("[Security] Updating security metadata for merchant: {}", m.getBusinessName());
-                    if (m.getApiKeyHash() == null) m.setApiKeyHash(apiKeyService.hashKey(m.getApiKey()));
-                    if (m.getApiKeyPrefix() == null) m.setApiKeyPrefix(apiKeyService.getPrefix(m.getApiKey()));
-                    merchantRepo.save(m);
-                });
-    }
-
     @Transactional
     public Merchant createMerchant(Merchant merchant) {
         // Never trust client-supplied identity / credential fields on create — the
@@ -137,11 +124,6 @@ public class MerchantService {
     public Merchant findById(UUID id) {
         return merchantRepo.findById(id)
                 .orElseThrow(() -> new java.util.NoSuchElementException("Merchant not found: " + id));
-    }
-
-    public Merchant findByApiKey(String apiKey) {
-        return merchantRepo.findByApiKey(apiKey)
-                .orElseThrow(() -> new RuntimeException("Invalid API key"));
     }
 
     public BigDecimal getMerchantBalance(UUID merchantId) {
