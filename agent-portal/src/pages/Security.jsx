@@ -9,6 +9,7 @@ import {
   setupMfa, verifyMfa, disableMfa, getMe
 } from '../api';
 import { QRCodeSVG } from 'qrcode.react';
+import MfaCodeModal from '@fastkesh/shared/MfaCodeModal.jsx';
 
 const { Title, Text } = Typography;
 
@@ -48,6 +49,7 @@ export default function Security() {
   const [mfaData, setMfaData] = useState(null);
   const [mfaCode, setMfaCode] = useState('');
   const [verifying, setVerifying] = useState(false);
+  const [disableMfaOpen, setDisableMfaOpen] = useState(false);
 
   const loadData = async () => {
     try {
@@ -116,15 +118,7 @@ export default function Security() {
     }
   };
 
-  const handleDisableMfa = async () => {
-    try {
-      await disableMfa();
-      message.success('Two-factor turned off');
-      setTwoFA(false);
-    } catch (err) {
-      message.error("Couldn't turn off two-factor");
-    }
-  };
+  const handleDisableMfa = () => setDisableMfaOpen(true);
 
   const handleRevoke = async (id) => {
     try {
@@ -259,6 +253,21 @@ export default function Security() {
               size="middle"
             />
           </div>
+
+          <MfaCodeModal
+            open={disableMfaOpen}
+            title="Turn off two-factor?"
+            description="This makes your account less secure. Enter a current code from your authenticator app to confirm."
+            okText="Turn off"
+            danger
+            onCancel={() => setDisableMfaOpen(false)}
+            onConfirm={async (code) => {
+              await disableMfa(code);
+              setDisableMfaOpen(false);
+              message.success('Two-factor turned off');
+              setTwoFA(false);
+            }}
+          />
 
           <Modal
             title="Set up two-factor authentication"

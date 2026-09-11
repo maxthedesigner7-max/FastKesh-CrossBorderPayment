@@ -15,6 +15,7 @@ import com.fastkesh.repository.SystemUserRepository;
 import com.fastkesh.repository.UserSessionRepository;
 import com.fastkesh.service.DeviceParser;
 import com.fastkesh.service.JwtService;
+import com.fastkesh.service.LoginAttemptService;
 import com.fastkesh.util.Hashing;
 import dev.samstevens.totp.code.CodeVerifier;
 import dev.samstevens.totp.code.DefaultCodeGenerator;
@@ -27,6 +28,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -34,7 +36,9 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Duration;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -57,6 +61,7 @@ public class AuthController {
     private final UserDetailsService userDetailsService;
     private final MerchantRepository merchantRepo;
     private final AgentProfileRepository agentRepo;
+    private final LoginAttemptService loginAttempts;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> req, HttpServletRequest request) {
@@ -64,9 +69,27 @@ public class AuthController {
         String password = req.get("password");
         String mfaCode = req.get("mfaCode");
         String requestedRole = req.get("requiredRole");
+        String ip = request.getRemoteAddr();
+
+        // Brute-force throttle: too many recent failures for this account or IP.
+        Optional<Duration> blocked = loginAttempts.blockedFor(email, ip);
+        if (blocked.isPresent()) {
+            long minutes = Math.max(1, (blocked.get().toSeconds() + 59) / 60);
+            log.warn("[Auth] Throttled sign-in for {} from {}", email, ip);
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .header("Retry-After", String.valueOf(blocked.get().toSeconds()))
+                    .body(ErrorResponse.of(HttpStatus.TOO_MANY_REQUESTS,
+                            "Too many failed sign-in attempts. Try again in " + minutes + " minute"
+                                    + (minutes == 1 ? "" : "s") + ".", request.getRequestURI()));
+        }
 
         // Throws BadCredentialsException on a bad password — handled globally as 401.
-        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(email, password));
+        try {
+            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(email, password));
+        } catch (AuthenticationException e) {
+            loginAttempts.recordFailure(email, ip);
+            throw e;
+        }
 
         SystemUser user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
@@ -108,13 +131,15 @@ public class AuthController {
             }
             CodeVerifier verifier = new DefaultCodeVerifier(new DefaultCodeGenerator(), new SystemTimeProvider());
             if (!verifier.isValidCode(user.getTwoFactorSecret(), mfaCode)) {
+                loginAttempts.recordFailure(email, ip); // the 2FA code space is small — count guesses
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(ErrorResponse.of(HttpStatus.UNAUTHORIZED, "Invalid MFA code", request.getRequestURI()));
             }
         }
 
+        loginAttempts.recordSuccess(email);
+
         String userAgent = request.getHeader("User-Agent");
-        String ip = request.getRemoteAddr();
 
         // Replace any prior session from the same device + IP.
         sessionRepo.findByUserEmailAndIpAddressAndUserAgentAndRevokedFalse(email, ip, userAgent)

@@ -13,6 +13,7 @@ import {
 } from '../api';
 import { QRCodeSVG } from 'qrcode.react';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
+import MfaCodeModal from '@fastkesh/shared/MfaCodeModal.jsx';
 
 const { Title, Text } = Typography;
 
@@ -41,6 +42,7 @@ export default function Profile() {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [disableMfaOpen, setDisableMfaOpen] = useState(false);
 
   // Security state
   const [sessions, setSessions] = useState([]);
@@ -148,15 +150,7 @@ export default function Profile() {
     }
   };
 
-  const handleDisableMfa = async () => {
-    try {
-      await disableMfa();
-      msg.success('Two-factor turned off');
-      loadProfile();
-    } catch (err) {
-      msg.error("Couldn't turn off two-factor");
-    }
-  };
+  const handleDisableMfa = () => setDisableMfaOpen(true);
 
   const sessionColumns = [
     {
@@ -340,6 +334,21 @@ export default function Profile() {
           </div>
         </div>
       )}
+
+      <MfaCodeModal
+        open={disableMfaOpen}
+        title="Turn off two-factor?"
+        description="This makes your account less secure. Enter a current code from your authenticator app to confirm."
+        okText="Turn off"
+        danger
+        onCancel={() => setDisableMfaOpen(false)}
+        onConfirm={async (code) => {
+          await disableMfa(code);
+          setDisableMfaOpen(false);
+          msg.success('Two-factor turned off');
+          loadProfile();
+        }}
+      />
 
       {/* MFA modal */}
       <Modal

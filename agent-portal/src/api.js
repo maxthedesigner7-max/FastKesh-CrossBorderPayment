@@ -44,7 +44,7 @@ export const getSessions = () => api('/api/user/sessions');
 export const revokeSession = (id) => api(`/api/user/sessions/${id}/revoke`, { method: 'POST' });
 export const setupMfa = () => api('/api/user/mfa/setup', { method: 'POST' });
 export const verifyMfa = (code) => api('/api/user/mfa/verify', { method: 'POST', body: JSON.stringify({ code }) });
-export const disableMfa = () => api('/api/user/mfa/disable', { method: 'POST' });
+export const disableMfa = (code) => api('/api/user/mfa/disable', { method: 'POST', body: JSON.stringify({ code }) });
 
 // Notifications
 export const getNotifications = () => api('/api/notifications');

@@ -11,10 +11,8 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.client.ResourceAccessException;
 
 import java.math.BigDecimal;
-import java.net.HttpRetryException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -53,16 +51,9 @@ class PaymentCompletionGuardsIT extends AbstractPipelineIT {
         Transaction txn = createPayment(merchant, "it-public-confirm", 20.00);
 
         // The checkout token is in every customer's URL. This used to be permitAll.
-        int status;
-        try {
-            status = rest.postForEntity(
-                    base() + "/api/agent/confirm/" + txn.getPaymentPageToken(),
-                    new HttpEntity<>(Map.of("providerReference", "FAKE")), String.class).getStatusCode().value();
-        } catch (ResourceAccessException e) {
-            // The JDK client surfaces a 401 challenge on a streamed POST as HttpRetryException.
-            assertThat(e.getCause()).isInstanceOf(HttpRetryException.class);
-            status = ((HttpRetryException) e.getCause()).responseCode();
-        }
+        int status = rest.postForEntity(
+                base() + "/api/agent/confirm/" + txn.getPaymentPageToken(),
+                new HttpEntity<>(Map.of("providerReference", "FAKE")), String.class).getStatusCode().value();
 
         assertThat(status).isIn(401, 403, 404);
         assertThat(txnRepo.findById(txn.getId()).orElseThrow().getState()).isEqualTo(TransactionState.ASSIGNED);

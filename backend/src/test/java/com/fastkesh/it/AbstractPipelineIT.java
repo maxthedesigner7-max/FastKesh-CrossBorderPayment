@@ -30,6 +30,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
@@ -143,6 +144,9 @@ public abstract class AbstractPipelineIT {
         }
         seedBdtFxRate();
         webhookSink.clear();
+        // java.net.http client: the default HttpURLConnection throws on a 401 to a
+        // POST with a body instead of returning it, and several tests assert 401s.
+        rest.getRestTemplate().setRequestFactory(new JdkClientHttpRequestFactory());
     }
 
     /** V1 normally seeds this; with Flyway off the test provides it. */
