@@ -47,6 +47,13 @@ public class LedgerService {
         AgentProfile agent = agentRepo.findAndLockById(txn.getAssignedAgentId())
                 .orElseThrow(() -> new IllegalStateException("Agent not found: " + txn.getAssignedAgentId()));
 
+        // Last line of defence against a double credit: the swap is posted at most
+        // once per transaction, whatever path (or race) got us here. Checked after
+        // taking the account locks so a concurrent poster has already committed.
+        if (ledgerRepo.countByTransactionId(txn.getId()) > 0) {
+            throw new IllegalStateException("Atomic swap already posted for txn " + txn.getId());
+        }
+
         String agentId    = txn.getAssignedAgentId().toString();
         String merchantId = txn.getMerchantId().toString();
         String localCcy   = txn.getTargetCurrency();

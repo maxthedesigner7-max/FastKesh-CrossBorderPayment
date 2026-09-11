@@ -118,12 +118,8 @@ public class AgentPortalController {
         if (userOpt.isEmpty()) return ResponseEntity.status(401).build();
         SystemUser user = userOpt.get();
 
-        Optional<AgentProfile> agentOpt = agentRepo.findByEmailIgnoreCase(user.getEmail());
-        if (agentOpt.isEmpty()) {
-            agentOpt = agentRepo.findByFullNameIgnoreCase(user.getFullName());
-        }
-
-        AgentProfile agent = agentOpt.orElse(null);
+        // Identity is the login email only — never a display-name lookalike.
+        AgentProfile agent = agentRepo.findByEmailIgnoreCase(user.getEmail()).orElse(null);
 
         if (agent == null) {
             return ResponseEntity.ok(Map.of(
@@ -250,31 +246,43 @@ public class AgentPortalController {
         return ResponseEntity.ok(commissions);
     }
 
+    /**
+     * The agent confirms they received the customer's local payment. Only the agent
+     * the transaction is assigned to may do this — the swap debits <em>their</em> USD
+     * float — and only while it is still open (completing an expired payment is an
+     * admin-only override).
+     */
     @PostMapping("/transactions/{id}/verify")
-    public ResponseEntity<?> verifyTransaction(@PathVariable java.util.UUID id, @RequestBody Map<String, String> body) {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<SystemUser> userOpt = userRepo.findByEmailIgnoreCase(email);
-        
-        if (userOpt.isEmpty()) return ResponseEntity.status(401).build();
+    public ResponseEntity<?> verifyTransaction(@PathVariable java.util.UUID id,
+                                               @RequestBody(required = false) Map<String, String> body) {
+        AgentProfile agent = resolveAgent();
+        if (agent == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
-        Optional<AgentProfile> agentOpt = agentRepo.findByEmailIgnoreCase(userOpt.get().getEmail());
-        if (agentOpt.isEmpty()) {
-            agentOpt = agentRepo.findByFullNameIgnoreCase(userOpt.get().getFullName());
+        Transaction txn = txnRepo.findById(id).orElse(null);
+        if (txn == null || !agent.getId().equals(txn.getAssignedAgentId())) {
+            // Same answer for "missing" and "someone else's" — don't confirm other agents' ids.
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Transaction not found"));
+        }
+        if (txn.getState() != com.fastkesh.entity.TransactionState.ASSIGNED
+                && txn.getState() != com.fastkesh.entity.TransactionState.PENDING_MATCH) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", "Transaction is " + txn.getState() + " and can no longer be confirmed"));
         }
 
-        if (agentOpt.isEmpty()) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        
-        String providerReference = body.getOrDefault("providerReference", "manual-verify");
-        String provider = body.getOrDefault("provider", "Agent App");
+        Map<String, String> b = body != null ? body : Map.of();
+        String providerReference = b.getOrDefault("providerReference", "manual-verify");
+        String provider = b.getOrDefault("provider", "Agent App");
 
         try {
-            // Throws a domain exception if the transaction doesn't exist or isn't in ASSIGNED state.
             Transaction verified = orchestrator.verifyPayment(id, providerReference, provider);
+            auditService.log("AGENT_CONFIRM_PAYMENT", "TRANSACTION", id.toString(),
+                    "Agent " + agent.getFullName() + " confirmed receipt. Ref: " + providerReference);
             return ResponseEntity.ok(Map.of("message", "Transaction verified and atomic swap complete", "transactionId", verified.getId()));
         } catch (IllegalStateException | IllegalArgumentException | java.util.NoSuchElementException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
+
     @GetMapping("/transactions")
     public ResponseEntity<?> getTransactions() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -442,17 +450,5 @@ public class AgentPortalController {
         AgentProfile agent = agentOpt.get();
 
         return ResponseEntity.ok(analyticsService.getForecast(agent.getId(), false));
-    }
-
-    @PostMapping("/confirm/{token}")
-    public ResponseEntity<?> confirmPayment(@PathVariable String token, @RequestBody Map<String, String> body) {
-        try {
-            java.util.UUID id = orchestrator.getTransactionByToken(token).getId();
-            Transaction completed = orchestrator.verifyPayment(id, body.get("providerReference"), body.get("provider"));
-            auditService.log("AGENT_CONFIRM_PAYMENT", "TRANSACTION", completed.getId().toString(), "Agent confirmed receipt via token");
-            return ResponseEntity.ok(Map.of("status", "COMPLETED", "message", "Payment confirmed"));
-        } catch (IllegalStateException | IllegalArgumentException | java.util.NoSuchElementException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
     }
 }

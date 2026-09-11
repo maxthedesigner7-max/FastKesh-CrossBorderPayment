@@ -2,7 +2,10 @@ package com.fastkesh.repository;
 
 import com.fastkesh.entity.Transaction;
 import com.fastkesh.entity.TransactionState;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -13,6 +16,15 @@ import java.util.UUID;
 
 @Repository
 public interface TransactionRepository extends JpaRepository<Transaction, UUID> {
+
+    /**
+     * SELECT ... FOR UPDATE. Every state transition that can lead to the atomic
+     * swap goes through this, so two racing completers (matcher sweep, agent,
+     * admin, provider callback) serialise on the row and the loser sees COMPLETED.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from Transaction t where t.id = :id")
+    Optional<Transaction> findAndLockById(UUID id);
 
     Optional<Transaction> findByExternalId(String externalId);
 
@@ -28,7 +40,9 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
 
     List<Transaction> findTop5ByOrderByCreatedAtDesc();
 
-    List<Transaction> findByStateAndExpiresAtBefore(TransactionState state, LocalDateTime now);
+    /** Ids only, so the expiry job's per-row locked re-read loads fresh state rather than a cached copy. */
+    @Query("select t.id from Transaction t where t.state = :state and t.expiresAt < :now")
+    List<UUID> findIdsByStateAndExpiresAtBefore(TransactionState state, LocalDateTime now);
 
     Optional<Transaction> findByCustomerTrxId(String customerTrxId);
 

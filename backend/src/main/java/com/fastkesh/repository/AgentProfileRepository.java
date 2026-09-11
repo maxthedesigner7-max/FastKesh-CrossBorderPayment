@@ -21,7 +21,6 @@ public interface AgentProfileRepository extends JpaRepository<AgentProfile, UUID
 
     Optional<AgentProfile> findByEmailIgnoreCase(String email);
 
-    Optional<AgentProfile> findByFullNameIgnoreCase(String fullName);
 
     Optional<AgentProfile> findByEmail(String email);
 

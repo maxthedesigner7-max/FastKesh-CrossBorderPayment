@@ -51,7 +51,6 @@ public class SecurityConfig {
                 .requestMatchers("/pay/**", "/api/pay/**").permitAll()
                 .requestMatchers("/api/v1/**").authenticated()
                 .requestMatchers("/error").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/agent/confirm/**").permitAll()
                 .requestMatchers("/api/user/**").authenticated()
                 .requestMatchers("/api/admin/**").hasAnyAuthority("ROLE_SUPER_ADMIN", "ROLE_ADMIN")
                 .requestMatchers("/api/merchant/**").hasAnyAuthority("ROLE_MERCHANT", "ROLE_SUPER_ADMIN")
