@@ -103,9 +103,6 @@ export const verifyMfa = (code) => api('/api/user/mfa/verify', { method: 'POST',
 export const disableMfa = (code) => api('/api/user/mfa/disable', { method: 'POST', body: JSON.stringify({ code }) });
 
 // API Config APIs
-export const getApiKeys = () => api('/api/admin/api-keys');
-export const createApiKey = (data) => api('/api/admin/api-keys', { method: 'POST', body: JSON.stringify(data) });
-export const revokeApiKey = (id) => api(`/api/admin/api-keys/${id}`, { method: 'DELETE' });
 
 // Settings — Profile
 export const getAdminLogs = (params) => api(`/api/admin/logs${toQuery(params)}`);

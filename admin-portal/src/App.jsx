@@ -25,7 +25,6 @@ const Disputes = lazy(() => import('./pages/Disputes'));
 const Transactions = lazy(() => import('./pages/Transactions'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Security = lazy(() => import('./pages/Security'));
-const ApiConfig = lazy(() => import('./pages/ApiConfig'));
 const Withdrawals = lazy(() => import('./pages/Withdrawals'));
 const AgentDeposits = lazy(() => import('./pages/AgentDeposits'));
 const AgentWithdrawalManagement = lazy(() => import('./pages/AgentWithdrawalManagement'));
@@ -125,7 +124,6 @@ function AppShell() {
             <Route path="/people/customers"          element={<Customers />} />
             <Route path="/reports"                   element={<Reports />} />
             <Route path="/settings/team"             element={<Team />} />
-            <Route path="/settings/api-keys"         element={<ApiConfig />} />
             <Route path="/settings/webhooks"         element={<WebhookLogs />} />
             <Route path="/settings/support"          element={<Support />} />
             <Route path="/settings/audit"            element={<AuditLogs />} />
