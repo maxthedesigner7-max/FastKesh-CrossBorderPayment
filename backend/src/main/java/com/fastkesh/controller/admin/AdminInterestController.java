@@ -1,5 +1,9 @@
 package com.fastkesh.controller.admin;
 
+import org.springframework.data.domain.Sort;
+import com.fastkesh.util.Specs;
+import com.fastkesh.util.Paging;
+import com.fastkesh.dto.response.PageResponse;
 import com.fastkesh.entity.AgentProfile;
 import com.fastkesh.entity.Merchant;
 import com.fastkesh.repository.AgentProfileRepository;
@@ -30,17 +34,20 @@ public class AdminInterestController {
     private final com.fastkesh.service.ApprovalService approvalService;
     private final AuditService auditService;
 
+    /** Merchant commission / payout-fee rates, by name. {@code q}: business name or contact email. */
     @GetMapping("/merchants")
-    public ResponseEntity<List<Map<String, Object>>> listMerchantRates() {
-        List<Map<String, Object>> rates = merchantRepo.findAll().stream().map(m -> {
+    public PageResponse<Map<String, Object>> listMerchantRates(@RequestParam(required = false) Integer page,
+                                                               @RequestParam(required = false) Integer size,
+                                                               @RequestParam(required = false) String q) {
+        var spec = Specs.<com.fastkesh.entity.Merchant>search(q, "businessName", "contactEmail");
+        return PageResponse.of(merchantRepo.findAll(spec, Paging.of(page, size, Sort.by("businessName"))), m -> {
             Map<String, Object> map = new HashMap<>();
             map.put("id", m.getId());
             map.put("businessName", m.getBusinessName());
             map.put("commissionRate", m.getCommissionRate());
             map.put("payoutFeeRate", m.getPayoutFeeRate());
             return map;
-        }).toList();
-        return ResponseEntity.ok(rates);
+        }, null);
     }
 
     @PutMapping("/merchants/{id}")
@@ -88,16 +95,19 @@ public class AdminInterestController {
 
     // ── Agent Rates ──────────────────────────────────────────────────────────
 
+    /** Agent commission rates, by name. {@code q}: name or email. */
     @GetMapping("/agents")
-    public ResponseEntity<List<Map<String, Object>>> listAgentRates() {
-        List<Map<String, Object>> rates = agentRepo.findAll().stream().map(a -> {
+    public PageResponse<Map<String, Object>> listAgentRates(@RequestParam(required = false) Integer page,
+                                                            @RequestParam(required = false) Integer size,
+                                                            @RequestParam(required = false) String q) {
+        var spec = Specs.<com.fastkesh.entity.AgentProfile>search(q, "fullName", "email");
+        return PageResponse.of(agentRepo.findAll(spec, Paging.of(page, size, Sort.by("fullName"))), a -> {
             Map<String, Object> map = new HashMap<>();
             map.put("id", a.getId());
             map.put("fullName", a.getFullName());
             map.put("commissionRate", a.getCommissionRate());
             return map;
-        }).toList();
-        return ResponseEntity.ok(rates);
+        }, null);
     }
 
     @PutMapping("/agents/{id}")
@@ -113,8 +123,29 @@ public class AdminInterestController {
     // ── Approval Management ──────────────────────────────────────────────────
 
     @GetMapping("/approvals")
-    public ResponseEntity<List<com.fastkesh.entity.ApprovalRequest>> listPendingApprovals() {
-        return ResponseEntity.ok(approvalRepo.findByStatus(com.fastkesh.entity.ApprovalRequest.ApprovalStatus.PENDING));
+    public ResponseEntity<List<Map<String, Object>>> listPendingApprovals() {
+        var pending = approvalRepo.findByStatus(com.fastkesh.entity.ApprovalRequest.ApprovalStatus.PENDING);
+        // Resolve the subject's name here: the rate lists are paged, so the page
+        // can no longer look it up in whatever rows it happens to be showing.
+        return ResponseEntity.ok(pending.stream().map(r -> {
+            Map<String, Object> m = new HashMap<>();
+            m.put("id", r.getId());
+            m.put("requestedBy", r.getRequestedBy());
+            m.put("actionType", r.getActionType());
+            m.put("entityId", r.getEntityId());
+            m.put("newData", r.getNewData());
+            m.put("status", r.getStatus());
+            m.put("targetName", targetName(r.getEntityId()));
+            return m;
+        }).toList());
+    }
+
+    /** Merchant or agent display name for an approval's subject. */
+    private String targetName(UUID entityId) {
+        if (entityId == null) return "—";
+        return merchantRepo.findById(entityId).map(com.fastkesh.entity.Merchant::getBusinessName)
+                .or(() -> agentRepo.findById(entityId).map(com.fastkesh.entity.AgentProfile::getFullName))
+                .orElse(entityId.toString().substring(0, 8));
     }
 
     @PostMapping("/approvals/{id}/approve")

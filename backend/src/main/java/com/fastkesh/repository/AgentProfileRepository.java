@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -39,4 +40,35 @@ public interface AgentProfileRepository extends JpaRepository<AgentProfile, UUID
 
     @Query("select a.status, count(a) from AgentProfile a group by a.status")
     List<Object[]> countByStatus();
+
+    /**
+     * Active agents holding at least {@code minBalance} in {@code currency}, most float
+     * first — an account's balance is the running total on its latest ledger entry.
+     * One query, instead of loading every agent and reading each balance in turn.
+     */
+    @Query(value = """
+            SELECT a.id FROM agent_profiles a
+              JOIN LATERAL (SELECT e.balance_after
+                              FROM ledger_entries e
+                             WHERE e.account_id = a.id::text AND e.currency = :currency
+                          ORDER BY e.created_at DESC, e.seq DESC
+                             LIMIT 1) bal ON TRUE
+             WHERE a.status = 'ACTIVE' AND bal.balance_after >= :minBalance
+          ORDER BY bal.balance_after DESC
+             LIMIT :maxRows
+            """, nativeQuery = true)
+    List<UUID> findActiveWithFloat(@Param("currency") String currency,
+                                   @Param("minBalance") java.math.BigDecimal minBalance,
+                                   @Param("maxRows") int maxRows);
+
+    /** Total float held across all agents in one currency. */
+    @Query(value = """
+            SELECT COALESCE(SUM(bal.balance_after), 0) FROM agent_profiles a
+              JOIN LATERAL (SELECT e.balance_after
+                              FROM ledger_entries e
+                             WHERE e.account_id = a.id::text AND e.currency = :currency
+                          ORDER BY e.created_at DESC, e.seq DESC
+                             LIMIT 1) bal ON TRUE
+            """, nativeQuery = true)
+    java.math.BigDecimal sumFloat(@Param("currency") String currency);
 }
