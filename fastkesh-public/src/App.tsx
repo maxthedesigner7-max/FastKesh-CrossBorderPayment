@@ -72,7 +72,7 @@ function Navbar() {
             Apply
           </Link>
           <button
-            className="lg:hidden text-slate-900"
+            className="lg:hidden text-ink"
             onClick={() => setOpen((v) => !v)}
             aria-label="Menu"
           >
@@ -81,7 +81,7 @@ function Navbar() {
         </div>
       </div>
       {open && (
-        <div className="border-t border-slate-100 bg-white lg:hidden">
+        <div className="border-t border-ink/10 bg-white lg:hidden">
           <div className="section flex flex-col py-3">
             {NAV.map((n) => (
               <NavLink
@@ -132,7 +132,7 @@ function Footer() {
     },
   ];
   return (
-    <footer className="border-t border-slate-100 bg-slate-50">
+    <footer className="border-t border-ink/10 band">
       <div className="section grid gap-10 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Wordmark />
@@ -156,7 +156,7 @@ function Footer() {
           </div>
         ))}
       </div>
-      <div className="section flex flex-col items-center justify-between gap-3 border-t border-slate-200 py-6 text-xs text-slate-400 md:flex-row">
+      <div className="section flex flex-col items-center justify-between gap-3 border-t border-ink/10 py-6 text-xs text-slate-400 md:flex-row">
         <span>© {new Date().getFullYear()} FastKesh Ltd.</span>
         <span>Bangladesh · bKash · Nagad · Rocket</span>
       </div>
@@ -187,7 +187,7 @@ function Layout({ children }: { children: React.ReactNode }) {
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden border-b border-slate-100 bg-wash">
+    <section className="relative overflow-hidden border-b border-ink/10 bg-wash">
       <div className="bg-dots absolute inset-0 opacity-70" aria-hidden="true" />
       <div
         className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full opacity-50 blur-3xl fk-float"
@@ -303,7 +303,7 @@ function Home() {
 
       {/* how it works — animated flow */}
       <Section
-        className="bg-slate-50"
+        className="band"
         eyebrow="How it works"
         title="One payment, three moves"
         lede="Create it, the customer pays it, the swap settles it — follow the money through each move."
@@ -320,7 +320,7 @@ function Home() {
       <SettleSection />
 
       {/* pricing — count-up example */}
-      <Section className="bg-slate-50" eyebrow="Pricing" title="A spread on the rate. Nothing else.">
+      <Section className="band" eyebrow="Pricing" title="A spread on the rate. Nothing else.">
         <div className="grid gap-8 md:grid-cols-2 md:items-center">
           <Reveal>
             <p className="text-lg leading-relaxed text-slate-600">
@@ -346,9 +346,9 @@ function Home() {
                     <span className="font-semibold tabular-nums text-slate-800">{v}</span>
                   </div>
                 ))}
-                <div className="flex items-baseline justify-between border-t border-slate-200 pt-2">
-                  <span className="font-bold text-slate-900">You're credited</span>
-                  <span className="text-lg font-extrabold tabular-nums text-slate-900">
+                <div className="flex items-baseline justify-between border-t border-ink/10 pt-2">
+                  <span className="font-bold text-ink">You're credited</span>
+                  <span className="text-lg font-extrabold tabular-nums text-ink">
                     <CountUp value={24.95} prefix="$" decimals={2} />
                   </span>
                 </div>
@@ -366,7 +366,7 @@ function Home() {
         <div className="section grid gap-12 lg:grid-cols-[1fr_0.9fr] lg:items-center">
           <Reveal>
             <span className="eyebrow text-primary-soft">Integrity</span>
-            <h2 className="mt-4 text-3xl md:text-4xl text-white text-balance">
+            <h2 className="mt-4 text-4xl md:text-5xl text-white text-balance">
               Built so money is never lost or double-counted
             </h2>
             <p className="mt-4 max-w-xl leading-relaxed text-slate-300">

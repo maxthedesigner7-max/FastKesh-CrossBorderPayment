@@ -35,7 +35,7 @@ export function ApplySteps() {
               {i + 1}
             </span>
             <div>
-              <div className="text-sm font-bold text-slate-900">{s.t}</div>
+              <div className="text-sm font-bold text-ink">{s.t}</div>
               <p className="mt-0.5 text-sm leading-relaxed text-slate-600">{s.d}</p>
             </div>
           </motion.div>
@@ -56,20 +56,20 @@ const GRANTS = [
 export function OnApproval() {
   const reduce = useReducedMotion();
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
+    <div className="rounded-2xl border border-ink/10 bg-white p-5">
       <div className="text-xs font-bold uppercase tracking-widest text-slate-400">On approval</div>
       <div className="mt-3 grid grid-cols-2 gap-3">
         {GRANTS.map((g, i) => (
           <motion.div
             key={g.t}
-            className="rounded-xl bg-slate-50 p-3"
+            className="rounded-xl band p-3"
             initial={reduce ? false : { opacity: 0, y: 8 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.06, duration: 0.35 }}
           >
             <g.icon size={16} color={BLUE} />
-            <div className="mt-1.5 text-xs font-bold text-slate-900">{g.t}</div>
+            <div className="mt-1.5 text-xs font-bold text-ink">{g.t}</div>
             <div className="text-[11px] text-slate-500">{g.d}</div>
           </motion.div>
         ))}

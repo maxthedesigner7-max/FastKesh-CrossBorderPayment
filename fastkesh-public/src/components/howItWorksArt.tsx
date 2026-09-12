@@ -145,7 +145,7 @@ export function RailScenes() {
             </defs>
           </svg>
           <div>
-            <div className="text-sm font-bold text-slate-900">Official mobile money</div>
+            <div className="text-sm font-bold text-ink">Official mobile money</div>
             <p className="mt-1 text-xs leading-relaxed text-slate-600">
               The customer pays on the bKash / Nagad / Rocket gateway. The provider’s callback echoes
               your reference and the payment settles.
@@ -172,7 +172,7 @@ export function RailScenes() {
             <rect x="100" y="14" width="16" height="20" rx="3" fill="#fff" stroke={LINE} />
           </svg>
           <div>
-            <div className="text-sm font-bold text-slate-900">Agent SMS forwarder</div>
+            <div className="text-sm font-bold text-ink">Agent SMS forwarder</div>
             <p className="mt-1 text-xs leading-relaxed text-slate-600">
               The customer sends to an agent wallet; the “you received Tk X” SMS is forwarded and
               matched on the exact amount. No merchant account needed.
@@ -191,7 +191,7 @@ export function RailScenes() {
             <path d="M92 22v9l6 3" stroke={AMBER} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <div>
-            <div className="text-sm font-bold text-slate-900">Customer confirmation</div>
+            <div className="text-sm font-bold text-ink">Customer confirmation</div>
             <p className="mt-1 text-xs leading-relaxed text-slate-600">
               “I’ve paid” moves the payment to pending and asks the matcher to look now — but a real
               sighting from another rail still has to confirm it.

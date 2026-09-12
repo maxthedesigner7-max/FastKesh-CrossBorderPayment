@@ -79,7 +79,7 @@ export default function HowItWorks() {
               <Item key={s.t}>
                 <div className="relative flex gap-5">
                   <div className="relative z-10 shrink-0">
-                    <span className="grid h-14 w-14 place-items-center rounded-2xl border border-slate-200 bg-white shadow-sm md:h-16 md:w-16">
+                    <span className="grid h-14 w-14 place-items-center rounded-2xl border border-ink/10 bg-white shadow-sm md:h-16 md:w-16">
                       <s.Glyph className="h-9 w-9" />
                     </span>
                     <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-primary text-[10px] font-black text-white">
@@ -87,7 +87,7 @@ export default function HowItWorks() {
                     </span>
                   </div>
                   <div className="pt-1.5">
-                    <div className="font-bold text-slate-900">{s.t}</div>
+                    <div className="font-bold text-ink">{s.t}</div>
                     <p className="mt-1 text-sm leading-relaxed text-slate-600">{s.d}</p>
                   </div>
                 </div>
@@ -97,7 +97,7 @@ export default function HowItWorks() {
         </div>
       </Section>
 
-      <Section className="bg-slate-50" eyebrow="The atomic swap" title="Why it’s instant, and why nothing is lost">
+      <Section className="band" eyebrow="The atomic swap" title="Why it’s instant, and why nothing is lost">
         <Stagger className="grid gap-4 md:grid-cols-3">
           {SWAP.map((c) => (
             <Item key={c.t}>
@@ -105,7 +105,7 @@ export default function HowItWorks() {
                 <span className="grid h-12 w-16 place-items-center rounded-xl bg-white ring-1 ring-slate-100">
                   <c.Glyph className="h-9 w-14" />
                 </span>
-                <div className="mt-4 text-sm font-bold text-slate-900">{c.t}</div>
+                <div className="mt-4 text-sm font-bold text-ink">{c.t}</div>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{c.d}</p>
               </div>
             </Item>
@@ -123,7 +123,7 @@ export default function HowItWorks() {
         </p>
       </Section>
 
-      <Section className="bg-slate-50" eyebrow="Getting paid out" title="Settlement, and what happens when things go wrong">
+      <Section className="band" eyebrow="Getting paid out" title="Settlement, and what happens when things go wrong">
         <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <Reveal>
             <div className="card-soft">
@@ -138,7 +138,7 @@ export default function HowItWorks() {
           <Stagger className="grid gap-4">
             <Item>
               <div className="card card-lift h-full">
-                <div className="font-bold text-slate-900">Withdrawing your balance</div>
+                <div className="font-bold text-ink">Withdrawing your balance</div>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   Your balance is USD. Send it as USDT on TRON to an address you control, or withdraw
                   to a Bangladeshi bank account in taka. Both fire a webhook when they complete.
@@ -147,7 +147,7 @@ export default function HowItWorks() {
             </Item>
             <Item>
               <div className="card card-lift h-full">
-                <div className="font-bold text-slate-900">Disputes</div>
+                <div className="font-bold text-ink">Disputes</div>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   Raise a dispute on a completed payment from the dashboard. If FastKesh refunds it,
                   the swap is reversed — your payout is clawed back and the agent’s float reinstated.

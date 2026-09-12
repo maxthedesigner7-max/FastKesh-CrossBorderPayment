@@ -15,7 +15,7 @@ const BRANDS = [
 
 export default function BrandRow() {
   return (
-    <div className="border-y border-slate-100 bg-white py-8">
+    <div className="border-y border-ink/10 bg-white py-8">
       <div className="section">
         <p className="text-center text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
           The rails and networks FastKesh runs on
@@ -28,7 +28,7 @@ export default function BrandRow() {
               name={b.name}
               className="h-7 w-auto opacity-60 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0 md:h-8"
               fallback={
-                <span className="rounded-full border border-slate-200 px-4 py-1.5 text-sm font-bold text-slate-500">
+                <span className="rounded-full border border-ink/10 px-4 py-1.5 text-sm font-bold text-slate-500">
                   {b.name}
                 </span>
               }

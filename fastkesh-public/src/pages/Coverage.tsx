@@ -60,7 +60,7 @@ export default function Coverage() {
                         <SmsGlyph className="h-6 w-6" />
                       )}
                     </span>
-                    <div className="text-base font-bold text-slate-900">{r.name}</div>
+                    <div className="text-base font-bold text-ink">{r.name}</div>
                   </div>
                   <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500">
                     {r.kind}
@@ -77,7 +77,7 @@ export default function Coverage() {
         </p>
       </Section>
 
-      <Section className="bg-slate-50" eyebrow="Currency" title="USD in, taka to the customer">
+      <Section className="band" eyebrow="Currency" title="USD in, taka to the customer">
         <Reveal>
           <div className="card-soft">
             <CurrencyLoopArt />
@@ -92,7 +92,7 @@ export default function Coverage() {
             <Reveal key={c.t}>
               <div className="card text-center">
                 <div className="text-xs font-bold uppercase tracking-widest text-slate-400">{c.t}</div>
-                <div className="mt-2 text-2xl font-extrabold text-slate-900">{c.v}</div>
+                <div className="mt-2 text-2xl font-extrabold text-ink">{c.v}</div>
               </div>
             </Reveal>
           ))}
@@ -107,7 +107,7 @@ export default function Coverage() {
           <Stagger className="grid gap-4">
             <Item>
               <div className="card card-lift h-full">
-                <div className="text-sm font-bold text-slate-900">USDT on TRON (TRC-20)</div>
+                <div className="text-sm font-bold text-ink">USDT on TRON (TRC-20)</div>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   To an address you control — self-custody. Small amounts auto-approve; a
                   <span className="font-semibold text-slate-700"> payout.completed</span> webhook fires on confirmation.
@@ -116,7 +116,7 @@ export default function Coverage() {
             </Item>
             <Item>
               <div className="card card-lift h-full">
-                <div className="text-sm font-bold text-slate-900">Bangladeshi bank transfer</div>
+                <div className="text-sm font-bold text-ink">Bangladeshi bank transfer</div>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                   To a local account, in taka, from the dashboard. An agent delivers the funds and the
                   withdrawal is marked complete.
@@ -127,7 +127,7 @@ export default function Coverage() {
         </div>
       </Section>
 
-      <Section className="bg-slate-50" center title="Need a market we don’t cover yet?">
+      <Section className="band" center title="Need a market we don’t cover yet?">
         <p className="mx-auto max-w-xl leading-relaxed text-slate-600">
           Bangladesh is where FastKesh operates today. If you’re collecting elsewhere in South Asia,
           tell us in the application — it helps us prioritise.

@@ -94,6 +94,18 @@
     background: var(--color-primary-soft);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 22%, transparent);
   }
+
+  /* Alternating section band — warm, so it sits in the same temperature as the
+     paper ground instead of the cool slate it replaced. */
+  .band {
+    background: color-mix(in srgb, var(--color-ink) 4%, var(--color-paper));
+  }
+
+  /* Editorial hairline — the structural rule that repeats down the page. */
+  .rule {
+    @apply h-px w-full;
+    background: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
 }
 
 /* Editorial phrase highlight — a solid accent, used on the one key phrase. */

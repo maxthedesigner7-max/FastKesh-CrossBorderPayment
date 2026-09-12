@@ -66,13 +66,13 @@ export default function Product() {
       </PageHero>
 
       {BLOCKS.map((b, i) => (
-        <Section key={b.title} className={i % 2 === 1 ? 'bg-slate-50' : ''}>
+        <Section key={b.title} className={i % 2 === 1 ? 'band' : ''}>
           <div className="grid gap-10 md:grid-cols-2 md:items-center">
             <Reveal>
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
                 <b.icon size={20} />
               </span>
-              <h2 className="mt-5 text-2xl md:text-3xl text-slate-900">{b.title}</h2>
+              <h2 className="mt-5 text-2xl md:text-3xl text-ink">{b.title}</h2>
               <p className="mt-3 text-slate-600 leading-relaxed">{b.body}</p>
             </Reveal>
             <Reveal delay={0.05}>

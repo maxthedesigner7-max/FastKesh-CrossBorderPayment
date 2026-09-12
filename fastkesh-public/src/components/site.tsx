@@ -31,12 +31,18 @@ export function Section({
     <section id={id} className={`py-20 md:py-28 ${className}`}>
       <div className="section">
         {(eyebrow || title || lede) && (
-          <Reveal className={`max-w-2xl mb-14 ${center ? 'mx-auto text-center' : ''}`}>
-            {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-            {title && (
-              <h2 className="mt-4 text-3xl md:text-4xl leading-[1.15] text-balance">{title}</h2>
-            )}
-            {lede && <p className="mt-4 text-lg text-slate-600 leading-relaxed">{lede}</p>}
+          <Reveal className={`mb-14 ${center ? 'mx-auto text-center' : ''}`}>
+            {/* the hairline that structures every section — the editorial rhythm */}
+            <div className="rule mb-7" aria-hidden="true" />
+            <div className={`max-w-2xl ${center ? 'mx-auto' : ''}`}>
+              {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+              {title && (
+                <h2 className="mt-5 text-4xl md:text-5xl leading-[1.04] tracking-[-0.03em] text-balance">
+                  {title}
+                </h2>
+              )}
+              {lede && <p className="mt-5 text-lg text-slate-600 leading-relaxed">{lede}</p>}
+            </div>
           </Reveal>
         )}
         {children}
@@ -59,7 +65,7 @@ export function FeatureCard({
       <span className="icon-tile">
         <Icon size={19} />
       </span>
-      <h3 className="mt-4 text-base font-bold text-slate-900">{title}</h3>
+      <h3 className="mt-4 text-lg font-bold text-ink">{title}</h3>
       <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">{children}</p>
     </div>
   );
@@ -68,7 +74,7 @@ export function FeatureCard({
 export function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div>
-      <div className="text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">{value}</div>
+      <div className="text-3xl font-extrabold text-ink tracking-tight tabular-nums">{value}</div>
       <div className="mt-1 text-sm text-slate-500">{label}</div>
     </div>
   );
@@ -89,7 +95,7 @@ export function PageHero({
   art?: ReactNode;
 }) {
   return (
-    <header className="relative overflow-hidden border-b border-slate-100 bg-wash">
+    <header className="relative overflow-hidden border-b border-ink/10 bg-wash">
       <div className="bg-dots absolute inset-0 opacity-70" aria-hidden="true" />
       <div
         className={`section relative pt-36 pb-16 md:pt-40 md:pb-20 ${
@@ -98,7 +104,7 @@ export function PageHero({
       >
         <Appear>
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-          <h1 className="mt-4 text-4xl md:text-5xl leading-[1.1] text-slate-900 text-balance max-w-3xl">
+          <h1 className="mt-5 text-5xl md:text-6xl leading-[1.02] tracking-[-0.03em] text-ink text-balance max-w-4xl">
             {title}
           </h1>
           {lede && (
@@ -145,7 +151,7 @@ export function CTA({
             />
             <div className="relative grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
               <div>
-                <h2 className="text-3xl md:text-4xl text-white text-balance">{title}</h2>
+                <h2 className="text-4xl md:text-5xl text-white text-balance">{title}</h2>
                 <p className="mt-4 max-w-md leading-relaxed text-slate-300">{body}</p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <Link to="/apply" className="btn-primary">

@@ -132,7 +132,7 @@ export default function HowItWorksFlow() {
                 className={`relative overflow-hidden rounded-xl border bg-white p-4 transition-all duration-500 ${
                   active
                     ? 'border-primary shadow-[0_18px_40px_-20px_rgba(15,169,104,0.35)]'
-                    : 'border-slate-200'
+                    : 'border-ink/10'
                 }`}
                 initial={reduce ? false : { opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -154,9 +154,9 @@ export default function HowItWorksFlow() {
                   >
                     {s.n}
                   </span>
-                  <span className="text-sm font-bold text-slate-900">{s.title}</span>
+                  <span className="text-sm font-bold text-ink">{s.title}</span>
                 </div>
-                <div className="mt-3 h-[104px] rounded-lg bg-slate-50 p-2">
+                <div className="mt-3 h-[104px] rounded-lg band p-2">
                   <s.Art active={active || !!reduce} />
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-slate-500">{s.desc}</p>
