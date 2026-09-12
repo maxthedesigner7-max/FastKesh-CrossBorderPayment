@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
+import useAsyncData from '@fastkesh/shared/useAsyncData.js';
 import { Space, Row, Col, Tag, Button, Avatar, App, Table, Typography, Spin } from 'antd';
 import {
   Wallet, Banknote, TrendingUp, CheckCircle,
@@ -15,33 +16,25 @@ dayjs.extend(relativeTime);
 const { Text } = Typography;
 
 export default function MerchantDashboard() {
-  const [data, setData] = useState(null);
-  const [txns, setTxns] = useState([]);
-  const [withdrawals, setWithdrawals] = useState([]);
-  const [loading, setLoading] = useState(true);
   const { message } = App.useApp();
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const [dashboard, transactions, withdrawalsData] = await Promise.all([
-        getDashboard(), getTransactions(), getWithdrawals(),
-      ]);
-      setData(dashboard);
-      setTxns(transactions.slice(0, 5));
-      setWithdrawals(withdrawalsData.slice(0, 5));
-    } catch {
-      message.error("Couldn't load your dashboard");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Only the five rows each panel shows — these calls used to pull the
+  // merchant's entire payment and payout history on every refresh.
+  const fetchDashboard = useCallback(async () => {
+    const [dashboard, transactions, withdrawalsData] = await Promise.all([
+      getDashboard(), getTransactions({ size: 5 }), getWithdrawals({ size: 5 }),
+    ]);
+    return { ...dashboard, txns: transactions?.items ?? [], withdrawals: withdrawalsData?.items ?? [] };
+  }, []);
+  const onDashError = useCallback(() => message.error("Couldn't load your dashboard"), [message]);
+  const { data, loading, reload: loadData } = useAsyncData(fetchDashboard, { onError: onDashError });
+  const txns = data?.txns ?? [];
+  const withdrawals = data?.withdrawals ?? [];
 
   useEffect(() => {
-    loadData();
     const id = setInterval(loadData, 60000);
     return () => clearInterval(id);
-  }, []);
+  }, [loadData]);
 
   if (loading && !data) {
     return (
@@ -134,7 +127,7 @@ export default function MerchantDashboard() {
     {
       label: 'Successful deposits', accent: 'var(--fk-primary)',
       value: `${data?.successfulTransactions || 0}`,
-      sub: `of ${Math.max(data?.successfulTransactions || 0, txns?.length || 0)} attempts`,
+      sub: `${data?.successRate != null ? `${Number(data.successRate).toFixed(1)}% success` : 'completed payments'}`,
       icon: CheckCircle,
     },
   ];

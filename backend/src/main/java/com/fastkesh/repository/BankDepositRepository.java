@@ -34,4 +34,9 @@ public interface BankDepositRepository extends JpaRepository<BankDeposit, UUID>,
     /** [status, currency, count, sum(amount)] for the admin list summary. */
     @Query("select d.status, d.currency, count(d), coalesce(sum(d.amount), 0) from BankDeposit d group by d.status, d.currency")
     List<Object[]> summarizeByStatusAndCurrency();
+
+    /** Same rollup for one agent's float top-ups. */
+    @Query("select d.status, d.currency, count(d), coalesce(sum(d.amount), 0) from BankDeposit d "
+            + "where d.matchedAgentId = :agentId group by d.status, d.currency")
+    List<Object[]> summarizeByStatusAndCurrencyForAgent(@org.springframework.data.repository.query.Param("agentId") UUID agentId);
 }

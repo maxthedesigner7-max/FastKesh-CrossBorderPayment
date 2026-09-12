@@ -41,11 +41,22 @@ public class AgentFinanceController {
         this.notificationService = notificationService;
     }
 
+    /** This agent's float top-ups, newest first. */
     @GetMapping("/deposits")
-    public ResponseEntity<?> getMyDeposits() {
+    public com.fastkesh.dto.response.PageResponse<BankDeposit> getMyDeposits(
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer page,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer size,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String status) {
         AgentProfile agent = getAuthenticatedAgent();
-        List<BankDeposit> myDeposits = depositRepo.findByMatchedAgentIdOrderByCreatedAtDesc(agent.getId());
-        return ResponseEntity.ok(myDeposits);
+        var spec = com.fastkesh.util.Specs.<BankDeposit>all(
+                com.fastkesh.util.Specs.eq("matchedAgentId", agent.getId()),
+                com.fastkesh.util.Specs.eq("status", com.fastkesh.util.Paging.parseEnum(
+                        com.fastkesh.entity.DepositStatus.class, status, "status")));
+        return com.fastkesh.dto.response.PageResponse.of(depositRepo.findAll(spec,
+                com.fastkesh.util.Paging.of(page, size, org.springframework.data.domain.Sort.by(
+                        org.springframework.data.domain.Sort.Direction.DESC, "createdAt"))),
+                com.fastkesh.util.Summaries.countsAndAmounts(
+                        depositRepo.summarizeByStatusAndCurrencyForAgent(agent.getId())));
     }
 
     @PostMapping("/deposits")
@@ -74,11 +85,22 @@ public class AgentFinanceController {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("message", "Deposit request submitted successfully"));
     }
 
+    /** This agent's commission payout requests, newest first. */
     @GetMapping("/withdrawals")
-    public ResponseEntity<?> getMyWithdrawals() {
+    public com.fastkesh.dto.response.PageResponse<AgentWithdrawal> getMyWithdrawals(
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer page,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer size,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String status) {
         AgentProfile agent = getAuthenticatedAgent();
-        List<AgentWithdrawal> withdrawals = withdrawalRepo.findByAgentIdOrderByCreatedAtDesc(agent.getId());
-        return ResponseEntity.ok(withdrawals);
+        var spec = com.fastkesh.util.Specs.<AgentWithdrawal>all(
+                com.fastkesh.util.Specs.eq("agentId", agent.getId()),
+                com.fastkesh.util.Specs.eq("status", com.fastkesh.util.Paging.parseEnum(
+                        com.fastkesh.entity.WithdrawalStatus.class, status, "status")));
+        return com.fastkesh.dto.response.PageResponse.of(withdrawalRepo.findAll(spec,
+                com.fastkesh.util.Paging.of(page, size, org.springframework.data.domain.Sort.by(
+                        org.springframework.data.domain.Sort.Direction.DESC, "createdAt"))),
+                com.fastkesh.util.Summaries.countsAndAmounts(
+                        withdrawalRepo.summarizeByStatusAndCurrencyForAgent(agent.getId())));
     }
 
     @PostMapping("/withdrawals")

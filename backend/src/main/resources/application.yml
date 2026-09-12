@@ -61,7 +61,10 @@ server:
 
 app:
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5176,http://localhost:5177}
+    # 5173–5177: the portals of a primary dev stack. 5273–5275: a second stack
+    # running beside it (a worktree preview), which otherwise fails the browser's
+    # preflight with "Invalid CORS request" and no hint as to why.
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5176,http://localhost:5177,http://localhost:5273,http://localhost:5274,http://localhost:5275}
 
   jwt:
     secret: ${JWT_SECRET}   # REQUIRED — set via environment variable, no default
@@ -69,6 +72,11 @@ app:
 
   redis:
     balance-ttl-seconds: 300  # 5 minutes cache TTL for agent float balances
+
+  api:
+    # Merchant API calls allowed per key per second (counted in Redis, so the
+    # limit is shared by every instance).
+    rate-limit-per-second: ${API_RATE_LIMIT_PER_SECOND:10}
 
   webhook:
     # Refuse webhook / callback URLs that resolve to loopback, private or

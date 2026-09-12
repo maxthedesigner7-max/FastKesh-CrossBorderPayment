@@ -85,11 +85,13 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
                     }
                 }
 
-                // 2. Check Rate Limit
-                if (!rateLimitingService.resolveBucket(keyHash).tryConsume(1)) {
+                // 2. Check Rate Limit (shared across instances — see RateLimitingService)
+                if (!rateLimitingService.allow(keyHash)) {
                     response.setStatus(429); // Too Many Requests
+                    response.setHeader("Retry-After", "1");
                     try {
-                        response.getWriter().write("{\"error\": \"Rate limit exceeded. Try again in a second.\"}");
+                        response.getWriter().write("{\"error\": \"Rate limit exceeded ("
+                                + rateLimitingService.limitPerSecond() + " requests per second). Try again in a second.\"}");
                     } catch (IOException e) {
                         logger.error("Error writing response", e);
                     }

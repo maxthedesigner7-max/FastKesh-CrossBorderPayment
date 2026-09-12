@@ -1,4 +1,4 @@
-import { createApiClient, createDownloader } from '@fastkesh/shared/api.js';
+import { createApiClient, createDownloader, toQuery } from '@fastkesh/shared/api.js';
 
 const api = createApiClient('fk_agent_token');
 
@@ -8,12 +8,12 @@ export const login = (email, password, mfaCode = null) =>
 export const getMe = () => api('/api/auth/me');
 
 export const getBalances = () => api('/api/agent/balances');
-export const getCustomers = () => api('/api/agent/customers');
+export const getCustomers = (params) => api(`/api/agent/customers${toQuery(params)}`);
 
 export const getAgentDashboard = () => api('/api/agent/dashboard');
-export const getCommissionHistory = () => api('/api/agent/commissions');
-export const getTransactions = () => api('/api/agent/transactions');
-export const getEarnings = () => api('/api/agent/earnings');
+export const getCommissionHistory = (params) => api(`/api/agent/commissions${toQuery(params)}`);
+export const getTransactions = (params) => api(`/api/agent/transactions${toQuery(params)}`);
+export const getEarnings = (params) => api(`/api/agent/earnings${toQuery(params)}`);
 export const getForecast = () => api('/api/agent/analytics/forecast');
 
 export const verifyTransaction = (id, data = {}) => api(`/api/agent/transactions/${id}/verify`, { method: 'POST', body: JSON.stringify(data) });
@@ -24,13 +24,13 @@ export const createForwarderDevice = (label) => api('/api/agent/devices', { meth
 export const revokeForwarderDevice = (id) => api(`/api/agent/devices/${id}/revoke`, { method: 'POST' });
 
 // Finance — Deposits (Agent Top-ups)
-export const getDeposits = () => api('/api/agent/finance/deposits');
+export const getDeposits = (params) => api(`/api/agent/finance/deposits${toQuery(params)}`);
 export const submitDepositRequest = (data) => api('/api/agent/finance/deposits', { method: 'POST', body: JSON.stringify(data) });
 
 // Finance — Withdrawals (Agent Withdrawals)
-export const getWithdrawals = () => api('/api/agent/finance/withdrawals');
+export const getWithdrawals = (params) => api(`/api/agent/finance/withdrawals${toQuery(params)}`);
 export const submitWithdrawalRequest = (data) => api('/api/agent/finance/withdrawals', { method: 'POST', body: JSON.stringify(data) });
-export const getMerchantWithdrawals = () => api('/api/agent/merchant-withdrawals');
+export const getMerchantWithdrawals = (params) => api(`/api/agent/merchant-withdrawals${toQuery(params)}`);
 
 // Settings — Profile (Note: Assuming agents update their own profile via agent endpoint, else admin profile might conflict. Let's use /api/agent/settings/profile if it exists, but the user is authenticated via role. Let's leave it as /api/agent/settings/profile for now, or auth/me)
 // Since there's no dedicated agent profile update endpoint mentioned in the previous list, we'll keep getMe for profile data and potentially a PUT if needed.

@@ -32,6 +32,7 @@ public class MerchantSettlementController {
     private final LedgerService ledgerService;
     private final MerchantSettlementConfigRepository configRepo;
     private final MerchantRepository merchantRepo;
+    private final com.fastkesh.repository.PayoutRequestRepository payoutRepo;
 
     private Merchant me() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -60,9 +61,18 @@ public class MerchantSettlementController {
                         "minUsd", cfg.getMinPayoutUsd()));
     }
 
+    /** This merchant's USDT settlements, newest first. */
     @GetMapping("/crypto-settlements")
-    public List<PayoutView> list() {
-        return payoutService.forMerchant(me().getId()).stream().map(PayoutView::of).toList();
+    public com.fastkesh.dto.response.PageResponse<PayoutView> list(@RequestParam(required = false) Integer page,
+                                                                   @RequestParam(required = false) Integer size,
+                                                                   @RequestParam(required = false) String status) {
+        var spec = com.fastkesh.util.Specs.<com.fastkesh.entity.PayoutRequest>all(
+                com.fastkesh.util.Specs.eq("merchantId", me().getId()),
+                com.fastkesh.util.Specs.eq("status", com.fastkesh.util.Paging.parseEnum(
+                        com.fastkesh.entity.PayoutStatus.class, status, "status")));
+        return com.fastkesh.dto.response.PageResponse.of(payoutRepo.findAll(spec, com.fastkesh.util.Paging.of(page, size,
+                org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt"))),
+                PayoutView::of, null);
     }
 
     public record Req(BigDecimal amount, String address, String idempotencyKey) {}

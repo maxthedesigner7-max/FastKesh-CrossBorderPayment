@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { Table, Tag, Space, Typography, Drawer, Descriptions, Button, Row, Col, Input } from 'antd';
 import {
   ArrowUpRight,
@@ -15,6 +15,8 @@ import {
 import { getWithdrawals } from '../api';
 import { fmtUSD, fmtBDT, usdToBdt, fmt } from '@fastkesh/shared/utils.js';
 import KpiCard from '@fastkesh/shared/KpiCard.jsx';
+import useServerTable, { countOf, amountOf } from '@fastkesh/shared/useServerTable.js';
+import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
 import dayjs from 'dayjs';
 
 const { Text } = Typography;
@@ -27,37 +29,20 @@ const STATE_CONFIG = {
 };
 
 export default function Withdrawals() {
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('ALL');
   const [detail, setDetail] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const q = useDebouncedValue(searchTerm.trim());
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await getWithdrawals();
-      setData(res);
-    } catch {
-      setData([]);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const { rows, summary, loading, pagination, reload: load } =
+    useServerTable(getWithdrawals, { pageSize: 12, filters: { q, status: filter } });
 
-  useEffect(() => { load(); }, [load]);
-
-  const filtered = data.filter(t => {
-    const matchesFilter = filter === 'ALL' || t.status === filter;
-    const matchesSearch = !searchTerm || t.id?.toLowerCase().includes(searchTerm.toLowerCase()) || t.externalId?.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesFilter && matchesSearch;
-  });
-
+  // Totals from the server summary — every withdrawal, not just this page.
   const stats = {
-    total: data.length,
-    volume: data.reduce((s, t) => s + parseFloat(t.amount || 0), 0),
-    completed: data.filter(t => t.status === 'COMPLETED').length,
-    pending: data.filter(t => t.status === 'PENDING' || t.status === 'APPROVED').length
+    total: summary?.total || 0,
+    volume: amountOf(summary, 'COMPLETED', 'USD'),
+    completed: countOf(summary, 'COMPLETED'),
+    pending: countOf(summary, 'PENDING') + countOf(summary, 'APPROVED'),
   };
 
   const columns = [
@@ -156,7 +141,7 @@ export default function Withdrawals() {
       {/* Insight bar */}
       <Row gutter={[20, 20]} style={{ marginBottom: 24 }}>
         <Col xs={24} sm={12} lg={6}>
-          <KpiCard title="Total withdrawn" value={fmtUSD(stats.volume)} icon={DollarSign} iconColor="var(--fk-danger)" iconBg="var(--fk-danger-soft)" subValue={`≈ ${fmtBDT(usdToBdt(stats.volume))}`} />
+          <KpiCard title="Settled value" value={fmtUSD(stats.volume)} icon={DollarSign} iconColor="var(--fk-danger)" iconBg="var(--fk-danger-soft)" subValue={`≈ ${fmtBDT(usdToBdt(stats.volume))}`} />
         </Col>
         <Col xs={24} sm={12} lg={6}>
           <KpiCard title="Withdrawals" value={stats.total} icon={Activity} iconColor="var(--fk-info)" iconBg="var(--fk-info-soft)" subValue="all time" />
@@ -195,6 +180,7 @@ export default function Withdrawals() {
             <Input
               placeholder="Search withdrawals…"
               variant="borderless"
+              value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
               style={{ width: 180, fontSize: 12, padding: 0 }}
             />
@@ -202,10 +188,10 @@ export default function Withdrawals() {
         </div>
         <Table
           columns={columns}
-          dataSource={filtered}
+          dataSource={rows}
           loading={loading}
           rowKey="id"
-          pagination={{ pageSize: 12, showSizeChanger: false, position: ['bottomRight'] }}
+          pagination={{ ...pagination, position: ['bottomRight'] }}
           size="middle"
           className="fk-table-refined"
         />

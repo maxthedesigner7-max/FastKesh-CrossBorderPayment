@@ -23,6 +23,12 @@ public final class Specs {
         return value == null ? null : (root, query, cb) -> cb.equal(root.get(field), value);
     }
 
+    /** Field in a set of values. Null or empty means "no filter". */
+    public static <T> Specification<T> in(String field, java.util.Collection<?> values) {
+        return (values == null || values.isEmpty()) ? null
+                : (root, query, cb) -> root.get(field).in(values);
+    }
+
     /**
      * Case-insensitive "contains" across several fields, OR-ed. Fields that are not
      * strings (e.g. UUID ids) are cast to text. LIKE wildcards in the input are escaped.

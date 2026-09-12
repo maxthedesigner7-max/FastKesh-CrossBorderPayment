@@ -1,33 +1,23 @@
-import React, { useState, useEffect } from 'react';
-import { Table, Tag, Button, Space, Typography, Drawer, App } from 'antd';
+import React, { useState } from 'react';
+import { Table, Tag, Button, Space, Select, Typography, Drawer, App } from 'antd';
 import { RefreshCw, ChevronRight, CheckCircle2, AlertCircle, Clock } from 'lucide-react';
 import dayjs from 'dayjs';
 
 import { getWebhookLogs } from '../api';
+import useServerTable from '@fastkesh/shared/useServerTable.js';
 
 const { Text } = Typography;
 
+const STATUSES = ['ALL', 'PENDING', 'DELIVERED', 'RETRYING', 'FAILED'];
+
 export default function WebhookLogs() {
   const { message } = App.useApp();
-  const [loading, setLoading] = useState(false);
-  const [logs, setLogs] = useState([]);
+  const [status, setStatus] = useState('ALL');
   const [selectedLog, setSelectedLog] = useState(null);
 
-  const loadLogs = async () => {
-    setLoading(true);
-    try {
-      const data = await getWebhookLogs();
-      setLogs(data);
-    } catch {
-      message.error("Couldn't load webhook logs");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadLogs();
-  }, []);
+  // Paged on the server — this list used to be capped at the newest 20.
+  const { rows: logs, summary, loading, pagination, reload: loadLogs } =
+    useServerTable(getWebhookLogs, { pageSize: 15, filters: { status } });
 
   const columns = [
     {
@@ -90,9 +80,15 @@ export default function WebhookLogs() {
       <div style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <div>
           <h1 className="fk-page-title" style={{ margin: 0 }}>Webhook logs</h1>
-          <Text style={{ color: 'var(--fk-text-muted)' }}>Delivery status for every webhook we've sent you.</Text>
+          <Text style={{ color: 'var(--fk-text-muted)' }}>
+            Delivery status for every webhook we've sent you{summary?.total ? ` — ${summary.total.toLocaleString()} in total` : ''}.
+          </Text>
         </div>
-        <Button icon={<RefreshCw size={14} />} onClick={loadLogs} loading={loading} style={{ borderRadius: 8 }}>Refresh</Button>
+        <Space>
+          <Select value={status} onChange={setStatus} style={{ width: 170 }}
+                  options={STATUSES.map((v) => ({ value: v, label: v === 'ALL' ? 'All statuses' : v }))} />
+          <Button icon={<RefreshCw size={14} />} onClick={loadLogs} loading={loading} style={{ borderRadius: 8 }}>Refresh</Button>
+        </Space>
       </div>
 
       <div className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
@@ -100,7 +96,7 @@ export default function WebhookLogs() {
           columns={columns}
           dataSource={logs}
           loading={loading}
-          pagination={{ pageSize: 15 }}
+          pagination={pagination}
           rowKey="id"
           size="middle"
         />

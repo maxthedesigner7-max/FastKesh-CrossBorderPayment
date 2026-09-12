@@ -103,9 +103,6 @@ export const verifyMfa = (code) => api('/api/user/mfa/verify', { method: 'POST',
 export const disableMfa = (code) => api('/api/user/mfa/disable', { method: 'POST', body: JSON.stringify({ code }) });
 
 // API Config APIs
-export const getApiKeys = () => api('/api/admin/api-keys');
-export const createApiKey = (data) => api('/api/admin/api-keys', { method: 'POST', body: JSON.stringify(data) });
-export const revokeApiKey = (id) => api(`/api/admin/api-keys/${id}`, { method: 'DELETE' });
 
 // Settings — Profile
 export const getAdminLogs = (params) => api(`/api/admin/logs${toQuery(params)}`);
@@ -120,9 +117,9 @@ export const changePassword  = (data) => api('/api/user/security/change-password
 export const getRiskAlerts = () => api('/api/admin/risk/alerts');
 
 // Interest & Rates APIs
-export const getMerchantRates = () => api('/api/admin/interest/merchants');
+export const getMerchantRates = (params) => api(`/api/admin/interest/merchants${toQuery(params)}`);
 export const updateMerchantRates = (id, data) => api(`/api/admin/interest/merchants/${id}`, { method: 'PUT', body: JSON.stringify(data) });
-export const getAgentRates = () => api('/api/admin/interest/agents');
+export const getAgentRates = (params) => api(`/api/admin/interest/agents${toQuery(params)}`);
 export const updateAgentRates = (id, data) => api(`/api/admin/interest/agents/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 // Maker-checker: rate changes are proposed, then approved/rejected here.
 export const getInterestApprovals = () => api('/api/admin/interest/approvals');

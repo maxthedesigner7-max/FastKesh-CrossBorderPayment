@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useAsyncList } from '@fastkesh/shared/useAsyncData.js';
 import {
   Row, Col, Table, Tag, Button, Upload, Modal, Form, Select, Input, Popconfirm, Empty, App,
 } from 'antd';
@@ -11,26 +12,16 @@ const fmtAmt = (v, c) => `${c === 'BDT' ? '৳' : c === 'USD' ? '$' : ''}${Numbe
 
 export default function Reconciliation() {
   const { message } = App.useApp();
-  const [rows, setRows] = useState([]);
-  const [agents, setAgents] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
 
   const [assignFor, setAssignFor] = useState(null); // deposit row
   const [assignForm] = Form.useForm();
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(() => {
-    setLoading(true);
-    Promise.all([
-      getReconciliationPending().then((r) => setRows(Array.isArray(r) ? r : [])).catch(() => setRows([])),
-      // Active agents only, as {id, fullName, uniqueReference} — the old call returned
-      // {agent, currentBalance} rows, so every option's value was undefined.
-      getAgentOptions().then((a) => setAgents(Array.isArray(a) ? a : [])).catch(() => setAgents([])),
-    ]).finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
+  const { data: rows, loading, reload: refresh } = useAsyncList(getReconciliationPending);
+  // Active agents only, as {id, fullName, uniqueReference} — the old call returned
+  // {agent, currentBalance} rows, so every option's value was undefined.
+  const { data: agents } = useAsyncList(getAgentOptions);
 
   const agentOptions = useMemo(
     () => agents.map((a) => ({ value: a.id, label: `${a.fullName || a.name || a.id}${a.uniqueReference ? ` · ${a.uniqueReference}` : ''}` })),
@@ -44,7 +35,7 @@ export default function Reconciliation() {
     uploadBankStatement(fd)
       .then((res) => {
         message.success(`Statement processed — ${res.matchedCount ?? 0} matched, ${res.unmatchedCount ?? 0} to review`);
-        load();
+        refresh();
       })
       .catch((e) => message.error(e?.message || 'Upload failed'))
       .finally(() => setUploading(false));
@@ -56,13 +47,13 @@ export default function Reconciliation() {
     try {
       await assignReconciliationDeposit(assignFor.id, v.agentId);
       message.success('Deposit reconciled — agent float credited');
-      setAssignFor(null); assignForm.resetFields(); load();
+      setAssignFor(null); assignForm.resetFields(); refresh();
     } catch (e) { message.error(e?.message || 'Assign failed'); }
     finally { setBusy(false); }
   };
 
   const doDismiss = async (id) => {
-    try { await dismissReconciliationDeposit(id, 'not an agent float top-up'); message.success('Line dismissed'); load(); }
+    try { await dismissReconciliationDeposit(id, 'not an agent float top-up'); message.success('Line dismissed'); refresh(); }
     catch (e) { message.error(e?.message || 'Dismiss failed'); }
   };
 
@@ -89,7 +80,7 @@ export default function Reconciliation() {
         subtitle="Bank statement lines that could not be auto-matched to an agent's float reference."
         actions={
           <>
-            <Button icon={<RefreshCw size={14} />} onClick={load}>Refresh</Button>
+            <Button icon={<RefreshCw size={14} />} onClick={refresh}>Refresh</Button>
             <Upload showUploadList={false} beforeUpload={doUpload} accept=".csv">
               <Button type="primary" icon={<UploadIcon size={14} />} loading={uploading}>Upload bank statement</Button>
             </Upload>

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import useAsyncData, { useAsyncList } from '@fastkesh/shared/useAsyncData.js';
 import {
   Typography, Space, Row, Col, Avatar, Tag, Divider,
   Form, Input, Button, Select, App, Spin, Tabs, Table, Popconfirm, Modal
@@ -39,46 +40,30 @@ const formatDate = (iso) => {
 
 export default function Profile() {
   const [form] = Form.useForm();
-  const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [disableMfaOpen, setDisableMfaOpen] = useState(false);
 
   // Security state
-  const [sessions, setSessions] = useState([]);
-  const [sessLoading, setSessLoading] = useState(false);
   const [mfaModal, setMfaModal] = useState(false);
   const [mfaData, setMfaData] = useState(null);
   const [mfaCode, setMfaCode] = useState('');
   const [verifying, setVerifying] = useState(false);
   const { message: msg } = App.useApp();
 
-  const loadProfile = () => {
-    getProfile()
-      .then((data) => setProfile(data))
-      .catch(() => {
-        const saved = localStorage.getItem('fk_merchant_user');
-        if (saved) setProfile(JSON.parse(saved));
-      })
-      .finally(() => setLoading(false));
-  };
-
-  const loadSessions = async () => {
-    setSessLoading(true);
+  // Falls back to the cached profile so the page still shows a name offline.
+  const fetchProfile = useCallback(async () => {
     try {
-      const data = await getSessions();
-      setSessions(data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setSessLoading(false);
+      return await getProfile();
+    } catch (e) {
+      const saved = localStorage.getItem('fk_merchant_user');
+      if (saved) return JSON.parse(saved);
+      throw e;
     }
-  };
-
-  useEffect(() => {
-    loadProfile();
-    loadSessions();
   }, []);
+  const { data: profile, loading, reload: loadProfile, setData: setProfile } =
+    useAsyncData(fetchProfile);
+  const { data: sessions, loading: sessLoading, reload: loadSessions } =
+    useAsyncList(getSessions, { onError: (e) => console.error(e) });
 
   useEffect(() => {
     if (profile) {

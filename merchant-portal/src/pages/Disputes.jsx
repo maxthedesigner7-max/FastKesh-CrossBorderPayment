@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Typography, Space, Row, Col, Table, Tag, Button, message, Tooltip } from 'antd';
+import React, { useState } from 'react';
+import { Typography, Space, Row, Col, Table, Tag, Select, Tooltip } from 'antd';
 import {
   AlertCircle,
   CheckCircle2,
@@ -11,27 +11,17 @@ import {
 } from 'lucide-react';
 import { getDisputes } from '../api';
 import KpiCard from '@fastkesh/shared/KpiCard.jsx';
+import useServerTable, { countOf } from '@fastkesh/shared/useServerTable.js';
 import dayjs from 'dayjs';
+
+const STATUSES = ['ALL', 'PENDING', 'INVESTIGATING', 'RESOLVED', 'REFUNDED', 'REJECTED'];
 
 const { Text } = Typography;
 
 export default function Disputes() {
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState([]);
-
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const res = await getDisputes();
-      setData(res);
-    } catch {
-      message.error("Couldn't load disputes");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { loadData(); }, []);
+  const [status, setStatus] = useState('ALL');
+  const { rows, summary, loading, pagination } =
+    useServerTable(getDisputes, { pageSize: 10, filters: { status } });
 
   const columns = [
     {
@@ -87,8 +77,9 @@ export default function Disputes() {
     }
   ];
 
-  const activeCount = data.filter(d => d.status === 'PENDING' || d.status === 'INVESTIGATING').length;
-  const resolvedCount = data.filter(d => d.status === 'RESOLVED' || d.status === 'REFUNDED').length;
+  // Counts cover every dispute, from the server summary.
+  const activeCount = countOf(summary, 'PENDING') + countOf(summary, 'INVESTIGATING');
+  const resolvedCount = countOf(summary, 'RESOLVED') + countOf(summary, 'REFUNDED');
 
   return (
     <div className="fade-in" style={{ paddingBottom: 40 }}>
@@ -108,21 +99,22 @@ export default function Disputes() {
           <KpiCard title="Resolved" value={resolvedCount} icon={CheckCircle2} iconBg="var(--fk-success-soft)" iconColor="var(--fk-success)" />
         </Col>
         <Col xs={24} sm={8}>
-          <KpiCard title="Total" value={data.length} icon={HistoryIcon} iconBg="var(--fk-info-soft)" iconColor="var(--fk-info)" />
+          <KpiCard title="Total" value={summary?.total || 0} icon={HistoryIcon} iconBg="var(--fk-info-soft)" iconColor="var(--fk-info)" />
         </Col>
       </Row>
 
       <div className="fk-card" style={{ padding: 0, overflow: 'hidden' }}>
         <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--fk-bg)' }}>
            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fk-text-primary)' }}>All disputes</span>
-           <Button size="small" style={{ borderRadius: 8, fontWeight: 600 }}>Export</Button>
+           <Select size="small" value={status} onChange={setStatus} style={{ width: 170 }}
+                   options={STATUSES.map((v) => ({ value: v, label: v === 'ALL' ? 'All statuses' : v }))} />
         </div>
         <Table
           columns={columns}
-          dataSource={data}
+          dataSource={rows}
           loading={loading}
           rowKey="id"
-          pagination={{ pageSize: 10, position: ['bottomRight'] }}
+          pagination={{ ...pagination, position: ['bottomRight'] }}
           className="fk-table-refined"
           size="middle"
         />

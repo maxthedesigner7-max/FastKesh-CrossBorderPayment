@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   LayoutDashboard, Users, Store, Coins, ShieldAlert, ShieldCheck, Activity,
-  ArrowDownToLine, ArrowUpToLine, Terminal, History as HistoryIcon,
+  ArrowDownToLine, ArrowUpToLine, History as HistoryIcon,
   Settings2, Percent, LifeBuoy, Wallet, FileText, Contact, UsersRound, Radio, Scale, BookOpen,
 } from 'lucide-react';
 import PortalLayout from '@fastkesh/shared/PortalLayout.jsx';
@@ -52,7 +52,6 @@ const NAV = [
     label: 'Settings',
     children: [
       { path: '/settings/team',     label: 'Team & Roles',   icon: UsersRound },
-      { path: '/settings/api-keys', label: 'API keys',       icon: Terminal },
       { path: '/settings/webhooks', label: 'Webhook logs',   icon: HistoryIcon },
       { path: '/settings/support',  label: 'Support',        icon: LifeBuoy },
       { path: '/settings/audit',    label: 'Audit log',      icon: HistoryIcon },
@@ -90,7 +89,6 @@ const ROUTE_META = {
   '/operations/risk-radar':       { label: 'Risk radar',     section: 'Operations' },
   '/settings/profile':            { label: 'Profile',        section: 'Settings' },
   '/settings/security':           { label: 'Security',       section: 'Settings' },
-  '/settings/api-keys':           { label: 'API keys',       section: 'Settings' },
   '/settings/webhooks':           { label: 'Webhook logs',   section: 'Settings' },
   '/settings/support':            { label: 'Support',        section: 'Settings' },
   '/settings/audit':              { label: 'Audit log',      section: 'Settings' },

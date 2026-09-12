@@ -225,10 +225,10 @@ public class AdminFinanceController {
         }
 
         // ── 3. Match available agent with sufficient BDT float ───────────────
-        AgentProfile selectedAgent = agentRepo.findAll().stream()
-            .filter(a -> a.getStatus() == AgentStatus.ACTIVE)
-            .filter(a -> ledgerService.getCurrentBalance(a.getId().toString(), "BDT").compareTo(bdtAmount) >= 0)
-            .findFirst().orElse(null);
+        // One query picks the active agent with the most BDT float that covers this
+        // payout (was: load every agent, then a balance read per agent).
+        AgentProfile selectedAgent = agentRepo.findActiveWithFloat("BDT", bdtAmount, 1).stream()
+            .findFirst().flatMap(agentRepo::findById).orElse(null);
 
         if (selectedAgent == null) {
             return ResponseEntity.badRequest().body(Map.of(

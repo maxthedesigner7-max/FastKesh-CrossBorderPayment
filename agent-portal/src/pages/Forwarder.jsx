@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useAsyncList } from '@fastkesh/shared/useAsyncData.js';
 import {
   Typography, Row, Col, Table, Card, Tag, Button, Modal, Form, Input, Alert, Popconfirm, App,
 } from 'antd';
@@ -20,22 +21,12 @@ const ago = (iso) => {
 
 export default function Forwarder() {
   const { message } = App.useApp();
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [form] = Form.useForm();
   const [creating, setCreating] = useState(false);
   const [newToken, setNewToken] = useState(null);
 
-  const load = useCallback(() => {
-    setLoading(true);
-    getForwarderDevices()
-      .then((r) => setRows(Array.isArray(r) ? r : []))
-      .catch(() => setRows([]))
-      .finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
+  const { data: rows, loading, reload: load } = useAsyncList(getForwarderDevices);
 
   const add = async (v) => {
     setCreating(true);

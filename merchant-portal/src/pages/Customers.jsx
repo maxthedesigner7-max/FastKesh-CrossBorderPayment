@@ -1,16 +1,19 @@
-import React, { useEffect, useState } from 'react';
-import { Table, Avatar } from 'antd';
-import { Contact } from 'lucide-react';
+import React, { useState } from 'react';
+import { Table, Avatar, Input } from 'antd';
+import { Contact, Search } from 'lucide-react';
 import PageHeader from '@fastkesh/shared/PageHeader.jsx';
 import EmptyState from '@fastkesh/shared/EmptyState.jsx';
 import { avatarDataUri } from '@fastkesh/shared/InitialsAvatar.jsx';
 import { getCustomers } from '../api';
 import { fmt } from '@fastkesh/shared/utils.js';
+import useServerTable from '@fastkesh/shared/useServerTable.js';
+import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
 
 export default function Customers() {
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
-  useEffect(() => { getCustomers().then((r) => setRows(Array.isArray(r) ? r : [])).catch(() => setRows([])).finally(() => setLoading(false)); }, []);
+  const [search, setSearch] = useState('');
+  const q = useDebouncedValue(search.trim());
+  const { rows, total, loading, pagination } =
+    useServerTable(getCustomers, { pageSize: 12, filters: { q } });
 
   const cols = [
     { title: 'Recipient', dataIndex: 'name', render: (n, r) => (
@@ -30,11 +33,18 @@ export default function Customers() {
 
   return (
     <div className="fade-in">
-      <PageHeader title="Customers" subtitle="People you've paid out to" />
+      <PageHeader
+        title="Customers"
+        subtitle="People you've paid out to"
+        actions={
+          <Input allowClear prefix={<Search size={14} />} placeholder="Name or phone"
+                 value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 240 }} />
+        }
+      />
       <div className="fk-card">
-        {!loading && rows.length === 0
+        {!loading && total === 0 && !q
           ? <EmptyState icon={Contact} title="No customers yet" hint="Your payout recipients appear here once you run your first payout." />
-          : <Table dataSource={rows} columns={cols} rowKey="phone" size="small" loading={loading} pagination={{ pageSize: 12 }} />}
+          : <Table dataSource={rows} columns={cols} rowKey="phone" size="small" loading={loading} pagination={pagination} />}
       </div>
     </div>
   );

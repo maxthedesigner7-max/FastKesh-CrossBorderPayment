@@ -1,5 +1,9 @@
 package com.fastkesh.controller.merchant;
 
+import org.springframework.data.domain.Sort;
+import com.fastkesh.util.Specs;
+import com.fastkesh.util.Paging;
+import com.fastkesh.dto.response.PageResponse;
 import com.fastkesh.entity.*;
 import com.fastkesh.repository.*;
 import com.fastkesh.service.*;
@@ -28,7 +32,6 @@ public class MerchantPortalController {
         private final DisputeService disputeService;
         private final DisputeRepository disputeRepo;
         private final AuditService auditService;
-        private final SettlementRepository settlementRepo;
         private final TransactionOrchestrator orchestrator;
         private final MerchantService merchantService;
         private final MerchantWithdrawalRepository withdrawalRepo;
@@ -36,6 +39,8 @@ public class MerchantPortalController {
         private final AnalyticsService analyticsService;
         private final NotificationService notificationService;
         private final com.fastkesh.service.WebhookUrlPolicy webhookUrlPolicy;
+        private final com.fastkesh.service.CustomerDirectoryService customerDirectory;
+        private final com.fastkesh.repository.LedgerEntryRepository ledgerRepo;
 
         @GetMapping("/api-config")
         public ResponseEntity<?> getConfig() {
@@ -128,22 +133,13 @@ public class MerchantPortalController {
                 
                 BigDecimal balance = ledgerService.getCurrentBalance(merchant.getId().toString(), "USD");
 
-                List<LedgerEntry> entries = ledgerService.getEntriesForAccount(merchant.getId().toString(), "USD");
-                BigDecimal totalEarnings = entries.stream()
-                                .filter(e -> e.getDescription() != null
-                                                && e.getDescription().contains("Merchant commission earned"))
-                                .map(LedgerEntry::getAmount)
-                                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-                // Additional KPIs for modern dashboard
-                BigDecimal totalWithdrawals = withdrawalRepo.findByMerchantId(merchant.getId()).stream()
-                                .filter(w -> w.getStatus() == WithdrawalStatus.COMPLETED)
-                                .map(MerchantWithdrawal::getAmount)
-                                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-                long successfulTxns = txnRepo.findByMerchantIdOrderByCreatedAtDesc(merchant.getId()).stream()
-                                .filter(t -> t.getState() == TransactionState.COMPLETED)
-                                .count();
+                // Aggregates in SQL — these used to load the merchant's whole ledger,
+                // every payout and every payment on each dashboard load.
+                BigDecimal totalEarnings = ledgerRepo.sumCreditsMatching(
+                                merchant.getId().toString(), "USD", "Merchant commission");
+                BigDecimal totalWithdrawals = withdrawalRepo.sumAmountByMerchantAndStatus(
+                                merchant.getId(), WithdrawalStatus.COMPLETED);
+                long successfulTxns = txnRepo.countByMerchantIdAndState(merchant.getId(), TransactionState.COMPLETED);
 
                 return ResponseEntity.ok(Map.of(
                                 "availableBalance", balance,
@@ -157,11 +153,47 @@ public class MerchantPortalController {
                                 "kycStatus", merchant.isKycVerified() ? "VERIFIED" : "PENDING"));
         }
 
+        /**
+         * This merchant's payments, newest first. {@code q}: reference, provider or id.
+         * {@code state} takes one state or a comma-separated set, so a view like
+         * Deposits can ask for "COMPLETED,VERIFIED" in one page.
+         */
         @GetMapping("/transactions")
-        public ResponseEntity<?> getTransactions() {
+        public PageResponse<Map<String, Object>> getTransactions(@RequestParam(required = false) Integer page,
+                                                                 @RequestParam(required = false) Integer size,
+                                                                 @RequestParam(required = false) String state,
+                                                                 @RequestParam(required = false) String q) {
                 Merchant merchant = getAuthenticatedMerchant();
-                return ResponseEntity.ok(txnRepo.findByMerchantIdOrderByCreatedAtDesc(merchant.getId())
-                                .stream().map(this::txnRow).toList());
+                var spec = Specs.<Transaction>all(
+                                Specs.eq("merchantId", merchant.getId()),
+                                Specs.in("state", Paging.parseEnums(TransactionState.class, state, "state")),
+                                Specs.search(q, "externalId", "providerReference", "customerTrxId", "id"));
+                return PageResponse.of(
+                                txnRepo.findAll(spec, Paging.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))),
+                                this::txnRow, paymentSummary(merchant.getId()));
+        }
+
+        /** Counts and volume by state, over all of this merchant's payments. */
+        private Map<String, Object> paymentSummary(UUID merchantId) {
+                Map<String, Long> byState = new java.util.TreeMap<>();
+                Map<String, Object> out = new java.util.LinkedHashMap<>();
+                long total = 0;
+                BigDecimal completedUsd = BigDecimal.ZERO, completedLocal = BigDecimal.ZERO;
+                for (Object[] r : txnRepo.summarizeByStateForMerchant(merchantId)) {
+                        TransactionState st = (TransactionState) r[0];
+                        long n = ((Number) r[1]).longValue();
+                        total += n;
+                        byState.put(st.name(), n);
+                        if (st == TransactionState.COMPLETED) {
+                                completedUsd = (BigDecimal) r[2];
+                                completedLocal = (BigDecimal) r[3];
+                        }
+                }
+                out.put("total", total);
+                out.put("completedUsd", completedUsd);
+                out.put("completedLocal", completedLocal);
+                out.put("byState", byState);
+                return out;
         }
 
         @PostMapping("/transactions/initiate")
@@ -209,16 +241,18 @@ public class MerchantPortalController {
                 return m;
         }
 
-        @GetMapping("/settlements")
-        public ResponseEntity<?> getSettlements() {
-                Merchant merchant = getAuthenticatedMerchant();
-                return ResponseEntity.ok(settlementRepo.findByMerchantIdOrderByCreatedAtDesc(merchant.getId()));
-        }
-
+        /** This merchant's disputes, newest first. */
         @GetMapping("/disputes")
-        public ResponseEntity<?> getDisputes() {
+        public PageResponse<Dispute> getDisputes(@RequestParam(required = false) Integer page,
+                                                 @RequestParam(required = false) Integer size,
+                                                 @RequestParam(required = false) String status) {
                 Merchant merchant = getAuthenticatedMerchant();
-                return ResponseEntity.ok(disputeRepo.findByMerchantId(merchant.getId()));
+                var spec = Specs.<Dispute>all(
+                                Specs.eq("merchantId", merchant.getId()),
+                                Specs.eq("status", Paging.parseEnum(com.fastkesh.entity.DisputeStatus.class, status, "status")));
+                return PageResponse.of(disputeRepo.findAll(spec,
+                                Paging.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))),
+                                com.fastkesh.util.Summaries.counts(disputeRepo.countByStatusForMerchant(merchant.getId())));
         }
 
         @PostMapping("/disputes")
@@ -256,11 +290,19 @@ public class MerchantPortalController {
                 return ResponseEntity.ok(analyticsService.getForecast(merchant.getId(), false));
         }
 
+    /** This merchant's webhook deliveries, newest first (it used to stop at the latest 20). */
     @GetMapping("/webhooks/logs")
-    public ResponseEntity<?> getWebhookLogs() {
+    public PageResponse<com.fastkesh.entity.WebhookDelivery> getWebhookLogs(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String status) {
         Merchant merchant = getAuthenticatedMerchant();
-        String merchantIdStr = merchant.getId().toString().toLowerCase();
-        return ResponseEntity.ok(webhookDeliveryRepo.findTop20ByMerchantIdOrderByCreatedAtDesc(merchantIdStr));
+        var spec = Specs.<com.fastkesh.entity.WebhookDelivery>all(
+                Specs.eq("merchantId", merchant.getId().toString().toLowerCase()),
+                Specs.eq("status", status == null || status.isBlank() || status.equalsIgnoreCase("ALL")
+                        ? null : status.trim().toUpperCase(java.util.Locale.ROOT)));
+        return PageResponse.of(webhookDeliveryRepo.findAll(spec,
+                Paging.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))));
     }
 
     @GetMapping("/finance/balance")
@@ -281,17 +323,31 @@ public class MerchantPortalController {
         return new com.fastkesh.dto.response.BalancesResponse(merchant.getBusinessName(), rows);
     }
 
+    /** Recipients this merchant has paid, grouped and paged in SQL. */
     @GetMapping("/customers")
-    public java.util.List<com.fastkesh.dto.response.CustomerView> getCustomers() {
+    public PageResponse<com.fastkesh.dto.response.CustomerView> getCustomers(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String q) {
         Merchant merchant = getAuthenticatedMerchant();
-        return com.fastkesh.controller.admin.AdminCustomerController.aggregate(
-                withdrawalRepo.findByMerchantId(merchant.getId()));
+        return customerDirectory.page(merchant.getId(), null, q, Paging.of(page, size, Sort.unsorted()));
     }
 
+    /** This merchant's customer payouts, newest first. {@code q}: recipient, account or reference. */
     @GetMapping("/withdrawals")
-    public ResponseEntity<?> getWithdrawals() {
+    public PageResponse<MerchantWithdrawal> getWithdrawals(@RequestParam(required = false) Integer page,
+                                                           @RequestParam(required = false) Integer size,
+                                                           @RequestParam(required = false) String status,
+                                                           @RequestParam(required = false) String q) {
         Merchant merchant = getAuthenticatedMerchant();
-        return ResponseEntity.ok(withdrawalRepo.findByMerchantId(merchant.getId()));
+        var spec = Specs.<MerchantWithdrawal>all(
+                Specs.eq("merchantId", merchant.getId()),
+                Specs.eq("status", Paging.parseEnum(WithdrawalStatus.class, status, "status")),
+                Specs.search(q, "accountName", "accountNumber", "externalId", "id"));
+        return PageResponse.of(withdrawalRepo.findAll(spec,
+                        Paging.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))),
+                com.fastkesh.util.Summaries.countsAndAmounts(
+                        withdrawalRepo.summarizeByStatusAndCurrencyForMerchant(merchant.getId())));
     }
 
     @PostMapping("/withdrawals")

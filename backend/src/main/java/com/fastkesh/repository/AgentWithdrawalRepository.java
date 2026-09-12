@@ -26,4 +26,9 @@ public interface AgentWithdrawalRepository extends JpaRepository<AgentWithdrawal
     /** [status, currency, count, sum(amount)] for the admin list summary. */
     @Query("select w.status, w.currency, count(w), coalesce(sum(w.amount), 0) from AgentWithdrawal w group by w.status, w.currency")
     List<Object[]> summarizeByStatusAndCurrency();
+
+    /** Same rollup for one agent's own payout requests. */
+    @Query("select w.status, w.currency, count(w), coalesce(sum(w.amount), 0) from AgentWithdrawal w "
+            + "where w.agentId = :agentId group by w.status, w.currency")
+    List<Object[]> summarizeByStatusAndCurrencyForAgent(@org.springframework.data.repository.query.Param("agentId") UUID agentId);
 }

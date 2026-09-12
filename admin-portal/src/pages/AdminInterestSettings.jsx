@@ -1,4 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
+import useServerTable from '@fastkesh/shared/useServerTable.js';
+import { useAsyncList } from '@fastkesh/shared/useAsyncData.js';
+import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
 import {
   Table, Card, Typography, Space, Button, InputNumber, Badge, Tag, Tabs, Row, Col,
   Statistic, Modal, Form, Input, Select, Popconfirm, Empty, App,
@@ -23,10 +26,17 @@ const ACTION_LABEL = {
 
 export default function AdminInterestSettings() {
   const { message } = App.useApp();
-  const [merchants, setMerchants] = useState([]);
-  const [agents, setAgents] = useState([]);
-  const [approvals, setApprovals] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [edits, setEdits] = useState({});
+  const [merchantSearch, setMerchantSearch] = useState('');
+  const [agentSearch, setAgentSearch] = useState('');
+  const merchantQ = useDebouncedValue(merchantSearch.trim());
+  const agentQ = useDebouncedValue(agentSearch.trim());
+
+  // Both rate lists are server-paged and searched.
+  const merchantTable = useServerTable(getMerchantRates, { pageSize: 20, filters: { q: merchantQ } });
+  const agentTable = useServerTable(getAgentRates, { pageSize: 20, filters: { q: agentQ } });
+  const merchants = merchantTable.rows;
+  const agents = agentTable.rows;
   const [updating, setUpdating] = useState(null);
   const [acting, setActing] = useState(null);
   const [rejectFor, setRejectFor] = useState(null);
@@ -38,34 +48,26 @@ export default function AdminInterestSettings() {
   const [corridorForm] = Form.useForm();
   const [addCorridorFor, setAddCorridorFor] = useState(null);
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [mRes, aRes, apRes] = await Promise.all([
-        getMerchantRates(), getAgentRates(), getInterestApprovals(),
-      ]);
-      setMerchants(mRes);
-      setAgents(aRes);
-      setApprovals(Array.isArray(apRes) ? apRes : []);
-    } catch {
-      message.error('Failed to load rates');
-    } finally {
-      setLoading(false);
-    }
-  }, [message]);
+  const onApprovalsError = useCallback(() => message.error('Failed to load pending approvals'), [message]);
+  const { data: approvals, loading, reload: loadApprovals } =
+    useAsyncList(getInterestApprovals, { onError: onApprovalsError });
 
-  useEffect(() => { fetchData(); }, [fetchData]);
-
-  const nameById = (id) =>
-    merchants.find((m) => m.id === id)?.businessName
-    || agents.find((a) => a.id === id)?.fullName
-    || String(id).slice(0, 8);
+  // Reload everything after a change is proposed or decided.
+  const fetchData = useCallback(() => {
+    loadApprovals();
+    merchantTable.reload();
+    agentTable.reload();
+  }, [loadApprovals, merchantTable, agentTable]);
 
   const proposeMerchant = async (record) => {
     setUpdating(record.id);
     try {
-      await updateMerchantRates(record.id, { commissionRate: record.commissionRate, payoutFeeRate: record.payoutFeeRate });
+      await updateMerchantRates(record.id, {
+        commissionRate: editedValue(record, 'commissionRate'),
+        payoutFeeRate: editedValue(record, 'payoutFeeRate'),
+      });
       message.success(`Change to ${record.businessName} proposed — pending approval`);
+      clearEdit(record.id);
       fetchData();
     } catch { message.error('Could not propose the change'); }
     finally { setUpdating(null); }
@@ -74,8 +76,9 @@ export default function AdminInterestSettings() {
   const proposeAgent = async (record) => {
     setUpdating(record.id);
     try {
-      await updateAgentRates(record.id, { commissionRate: record.commissionRate });
+      await updateAgentRates(record.id, { commissionRate: editedValue(record, 'commissionRate') });
       message.success(`Change to ${record.fullName} proposed — pending approval`);
+      clearEdit(record.id);
       fetchData();
     } catch { message.error('Could not propose the change'); }
     finally { setUpdating(null); }
@@ -129,16 +132,20 @@ export default function AdminInterestSettings() {
     catch { message.error('Could not remove the override'); }
   };
 
-  const rateInput = (max, list, setList, record, field) => (
-    <InputNumber min={0} max={max} step={0.01} precision={2} value={record[field]}
+  // Unsaved rate edits live here, keyed by row id, so the fetched page stays untouched.
+  const editedValue = (record, field) => edits[record.id]?.[field] ?? record[field];
+  const rateInput = (max, record, field) => (
+    <InputNumber min={0} max={max} step={0.01} precision={2} value={editedValue(record, field)}
                  formatter={(v) => `${v}%`} parser={(v) => v.replace('%', '')} style={{ width: 120 }}
-                 onChange={(val) => setList(list.map((x) => (x.id === record.id ? { ...x, [field]: val } : x)))} />
+                 onChange={(val) => setEdits((e) => ({ ...e, [record.id]: { ...e[record.id], [field]: val } }))} />
   );
+
+  const clearEdit = (id) => setEdits((e) => { const { [id]: _dropped, ...rest } = e; return rest; });
 
   const merchantColumns = [
     { title: 'Merchant', dataIndex: 'businessName', render: (t) => <Space><Store size={14} color="var(--fk-text-muted)" /><Text strong>{t}</Text></Space> },
-    { title: 'Transaction commission', dataIndex: 'commissionRate', render: (_, r) => rateInput(100, merchants, setMerchants, r, 'commissionRate') },
-    { title: 'Payout fee', dataIndex: 'payoutFeeRate', render: (_, r) => rateInput(10, merchants, setMerchants, r, 'payoutFeeRate') },
+    { title: 'Transaction commission', dataIndex: 'commissionRate', render: (_, r) => rateInput(100, r, 'commissionRate') },
+    { title: 'Payout fee', dataIndex: 'payoutFeeRate', render: (_, r) => rateInput(10, r, 'payoutFeeRate') },
     { title: '', key: 'action', align: 'right', render: (_, r) => (
       <Button type="primary" icon={<Save size={14} />} loading={updating === r.id} onClick={() => proposeMerchant(r)}>Propose</Button>
     ) },
@@ -146,7 +153,7 @@ export default function AdminInterestSettings() {
 
   const agentColumns = [
     { title: 'Agent', dataIndex: 'fullName', render: (t) => <Space><UserCheck size={14} color="var(--fk-text-muted)" /><Text strong>{t}</Text></Space> },
-    { title: 'Transaction commission', dataIndex: 'commissionRate', render: (_, r) => rateInput(100, agents, setAgents, r, 'commissionRate') },
+    { title: 'Transaction commission', dataIndex: 'commissionRate', render: (_, r) => rateInput(100, r, 'commissionRate') },
     { title: '', key: 'action', align: 'right', render: (_, r) => (
       <Button type="primary" icon={<Save size={14} />} loading={updating === r.id} onClick={() => proposeAgent(r)}>Propose</Button>
     ) },
@@ -156,7 +163,7 @@ export default function AdminInterestSettings() {
     { title: 'Change', dataIndex: 'actionType', render: (t, r) => (
       <div>
         <Tag color="blue">{ACTION_LABEL[t] || t}</Tag>
-        <Text strong style={{ marginLeft: 6 }}>{nameById(r.entityId)}</Text>
+        <Text strong style={{ marginLeft: 6 }}>{r.targetName || String(r.entityId).slice(0, 8)}</Text>
       </div>
     ) },
     { title: 'Proposed', dataIndex: 'newData', render: (d) => (
@@ -244,7 +251,12 @@ export default function AdminInterestSettings() {
               label: <Space><Store size={14} />Merchants</Space>,
               children: (
                 <Table
-                  columns={merchantColumns} dataSource={merchants} loading={loading} pagination={false} rowKey="id"
+                  columns={merchantColumns} dataSource={merchants} loading={merchantTable.loading}
+                  pagination={merchantTable.pagination} rowKey="id"
+                  title={() => (
+                    <Input allowClear value={merchantSearch} onChange={(e) => setMerchantSearch(e.target.value)}
+                           placeholder="Search merchants" style={{ maxWidth: 280 }} />
+                  )}
                   style={{ paddingBottom: 24 }}
                   expandable={{
                     expandedRowRender: corridorPanel,
@@ -256,7 +268,17 @@ export default function AdminInterestSettings() {
             {
               key: 'agents',
               label: <Space><UserCheck size={14} />Agents</Space>,
-              children: <Table columns={agentColumns} dataSource={agents} loading={loading} pagination={false} rowKey="id" style={{ paddingBottom: 24 }} />,
+              children: (
+                <Table
+                  columns={agentColumns} dataSource={agents} loading={agentTable.loading}
+                  pagination={agentTable.pagination} rowKey="id"
+                  title={() => (
+                    <Input allowClear value={agentSearch} onChange={(e) => setAgentSearch(e.target.value)}
+                           placeholder="Search agents" style={{ maxWidth: 280 }} />
+                  )}
+                  style={{ paddingBottom: 24 }}
+                />
+              ),
             },
             {
               key: 'approvals',

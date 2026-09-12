@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
+import { useAsyncList } from '@fastkesh/shared/useAsyncData.js';
 import { Row, Col, Typography, Button, Tag, InputNumber, Select, Drawer, Space, App } from 'antd';
 import { RefreshCw, TrendingUp, TrendingDown, Landmark, Calculator, Info, ShieldCheck, Activity, ArrowRightLeft } from 'lucide-react';
 import { getFxRates, updateFxRate } from '../api';
@@ -74,8 +75,6 @@ const CurrencyRow = ({ currency, name, flag, via, base, spread, trend }) => {
 
 export default function FxControl() {
   const { message } = App.useApp();
-  const [rates, setRates] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -83,32 +82,21 @@ export default function FxControl() {
   const [convertAmount, setConvertAmount] = useState(1000);
   const [targetCurrency, setTargetCurrency] = useState('BDT');
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await getFxRates();
-      setRates(Array.isArray(res) ? res : []);
-    } catch {
-      message.error("Couldn't load rates");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const onRatesError = useCallback(() => message.error("Couldn't load rates"), [message]);
+  const { data: rates, loading, reload: refresh } = useAsyncList(getFxRates, { onError: onRatesError });
 
   const handleSaveSpreads = async (currency, newSpread) => {
     setSubmitting(true);
     try {
       await updateFxRate(currency, { spread: newSpread });
       message.success(`Spread for ${currency} updated`);
-      load(); // Refresh data
+      refresh();
     } catch (e) {
       message.error(e.message || "Couldn't update the spread");
     } finally {
       setSubmitting(false);
     }
   };
-
-  useEffect(() => { load(); }, [load]);
 
   // Converter logic
   const selectedRateData = rates.find(r => r.currency === targetCurrency) || { baseRate: 110, spread: 2 };
@@ -130,7 +118,7 @@ export default function FxControl() {
           <Text style={{ color: 'var(--fk-text-muted)', fontSize: 13 }}>Base rates and the spread applied on each corridor.</Text>
         </div>
         <Space>
-          <Button icon={<RefreshCw size={14} />} onClick={load} loading={loading}>Refresh</Button>
+          <Button icon={<RefreshCw size={14} />} onClick={refresh} loading={loading}>Refresh</Button>
           <Button type="primary" icon={<Calculator size={14} />} onClick={() => setDrawerVisible(true)}>Adjust spreads</Button>
         </Space>
       </div>

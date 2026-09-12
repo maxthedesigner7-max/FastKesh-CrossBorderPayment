@@ -47,6 +47,8 @@ public class AgentPortalController {
     private final MerchantRepository merchantRepo;
     private final AuditService auditService;
     private final com.fastkesh.service.AnalyticsService analyticsService;
+    private final com.fastkesh.repository.LedgerEntryRepository ledgerRepo;
+    private final com.fastkesh.service.CustomerDirectoryService customerDirectory;
     
     public AgentPortalController(SystemUserRepository userRepo, 
                                  AgentProfileRepository agentRepo, 
@@ -57,7 +59,9 @@ public class AgentPortalController {
                                  MerchantWithdrawalRepository withdrawalRepo,
                                  MerchantRepository merchantRepo,
                                  AuditService auditService,
-                                 com.fastkesh.service.AnalyticsService analyticsService) {
+                                 com.fastkesh.service.AnalyticsService analyticsService,
+                                 com.fastkesh.repository.LedgerEntryRepository ledgerRepo,
+                                 com.fastkesh.service.CustomerDirectoryService customerDirectory) {
         this.userRepo = userRepo;
         this.agentRepo = agentRepo;
         this.txnRepo = txnRepo;
@@ -68,6 +72,8 @@ public class AgentPortalController {
         this.merchantRepo = merchantRepo;
         this.auditService = auditService;
         this.analyticsService = analyticsService;
+        this.ledgerRepo = ledgerRepo;
+        this.customerDirectory = customerDirectory;
     }
 
     @GetMapping("/balances")
@@ -82,12 +88,18 @@ public class AgentPortalController {
                 agent != null ? agent.getFullName() : "Agent", rows);
     }
 
+    /** Recipients this agent has delivered to, grouped and paged in SQL. */
     @GetMapping("/customers")
-    public List<com.fastkesh.dto.response.CustomerView> getCustomers() {
+    public com.fastkesh.dto.response.PageResponse<com.fastkesh.dto.response.CustomerView> getCustomers(
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer page,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer size,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String q) {
         AgentProfile agent = resolveAgent();
-        if (agent == null) return List.of();
-        return com.fastkesh.controller.admin.AdminCustomerController.aggregate(
-                withdrawalRepo.findByAssignedAgentId(agent.getId()));
+        var pageable = com.fastkesh.util.Paging.of(page, size, org.springframework.data.domain.Sort.unsorted());
+        if (agent == null) {
+            return new com.fastkesh.dto.response.PageResponse<>(List.of(), 0, pageable.getPageSize(), 0, 0, null);
+        }
+        return customerDirectory.page(null, agent.getId(), q, pageable);
     }
 
     /**
@@ -134,23 +146,14 @@ public class AgentPortalController {
         String accountId = agent.getId().toString();
         BigDecimal balance = ledgerService.getCurrentBalance(accountId, "USD");
         
-        // Calculate REAL commission from ledger entries
-        List<LedgerEntry> entries = ledgerService.getEntriesForAccount(accountId, "USD");
-        BigDecimal commissionEarned = entries.stream()
-                .filter(e -> e.getDescription().toLowerCase().contains("commission"))
-                .map(LedgerEntry::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        
-        List<Transaction> allTxns = txnRepo.findByAssignedAgentIdOrderByCreatedAtDesc(agent.getId());
-                
+        // Commission and counts come from SQL aggregates; the dashboard used to load
+        // this agent's entire ledger and every transaction they had ever been assigned.
         LocalDateTime startOfDay = LocalDateTime.now().withHour(0).withMinute(0).withSecond(0);
-        long todayCustomers = allTxns.stream()
-                .filter(t -> t.getCreatedAt().isAfter(startOfDay))
-                .count();
+        BigDecimal commissionEarned = ledgerRepo.sumCreditsMatching(accountId, "USD", "commission");
+        long todayCustomers = txnRepo.countByAssignedAgentIdAndCreatedAtAfter(agent.getId(), startOfDay);
 
-        List<Map<String, Object>> recent = allTxns.stream()
-                .sorted((t1, t2) -> t2.getCreatedAt().compareTo(t1.getCreatedAt()))
-                .limit(5)
+        List<Map<String, Object>> recent = txnRepo.findTop5ByAssignedAgentIdOrderByCreatedAtDesc(agent.getId())
+                .stream()
                 .map(t -> {
                     Map<String, Object> map = new HashMap<>();
                     map.put("id", ((Object) t.getId()));
@@ -184,20 +187,11 @@ public class AgentPortalController {
 
         // Calculate commission subsets
         LocalDateTime startOfWeek = LocalDateTime.now().with(java.time.DayOfWeek.MONDAY).withHour(0).withMinute(0);
-        BigDecimal todayCommission = entries.stream()
-                .filter(e -> e.getDescription().toLowerCase().contains("commission") && e.getCreatedAt().isAfter(startOfDay))
-                .map(LedgerEntry::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-                
-        BigDecimal weekCommission = entries.stream()
-                .filter(e -> e.getDescription().toLowerCase().contains("commission") && e.getCreatedAt().isAfter(startOfWeek))
-                .map(LedgerEntry::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal todayCommission = ledgerRepo.sumCreditsMatchingSince(accountId, "USD", "commission", startOfDay);
+        BigDecimal weekCommission = ledgerRepo.sumCreditsMatchingSince(accountId, "USD", "commission", startOfWeek);
 
-        List<Map<String, Object>> recentWithdrawals = withdrawalRepo.findByAssignedAgentId(agent.getId())
+        List<Map<String, Object>> recentWithdrawals = withdrawalRepo.findTop5ByAssignedAgentIdOrderByCreatedAtDesc(agent.getId())
                 .stream()
-                .sorted((w1, w2) -> w2.getCreatedAt().compareTo(w1.getCreatedAt()))
-                .limit(5)
                 .map(w -> {
                     Map<String, Object> map = new HashMap<>();
                     map.put("id", w.getId());
@@ -228,22 +222,22 @@ public class AgentPortalController {
         return ResponseEntity.ok(res);
     }
 
+    /** Commission credits on this agent's float, newest first. */
     @GetMapping("/commissions")
-    public ResponseEntity<?> getCommissionHistory() {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<SystemUser> userOpt = userRepo.findByEmailIgnoreCase(email);
-        if (userOpt.isEmpty()) return ResponseEntity.status(401).build();
-
-        Optional<AgentProfile> agentOpt = agentRepo.findByEmailIgnoreCase(userOpt.get().getEmail());
-
-        if (agentOpt.isEmpty()) return ResponseEntity.ok(List.of());
-
-        List<LedgerEntry> entries = ledgerService.getEntriesForAccount(agentOpt.get().getId().toString(), "USD");
-        List<LedgerEntry> commissions = entries.stream()
-                .filter(e -> e.getDescription().toLowerCase().contains("commission"))
-                .collect(Collectors.toList());
-
-        return ResponseEntity.ok(commissions);
+    public com.fastkesh.dto.response.PageResponse<LedgerEntry> getCommissionHistory(
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer page,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer size) {
+        AgentProfile agent = resolveAgent();
+        var pageable = com.fastkesh.util.Paging.of(page, size, org.springframework.data.domain.Sort.by(
+                org.springframework.data.domain.Sort.Direction.DESC, "createdAt", "seq"));
+        if (agent == null) {
+            return new com.fastkesh.dto.response.PageResponse<>(List.of(), 0, pageable.getPageSize(), 0, 0, null);
+        }
+        var spec = com.fastkesh.util.Specs.<LedgerEntry>all(
+                com.fastkesh.util.Specs.eq("accountId", agent.getId().toString()),
+                com.fastkesh.util.Specs.eq("currency", "USD"),
+                com.fastkesh.util.Specs.search("commission", "description"));
+        return com.fastkesh.dto.response.PageResponse.of(ledgerRepo.findAll(spec, pageable));
     }
 
     /**
@@ -283,52 +277,71 @@ public class AgentPortalController {
         }
     }
 
+    /** Payments assigned to this agent, newest first. {@code q}: reference or provider. */
     @GetMapping("/transactions")
-    public ResponseEntity<?> getTransactions() {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<SystemUser> userOpt = userRepo.findByEmailIgnoreCase(email);
-        if (userOpt.isEmpty()) return ResponseEntity.status(401).build();
+    public com.fastkesh.dto.response.PageResponse<Map<String, Object>> getTransactions(
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer page,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer size,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String state,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String q) {
+        AgentProfile agent = resolveAgent();
+        var pageable = com.fastkesh.util.Paging.of(page, size,
+                org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt"));
+        if (agent == null) {
+            return new com.fastkesh.dto.response.PageResponse<>(List.of(), 0, pageable.getPageSize(), 0, 0, null);
+        }
 
-        Optional<AgentProfile> agentOpt = agentRepo.findByEmailIgnoreCase(userOpt.get().getEmail());
+        var spec = com.fastkesh.util.Specs.<Transaction>all(
+                com.fastkesh.util.Specs.eq("assignedAgentId", agent.getId()),
+                com.fastkesh.util.Specs.eq("state", com.fastkesh.util.Paging.parseEnum(
+                        com.fastkesh.entity.TransactionState.class, state, "state")),
+                com.fastkesh.util.Specs.search(q, "externalId", "providerReference", "customerTrxId", "id"));
+        var rows = txnRepo.findAll(spec, pageable);
 
-        if (agentOpt.isEmpty()) return ResponseEntity.ok(List.of());
+        // Merchant names for this page only — not one lookup per row of the whole history.
+        Map<java.util.UUID, String> merchantNames = merchantRepo.findAllById(rows.getContent().stream()
+                        .map(Transaction::getMerchantId).filter(java.util.Objects::nonNull).distinct().toList())
+                .stream().collect(Collectors.toMap(m -> m.getId(), m -> m.getBusinessName(), (a, b) -> a));
+        BigDecimal agentRate = agent.getCommissionRate().divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP);
 
-        AgentProfile agent = agentOpt.get();
-        List<Map<String, Object>> txns = txnRepo.findByAssignedAgentIdOrderByCreatedAtDesc(agent.getId()).stream()
-                .map(t -> {
-                    Map<String, Object> map = new HashMap<>();
-                    map.put("id", ((Object) t.getId()));
-                    map.put("externalId", t.getExternalId());
-                    
-                    String merchantName = "Unknown Merchant";
-                    if (t.getMerchantId() != null) {
-                        merchantName = merchantRepo.findById(t.getMerchantId())
-                            .map(m -> m.getBusinessName())
-                            .orElse("Unknown Merchant");
-                    }
-                    map.put("merchantName", merchantName);
+        return com.fastkesh.dto.response.PageResponse.of(rows, t -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", ((Object) t.getId()));
+            map.put("externalId", t.getExternalId());
+            map.put("merchantName", merchantNames.getOrDefault(t.getMerchantId(), "Unknown Merchant"));
+            map.put("usdAmount", t.getUsdAmount());
+            map.put("localAmount", t.getLocalAmount());
+            map.put("targetCurrency", t.getTargetCurrency());
+            map.put("fxRate", t.getFxRate());
+            map.put("state", t.getState() != null ? t.getState().name() : "UNKNOWN");
+            map.put("provider", t.getProvider());
+            map.put("providerReference", t.getProviderReference());
+            map.put("createdAt", t.getCreatedAt() != null ? t.getCreatedAt().toString() : null);
+            map.put("completedAt", t.getCompletedAt() != null ? t.getCompletedAt().toString() : null);
+            // Agent commission = spread * (agent.commissionRate / 100), default 3%
+            BigDecimal spread = t.getSpread() != null ? t.getSpread() : BigDecimal.ZERO;
+            map.put("commission", spread.multiply(agentRate).setScale(4, RoundingMode.HALF_UP));
+            return map;
+        }, paymentSummary(agent.getId()));
+    }
 
-                    map.put("usdAmount", t.getUsdAmount());
-                    map.put("localAmount", t.getLocalAmount());
-                    map.put("targetCurrency", t.getTargetCurrency());
-                    map.put("fxRate", t.getFxRate());
-                    map.put("state", t.getState() != null ? t.getState().name() : "UNKNOWN");
-                    map.put("provider", t.getProvider());
-                    map.put("providerReference", t.getProviderReference());
-                    map.put("createdAt", t.getCreatedAt() != null ? t.getCreatedAt().toString() : null);
-                    map.put("completedAt", t.getCompletedAt() != null ? t.getCompletedAt().toString() : null);
-                    
-                    // Agent commission = spread * (agent.commissionRate / 100), default 3%
-                    BigDecimal spread = t.getSpread() != null ? t.getSpread() : BigDecimal.ZERO;
-                    BigDecimal agentRate = agent.getCommissionRate().divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP);
-                    BigDecimal commission = spread.multiply(agentRate).setScale(4, RoundingMode.HALF_UP);
-                    map.put("commission", commission);
-                    
-                    return map;
-                })
-                .collect(Collectors.toList());
-
-        return ResponseEntity.ok(txns);
+    /** Counts, USD and local volume by state, over every payment assigned to this agent. */
+    private Map<String, Object> paymentSummary(java.util.UUID agentId) {
+        Map<String, Long> byState = new java.util.TreeMap<>();
+        Map<String, java.math.BigDecimal> localByState = new java.util.TreeMap<>();
+        long total = 0;
+        for (Object[] r : txnRepo.summarizeByStateForAgent(agentId)) {
+            String st = String.valueOf(r[0]);
+            long n = ((Number) r[1]).longValue();
+            total += n;
+            byState.put(st, n);
+            localByState.put(st, (BigDecimal) r[3]);
+        }
+        Map<String, Object> out = new java.util.LinkedHashMap<>();
+        out.put("total", total);
+        out.put("byState", byState);
+        out.put("localByState", localByState);
+        return out;
     }
 
     /**
@@ -374,67 +387,66 @@ public class AgentPortalController {
         ));
     }
 
+    /** Customer payouts assigned to this agent, newest first. */
     @GetMapping("/merchant-withdrawals")
-    public ResponseEntity<?> getMerchantWithdrawals() {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<SystemUser> userOpt = userRepo.findByEmailIgnoreCase(email);
-        if (userOpt.isEmpty()) return ResponseEntity.status(401).build();
-
-        Optional<AgentProfile> agentOpt = agentRepo.findByEmailIgnoreCase(userOpt.get().getEmail());
-        if (agentOpt.isEmpty()) return ResponseEntity.ok(List.of());
-
-        List<com.fastkesh.entity.MerchantWithdrawal> withdrawals = withdrawalRepo.findByAssignedAgentId(agentOpt.get().getId());
-        
-        List<Map<String, Object>> mapped = withdrawals.stream()
-                .sorted((w1, w2) -> w2.getCreatedAt().compareTo(w1.getCreatedAt()))
-                .map(w -> {
-                    Map<String, Object> map = new HashMap<>();
-                    map.put("id", w.getId());
-                    map.put("merchantName", w.getMerchantName());
-                    map.put("amount", w.getAmount());
-                    map.put("currency", w.getCurrency());
-                    map.put("bankName", w.getBankName());
-                    map.put("accountNumber", w.getAccountNumber());
-                    map.put("accountName", w.getAccountName());
-                    map.put("status", w.getStatus().name());
-                    map.put("createdAt", w.getCreatedAt() != null ? w.getCreatedAt().toString() : null);
-                    map.put("processedAt", w.getProcessedAt() != null ? w.getProcessedAt().toString() : null);
-                    return map;
-                })
-                .collect(Collectors.toList());
-
-        return ResponseEntity.ok(mapped);
+    public com.fastkesh.dto.response.PageResponse<Map<String, Object>> getMerchantWithdrawals(
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer page,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) Integer size,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String status,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String q) {
+        AgentProfile agent = resolveAgent();
+        var pageable = com.fastkesh.util.Paging.of(page, size,
+                org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt"));
+        if (agent == null) {
+            return new com.fastkesh.dto.response.PageResponse<>(List.of(), 0, pageable.getPageSize(), 0, 0, null);
+        }
+        var spec = com.fastkesh.util.Specs.<com.fastkesh.entity.MerchantWithdrawal>all(
+                com.fastkesh.util.Specs.eq("assignedAgentId", agent.getId()),
+                com.fastkesh.util.Specs.eq("status", com.fastkesh.util.Paging.parseEnum(
+                        com.fastkesh.entity.WithdrawalStatus.class, status, "status")),
+                com.fastkesh.util.Specs.search(q, "merchantName", "accountName", "accountNumber", "id"));
+        return com.fastkesh.dto.response.PageResponse.of(withdrawalRepo.findAll(spec, pageable), w -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", w.getId());
+            map.put("merchantName", w.getMerchantName());
+            map.put("amount", w.getAmount());
+            map.put("currency", w.getCurrency());
+            map.put("bankName", w.getBankName());
+            map.put("accountNumber", w.getAccountNumber());
+            map.put("accountName", w.getAccountName());
+            map.put("status", w.getStatus().name());
+            map.put("createdAt", w.getCreatedAt() != null ? w.getCreatedAt().toString() : null);
+            map.put("processedAt", w.getProcessedAt() != null ? w.getProcessedAt().toString() : null);
+            return map;
+        }, com.fastkesh.util.Summaries.countsAndAmounts(
+                withdrawalRepo.summarizeByStatusAndCurrencyForAgent(agent.getId())));
     }
 
+    /** Commission totals (SQL aggregates) plus a page of the history. */
     @GetMapping("/earnings")
-    public ResponseEntity<?> getEarnings() {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<com.fastkesh.entity.SystemUser> userOpt = userRepo.findByEmailIgnoreCase(email);
-        if (userOpt.isEmpty()) return ResponseEntity.status(401).build();
-
-        Optional<com.fastkesh.entity.AgentProfile> agentOpt = agentRepo.findByEmailIgnoreCase(userOpt.get().getEmail());
-
-        if (agentOpt.isEmpty()) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        com.fastkesh.entity.AgentProfile agent = agentOpt.get();
-
-        List<com.fastkesh.entity.AgentCommission> commissions = commissionRepo.findByAgentIdOrderByCreatedAtDesc(agent.getId());
-        
-        BigDecimal totalEarned = commissions.stream()
-                .map(com.fastkesh.entity.AgentCommission::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    public ResponseEntity<?> getEarnings(@org.springframework.web.bind.annotation.RequestParam(required = false) Integer page,
+                                         @org.springframework.web.bind.annotation.RequestParam(required = false) Integer size) {
+        AgentProfile agent = resolveAgent();
+        if (agent == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 
         java.time.LocalDateTime startOfDay = java.time.LocalDateTime.now().withHour(0).withMinute(0).withSecond(0);
-        BigDecimal todayEarned = commissions.stream()
-                .filter(c -> c.getCreatedAt().isAfter(startOfDay))
-                .map(com.fastkesh.entity.AgentCommission::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        List<Object[]> totalRows = commissionRepo.totalsForAgent(agent.getId());
+        Object[] totals = totalRows.isEmpty() ? new Object[] { BigDecimal.ZERO, 0L } : totalRows.get(0);
+        BigDecimal totalEarned = totals[0] == null ? BigDecimal.ZERO : new BigDecimal(totals[0].toString());
+        long totalSwaps = totals[1] == null ? 0 : ((Number) totals[1]).longValue();
+        BigDecimal todayEarned = commissionRepo.sumForAgentSince(agent.getId(), startOfDay);
+
+        var history = commissionRepo.findAll(
+                com.fastkesh.util.Specs.<com.fastkesh.entity.AgentCommission>eq("agentId", agent.getId()),
+                com.fastkesh.util.Paging.of(page, size == null ? 20 : size,
+                        org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt")));
 
         Map<String, Object> response = new HashMap<>();
         response.put("totalEarned", totalEarned);
-        response.put("todayEarned", todayEarned);
-        response.put("totalSwaps", commissions.size());
-        response.put("history", commissions.stream().limit(20).collect(Collectors.toList()));
-        
+        response.put("todayEarned", todayEarned == null ? BigDecimal.ZERO : todayEarned);
+        response.put("totalSwaps", totalSwaps);
+        response.put("history", com.fastkesh.dto.response.PageResponse.of(history));
+
         return ResponseEntity.ok(response);
     }
 

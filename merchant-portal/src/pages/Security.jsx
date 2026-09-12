@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useAsyncList } from '@fastkesh/shared/useAsyncData.js';
 import {
   Typography, Space, Row, Col, Form, Input, Button,
   Tag, Table, Popconfirm, Progress, Alert, App,
@@ -32,29 +33,16 @@ export default function Security() {
   const [pwForm] = Form.useForm();
   const [newPw, setNewPw] = useState('');
   const [saving, setSaving] = useState(false);
-  const [twoFA, setTwoFA] = useState(false);
-  const [sessions, setSessions] = useState([]);
-  const [sessLoading, setSessLoading] = useState(true);
+  // 2FA state comes from the cached profile — read once, as the initial value,
+  // rather than set from an effect after the first paint.
+  const [twoFA] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('fk_merchant_user'))?.twoFactorEnabled || false; }
+    catch { return false; }  // stale / malformed cache
+  });
   const { message } = App.useApp();
 
-  const loadSessions = async () => {
-    setSessLoading(true);
-    try {
-      setSessions(await getActiveSessions());
-    } catch {
-      setSessions([]);
-    } finally {
-      setSessLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    const saved = localStorage.getItem('fk_merchant_user');
-    if (saved) {
-      try { setTwoFA(JSON.parse(saved).twoFactorEnabled || false); } catch { /* ignore */ }
-    }
-    loadSessions();
-  }, []);
+  const { data: sessions, loading: sessLoading, reload: loadSessions, setData: setSessions } =
+    useAsyncList(getActiveSessions);
 
   const handleChangePassword = async (values) => {
     setSaving(true);

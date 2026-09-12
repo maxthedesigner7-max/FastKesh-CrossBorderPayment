@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Typography, Space, Row, Col, Table, Tag, Button,
   Modal, Form, Input, message, InputNumber, Select, Divider
@@ -17,13 +17,17 @@ import {
 } from 'lucide-react';
 import { getWithdrawals, submitWithdrawalRequest, getAgentDashboard } from '../api';
 import { fmtUSD, fmtBDT, usdToBdt } from '@fastkesh/shared/utils.js';
+import useServerTable, { amountOf } from '@fastkesh/shared/useServerTable.js';
 import dayjs from 'dayjs';
 
 const { Text } = Typography;
 
+const STATUSES = ['ALL', 'PENDING', 'APPROVED', 'COMPLETED', 'REJECTED'];
+
 export default function AgentWithdrawals() {
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState([]);
+  const [status, setStatus] = useState('ALL');
+  const { rows, summary, loading, pagination, reload: reloadRows } =
+    useServerTable(getWithdrawals, { pageSize: 8, filters: { status } });
   const [balance, setBalance] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -35,23 +39,20 @@ export default function AgentWithdrawals() {
     setIsDetailModalOpen(true);
   };
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const [withdrawals, dashboard] = await Promise.all([
-        getWithdrawals(),
-        getAgentDashboard()
-      ]);
-      setData(withdrawals);
-      setBalance(dashboard.currentBalance);
-    } catch {
-      message.error("Couldn't load payouts");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const loadData = useCallback(() => {
+    reloadRows();
+    getAgentDashboard()
+      .then((d) => setBalance(d.currentBalance))
+      .catch(() => message.error("Couldn't load your float balance"));
+  }, [reloadRows]);
 
-  useEffect(() => { loadData(); }, []);
+  // The payout list loads itself; this only fetches the balance beside it.
+  useEffect(() => {
+    getAgentDashboard().then((d) => setBalance(d.currentBalance)).catch(() => {});
+  }, []);
+
+  const pendingTotal = amountOf(summary, 'PENDING', 'USD');
+  const completedTotal = amountOf(summary, 'COMPLETED', 'USD');
 
   const handleSubmit = async (values) => {
     if (values.amount > balance) {
@@ -157,12 +158,12 @@ export default function AgentWithdrawals() {
         </Button>
       </div>
 
-      {/* Stats grid */}
+      {/* Stats grid — totals over every payout, from the server rollup */}
       <Row gutter={[20, 20]}>
         {[
           { label: 'Available to withdraw', value: fmtUSD(balance), bdtValue: fmtBDT(usdToBdt(balance)), icon: Wallet, color: 'var(--fk-primary)', bg: 'var(--fk-primary-bg)', highlight: true },
-          { label: 'Pending payouts', value: fmtUSD(data.filter(d => d.status === 'PENDING').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0)), bdtValue: fmtBDT(usdToBdt(data.filter(d => d.status === 'PENDING').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0))), icon: Clock, color: 'var(--fk-warning)', bg: 'var(--fk-warning-soft)' },
-          { label: 'Total withdrawn', value: fmtUSD(data.filter(d => d.status === 'COMPLETED').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0)), bdtValue: fmtBDT(usdToBdt(data.filter(d => d.status === 'COMPLETED').reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0))), icon: CheckCircle2, color: 'var(--fk-info)', bg: 'var(--fk-info-soft)' },
+          { label: 'Pending payouts', value: fmtUSD(pendingTotal), bdtValue: fmtBDT(usdToBdt(pendingTotal)), icon: Clock, color: 'var(--fk-warning)', bg: 'var(--fk-warning-soft)' },
+          { label: 'Total withdrawn', value: fmtUSD(completedTotal), bdtValue: fmtBDT(usdToBdt(completedTotal)), icon: CheckCircle2, color: 'var(--fk-info)', bg: 'var(--fk-info-soft)' },
         ].map((s, i) => (
           <Col xs={24} sm={8} key={i}>
             <div className="fk-card" style={{ padding: '24px' }}>
@@ -188,13 +189,15 @@ export default function AgentWithdrawals() {
               <ArrowDownCircle size={16} color="var(--fk-danger)" />
               <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--fk-text-primary)' }}>Payout history</span>
            </div>
+           <Select size="small" value={status} onChange={setStatus} style={{ width: 150, marginLeft: 'auto' }}
+                   options={STATUSES.map((v) => ({ value: v, label: v === 'ALL' ? 'All statuses' : v }))} />
         </div>
         <Table
           columns={columns}
-          dataSource={data}
+          dataSource={rows}
           loading={loading}
           rowKey="id"
-          pagination={{ pageSize: 8, position: ['bottomRight'] }}
+          pagination={{ ...pagination, position: ['bottomRight'] }}
           className="fk-table-refined"
           size="middle"
           onRow={(record) => ({

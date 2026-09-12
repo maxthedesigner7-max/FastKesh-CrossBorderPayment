@@ -1,11 +1,13 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Row, Col, Table, Tag, Button, Modal, Form, Input, InputNumber, Select,
   Descriptions, Tooltip, App,
 } from 'antd';
-import { Plus, Copy, ExternalLink, RefreshCw } from 'lucide-react';
+import { Plus, Copy, ExternalLink, RefreshCw, Search } from 'lucide-react';
 import PageHeader from '@fastkesh/shared/PageHeader.jsx';
 import { fmt } from '@fastkesh/shared/utils.js';
+import useServerTable from '@fastkesh/shared/useServerTable.js';
+import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
 import { getTransactions, createPayment } from '../api';
 import dayjs from 'dayjs';
 
@@ -14,26 +16,22 @@ const STATE_COLOR = {
   COMPLETED: 'success', EXPIRED: 'error', DISPUTED: 'orange', REFUNDED: 'default',
 };
 const OPEN = new Set(['INIT', 'ASSIGNED', 'PENDING_MATCH']);
+const STATES = ['ALL', 'INIT', 'ASSIGNED', 'PENDING_MATCH', 'VERIFIED', 'COMPLETED', 'EXPIRED', 'DISPUTED', 'REFUNDED'];
 
 export default function Payments() {
   const { message } = App.useApp();
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [state, setState] = useState('ALL');
+  const q = useDebouncedValue(search.trim());
+
+  // Paged and filtered on the server; `summary` covers every payment, not this page.
+  const { rows, summary, loading, pagination, reload: load } =
+    useServerTable(getTransactions, { filters: { q, state } });
 
   const [open, setOpen] = useState(false);
   const [form] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
-
-  const load = useCallback(() => {
-    setLoading(true);
-    getTransactions()
-      .then((r) => setRows(Array.isArray(r) ? r : []))
-      .catch(() => setRows([]))
-      .finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
 
   const openModal = () => { setResult(null); form.resetFields(); setOpen(true); };
 
@@ -106,11 +104,24 @@ export default function Payments() {
       />
 
       <div className="fk-card">
-        <div className="fk-card-header">
-          <div className="fk-card-title">{rows.length} payment{rows.length !== 1 ? 's' : ''}</div>
+        <div className="fk-card-header" style={{ gap: 12, flexWrap: 'wrap' }}>
+          <div className="fk-card-title">
+            {(summary?.total ?? 0).toLocaleString()} payment{summary?.total === 1 ? '' : 's'}
+            {summary?.completedUsd != null && (
+              <span style={{ marginLeft: 10, fontWeight: 500, color: 'var(--fk-text-muted)' }}>
+                ${fmt(summary.completedUsd)} completed
+              </span>
+            )}
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
+            <Input allowClear prefix={<Search size={14} />} placeholder="Reference or payment id"
+                   value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: 240 }} />
+            <Select value={state} onChange={setState} style={{ width: 160 }}
+                    options={STATES.map((s) => ({ value: s, label: s === 'ALL' ? 'All states' : s }))} />
+          </div>
         </div>
         <Table dataSource={rows} columns={cols} rowKey="id" size="small" loading={loading}
-               pagination={{ pageSize: 20, showSizeChanger: false }} />
+               pagination={pagination} />
       </div>
 
       <Modal

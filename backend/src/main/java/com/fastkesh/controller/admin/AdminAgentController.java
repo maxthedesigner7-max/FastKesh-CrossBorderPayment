@@ -127,24 +127,19 @@ public class AdminAgentController {
         return ResponseEntity.ok(Map.of("revoked", true));
     }
 
+    /** Counts and total float, aggregated in SQL rather than per agent. */
     @GetMapping("/stats")
     public ResponseEntity<?> getStats() {
-        List<AgentProfile> agents = agentService.findAll();
-        long total = agents.size();
-        long active = agents.stream().filter(a -> a.getStatus() == AgentStatus.ACTIVE).count();
-        long pending = agents.stream().filter(a -> a.getStatus() == AgentStatus.PENDING).count();
-        long suspended = agents.stream().filter(a -> a.getStatus() == AgentStatus.SUSPENDED).count();
-        
-        BigDecimal totalFloat = agents.stream()
-            .map(a -> agentService.getFloatBalance(a.getId()))
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        Map<String, Long> byStatus = new java.util.HashMap<>();
+        agentRepo.countByStatus().forEach(r -> byStatus.put(String.valueOf(r[0]), ((Number) r[1]).longValue()));
+        BigDecimal totalFloat = agentRepo.sumFloat("USD");
 
         return ResponseEntity.ok(Map.of(
-                "total", total, 
-                "active", active, 
-                "pending", pending, 
-                "suspended", suspended,
-                "totalFloatBalance", totalFloat
+                "total", byStatus.values().stream().mapToLong(Long::longValue).sum(),
+                "active", byStatus.getOrDefault(AgentStatus.ACTIVE.name(), 0L),
+                "pending", byStatus.getOrDefault(AgentStatus.PENDING.name(), 0L),
+                "suspended", byStatus.getOrDefault(AgentStatus.SUSPENDED.name(), 0L),
+                "totalFloatBalance", totalFloat == null ? BigDecimal.ZERO : totalFloat
         ));
     }
 }

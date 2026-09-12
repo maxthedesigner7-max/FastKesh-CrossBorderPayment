@@ -15,4 +15,7 @@ public interface DisputeRepository extends JpaRepository<Dispute, UUID>, JpaSpec
 
     @org.springframework.data.jpa.repository.Query("select d.status, count(d) from Dispute d group by d.status")
     java.util.List<Object[]> countByStatus();
+
+    @org.springframework.data.jpa.repository.Query("select d.status, count(d) from Dispute d where d.merchantId = :merchantId group by d.status")
+    java.util.List<Object[]> countByStatusForMerchant(@org.springframework.data.repository.query.Param("merchantId") UUID merchantId);
 }

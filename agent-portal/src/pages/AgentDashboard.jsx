@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Typography, Space, Row, Col, Tag, Progress, Button, List,
@@ -22,45 +22,45 @@ import {
 } from 'lucide-react';
 import { KpiCard } from '../components/FKComponents';
 import { getAgentDashboard, submitDepositRequest, verifyTransaction, getDeposits, getForecast } from '../api';
+import { countOf, amountOf } from '@fastkesh/shared/useServerTable.js';
+import useAsyncData from '@fastkesh/shared/useAsyncData.js';
 import { fmt, fmtUSD, fmtBDT, usdToBdt, bdtToUsd } from '@fastkesh/shared/utils.js';
 import dayjs from 'dayjs';
 
 const { Text } = Typography;
 
 export default function AgentDashboard() {
-  const [data, setData] = useState(null);
-  const [deposits, setDeposits] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
   const [depositForm] = Form.useForm();
   const { message } = App.useApp();
   const navigate = useNavigate();
 
-  const [forecast, setForecast] = useState(null);
-
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const [dashboard, deps, forecastData] = await Promise.all([
-        getAgentDashboard(),
-        getDeposits(),
-        getForecast()
-      ]);
-      setData(dashboard);
-      setDeposits(deps);
-      setForecast(forecastData);
-    } catch {
-      message.error("Couldn't load your dashboard");
-    } finally {
-      setLoading(false);
-    }
-  };
+  // The float requests are only needed as a total, so ask for the summary and a
+  // single row rather than every top-up this agent has ever made.
+  const fetchDashboard = useCallback(async () => {
+    const [dashboard, deps, forecast] = await Promise.all([
+      getAgentDashboard(),
+      getDeposits({ status: 'PENDING', size: 1 }),
+      getForecast(),
+    ]);
+    return {
+      ...dashboard,
+      forecast,
+      pendingFloat: {
+        total: amountOf(deps?.summary, 'PENDING', 'USD') + amountOf(deps?.summary, 'PENDING', 'BDT'),
+        count: countOf(deps?.summary, 'PENDING'),
+      },
+    };
+  }, []);
+  const onDashError = useCallback(() => message.error("Couldn't load your dashboard"), [message]);
+  const { data, loading, reload: loadData } = useAsyncData(fetchDashboard, { onError: onDashError });
+  const forecast = data?.forecast ?? null;
+  const pendingFloat = data?.pendingFloat ?? { total: 0, count: 0 };
 
   useEffect(() => {
-    loadData();
     const id = setInterval(loadData, 30000);
     return () => clearInterval(id);
-  }, []);
+  }, [loadData]);
 
   const [isFulfillModalOpen, setIsFulfillModalOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -108,9 +108,7 @@ export default function AgentDashboard() {
     }
   };
 
-  const inFlightAmount = deposits
-    .filter(d => d.status === 'PENDING')
-    .reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0);
+  const inFlightAmount = pendingFloat.total;
 
   const lowFloat = data?.floatLimit > 0 && (data?.currentBalance / data.floatLimit) < 0.15;
 
