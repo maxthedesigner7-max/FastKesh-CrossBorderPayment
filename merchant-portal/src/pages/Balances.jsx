@@ -5,6 +5,7 @@ import PageHeader from '@fastkesh/shared/PageHeader.jsx';
 import StatTile from '@fastkesh/shared/StatTile.jsx';
 import EmptyState from '@fastkesh/shared/EmptyState.jsx';
 import { fmt } from '@fastkesh/shared/utils.js';
+import useServerTable from '@fastkesh/shared/useServerTable.js';
 import {
   getBalances, getSettlementBalance, getCryptoSettlements, requestSettlement, updateSettlementConfig,
 } from '../api';
@@ -28,23 +29,24 @@ export default function Balances() {
   const { message } = App.useApp();
   const [data, setData] = useState(null);
   const [bal, setBal] = useState(null);
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState(false);
   const [amount, setAmount] = useState(null);
   const [addr, setAddr] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(() => {
-    setLoading(true);
-    Promise.all([
-      getBalances().then(setData).catch(() => setData({ balances: [] })),
-      getSettlementBalance().then((b) => { setBal(b); setAddr(b?.settlement?.address || ''); }).catch(() => setBal(null)),
-      getCryptoSettlements().then((r) => setRows(Array.isArray(r) ? r : [])).catch(() => setRows([])),
-    ]).finally(() => setLoading(false));
+  // Settlement history is paged on the server; the balances above it are single reads.
+  const { rows, total, loading: rowsLoading, pagination, reload: reloadRows } =
+    useServerTable(getCryptoSettlements, { pageSize: 10 });
+
+  const loadBalances = useCallback(() => {
+    getBalances().then(setData).catch(() => setData({ balances: [] }));
+    getSettlementBalance().then((b) => { setBal(b); setAddr(b?.settlement?.address || ''); }).catch(() => setBal(null));
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  const load = useCallback(() => { loadBalances(); reloadRows(); }, [loadBalances, reloadRows]);
+
+  useEffect(() => { loadBalances(); }, [loadBalances]);
+  // An in-flight settlement changes state on its own, so keep the page current.
   useEffect(() => { const t = setInterval(load, 15000); return () => clearInterval(t); }, [load]);
 
   const withdrawable = Number(bal?.withdrawable || 0);
@@ -112,9 +114,9 @@ export default function Balances() {
 
       <div className="fk-card">
         <div className="fk-card-header"><div className="fk-card-title">Settlement history</div></div>
-        {!loading && rows.length === 0
+        {!rowsLoading && total === 0
           ? <EmptyState title="No settlements yet" hint={`Withdraw once your balance is at least $${minUsd}.`} />
-          : <Table dataSource={rows} columns={cols} rowKey="id" size="small" loading={loading} pagination={{ pageSize: 10 }} />}
+          : <Table dataSource={rows} columns={cols} rowKey="id" size="small" loading={rowsLoading} pagination={pagination} />}
       </div>
 
       <Modal

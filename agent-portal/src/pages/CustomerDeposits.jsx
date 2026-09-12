@@ -1,43 +1,34 @@
-import React, { useState, useEffect } from 'react';
-import { List, Button, Tag, Space, Typography, Input, Row, Col, Tooltip, Modal, Divider, App } from 'antd';
-import { Download, FileSpreadsheet, ArrowDownToLine, Filter, Activity, Clock, Coins, Zap, ShieldCheck } from 'lucide-react';
+import React, { useState } from 'react';
+import { List, Button, Tag, Space, Typography, Input, Select, Row, Col, Tooltip, Modal, Divider } from 'antd';
+import { Download, FileSpreadsheet, ArrowDownToLine, Activity, Clock, Coins, Zap, ShieldCheck } from 'lucide-react';
 import { KpiCard } from '../components/FKComponents';
 import { getTransactions } from '../api';
 import { fmtBDT, fmtUSD, bdtToUsd } from '@fastkesh/shared/utils.js';
+import useServerTable from '@fastkesh/shared/useServerTable.js';
+import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
 import dayjs from 'dayjs';
+
+const STATES = ['ALL', 'INIT', 'ASSIGNED', 'PENDING_MATCH', 'VERIFIED', 'COMPLETED', 'EXPIRED', 'DISPUTED'];
+const OPEN_STATES = ['INIT', 'ASSIGNED', 'PENDING_MATCH', 'VERIFIED'];
 
 const { Text } = Typography;
 
 export default function CustomerDeposits() {
-  const { message } = App.useApp();
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [state, setState] = useState('ALL');
+  const q = useDebouncedValue(search.trim());
 
-  const load = async () => {
-    setLoading(true);
-    try {
-      const res = await getTransactions();
-      setData(Array.isArray(res) ? res : []);
-    } catch {
-      message.error("Couldn't load deposits");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { rows, summary, loading, pagination } =
+    useServerTable(getTransactions, { pageSize: 12, filters: { q, state } });
 
-  useEffect(() => { load(); }, []);
-
-  const filteredData = data.filter(d =>
-    d.externalId?.toLowerCase().includes(search.toLowerCase()) ||
-    d.merchantName?.toLowerCase().includes(search.toLowerCase()) ||
-    d.customer?.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const totalDeposits = data.reduce((acc, curr) => acc + (curr.state === 'COMPLETED' ? parseFloat(curr.localAmount || 0) : 0), 0);
-  const pendingDeposits = data.reduce((acc, curr) => acc + (['INIT', 'ASSIGNED', 'VERIFIED'].includes(curr.state) ? parseFloat(curr.localAmount || 0) : 0), 0);
-  const completedCount = data.filter(d => d.state === 'COMPLETED').length;
-  const successRate = data.length ? ((completedCount / data.length) * 100).toFixed(1) : '0.0';
+  // Volume and counts come from the server rollup over every assigned payment.
+  const local = summary?.localByState || {};
+  const counts = summary?.byState || {};
+  const totalDeposits = Number(local.COMPLETED || 0);
+  const pendingDeposits = OPEN_STATES.reduce((acc, st) => acc + Number(local[st] || 0), 0);
+  const completedCount = counts.COMPLETED || 0;
+  const totalCount = summary?.total || 0;
+  const successRate = totalCount ? ((completedCount / totalCount) * 100).toFixed(1) : '0.0';
 
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [selectedTxn, setSelectedTxn] = useState(null);
@@ -96,7 +87,7 @@ export default function CustomerDeposits() {
         <Col xs={24} sm={12} lg={6}>
           <KpiCard
             title="Total transactions"
-            value={data.length}
+            value={totalCount}
             icon={Activity}
             iconColor="var(--fk-info)"
             iconBg="var(--fk-info-soft)"
@@ -109,32 +100,27 @@ export default function CustomerDeposits() {
         <div style={{ padding: '20px', borderBottom: '1px solid var(--fk-border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <Space size="middle" wrap>
             <Input
-              placeholder="Transaction ID"
-              style={{ width: 200, borderRadius: 8, height: 40 }}
+              allowClear
+              placeholder="Reference, provider or payment id"
+              style={{ width: 280, borderRadius: 8, height: 40 }}
               value={search}
               onChange={e => setSearch(e.target.value)}
             />
-            <Input placeholder="Merchant ID" style={{ width: 200, borderRadius: 8, height: 40 }} />
-            <Input placeholder="Bank transaction ID" style={{ width: 200, borderRadius: 8, height: 40 }} />
-            <Input placeholder="Customer number" style={{ width: 200, borderRadius: 8, height: 40 }} />
+            <Select
+              value={state}
+              onChange={setState}
+              style={{ width: 190, height: 40 }}
+              options={STATES.map((v) => ({ value: v, label: v === 'ALL' ? 'All states' : v }))}
+            />
           </Space>
-          <Space>
-            <Button type="primary" style={{ borderRadius: 8, fontWeight: 600, height: 40, padding: '0 24px' }}>Apply</Button>
-            <Button type="text" style={{ fontWeight: 600, height: 40 }}>Reset</Button>
-          </Space>
-        </div>
-        <div style={{ padding: '12px 20px', borderBottom: '1px solid var(--fk-border-light)' }}>
-           <Space>
-              <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', height: 28, color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }} icon={<Filter size={12} />}>Payment method</Button>
-              <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', height: 28, color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }}>Status</Button>
-              <Button size="small" style={{ borderRadius: 20, fontSize: 12, padding: '0 12px', height: 28, color: 'var(--fk-text-muted)', border: '1px solid var(--fk-border)' }}>Date</Button>
-              <Button type="link" size="small" style={{ fontSize: 12, color: 'var(--fk-info)' }}>More filters</Button>
-           </Space>
+          <Text style={{ fontSize: 12, color: 'var(--fk-text-muted)', fontWeight: 600 }}>
+            {totalCount.toLocaleString()} assigned payment{totalCount === 1 ? '' : 's'}
+          </Text>
         </div>
         <List
-          dataSource={filteredData}
+          dataSource={rows}
           loading={loading}
-          pagination={{ pageSize: 12 }}
+          pagination={pagination}
           renderItem={item => {
             const isAssigned = item.state === 'ASSIGNED';
             const p = (item.provider || '').toLowerCase();

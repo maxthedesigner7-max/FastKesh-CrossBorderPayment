@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import dayjs from 'dayjs';
 import {
   Typography, Space, Row, Col, Table, Tag, Button,
@@ -7,7 +7,6 @@ import {
 import {
   CheckCircle2,
   Clock,
-  Filter,
   Banknote,
   PlusCircle,
   Wallet,
@@ -19,31 +18,21 @@ import {
 } from 'lucide-react';
 import { getDeposits, submitDepositRequest } from '../api';
 import { fmtUSD } from '@fastkesh/shared/utils.js';
+import useServerTable, { countOf, amountOf } from '@fastkesh/shared/useServerTable.js';
+
+const STATUSES = ['ALL', 'PENDING', 'APPROVED', 'REJECTED', 'MATCHED'];
 
 const { Text } = Typography;
 
 export default function AgentDeposits() {
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState([]);
+  const [status, setStatus] = useState('ALL');
+  const { rows, summary, loading, pagination, reload: loadData } =
+    useServerTable(getDeposits, { pageSize: 10, filters: { status } });
   const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [selectedTxn, setSelectedTxn] = useState(null);
   const [depositForm] = Form.useForm();
   const { message } = App.useApp();
-
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const res = await getDeposits();
-      setData(res);
-    } catch {
-      message.error("Couldn't load deposits");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { loadData(); }, []);
 
   const handleDepositSubmit = async (values) => {
     try {
@@ -122,9 +111,10 @@ export default function AgentDeposits() {
     setIsDetailModalOpen(true);
   };
 
-  const totalSettled = data.reduce((acc, curr) => acc + (curr.status === 'APPROVED' ? curr.amount : 0), 0);
-  const pendingCount = data.filter(d => d.status === 'PENDING').length;
-  const approvedCount = data.filter(d => d.status === 'APPROVED').length;
+  // Totals over every float request, from the server rollup.
+  const totalSettled = amountOf(summary, 'APPROVED', 'USD') + amountOf(summary, 'APPROVED', 'BDT');
+  const pendingCount = countOf(summary, 'PENDING');
+  const approvedCount = countOf(summary, 'APPROVED');
 
   return (
     <Space direction="vertical" size={20} style={{ width: '100%' }} className="fade-in">
@@ -151,7 +141,7 @@ export default function AgentDeposits() {
           { label: 'Total added', value: fmtUSD(totalSettled), icon: Wallet, color: 'var(--fk-primary)', bg: 'var(--fk-primary-bg)' },
           { label: 'Pending review', value: pendingCount, icon: Clock, color: 'var(--fk-warning)', bg: 'var(--fk-warning-soft)' },
           { label: 'Approved', value: approvedCount, icon: CheckCircle2, color: 'var(--fk-success)', bg: 'var(--fk-success-soft)' },
-          { label: 'Requests', value: data.length, icon: Activity, color: 'var(--fk-info)', bg: 'var(--fk-info-soft)' },
+          { label: 'Requests', value: summary?.total || 0, icon: Activity, color: 'var(--fk-info)', bg: 'var(--fk-info-soft)' },
         ].map((s, i) => (
           <Col xs={24} sm={12} lg={6} key={i}>
             <div className="fk-card" style={{ padding: '20px' }}>
@@ -175,17 +165,18 @@ export default function AgentDeposits() {
               <span style={{ fontWeight: 600, fontSize: 13, color: 'var(--fk-text-primary)' }}>Requests</span>
            </div>
            <Space>
-              <Button size="small" type="text" icon={<Filter size={14} />} style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-text-muted)' }}>Filter</Button>
+              <Select size="small" value={status} onChange={setStatus} style={{ width: 150 }}
+                      options={STATUSES.map((v) => ({ value: v, label: v === 'ALL' ? 'All statuses' : v }))} />
               <Divider type="vertical" />
               <Button size="small" type="text" icon={<RefreshCw size={13} className={loading ? 'animate-spin' : ''} />} onClick={loadData} style={{ fontSize: 12, fontWeight: 600, color: 'var(--fk-primary)' }}>Refresh</Button>
            </Space>
         </div>
         <Table
           columns={columns}
-          dataSource={data}
+          dataSource={rows}
           loading={loading}
           rowKey="id"
-          pagination={{ pageSize: 10, position: ['bottomRight'] }}
+          pagination={{ ...pagination, position: ['bottomRight'] }}
           className="fk-table-refined"
           size="middle"
           onRow={(record) => ({

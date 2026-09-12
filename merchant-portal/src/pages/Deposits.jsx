@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { Table, Tag, Space, Typography, Drawer, Descriptions, Button, Row, Col, Input } from 'antd';
 import {
   ArrowDownLeft,
@@ -15,6 +15,8 @@ import {
 import { getTransactions } from '../api';
 import { fmtUSD, fmtBDT, usdToBdt, fmt } from '@fastkesh/shared/utils.js';
 import KpiCard from '@fastkesh/shared/KpiCard.jsx';
+import useServerTable from '@fastkesh/shared/useServerTable.js';
+import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
 import dayjs from 'dayjs';
 
 const { Text } = Typography;
@@ -28,37 +30,29 @@ const STATE_CONFIG = {
   DISPUTED:  { color: 'orange', label: 'Disputed' },
 };
 
+// A deposit is money arriving: a settled payment, or one in verification.
+const DEPOSIT_STATES = 'COMPLETED,VERIFIED';
+
 export default function Deposits() {
-  const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('ALL');
   const [detail, setDetail] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const q = useDebouncedValue(searchTerm.trim());
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await getTransactions();
-      // Deposits = transactions where the merchant receives funds
-      const deposits = res.filter(t => t.state === 'COMPLETED' || t.state === 'VERIFIED');
-      setData(deposits);
-    } catch { /* keep the last list on a failed refresh */ } finally { setLoading(false); }
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
-
-  const filtered = data.filter(t => {
-    const matchesFilter = filter === 'ALL' || t.state === filter;
-    const matchesSearch = !searchTerm || t.externalId?.toLowerCase().includes(searchTerm.toLowerCase()) || t.id?.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesFilter && matchesSearch;
+  const { rows, summary, loading, pagination, reload: load } = useServerTable(getTransactions, {
+    pageSize: 12,
+    filters: { q, state: filter === 'ALL' ? DEPOSIT_STATES : filter },
   });
 
+  // Counts and volume come from the summary, so they cover every deposit rather
+  // than the page on screen.
+  const byState = summary?.byState || {};
   const stats = {
-    total: data.length,
-    volume: data.reduce((s, t) => s + parseFloat(t.usdAmount || 0), 0),
-    completed: data.filter(t => t.state === 'COMPLETED').length,
-    pending: data.filter(t => t.state === 'VERIFIED').length
+    completed: byState.COMPLETED || 0,
+    pending: byState.VERIFIED || 0,
+    volume: Number(summary?.completedUsd || 0),
   };
+  stats.total = stats.completed + stats.pending;
 
   const columns = [
     {
@@ -174,10 +168,9 @@ export default function Deposits() {
         <div style={{ padding: '0 24px', borderBottom: '1px solid var(--fk-border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--fk-bg)', flexWrap: 'wrap', gap: 12 }}>
           <div style={{ display: 'flex', gap: 8 }}>
             {[
-              ['ALL', 'All activity'],
+              ['ALL', 'All deposits'],
               ['COMPLETED', 'Settled'],
-              ['VERIFIED', 'In progress'],
-              ['EXPIRED', 'Expired']
+              ['VERIFIED', 'In progress']
             ].map(([key, label]) => (
               <button key={key} onClick={() => setFilter(key)} style={{
                 padding: '20px 16px', border: 'none', background: 'none', cursor: 'pointer',
@@ -195,6 +188,7 @@ export default function Deposits() {
             <Input
               placeholder="Search deposits…"
               variant="borderless"
+              value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
               style={{ width: 180, fontSize: 12, padding: 0 }}
             />
@@ -202,10 +196,10 @@ export default function Deposits() {
         </div>
         <Table
           columns={columns}
-          dataSource={filtered}
+          dataSource={rows}
           loading={loading}
           rowKey="id"
-          pagination={{ pageSize: 12, showSizeChanger: false, position: ['bottomRight'] }}
+          pagination={{ ...pagination, position: ['bottomRight'] }}
           size="middle"
           className="fk-table-refined"
         />

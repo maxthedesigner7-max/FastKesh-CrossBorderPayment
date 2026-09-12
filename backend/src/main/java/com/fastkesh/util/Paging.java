@@ -20,6 +20,21 @@ public final class Paging {
         return PageRequest.of(p, s, sort);
     }
 
+    /**
+     * Same, for a comma-separated list of values ("COMPLETED,VERIFIED"). Blank
+     * or "ALL" means "no filter" (null, not an empty list — an empty IN matches
+     * nothing).
+     */
+    public static <E extends Enum<E>> java.util.List<E> parseEnums(Class<E> type, String value, String param) {
+        if (value == null || value.isBlank() || value.equalsIgnoreCase("ALL")) return null;
+        java.util.List<E> out = new java.util.ArrayList<>();
+        for (String part : value.split(",")) {
+            E e = parseEnum(type, part, param);
+            if (e != null) out.add(e);
+        }
+        return out.isEmpty() ? null : out;
+    }
+
     /** Enum filter from a query param: blank means "no filter"; an unknown value is a 400. */
     public static <E extends Enum<E>> E parseEnum(Class<E> type, String value, String param) {
         if (value == null || value.isBlank() || value.equalsIgnoreCase("ALL")) return null;

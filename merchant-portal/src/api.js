@@ -1,4 +1,4 @@
-import { createApiClient, createDownloader } from '@fastkesh/shared/api.js';
+import { createApiClient, createDownloader, toQuery } from '@fastkesh/shared/api.js';
 
 const api = createApiClient('fk_merchant_token');
 
@@ -8,11 +8,11 @@ export const login = (email, password, mfaCode = null) =>
 export const getMe = () => api('/api/auth/me');
 
 export const getBalances = () => api('/api/merchant/balances');
-export const getCustomers = () => api('/api/merchant/customers');
+export const getCustomers = (params) => api(`/api/merchant/customers${toQuery(params)}`);
 
 // Crypto settlement (withdraw USD balance as USDT)
 export const getSettlementBalance = () => api('/api/merchant/settlement-balance');
-export const getCryptoSettlements = () => api('/api/merchant/crypto-settlements');
+export const getCryptoSettlements = (params) => api(`/api/merchant/crypto-settlements${toQuery(params)}`);
 export const requestSettlement = (data) => api('/api/merchant/crypto-settlements', { method: 'POST', body: JSON.stringify(data) });
 export const updateSettlementConfig = (data) => api('/api/merchant/crypto-settlements/config', { method: 'PUT', body: JSON.stringify(data) });
 
@@ -21,15 +21,15 @@ export const getAnalytics = () => api('/api/merchant/analytics');
 export const getForecast  = () => api('/api/merchant/analytics/forecast');
 
 // Finance — Withdrawals (Merchant)
-export const getWithdrawals    = () => api('/api/merchant/withdrawals');
+export const getWithdrawals    = (params) => api(`/api/merchant/withdrawals${toQuery(params)}`);
 export const requestWithdrawal = (data) => api('/api/merchant/withdrawals', { method: 'POST', body: JSON.stringify(data) });
 
 
-export const getDisputes = () => api('/api/merchant/disputes');
-export const getWebhookLogs = () => api('/api/merchant/webhooks/logs');
+export const getDisputes = (params) => api(`/api/merchant/disputes${toQuery(params)}`);
+export const getWebhookLogs = (params) => api(`/api/merchant/webhooks/logs${toQuery(params)}`);
 export const createDispute = (data) => api('/api/merchant/disputes', { method: 'POST', body: JSON.stringify(data) });
 
-export const getTransactions = () => api('/api/merchant/transactions');
+export const getTransactions = (params) => api(`/api/merchant/transactions${toQuery(params)}`);
 export const createPayment   = (data) => api('/api/merchant/transactions/initiate', { method: 'POST', body: JSON.stringify(data) });
 
 // API Config APIs (Merchant)

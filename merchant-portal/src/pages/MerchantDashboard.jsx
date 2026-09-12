@@ -24,12 +24,14 @@ export default function MerchantDashboard() {
   const loadData = async () => {
     setLoading(true);
     try {
+      // Only the five rows each panel shows — these calls used to pull the
+      // merchant's entire payment and payout history on every refresh.
       const [dashboard, transactions, withdrawalsData] = await Promise.all([
-        getDashboard(), getTransactions(), getWithdrawals(),
+        getDashboard(), getTransactions({ size: 5 }), getWithdrawals({ size: 5 }),
       ]);
       setData(dashboard);
-      setTxns(transactions.slice(0, 5));
-      setWithdrawals(withdrawalsData.slice(0, 5));
+      setTxns(transactions?.items ?? []);
+      setWithdrawals(withdrawalsData?.items ?? []);
     } catch {
       message.error("Couldn't load your dashboard");
     } finally {
@@ -134,7 +136,7 @@ export default function MerchantDashboard() {
     {
       label: 'Successful deposits', accent: 'var(--fk-primary)',
       value: `${data?.successfulTransactions || 0}`,
-      sub: `of ${Math.max(data?.successfulTransactions || 0, txns?.length || 0)} attempts`,
+      sub: `${data?.successRate != null ? `${Number(data.successRate).toFixed(1)}% success` : 'completed payments'}`,
       icon: CheckCircle,
     },
   ];

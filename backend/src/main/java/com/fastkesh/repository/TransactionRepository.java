@@ -53,6 +53,12 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID>,
 
     long countByMerchantId(UUID merchantId);
 
+    long countByMerchantIdAndState(UUID merchantId, TransactionState state);
+
+    long countByAssignedAgentIdAndCreatedAtAfter(UUID agentId, LocalDateTime after);
+
+    List<Transaction> findTop5ByAssignedAgentIdOrderByCreatedAtDesc(UUID agentId);
+
     List<Transaction> findByExternalIdContainingIgnoreCase(String externalId);
 
     // ── Efficient queries for RiskService (avoids findAll() full scans) ──────
@@ -83,6 +89,16 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID>,
     /** KPI rollup for the admin transactions list: [state, count, sum(usd), sum(local)]. */
     @Query("select t.state, count(t), coalesce(sum(t.usdAmount), 0), coalesce(sum(t.localAmount), 0) from Transaction t group by t.state")
     List<Object[]> summarizeByState();
+
+    /** Same rollup for one merchant's payments. */
+    @Query("select t.state, count(t), coalesce(sum(t.usdAmount), 0), coalesce(sum(t.localAmount), 0) "
+            + "from Transaction t where t.merchantId = :merchantId group by t.state")
+    List<Object[]> summarizeByStateForMerchant(UUID merchantId);
+
+    /** Same rollup for the payments assigned to one agent. */
+    @Query("select t.state, count(t), coalesce(sum(t.usdAmount), 0), coalesce(sum(t.localAmount), 0) "
+            + "from Transaction t where t.assignedAgentId = :agentId group by t.state")
+    List<Object[]> summarizeByStateForAgent(UUID agentId);
 
     /** Per target currency: [currency, count, sum(local)]. */
     @Query("select t.targetCurrency, count(t), coalesce(sum(t.localAmount), 0) from Transaction t group by t.targetCurrency")

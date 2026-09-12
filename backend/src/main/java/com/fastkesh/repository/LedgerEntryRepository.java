@@ -2,6 +2,7 @@ package com.fastkesh.repository;
 
 import com.fastkesh.entity.LedgerEntry;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -11,7 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, UUID> {
+public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, UUID>, JpaSpecificationExecutor<LedgerEntry> {
 
     List<LedgerEntry> findByTransactionIdOrderByCreatedAtAsc(UUID transactionId);
 
@@ -25,6 +26,23 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, UUID> 
     List<LedgerEntry> findByReferenceOrderByCreatedAtAscSeqAsc(String reference);
 
     boolean existsByReference(String reference);
+
+    /** Sum of credits to an account whose description contains {@code text} (e.g. commission earnings). */
+    @Query("SELECT COALESCE(SUM(e.amount), 0) FROM LedgerEntry e WHERE e.accountId = :accountId "
+            + "AND e.currency = :currency AND e.entryType = com.fastkesh.entity.LedgerEntryType.CREDIT "
+            + "AND e.description LIKE CONCAT('%', :text, '%')")
+    java.math.BigDecimal sumCreditsMatching(@Param("accountId") String accountId,
+                                            @Param("currency") String currency,
+                                            @Param("text") String text);
+
+    /** Same, bounded to entries posted after {@code since} (today's / this week's commission). */
+    @Query("SELECT COALESCE(SUM(e.amount), 0) FROM LedgerEntry e WHERE e.accountId = :accountId "
+            + "AND e.currency = :currency AND e.entryType = com.fastkesh.entity.LedgerEntryType.CREDIT "
+            + "AND e.description LIKE CONCAT('%', :text, '%') AND e.createdAt > :since")
+    java.math.BigDecimal sumCreditsMatchingSince(@Param("accountId") String accountId,
+                                                 @Param("currency") String currency,
+                                                 @Param("text") String text,
+                                                 @Param("since") java.time.LocalDateTime since);
 
     org.springframework.data.domain.Page<LedgerEntry> findByAccountIdAndCurrency(String accountId, String currency,
                                                                                   org.springframework.data.domain.Pageable pageable);

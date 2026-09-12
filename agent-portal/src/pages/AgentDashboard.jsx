@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { KpiCard } from '../components/FKComponents';
 import { getAgentDashboard, submitDepositRequest, verifyTransaction, getDeposits, getForecast } from '../api';
+import { countOf, amountOf } from '@fastkesh/shared/useServerTable.js';
 import { fmt, fmtUSD, fmtBDT, usdToBdt, bdtToUsd } from '@fastkesh/shared/utils.js';
 import dayjs from 'dayjs';
 
@@ -29,7 +30,7 @@ const { Text } = Typography;
 
 export default function AgentDashboard() {
   const [data, setData] = useState(null);
-  const [deposits, setDeposits] = useState([]);
+  const [pendingFloat, setPendingFloat] = useState({ total: 0, count: 0 });
   const [loading, setLoading] = useState(true);
   const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
   const [depositForm] = Form.useForm();
@@ -41,13 +42,18 @@ export default function AgentDashboard() {
   const loadData = async () => {
     setLoading(true);
     try {
+      // The float requests are only needed as a total, so ask for the summary
+      // and a single row rather than every top-up this agent has ever made.
       const [dashboard, deps, forecastData] = await Promise.all([
         getAgentDashboard(),
-        getDeposits(),
+        getDeposits({ status: 'PENDING', size: 1 }),
         getForecast()
       ]);
       setData(dashboard);
-      setDeposits(deps);
+      setPendingFloat({
+        total: amountOf(deps?.summary, 'PENDING', 'USD') + amountOf(deps?.summary, 'PENDING', 'BDT'),
+        count: countOf(deps?.summary, 'PENDING'),
+      });
       setForecast(forecastData);
     } catch {
       message.error("Couldn't load your dashboard");
@@ -108,9 +114,7 @@ export default function AgentDashboard() {
     }
   };
 
-  const inFlightAmount = deposits
-    .filter(d => d.status === 'PENDING')
-    .reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0);
+  const inFlightAmount = pendingFloat.total;
 
   const lowFloat = data?.floatLimit > 0 && (data?.currentBalance / data.floatLimit) < 0.15;
 
