@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import useServerTable from '@fastkesh/shared/useServerTable.js';
+import { useAsyncList } from '@fastkesh/shared/useAsyncData.js';
 import useDebouncedValue from '@fastkesh/shared/useDebouncedValue.js';
 import {
   Table, Card, Typography, Space, Button, InputNumber, Badge, Tag, Tabs, Row, Col,
@@ -25,8 +26,6 @@ const ACTION_LABEL = {
 
 export default function AdminInterestSettings() {
   const { message } = App.useApp();
-  const [approvals, setApprovals] = useState([]);
-  const [loading, setLoading] = useState(false);
   const [edits, setEdits] = useState({});
   const [merchantSearch, setMerchantSearch] = useState('');
   const [agentSearch, setAgentSearch] = useState('');
@@ -49,19 +48,9 @@ export default function AdminInterestSettings() {
   const [corridorForm] = Form.useForm();
   const [addCorridorFor, setAddCorridorFor] = useState(null);
 
-  const loadApprovals = useCallback(async () => {
-    setLoading(true);
-    try {
-      const apRes = await getInterestApprovals();
-      setApprovals(Array.isArray(apRes) ? apRes : []);
-    } catch {
-      message.error('Failed to load pending approvals');
-    } finally {
-      setLoading(false);
-    }
-  }, [message]);
-
-  useEffect(() => { loadApprovals(); }, [loadApprovals]);
+  const onApprovalsError = useCallback(() => message.error('Failed to load pending approvals'), [message]);
+  const { data: approvals, loading, reload: loadApprovals } =
+    useAsyncList(getInterestApprovals, { onError: onApprovalsError });
 
   // Reload everything after a change is proposed or decided.
   const fetchData = useCallback(() => {

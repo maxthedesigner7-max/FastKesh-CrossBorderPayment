@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
+import useAsyncData, { useAsyncList } from '@fastkesh/shared/useAsyncData.js';
 import {
   Typography, Space, Row, Col, Form, Input, Button,
   Tag, Table, Popconfirm, App, Progress, Modal, Spin
@@ -39,41 +40,21 @@ export default function Security() {
   const [pwForm]  = Form.useForm();
   const [newPw,   setNewPw]   = useState('');
   const [saving,  setSaving]  = useState(false);
-  const [twoFA,   setTwoFA]   = useState(false);
   const { message } = App.useApp();
 
   // MFA & sessions state
-  const [sessions, setSessions] = useState([]);
-  const [sessLoading, setSessLoading] = useState(false);
   const [mfaModal, setMfaModal] = useState(false);
   const [mfaData, setMfaData] = useState(null);
   const [mfaCode, setMfaCode] = useState('');
   const [verifying, setVerifying] = useState(false);
   const [disableMfaOpen, setDisableMfaOpen] = useState(false);
 
-  const loadData = async () => {
-    try {
-      const user = await getMe();
-      setTwoFA(user.twoFactorEnabled);
-      loadSessions();
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  // Whether 2FA is on comes from the account itself, not a cached copy.
+  const { data: me, setData: setMe } = useAsyncData(getMe, { onError: (e) => console.error(e) });
+  const twoFA = !!me?.twoFactorEnabled;
+  const setTwoFA = useCallback((on) => setMe((u) => ({ ...u, twoFactorEnabled: on })), [setMe]);
 
-  const loadSessions = async () => {
-    setSessLoading(true);
-    try {
-      const data = await getSessions();
-      setSessions(data);
-    } catch {
-      setSessions([]);
-    } finally {
-      setSessLoading(false);
-    }
-  };
-
-  useEffect(() => { loadData(); }, []);
+  const { data: sessions, loading: sessLoading, reload: loadSessions } = useAsyncList(getSessions);
 
   const handleChangePassword = async (values) => {
     setSaving(true);

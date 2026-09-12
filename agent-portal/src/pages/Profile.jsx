@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import useAsyncData from '@fastkesh/shared/useAsyncData.js';
 import {
   Space, Row, Col, Avatar, Tag,
   Form, Input, Button, Select, message, Spin
@@ -29,35 +30,32 @@ const formatDate = (iso) => {
 
 export default function Profile() {
   const [form] = Form.useForm();
-  const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const loadProfile = () => {
-    getProfile()
-      .then((data) => {
-        setProfile(data);
-        form.setFieldsValue({
-          fullName: data.fullName,
-          email:    data.email,
-          phone:    data.phone,
-          timezone: data.timezone || 'UTC',
-          language: data.language || 'en',
-        });
-      })
-      .catch(() => {
-        // Fallback to localStorage
-        const saved = localStorage.getItem('fk_admin_user');
-        if (saved) {
-          const data = JSON.parse(saved);
-          setProfile(data);
-          form.setFieldsValue({ fullName: data.fullName, email: data.email });
-        }
-      })
-      .finally(() => setLoading(false));
-  };
+  // Falls back to the cached profile so the page still shows a name offline.
+  const fetchProfile = useCallback(async () => {
+    try {
+      return await getProfile();
+    } catch (e) {
+      const saved = localStorage.getItem('fk_admin_user');
+      if (saved) return JSON.parse(saved);
+      throw e;
+    }
+  }, []);
+  const { data: profile, loading, reload: loadProfile, setData: setProfile } =
+    useAsyncData(fetchProfile);
 
-  useEffect(() => { loadProfile(); }, []);
+  // Fill the form once the profile lands (the <Form> is behind the loading gate).
+  useEffect(() => {
+    if (!profile) return;
+    form.setFieldsValue({
+      fullName: profile.fullName,
+      email:    profile.email,
+      phone:    profile.phone,
+      timezone: profile.timezone || 'UTC',
+      language: profile.language || 'en',
+    });
+  }, [profile, form]);
 
   const handleSave = async (values) => {
     setSaving(true);

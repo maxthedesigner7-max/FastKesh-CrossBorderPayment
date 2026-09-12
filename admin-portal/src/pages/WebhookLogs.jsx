@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
+import { useAsyncList } from '@fastkesh/shared/useAsyncData.js';
 import { Table, Tag, Button, Input, Space, Typography, Badge, Drawer, Select, App, Modal, Form, Switch, Popconfirm, Tooltip, Alert } from 'antd';
 import {
   RefreshCw,
@@ -31,8 +32,7 @@ export default function AdminWebhookLogs() {
     useServerTable(getWebhookLogs, { filters: { status } });
 
   // Platform webhooks (global outbound endpoints)
-  const [hooks, setHooks] = useState([]);
-  const [hooksLoading, setHooksLoading] = useState(false);
+  const { data: hooks, loading: hooksLoading, reload: loadHooks } = useAsyncList(getPlatformWebhooks);
   const [addOpen, setAddOpen] = useState(false);
   const [addForm] = Form.useForm();
   const [adding, setAdding] = useState(false);
@@ -51,17 +51,6 @@ export default function AdminWebhookLogs() {
       setRedelivering(false);
     }
   };
-
-  const loadHooks = useCallback(async () => {
-    setHooksLoading(true);
-    try { setHooks(await getPlatformWebhooks()); }
-    catch { setHooks([]); }
-    finally { setHooksLoading(false); }
-  }, []);
-
-  useEffect(() => {
-    loadHooks();
-  }, [loadHooks]);
 
   const addHook = async (v) => {
     setAdding(true);

@@ -123,8 +123,8 @@ jobs:
 
       - name: Lint
         working-directory: ${{ matrix.app }}
-        # Hard gate: errors fail the job. Warnings (react-hooks exhaustive-deps /
-        # set-state-in-effect) are reported but don't block.
+        # Hard gate, warnings included (--max-warnings=0): the react-hooks
+        # backlog is cleared, so anything new is a regression.
         run: npm run lint
 
       - name: Build

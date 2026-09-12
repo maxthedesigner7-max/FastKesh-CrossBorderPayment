@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { useAsyncList } from '@fastkesh/shared/useAsyncData.js';
 import { Table, Tag, Dropdown, Button, App, Modal, Select } from 'antd';
 import { MoreHorizontal, KeyRound, UserX, ShieldCheck } from 'lucide-react';
 import PageHeader from '@fastkesh/shared/PageHeader.jsx';
@@ -10,14 +11,10 @@ const ROLES = ['SUPER_ADMIN', 'ADMIN', 'MERCHANT', 'AGENT'];
 
 export default function Team() {
   const { message } = App.useApp();
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { data: rows, loading, reload: refresh } = useAsyncList(getUsers);
 
-  const load = () => { setLoading(true); getUsers().then((r) => setRows(Array.isArray(r) ? r : [])).catch(() => setRows([])).finally(() => setLoading(false)); };
-  useEffect(load, []);
-
-  const changeRole = (u, role) => updateUser(u.id, { role }).then(() => { message.success('Role updated'); load(); }).catch((e) => message.error(e.message || 'Failed'));
-  const toggleActive = (u) => updateUser(u.id, { active: !u.active }).then(() => { message.success(u.active ? 'Deactivated' : 'Reactivated'); load(); }).catch((e) => message.error(e.message || 'Failed'));
+  const changeRole = (u, role) => updateUser(u.id, { role }).then(() => { message.success('Role updated'); refresh(); }).catch((e) => message.error(e.message || 'Failed'));
+  const toggleActive = (u) => updateUser(u.id, { active: !u.active }).then(() => { message.success(u.active ? 'Deactivated' : 'Reactivated'); refresh(); }).catch((e) => message.error(e.message || 'Failed'));
   const resetPw = (u) => resetUserPassword(u.id).then((res) => Modal.success({
     title: 'Temporary password issued',
     content: <div style={{ marginTop: 12 }}>

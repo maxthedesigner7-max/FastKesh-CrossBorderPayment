@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import useAsyncData, { useAsyncList } from '@fastkesh/shared/useAsyncData.js';
 import {
   Typography, Space, Row, Col, Avatar, Tag, Divider,
   Form, Input, Button, Select, App, Spin, Timeline, Tabs, Table, Modal
@@ -40,12 +41,7 @@ const formatDate = (iso) => {
 export default function Profile() {
   const { message } = App.useApp();
   const [form] = Form.useForm();
-  const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [logs, setLogs] = useState([]);
-  const [sessions, setSessions] = useState([]);
-  const [sessionsLoading, setSessionsLoading] = useState(false);
 
   // MFA state
   const [mfaModalVisible, setMfaModalVisible] = useState(false);
@@ -54,37 +50,23 @@ export default function Profile() {
   const [mfaCode, setMfaCode] = useState('');
   const [disableMfaOpen, setDisableMfaOpen] = useState(false);
 
-  const loadProfile = () => {
-    Promise.all([
+  // The profile card and its activity feed load together; sessions are their own
+  // read so revoking one can refresh just that list.
+  const fetchProfile = useCallback(async () => {
+    const [data, logsData] = await Promise.all([
       getProfile(),
-      getAdminLogs({ size: 50 }).catch(() => ({ items: [] }))
-    ])
-      .then(([data, logsData]) => {
-        setProfile(data);
-        setLogs(logsData?.items ?? []);
-      })
-      .catch(() => {
-        message.error("Couldn't load your profile");
-      })
-      .finally(() => setLoading(false));
-  };
-
-  const loadSessions = async () => {
-    setSessionsLoading(true);
-    try {
-      const data = await getActiveSessions();
-      setSessions(data);
-    } catch {
-      message.error("Couldn't load active sessions");
-    } finally {
-      setSessionsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadProfile();
-    loadSessions();
+      getAdminLogs({ size: 50 }).catch(() => ({ items: [] })),
+    ]);
+    return { ...data, activity: logsData?.items ?? [] };
   }, []);
+  const onProfileError = useCallback(() => message.error("Couldn't load your profile"), [message]);
+  const onSessionsError = useCallback(() => message.error("Couldn't load active sessions"), [message]);
+
+  const { data: profile, loading, reload: loadProfile, setData: setProfile } =
+    useAsyncData(fetchProfile, { onError: onProfileError });
+  const { data: sessions, loading: sessionsLoading, reload: loadSessions } =
+    useAsyncList(getActiveSessions, { onError: onSessionsError });
+  const logs = profile?.activity ?? [];
 
   useEffect(() => {
     if (profile) {
@@ -106,7 +88,7 @@ export default function Profile() {
         timezone: values.timezone || 'UTC',
         language: values.language || 'en',
       });
-      setProfile(prev => ({ ...prev, ...updated }));
+      setProfile(prev => ({ ...prev, ...updated }));  // patched in place, no refetch
       message.success('Profile updated.');
     } catch {
       message.error("Couldn't update your profile");

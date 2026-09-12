@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect } from 'react';
+import { useAsyncList } from '@fastkesh/shared/useAsyncData.js';
 import { Typography, Space, Row, Col, Table, Tag, Button, Card, Statistic, Badge, App } from 'antd';
 import { ShieldAlert, Activity, RefreshCw, AlertTriangle, Eye, ShieldOff, Filter } from 'lucide-react';
 import { getRiskAlerts } from '../api';
@@ -11,26 +12,14 @@ const { Text } = Typography;
 
 export default function RiskRadar() {
   const { message } = App.useApp();
-  const [loading, setLoading] = useState(true);
-  const [alerts, setAlerts] = useState([]);
-
-  const loadAlerts = async () => {
-    setLoading(true);
-    try {
-      const res = await getRiskAlerts();
-      setAlerts(Array.isArray(res) ? res : []);
-    } catch {
-      message.error("Couldn't load risk alerts");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const onAlertsError = useCallback(() => message.error("Couldn't load risk alerts"), [message]);
+  const { data: alerts, loading, reload: loadAlerts } =
+    useAsyncList(getRiskAlerts, { onError: onAlertsError });
 
   useEffect(() => {
-    loadAlerts();
     const interval = setInterval(loadAlerts, 30000); // Poll every 30s
     return () => clearInterval(interval);
-  }, []);
+  }, [loadAlerts]);
 
   const getRiskColor = (score) => {
     if (score >= 80) return 'var(--fk-danger)'; // Critical

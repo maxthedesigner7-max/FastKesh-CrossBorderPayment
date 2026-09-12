@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import useAsyncData from '@fastkesh/shared/useAsyncData.js';
 import {
   Card, Button, Space, Form, Input, Popconfirm, Typography,
   App, Switch, Row, Col, Spin, Alert
@@ -13,8 +14,6 @@ const { Text } = Typography;
 
 export default function ApiConfig() {
   const { message: msg } = App.useApp();
-  const [loading, setLoading] = useState(true);
-  const [config, setConfig] = useState(null);
   const [newKey, setNewKey] = useState(null); // shown once, right after it is generated
   const [savingIps, setSavingIps] = useState(false);
   const [testingWebhook, setTestingWebhook] = useState(false);
@@ -22,20 +21,12 @@ export default function ApiConfig() {
   const [form] = Form.useForm();
   const [ipForm] = Form.useForm();
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const conf = await getMerchantApiConfig();
-      setConfig(conf);
-    } catch (e) {
-      console.error("API Config load failed:", e);
-      msg.error("Couldn't load your API configuration");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { loadData(); }, []);
+  const onConfigError = useCallback((e) => {
+    console.error('API Config load failed:', e);
+    msg.error("Couldn't load your API configuration");
+  }, [msg]);
+  const { data: config, loading, setData: setConfig } =
+    useAsyncData(getMerchantApiConfig, { onError: onConfigError });
 
   // Populate the forms once the page has rendered them (config arrives async,
   // and the <Form> elements are behind the `loading` gate until then).
