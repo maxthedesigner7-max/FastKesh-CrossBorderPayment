@@ -1,17 +1,18 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { ArtDefs } from './illustrations';
 
 const BLUE = '#0fa968';
-const INK = '#0f172a';
+const INK = '#0c0d0e';
 const SLATE = '#94a3b8';
-const LINE = '#e2e8f0';
+const LINE = '#e6e4de';
 const WASH = '#e7f6ee';
-const OK = '#16a34a';
+const OK = '#0fa968';
 const GREEN = '#8fd14f';
 
 function Node({ x, y, label, sub }: { x: number; y: number; label: string; sub?: string }) {
   return (
     <g>
-      <rect x={x - 52} y={y - 20} width="104" height={sub ? 42 : 32} rx="10" fill="#fff" stroke={LINE} />
+      <rect x={x - 52} y={y - 20} width="104" height={sub ? 42 : 32} rx="10" fill="#fff" stroke={LINE} filter="url(#fk-shadow)" />
       <text x={x} y={sub ? y - 4 : y + 4} fontSize="10" fontWeight="700" fill={INK} textAnchor="middle">{label}</text>
       {sub && <text x={x} y={y + 12} fontSize="8" fill={SLATE} textAnchor="middle">{sub}</text>}
     </g>
@@ -23,6 +24,7 @@ export function PlatformMapArt() {
   const reduce = useReducedMotion();
   return (
     <svg viewBox="0 0 480 320" role="img" aria-label="How the platform fits together: a customer pays an agent, the ledger moves USD to the merchant, and operations oversees it" className="mx-auto block h-auto w-full max-w-[520px]">
+      <ArtDefs />
       {/* ledger core */}
       <circle cx="240" cy="160" r="46" fill={WASH} stroke={BLUE} strokeWidth="2" />
       <text x="240" y="156" fontSize="11" fontWeight="800" fill={BLUE} textAnchor="middle">Ledger</text>
@@ -58,6 +60,7 @@ export function AgentFlowArt() {
   const reduce = useReducedMotion();
   return (
     <svg viewBox="0 0 480 220" role="img" aria-label="An agent's float covers a customer payment; the agent confirms and earns commission" className="mx-auto block h-auto w-full max-w-[480px]">
+      <ArtDefs />
       <text x="20" y="30" fontSize="10" fontWeight="700" fill={SLATE}>USD float</text>
       <rect x="20" y="38" width="180" height="14" rx="7" fill={WASH} />
       <motion.rect width={150} x="20" y="38" height="14" rx="7" fill={BLUE}
@@ -66,7 +69,7 @@ export function AgentFlowArt() {
       <text x="20" y="74" fontSize="15" fontWeight="800" fill={INK}>$8,240</text>
 
       <g>
-        <rect x="250" y="26" width="210" height="52" rx="12" fill="#fff" stroke={LINE} />
+        <rect x="250" y="26" width="210" height="52" rx="12" fill="#fff" stroke={LINE} filter="url(#fk-shadow)" />
         <circle cx="272" cy="52" r="8" fill={WASH} />
         <path d="M268 52h8M272 48v8" stroke={BLUE} strokeWidth="2" strokeLinecap="round" />
         <text x="290" y="46" fontSize="9" fontWeight="700" fill={INK}>New payout to fulfil</text>
@@ -100,6 +103,7 @@ export function OpsQueuesArt() {
   ];
   return (
     <svg viewBox="0 0 480 210" role="img" aria-label="Operations works four approval queues: agent float, agent payouts, crypto settlements and merchant bank payouts" className="mx-auto block h-auto w-full max-w-[480px]">
+      <ArtDefs />
       {queues.map(([label, n], i) => {
         const x = 20 + (i % 2) * 236;
         const y = 20 + Math.floor(i / 2) * 84;
@@ -110,7 +114,7 @@ export function OpsQueuesArt() {
             viewport={{ once: true }}
             transition={{ delay: i * 0.08, duration: 0.4 }}
           >
-            <rect x={x} y={y} width="224" height="68" rx="12" fill="#fff" stroke={LINE} />
+            <rect x={x} y={y} width="224" height="68" rx="12" fill="#fff" stroke={LINE} filter="url(#fk-shadow)" />
             <text x={x + 16} y={y + 30} fontSize="10" fontWeight="700" fill={INK}>{label}</text>
             <text x={x + 16} y={y + 48} fontSize="8" fill={SLATE}>verify → approve</text>
             <circle cx={x + 200} cy={y + 34} r="13" fill={WASH} />
@@ -134,6 +138,7 @@ export function SmsForwardArt() {
   ];
   return (
     <svg viewBox="0 0 480 170" role="img" aria-label="The agent's SIM gets a payment SMS; a phone app forwards it to FastKesh, which parses and matches it" className="mx-auto block h-auto w-full max-w-[480px]">
+      <ArtDefs />
       <path d="M40 70 H440" stroke={LINE} strokeWidth="2" />
       {stops.map((s, i) => (
         <g key={s.label}>

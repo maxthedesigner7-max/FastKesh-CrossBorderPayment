@@ -104,7 +104,13 @@ export function PageHero({
       >
         <Appear>
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-          <h1 className="mt-5 text-5xl md:text-6xl leading-[1.02] tracking-[-0.03em] text-ink text-balance max-w-4xl">
+          {/* A hero sharing the row with art has half the width, so it takes the
+              smaller step — at the full scale a long title wraps to four lines. */}
+          <h1
+            className={`mt-5 leading-[1.02] tracking-[-0.03em] text-ink text-balance ${
+              art ? 'text-4xl md:text-5xl max-w-xl' : 'text-5xl md:text-6xl max-w-4xl'
+            }`}
+          >
             {title}
           </h1>
           {lede && (

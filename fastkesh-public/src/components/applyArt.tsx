@@ -1,10 +1,11 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { ArtDefs } from './illustrations';
 import { KeyRound, Shield, FlaskConical, LayoutDashboard } from 'lucide-react';
 
 const BLUE = '#0fa968';
-const INK = '#0f172a';
+const INK = '#0c0d0e';
 const SLATE = '#94a3b8';
-const OK = '#16a34a';
+const OK = '#0fa968';
 
 const STEPS = [
   { t: 'Apply', d: 'A short form — business, what you sell, expected volume.' },
@@ -82,6 +83,7 @@ export function OnApproval() {
 export function FormMark() {
   return (
     <svg viewBox="0 0 60 24" className="h-6 w-16" aria-hidden="true">
+      <ArtDefs />
       <rect x="0" y="4" width="34" height="6" rx="3" fill={BLUE} />
       <rect x="0" y="14" width="22" height="6" rx="3" fill={SLATE} opacity="0.5" />
       <circle cx="48" cy="12" r="9" fill="none" stroke={OK} strokeWidth="3" />

@@ -1,11 +1,12 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { ArtDefs } from './illustrations';
 
 const BLUE = '#0fa968';
-const INK = '#0f172a';
+const INK = '#0c0d0e';
 const SLATE = '#94a3b8';
-const LINE = '#e2e8f0';
+const LINE = '#e6e4de';
 const WASH = '#e7f6ee';
-const OK = '#16a34a';
+const OK = '#0fa968';
 const AMBER = '#d97706';
 const RED = '#dc2626';
 
@@ -19,8 +20,9 @@ export function IntegrationMapArt() {
   ];
   return (
     <svg viewBox="0 0 480 230" role="img" aria-label="One integration: your server talks to the FastKesh API, which drives the hosted checkout, webhooks and the events feed" className="mx-auto block h-auto w-full max-w-[480px]">
+      <ArtDefs />
       {/* your server */}
-      <rect x="16" y="86" width="118" height="54" rx="12" fill="#fff" stroke={LINE} />
+      <rect x="16" y="86" width="118" height="54" rx="12" fill="#fff" stroke={LINE} filter="url(#fk-shadow)" />
       <text x="75" y="108" fontSize="10" fill={SLATE} textAnchor="middle">Your server</text>
       <text x="75" y="126" fontSize="11" fontWeight="800" fill={INK} textAnchor="middle">sk_live_…</text>
 
@@ -37,7 +39,7 @@ export function IntegrationMapArt() {
       {spokes.map((s, i) => (
         <g key={s.label}>
           <path d={`M292 113 C 330 113, 330 ${s.y + 15}, 360 ${s.y + 15}`} stroke={LINE} strokeWidth="2" fill="none" />
-          <rect x="360" y={s.y} width="108" height="30" rx="9" fill="#fff" stroke={LINE} />
+          <rect x="360" y={s.y} width="108" height="30" rx="9" fill="#fff" stroke={LINE} filter="url(#fk-shadow)" />
           <circle cx="378" cy={s.y + 15} r="4" fill={BLUE} />
           <text x="390" y={s.y + 19} fontSize="9" fontWeight="600" fill={INK}>{s.label}</text>
           {!reduce && (
@@ -60,6 +62,7 @@ export function PaymentStatesArt() {
   const states = ['INIT', 'ASSIGNED', 'PENDING_MATCH', 'COMPLETED'];
   return (
     <svg viewBox="0 0 480 190" role="img" aria-label="Payment states: INIT, ASSIGNED, PENDING_MATCH, COMPLETED, with an EXPIRED branch" className="mx-auto block h-auto w-full max-w-[480px]">
+      <ArtDefs />
       <path d="M46 60 H434" stroke={LINE} strokeWidth="2" />
       {states.map((s, i) => {
         const x = 46 + i * 129;
@@ -80,7 +83,7 @@ export function PaymentStatesArt() {
         <motion.circle cx={46} cy="60" r="6" fill={BLUE} initial={{ cx: 46 }} animate={{ cx: [46, 175, 304, 433, 433] }} transition={{ duration: 3.4, repeat: Infinity, times: [0, 0.28, 0.56, 0.82, 1] }} />
       )}
       <path d="M175 78 C 200 130, 280 130, 305 80" stroke={LINE} strokeWidth="2" strokeDasharray="4 4" fill="none" />
-      <rect x="196" y="128" width="88" height="26" rx="8" fill="#fff" stroke="#fca5a5" />
+      <rect x="196" y="128" width="88" height="26" rx="8" fill="#fff" stroke="#fca5a5" filter="url(#fk-shadow)" />
       <text x="240" y="145" fontSize="9" fontWeight="700" fill={RED} textAnchor="middle" fontFamily="monospace">EXPIRED</text>
       <text x="240" y="176" fontSize="8" fill={SLATE} textAnchor="middle">30-min window · payment.failed</text>
     </svg>
@@ -92,6 +95,7 @@ export function WebhookFlowArt() {
   const reduce = useReducedMotion();
   return (
     <svg viewBox="0 0 480 210" role="img" aria-label="A webhook is delivered; on a non-2xx it retries with backoff; the events feed is the final fallback" className="mx-auto block h-auto w-full max-w-[480px]">
+      <ArtDefs />
       <rect x="16" y="80" width="96" height="44" rx="10" fill={WASH} stroke={BLUE} />
       <text x="64" y="100" fontSize="9" fontWeight="700" fill={BLUE} textAnchor="middle">POST</text>
       <text x="64" y="114" fontSize="8" fill={SLATE} textAnchor="middle">your webhook</text>
@@ -111,7 +115,7 @@ export function WebhookFlowArt() {
       {/* no → retry */}
       <path d="M188 118 V150" stroke={AMBER} strokeWidth="2" markerEnd="url(#dev-arr-a)" />
       <defs><marker id="dev-arr-a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill={AMBER} /></marker></defs>
-      <rect x="120" y="150" width="150" height="30" rx="9" fill="#fff" stroke={LINE} />
+      <rect x="120" y="150" width="150" height="30" rx="9" fill="#fff" stroke={LINE} filter="url(#fk-shadow)" />
       <text x="195" y="169" fontSize="8.5" fill={INK} textAnchor="middle">retry · 1m · 5m · 15m · 1h</text>
 
       <path d="M270 165 H330" stroke={SLATE} strokeWidth="2" strokeDasharray="3 3" markerEnd="url(#dev-arr)" />
@@ -129,6 +133,7 @@ export function WebhookFlowArt() {
 type G = { className?: string };
 export const IdempotentGlyph = ({ className }: G) => (
   <svg viewBox="0 0 40 40" className={className}>
+      <ArtDefs />
     <rect x="6" y="10" width="12" height="20" rx="3" fill={WASH} />
     <rect x="22" y="10" width="12" height="20" rx="3" fill={WASH} />
     <path d="M20 15v10" stroke={BLUE} strokeWidth="2.4" />
@@ -137,11 +142,13 @@ export const IdempotentGlyph = ({ className }: G) => (
 );
 export const HintGlyph = ({ className }: G) => (
   <svg viewBox="0 0 40 40" className={className}>
+      <ArtDefs />
     <path d="M8 14h20m-6-4l6 4-6 4M32 26H12m6-4l-6 4 6 4" stroke={BLUE} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 export const FeedGlyph = ({ className }: G) => (
   <svg viewBox="0 0 40 40" className={className}>
+      <ArtDefs />
     {[0, 1, 2].map((i) => <rect key={i} x="8" y={10 + i * 8} width="20" height="4" rx="2" fill={WASH} />)}
     <circle cx="30" cy="28" r="3" fill={BLUE} />
     <path d="M30 12v10" stroke={BLUE} strokeWidth="2" strokeDasharray="2 2" />
@@ -149,6 +156,7 @@ export const FeedGlyph = ({ className }: G) => (
 );
 export const SandboxGlyph = ({ className }: G) => (
   <svg viewBox="0 0 40 40" className={className}>
+      <ArtDefs />
     <rect x="8" y="15" width="24" height="12" rx="6" fill={WASH} />
     <circle cx="14" cy="21" r="5" fill={BLUE} />
     <text x="26" y="24" fontSize="7" fontWeight="800" fill={SLATE} textAnchor="middle">mock</text>
@@ -156,12 +164,14 @@ export const SandboxGlyph = ({ className }: G) => (
 );
 export const ExactGlyph = ({ className }: G) => (
   <svg viewBox="0 0 40 40" className={className}>
+      <ArtDefs />
     <circle cx="20" cy="20" r="13" fill={WASH} />
     <text x="20" y="24" fontSize="11" fontWeight="800" fill={BLUE} textAnchor="middle">.47</text>
   </svg>
 );
 export const RateGlyph = ({ className }: G) => (
   <svg viewBox="0 0 40 40" className={className}>
+      <ArtDefs />
     <path d="M8 28 A12 12 0 0 1 32 28" fill="none" stroke={WASH} strokeWidth="4" strokeLinecap="round" />
     <path d="M8 28 A12 12 0 0 1 20 16" fill="none" stroke={BLUE} strokeWidth="4" strokeLinecap="round" />
     <text x="20" y="26" fontSize="7" fontWeight="800" fill={AMBER} textAnchor="middle">429</text>

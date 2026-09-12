@@ -21,15 +21,14 @@ const LINE = '#e6e4de';
 const WASH = '#e7f6ee';
 const MONO = 'ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, monospace';
 
-function Frame({ children, label }: { children: ReactNode; label: string }) {
+/**
+ * The shared visual language, as a <defs> block any illustration can drop in.
+ * Exported so the per-page art sets get the same gradients, shadow and glow
+ * instead of each drawing in its own flat style.
+ */
+export function ArtDefs() {
   return (
-    <svg
-      viewBox="0 0 480 340"
-      role="img"
-      aria-label={label}
-      className="mx-auto block h-auto w-full max-w-[460px]"
-    >
-      <defs>
+    <defs>
         <linearGradient id="fk-accent" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={ACCENT_L} />
           <stop offset="0.55" stopColor={ACCENT} />
@@ -68,10 +67,22 @@ function Frame({ children, label }: { children: ReactNode; label: string }) {
         <pattern id="fk-grid" width="16" height="16" patternUnits="userSpaceOnUse">
           <path d="M16 0 H0 V16" fill="none" stroke={INK} strokeOpacity="0.05" strokeWidth="1" />
         </pattern>
-        <marker id="fk-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-          <path d="M0 0 L6 3 L0 6 z" fill={ACCENT} />
-        </marker>
-      </defs>
+      <marker id="fk-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0 0 L6 3 L0 6 z" fill={ACCENT} />
+      </marker>
+    </defs>
+  );
+}
+
+function Frame({ children, label }: { children: ReactNode; label: string }) {
+  return (
+    <svg
+      viewBox="0 0 480 340"
+      role="img"
+      aria-label={label}
+      className="mx-auto block h-auto w-full max-w-[460px]"
+    >
+      <ArtDefs />
       <rect width="480" height="340" fill="url(#fk-grid)" />
       {children}
     </svg>
@@ -281,9 +292,13 @@ export function CheckoutArt() {
       {reduce ? (
         <rect x="172" y="292" width="136" height="20" rx="8" fill="url(#fk-accent)" />
       ) : (
+        /* scaled, not width-animated: a transform keeps this off the SVG
+           attribute path, which framer renders as undefined on first paint */
         <motion.rect
-          y="292" height="20" rx="8" x="172" width={0} fill="url(#fk-accent)"
-          animate={{ width: [0, 136] }}
+          x="172" y="292" width={136} height="20" rx="8" fill="url(#fk-accent)"
+          style={{ transformOrigin: '172px 302px' }}
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: [0, 1] }}
           transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
         />
       )}
