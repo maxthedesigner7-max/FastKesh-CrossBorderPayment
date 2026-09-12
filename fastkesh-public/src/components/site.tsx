@@ -31,12 +31,18 @@ export function Section({
     <section id={id} className={`py-20 md:py-28 ${className}`}>
       <div className="section">
         {(eyebrow || title || lede) && (
-          <Reveal className={`max-w-2xl mb-14 ${center ? 'mx-auto text-center' : ''}`}>
-            {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-            {title && (
-              <h2 className="mt-4 text-3xl md:text-4xl leading-[1.15] text-balance">{title}</h2>
-            )}
-            {lede && <p className="mt-4 text-lg text-slate-600 leading-relaxed">{lede}</p>}
+          <Reveal className={`mb-14 ${center ? 'mx-auto text-center' : ''}`}>
+            {/* the hairline that structures every section — the editorial rhythm */}
+            <div className="rule mb-7" aria-hidden="true" />
+            <div className={`max-w-2xl ${center ? 'mx-auto' : ''}`}>
+              {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+              {title && (
+                <h2 className="mt-5 text-4xl md:text-5xl leading-[1.04] tracking-[-0.03em] text-balance">
+                  {title}
+                </h2>
+              )}
+              {lede && <p className="mt-5 text-lg text-slate-600 leading-relaxed">{lede}</p>}
+            </div>
           </Reveal>
         )}
         {children}
@@ -59,7 +65,7 @@ export function FeatureCard({
       <span className="icon-tile">
         <Icon size={19} />
       </span>
-      <h3 className="mt-4 text-base font-bold text-slate-900">{title}</h3>
+      <h3 className="mt-4 text-lg font-bold text-ink">{title}</h3>
       <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">{children}</p>
     </div>
   );
@@ -68,7 +74,7 @@ export function FeatureCard({
 export function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div>
-      <div className="text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">{value}</div>
+      <div className="text-3xl font-extrabold text-ink tracking-tight tabular-nums">{value}</div>
       <div className="mt-1 text-sm text-slate-500">{label}</div>
     </div>
   );
@@ -89,7 +95,7 @@ export function PageHero({
   art?: ReactNode;
 }) {
   return (
-    <header className="relative overflow-hidden border-b border-slate-100 bg-wash">
+    <header className="relative overflow-hidden border-b border-ink/10 bg-wash">
       <div className="bg-dots absolute inset-0 opacity-70" aria-hidden="true" />
       <div
         className={`section relative pt-36 pb-16 md:pt-40 md:pb-20 ${
@@ -98,7 +104,13 @@ export function PageHero({
       >
         <Appear>
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-          <h1 className="mt-4 text-4xl md:text-5xl leading-[1.1] text-slate-900 text-balance max-w-3xl">
+          {/* A hero sharing the row with art has half the width, so it takes the
+              smaller step — at the full scale a long title wraps to four lines. */}
+          <h1
+            className={`mt-5 leading-[1.02] tracking-[-0.03em] text-ink text-balance ${
+              art ? 'text-4xl md:text-5xl max-w-xl' : 'text-5xl md:text-6xl max-w-4xl'
+            }`}
+          >
             {title}
           </h1>
           {lede && (
@@ -136,7 +148,7 @@ export function CTA({
           <div className="relative overflow-hidden rounded-2xl bg-ink px-8 py-12 md:px-12 md:py-14">
             <div
               className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full opacity-40 blur-3xl"
-              style={{ background: 'radial-gradient(circle, #3b6be0, transparent 70%)' }}
+              style={{ background: 'radial-gradient(circle, #0fa968, transparent 70%)' }}
               aria-hidden="true"
             />
             <div
@@ -145,15 +157,16 @@ export function CTA({
             />
             <div className="relative grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
               <div>
-                <h2 className="text-3xl md:text-4xl text-white text-balance">{title}</h2>
+                <h2 className="text-4xl md:text-5xl text-white text-balance">{title}</h2>
                 <p className="mt-4 max-w-md leading-relaxed text-slate-300">{body}</p>
                 <div className="mt-7 flex flex-wrap gap-3">
-                  <Link to="/apply" className="btn-primary">
+                  {/* accent, not ink — an ink button on this ink panel would vanish */}
+                  <Link to="/apply" className="btn-accent">
                     Apply <ArrowRight size={16} />
                   </Link>
                   <Link
                     to="/how-it-works"
-                    className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-2.5 font-semibold text-white transition-colors hover:bg-white/10"
+                    className="inline-flex items-center gap-2 rounded-md border-2 border-white/25 px-5 py-2.5 font-semibold text-white transition-colors hover:border-white hover:bg-white/10"
                   >
                     How it works
                   </Link>

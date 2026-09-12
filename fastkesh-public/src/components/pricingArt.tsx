@@ -1,14 +1,15 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { ArtDefs } from './illustrations';
 
 /* Pricing-page illustrations. Numbers are illustrative and match the
    worked example on the page (a $25 payment, 2% spread, 90 / 3 / 7 split). */
 
-const BLUE = '#2457d6';
-const INK = '#0f172a';
+const BLUE = '#0fa968';
+const INK = '#0c0d0e';
 const SLATE = '#94a3b8';
-const LINE = '#e2e8f0';
-const WASH = '#eef2fe';
-const OK = '#16a34a';
+const LINE = '#e6e4de';
+const WASH = '#e7f6ee';
+const OK = '#0fa968';
 const GREEN = '#8fd14f';
 const AMBER = '#d97706';
 const RED = '#dc2626';
@@ -28,6 +29,7 @@ export function SpreadBarArt() {
   const reduce = useReducedMotion();
   return (
     <svg viewBox="0 0 480 250" role="img" aria-label="A $25 payment: most of it is your payout, the small spread is split between a rebate to you, the agent, and the platform" className="mx-auto block h-auto w-full max-w-[480px]">
+      <ArtDefs />
       <text x="20" y="30" fontSize="11" fontWeight="700" fill={SLATE}>A $25.00 payment</text>
 
       {/* main bar */}
@@ -71,6 +73,7 @@ export function WaterfallArt() {
         };
   return (
     <svg viewBox="0 0 420 220" role="img" aria-label="Waterfall: a $25 payment, minus a 50-cent spread, plus a 45-cent rebate, credits $24.95" className="mx-auto block h-auto w-full max-w-[420px]">
+      <ArtDefs />
       <line x1="20" y1="170" x2="400" y2="170" stroke={LINE} strokeWidth="1.5" />
 
       <motion.rect x="30" y="40" width="70" height="130" rx="6" fill={BLUE} style={{ transformOrigin: '0 170px' }} {...rise(0)} />
@@ -149,12 +152,14 @@ export function FeeStackArt() {
 type G = { className?: string };
 export const IncludedGlyph = ({ className }: G) => (
   <svg viewBox="0 0 40 40" className={className}>
+      <ArtDefs />
     <circle cx="20" cy="20" r="15" fill="#ecfdf5" />
     <path d="M13 20l5 5 9-11" stroke={OK} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 export const NotChargedGlyph = ({ className }: G) => (
   <svg viewBox="0 0 40 40" className={className}>
+      <ArtDefs />
     <circle cx="20" cy="20" r="15" fill={WASH} />
     <path d="M14 20h12" stroke={SLATE} strokeWidth="3" strokeLinecap="round" />
   </svg>

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
-const BLUE = '#2457d6';
-const INK = '#0f172a';
+const BLUE = '#0fa968';
+const INK = '#0c0d0e';
 const SLATE = '#94a3b8';
-const LINE = '#e2e8f0';
-const WASH = '#eef2fe';
-const OK = '#16a34a';
+const LINE = '#e6e4de';
+const WASH = '#e7f6ee';
+const OK = '#0fa968';
 const RED = '#dc2626';
 
 /* ── Per-step mini illustrations (200×120) ─────────────────── */
@@ -23,10 +23,10 @@ function PayArt({ active }: { active: boolean }) {
       ))}
       {active && (
         <motion.circle
-          cx="84" cy="86" r="4" fill="none" stroke={BLUE} strokeWidth="2"
-          initial={{ scale: 1, opacity: 0.8 }}
-          animate={{ scale: [1, 3.2], opacity: [0.8, 0] }}
-          transition={{ duration: 1.4, repeat: Infinity }}
+          cx="84" cy="86" r={4} fill="none" stroke={BLUE} strokeWidth="2"
+          initial={{ r: 4, opacity: 0.8 }}
+          animate={{ r: [4, 13], opacity: [0.8, 0] }}
+          transition={{ duration: 1.4, repeat: Infinity, ease: 'easeOut' }}
         />
       )}
     </svg>
@@ -39,7 +39,7 @@ function FloatArt({ active }: { active: boolean }) {
       <text x="24" y="34" fontSize="8" fontWeight="700" fill={SLATE}>USD float</text>
       <rect x="24" y="40" width="152" height="12" rx="6" fill={WASH} />
       <motion.rect
-        x="24" y="40" height="12" rx="6" fill={BLUE}
+        x="24" y="40" width={130} height="12" rx="6" fill={BLUE}
         initial={{ width: 130 }}
         animate={active ? { width: [130, 96, 96] } : { width: 130 }}
         transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 0.6 }}
@@ -47,15 +47,15 @@ function FloatArt({ active }: { active: boolean }) {
       <text x="24" y="80" fontSize="8" fontWeight="700" fill={SLATE}>Taka held</text>
       <rect x="24" y="86" width="152" height="12" rx="6" fill="#f1f5f9" />
       <motion.rect
-        x="24" y="86" height="12" rx="6" fill="url(#hif-green)"
+        x="24" y="86" width={40} height="12" rx="6" fill="url(#hif-green)"
         initial={{ width: 40 }}
         animate={active ? { width: [40, 120, 120] } : { width: 40 }}
         transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 0.6 }}
       />
       <defs>
         <linearGradient id="hif-green" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#6fbf3f" />
-          <stop offset="1" stopColor="#b9dd6d" />
+          <stop offset="0" stopColor="#0fa968" />
+          <stop offset="1" stopColor="#3fd08e" />
         </linearGradient>
       </defs>
     </svg>
@@ -113,7 +113,7 @@ export default function HowItWorksFlow() {
           <div className="h-full w-full rounded bg-slate-200" />
           {!reduce && (
             <motion.div
-              className="absolute -top-2 grid h-4 w-4 place-items-center rounded-full bg-primary text-white shadow-[0_0_0_4px_rgba(36,87,214,0.15)]"
+              className="absolute -top-2 grid h-4 w-4 place-items-center rounded-full bg-primary text-white shadow-[0_0_0_4px_rgba(15,169,104,0.15)]"
               initial={false}
               animate={{ left: `${step * 50}%` }}
               transition={{ type: 'spring', stiffness: 90, damping: 16 }}
@@ -131,8 +131,8 @@ export default function HowItWorksFlow() {
                 key={s.n}
                 className={`relative overflow-hidden rounded-xl border bg-white p-4 transition-all duration-500 ${
                   active
-                    ? 'border-primary shadow-[0_18px_40px_-20px_rgba(36,87,214,0.35)]'
-                    : 'border-slate-200'
+                    ? 'border-primary shadow-[0_18px_40px_-20px_rgba(15,169,104,0.35)]'
+                    : 'border-ink/10'
                 }`}
                 initial={reduce ? false : { opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -154,9 +154,9 @@ export default function HowItWorksFlow() {
                   >
                     {s.n}
                   </span>
-                  <span className="text-sm font-bold text-slate-900">{s.title}</span>
+                  <span className="text-sm font-bold text-ink">{s.title}</span>
                 </div>
-                <div className="mt-3 h-[104px] rounded-lg bg-slate-50 p-2">
+                <div className="mt-3 h-[104px] rounded-lg band p-2">
                   <s.Art active={active || !!reduce} />
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-slate-500">{s.desc}</p>

@@ -49,19 +49,19 @@ export default function Developers() {
       <Section>
         <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
           <Reveal>
-            <h2 className="text-2xl md:text-3xl text-slate-900">Explore the docs</h2>
+            <h2 className="text-2xl md:text-3xl text-ink">Explore the docs</h2>
             <div className="mt-6 space-y-3">
               {DOC_LINKS.map((d) => (
                 <Link
                   key={d.title}
                   to={d.to}
-                  className="group flex items-start gap-4 rounded-xl border border-slate-200 p-4 transition-colors hover:border-primary/50"
+                  className="group flex items-start gap-4 rounded-xl border border-ink/10 p-4 transition-colors hover:border-primary/50"
                 >
                   <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
                     <d.icon size={18} />
                   </span>
                   <span>
-                    <span className="flex items-center gap-1.5 font-bold text-slate-900">
+                    <span className="flex items-center gap-1.5 font-bold text-ink">
                       {d.title}
                       <ArrowRight size={14} className="text-primary opacity-0 transition-opacity group-hover:opacity-100" />
                     </span>
@@ -96,7 +96,7 @@ curl -X POST https://api.fastkesh.com/api/v1/payments \\
         </div>
       </Section>
 
-      <Section className="bg-slate-50" eyebrow="Lifecycle" title="The states a payment moves through">
+      <Section className="band" eyebrow="Lifecycle" title="The states a payment moves through">
         <Reveal>
           <div className="card-soft">
             <PaymentStatesArt />
@@ -127,7 +127,7 @@ curl -X POST https://api.fastkesh.com/api/v1/payments \\
         </div>
       </Section>
 
-      <Section className="bg-slate-50" eyebrow="Good to know" title="How the integration behaves">
+      <Section className="band" eyebrow="Good to know" title="How the integration behaves">
         <Stagger className="grid gap-4 md:grid-cols-3">
           {BEHAVIOUR.map((c) => (
             <Item key={c.t}>
@@ -135,7 +135,7 @@ curl -X POST https://api.fastkesh.com/api/v1/payments \\
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-primary-soft">
                   <c.Glyph className="h-7 w-7" />
                 </span>
-                <div className="mt-4 text-sm font-bold text-slate-900">{c.t}</div>
+                <div className="mt-4 text-sm font-bold text-ink">{c.t}</div>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{c.d}</p>
               </div>
             </Item>

@@ -22,7 +22,7 @@ export default function DocHero({ slug }: { slug: string }) {
   if (!meta || !entry) return null;
   const { icon: Icon, Art } = entry;
   return (
-    <Appear className="mb-10 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-primary-soft/70 to-white">
+    <Appear className="mb-10 overflow-hidden rounded-2xl border border-ink/10 bg-gradient-to-br from-primary-soft/70 to-white">
       <div className="grid items-center gap-6 p-5 sm:grid-cols-[1fr_0.9fr] sm:p-6">
         <div>
           <div className="flex items-center gap-2.5">

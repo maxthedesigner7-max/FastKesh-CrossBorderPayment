@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Section, Reveal, Stagger, Item } from './site';
 import { RailsArt, SettlementArt } from './illustrations';
 
-const BLUE = '#2457d6';
+const BLUE = '#0fa968';
 const SOFT = '#c9d8ff';
 const OK = '#16a34a';
 
@@ -66,16 +66,20 @@ const FEATURES = [
 export function FeatureGrid() {
   return (
     <Section eyebrow="What you get" title="Everything to take a payment and get the money out">
-      <Stagger className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {/* Ruled, not boxed: each entry hangs off a hairline that picks up the
+          accent on hover. No index numbers — these are a set, not a sequence. */}
+      <Stagger className="grid gap-x-12 md:grid-cols-2 lg:grid-cols-3">
         {FEATURES.map((f) => (
           <Item key={f.title}>
-            <div className="card card-lift h-full">
-              <span className="grid h-12 w-12 place-items-center rounded-xl bg-primary-soft">
-                <f.Glyph className="h-8 w-8" />
-              </span>
-              <h3 className="mt-4 text-base font-bold text-slate-900">{f.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{f.body}</p>
-              <p className="mt-3 font-mono text-[11px] text-slate-400">{f.meta}</p>
+            <div className="group h-full border-t-2 border-ink/10 pt-5 pb-9 transition-colors duration-300 hover:border-primary">
+              <div className="flex items-center gap-3">
+                <f.Glyph className="h-7 w-7" />
+                <h3 className="font-display text-lg font-extrabold tracking-tight text-ink">
+                  {f.title}
+                </h3>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">{f.body}</p>
+              <p className="mt-4 font-mono text-[11px] text-slate-400">{f.meta}</p>
             </div>
           </Item>
         ))}
@@ -114,7 +118,7 @@ function Pipeline() {
               <motion.span
                 className="grid h-6 w-6 place-items-center rounded-full text-[11px] font-black"
                 animate={{
-                  backgroundColor: done || live ? BLUE : '#eef2fe',
+                  backgroundColor: done || live ? BLUE : '#e7f6ee',
                   color: done || live ? '#fff' : BLUE,
                   scale: live ? 1.12 : 1,
                 }}
@@ -122,7 +126,7 @@ function Pipeline() {
               >
                 {done ? '✓' : idx + 1}
               </motion.span>
-              <span className={`text-sm ${live ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>
+              <span className={`text-sm ${live ? 'font-semibold text-ink' : 'text-slate-500'}`}>
                 {label}
               </span>
             </div>
@@ -140,7 +144,7 @@ function Pipeline() {
 export function ConfirmSection() {
   return (
     <Section
-      className="bg-slate-50"
+      className="band"
       eyebrow="Confirmation"
       title="A payment confirms itself"
       lede="The hard part of instant payments is knowing, fast and reliably, that the money arrived. FastKesh reconciles evidence from three rails against every open payment."
@@ -155,7 +159,7 @@ export function ConfirmSection() {
               <Item key={r.t}>
                 <div className="card card-lift">
                   <div className="flex items-center justify-between gap-3">
-                    <div className="text-sm font-bold text-slate-900">{r.t}</div>
+                    <div className="text-sm font-bold text-ink">{r.t}</div>
                     <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-500">
                       {r.tag}
                     </span>
@@ -191,7 +195,7 @@ function StepChips({ steps }: { steps: string[] }) {
           key={s}
           className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
           animate={{
-            backgroundColor: idx <= i ? '#eef2fe' : '#f1f5f9',
+            backgroundColor: idx <= i ? '#e7f6ee' : '#f1f5f9',
             color: idx <= i ? BLUE : '#94a3b8',
           }}
           transition={{ duration: 0.25 }}
@@ -213,7 +217,7 @@ export function SettleSection() {
         <Stagger className="grid gap-4">
           <Item>
             <div className="card card-lift">
-              <div className="text-base font-bold text-slate-900">USDT on TRON (TRC-20)</div>
+              <div className="text-base font-bold text-ink">USDT on TRON (TRC-20)</div>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                 Set an address you control and request a settlement. Small amounts auto-approve; you
                 get a <span className="font-semibold text-slate-700">payout.completed</span> webhook when it confirms.
@@ -223,7 +227,7 @@ export function SettleSection() {
           </Item>
           <Item>
             <div className="card card-lift">
-              <div className="text-base font-bold text-slate-900">Bangladeshi bank, in taka</div>
+              <div className="text-base font-bold text-ink">Bangladeshi bank, in taka</div>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                 Withdraw to a local bank account from the dashboard. An agent delivers the funds and
                 the withdrawal is marked complete.

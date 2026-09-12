@@ -1,30 +1,40 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
 
+/* ── Bold editorial fintech ──────────────────────────────────────────────
+   Warm paper ground, near-black ink as the dominant bold element, one
+   confident money-green accent (green punctuation on black structure). The
+   green also honours the dot already in the FastKesh wordmark. */
 @theme {
-  --color-primary: #2457d6;
-  --color-primary-dark: #1b47b5;
-  --color-primary-soft: #eef2fe;
-  --color-ink: #0f172a;
-  --color-success: #16a34a;
+  --color-primary: #0fa968;       /* money-green accent */
+  --color-primary-dark: #0b8a54;
+  --color-primary-soft: #e7f6ee;
+  --color-ink: #0c0d0e;           /* near-black — the bold, structural colour */
+  --color-paper: #faf9f5;         /* warm off-white ground */
+  --color-success: #0fa968;
 
+  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
   body {
-    @apply bg-white text-slate-600 antialiased;
+    @apply text-slate-600 antialiased;
+    background: var(--color-paper);
     font-family: var(--font-sans);
   }
 
   h1, h2, h3, h4, h5 {
-    @apply text-slate-900 font-extrabold tracking-tight;
-    font-family: var(--font-sans);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 26%, transparent);
   }
 }
 
@@ -33,54 +43,90 @@
     @apply max-w-6xl mx-auto px-6;
   }
 
+  /* Editorial eyebrow: a short ink rule, then a green uppercase label. */
   .eyebrow {
-    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary;
+    @apply inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.16em] text-primary;
+    font-family: var(--font-mono);
+  }
+  .eyebrow::before {
+    content: "";
+    @apply inline-block h-px w-6;
+    background: var(--color-ink);
   }
 
+  /* The dominant CTA is ink-black — bold and high-contrast on paper; it warms
+     to the green accent on hover. */
   .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-ink hover:bg-primary
+           text-white font-semibold px-5 py-2.5 rounded-md transition-colors;
+  }
+
+  /* The accent CTA — carries the primary action on ink grounds, where an
+     ink button would be invisible. */
+  .btn-accent {
     @apply inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark
-           text-white font-semibold px-5 py-2.5 rounded-lg transition-colors
-           shadow-sm shadow-primary/20;
+           text-white font-semibold px-5 py-2.5 rounded-md transition-colors;
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 border border-slate-200
-           hover:border-primary hover:text-primary text-slate-900 font-semibold
-           px-5 py-2.5 rounded-lg transition-colors bg-white;
+    @apply inline-flex items-center justify-center gap-2 border-2 border-ink/15
+           hover:border-ink hover:bg-ink hover:text-white text-ink font-semibold
+           px-5 py-2.5 rounded-md transition-colors bg-transparent;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center gap-1.5 text-primary font-semibold hover:gap-2.5 transition-all;
+    @apply inline-flex items-center gap-1.5 text-ink font-semibold hover:text-primary hover:gap-2.5 transition-all;
   }
 
   .card {
-    @apply bg-white border border-slate-200 rounded-xl p-6;
+    @apply bg-white border border-ink/10 rounded-lg p-6;
   }
 
   .card-soft {
-    @apply bg-slate-50 border border-slate-100 rounded-xl p-6;
+    @apply border border-ink/5 rounded-lg p-6;
+    background: color-mix(in srgb, var(--color-ink) 3%, var(--color-paper));
   }
 
-  /* Interactive card: lifts and warms its border on hover */
+  /* Interactive card: lifts and picks up an accent edge on hover */
   .card-lift {
     @apply transition-all duration-300;
   }
   .card-lift:hover {
-    @apply -translate-y-1 border-primary/40;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 40px -18px rgba(36, 87, 214, 0.28);
+    @apply -translate-y-1 border-primary/50;
+    box-shadow: 0 1px 2px rgba(12, 13, 14, 0.04), 0 18px 40px -18px rgba(15, 169, 104, 0.35);
   }
 
   .icon-tile {
-    @apply inline-flex h-11 w-11 items-center justify-center rounded-xl text-primary;
-    background: linear-gradient(140deg, #eef2fe, #dbe6ff);
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-lg text-primary;
+    background: var(--color-primary-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 22%, transparent);
+  }
+
+  /* Alternating section band — warm, so it sits in the same temperature as the
+     paper ground instead of the cool slate it replaced. */
+  .band {
+    background: color-mix(in srgb, var(--color-ink) 4%, var(--color-paper));
+  }
+
+  /* Editorial hairline — the structural rule that repeats down the page. */
+  .rule {
+    @apply h-px w-full;
+    background: color-mix(in srgb, var(--color-ink) 12%, transparent);
   }
 }
 
+/* Editorial phrase highlight — a solid accent, used on the one key phrase. */
 .text-gradient {
-  background: linear-gradient(120deg, var(--color-primary) 20%, #4f7ff0 60%, #6fbf3f 130%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--color-primary);
+}
+
+/* A green underline swash drawn behind a phrase (the editorial "marker"). */
+.hl {
+  background-image: linear-gradient(color-mix(in srgb, var(--color-primary) 32%, transparent),
+                                    color-mix(in srgb, var(--color-primary) 32%, transparent));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 100% 0.32em;
 }
 
 /* Decorative faint dot field, for section backdrops */
@@ -133,14 +179,14 @@
 /* Subtle page-background wash for hero/section use */
 .bg-wash {
   background:
-    radial-gradient(60rem 40rem at 100% -10%, rgba(36, 87, 214, 0.06), transparent 60%),
-    radial-gradient(50rem 30rem at -10% 0%, rgba(36, 87, 214, 0.04), transparent 55%);
+    radial-gradient(60rem 40rem at 100% -10%, rgba(15, 169, 104, 0.08), transparent 60%),
+    radial-gradient(50rem 30rem at -10% 0%, rgba(12, 13, 14, 0.04), transparent 55%);
 }
 
 .bg-grid {
   background-image:
-    linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    linear-gradient(rgba(12, 13, 14, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(12, 13, 14, 0.05) 1px, transparent 1px);
   background-size: 44px 44px;
 }
 

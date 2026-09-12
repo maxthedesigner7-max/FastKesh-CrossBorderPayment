@@ -42,7 +42,7 @@ function Wordmark({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
 function Navbar() {
   const [open, setOpen] = React.useState(false);
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-100 bg-white/85 backdrop-blur">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-ink/10 bg-paper/80 backdrop-blur">
       <div className="section flex h-16 items-center justify-between">
         <Wordmark />
         <nav className="hidden items-center gap-8 lg:flex">
@@ -52,11 +52,18 @@ function Navbar() {
               to={n.to}
               className={({ isActive }) =>
                 `text-sm font-semibold transition-colors ${
-                  isActive ? 'text-primary' : 'text-slate-600 hover:text-slate-900'
+                  isActive ? 'text-ink' : 'text-slate-500 hover:text-ink'
                 }`
               }
             >
-              {n.label}
+              {({ isActive }) => (
+                <span className="relative">
+                  {n.label}
+                  {isActive && (
+                    <span className="absolute -bottom-1.5 left-0 h-0.5 w-full rounded bg-primary" />
+                  )}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -65,7 +72,7 @@ function Navbar() {
             Apply
           </Link>
           <button
-            className="lg:hidden text-slate-900"
+            className="lg:hidden text-ink"
             onClick={() => setOpen((v) => !v)}
             aria-label="Menu"
           >
@@ -74,7 +81,7 @@ function Navbar() {
         </div>
       </div>
       {open && (
-        <div className="border-t border-slate-100 bg-white lg:hidden">
+        <div className="border-t border-ink/10 bg-white lg:hidden">
           <div className="section flex flex-col py-3">
             {NAV.map((n) => (
               <NavLink
@@ -125,8 +132,19 @@ function Footer() {
     },
   ];
   return (
-    <footer className="border-t border-slate-100 bg-slate-50">
-      <div className="section grid gap-10 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="border-t-2 border-ink band">
+      {/* An editorial sign-off, not just a link dump */}
+      <div className="section grid gap-8 py-16 md:grid-cols-[1.1fr_auto] md:items-end">
+        <h2 className="max-w-xl text-3xl leading-[1.05] md:text-4xl">
+          Collect in Bangladesh.<br />
+          <span className="text-primary">Settle anywhere you bank.</span>
+        </h2>
+        <Link to="/apply" className="btn-primary w-fit">
+          Apply <ArrowRight size={16} />
+        </Link>
+      </div>
+
+      <div className="section grid gap-10 border-t border-ink/10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Wordmark />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-500">
@@ -136,11 +154,17 @@ function Footer() {
         </div>
         {cols.map((c) => (
           <div key={c.title}>
-            <div className="text-xs font-bold uppercase tracking-widest text-slate-400">{c.title}</div>
+            <div className="rule mb-4" aria-hidden="true" />
+            <div className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+              {c.title}
+            </div>
             <ul className="mt-4 space-y-3">
               {c.links.map((l) => (
                 <li key={l.name}>
-                  <Link to={l.to} className="text-sm font-medium text-slate-600 hover:text-primary">
+                  <Link
+                    to={l.to}
+                    className="text-sm font-medium text-slate-600 transition-colors hover:text-ink"
+                  >
                     {l.name}
                   </Link>
                 </li>
@@ -149,7 +173,7 @@ function Footer() {
           </div>
         ))}
       </div>
-      <div className="section flex flex-col items-center justify-between gap-3 border-t border-slate-200 py-6 text-xs text-slate-400 md:flex-row">
+      <div className="section flex flex-col items-center justify-between gap-3 border-t border-ink/10 py-6 font-mono text-[11px] text-slate-400 md:flex-row">
         <span>© {new Date().getFullYear()} FastKesh Ltd.</span>
         <span>Bangladesh · bKash · Nagad · Rocket</span>
       </div>
@@ -180,11 +204,11 @@ function Layout({ children }: { children: React.ReactNode }) {
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden border-b border-slate-100 bg-wash">
+    <section className="relative overflow-hidden border-b border-ink/10 bg-wash">
       <div className="bg-dots absolute inset-0 opacity-70" aria-hidden="true" />
       <div
-        className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full opacity-40 blur-3xl fk-float"
-        style={{ background: 'radial-gradient(circle, rgba(36,87,214,0.25), transparent 70%)' }}
+        className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full opacity-50 blur-3xl fk-float"
+        style={{ background: 'radial-gradient(circle, rgba(15,169,104,0.28), transparent 70%)' }}
         aria-hidden="true"
       />
       <div className="section relative grid gap-14 pt-36 pb-20 md:pt-44 md:pb-28 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
@@ -193,7 +217,7 @@ function Hero() {
             <span className="eyebrow">Cross-border payments · Bangladesh</span>
           </Appear>
           <Appear delay={0.06}>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 text-balance md:text-6xl">
+            <h1 className="mt-6 text-5xl font-extrabold leading-[0.98] tracking-[-0.03em] text-ink text-balance md:text-7xl">
               Collect payments in Bangladesh.<br />
               <span className="text-gradient">Settle in USD.</span>
             </h1>
@@ -213,23 +237,41 @@ function Hero() {
                 See how it works
               </Link>
             </div>
-            <p className="mt-6 text-sm text-slate-500">
-              One REST API · hosted checkout · signed webhooks · sandbox from day one.
-            </p>
+          </Appear>
+
+          {/* What the product actually is, counted. These are facts about the
+              build — not performance numbers, which this site doesn't invent. */}
+          <Appear delay={0.26}>
+            <div className="rule mt-10" aria-hidden="true" />
+            <dl className="mt-6 grid max-w-lg grid-cols-3 gap-6">
+              {[
+                { n: '3', label: 'payment rails', meta: 'bKash · Nagad · Rocket' },
+                { n: '2', label: 'settlement routes', meta: 'USDT (TRON) · BDT bank' },
+                { n: '1', label: 'REST API', meta: 'idempotent · sandbox' },
+              ].map((s) => (
+                <div key={s.label}>
+                  <dt className="font-display text-4xl font-extrabold leading-none tracking-tight text-primary tabular-nums">
+                    {s.n}
+                  </dt>
+                  <dd className="mt-2 text-sm font-bold text-ink">{s.label}</dd>
+                  <dd className="mt-1 font-mono text-[11px] leading-relaxed text-slate-400">{s.meta}</dd>
+                </div>
+              ))}
+            </dl>
           </Appear>
         </div>
 
-        <Appear delay={0.2} className="fk-float-slow">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_30px_60px_-24px_rgba(36,87,214,0.25)]">
+        <Appear delay={0.22} className="fk-float-slow">
+          <div className="rounded-xl border border-ink/10 bg-white p-5 shadow-[0_1px_2px_rgba(12,13,14,0.04),0_30px_60px_-24px_rgba(15,169,104,0.28)]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
+              <span className="font-mono text-xs font-bold uppercase tracking-widest text-slate-400">
                 Merchant balance
               </span>
-              <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+              <span className="rounded-full bg-primary-soft px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary-dark">
                 Illustrative
               </span>
             </div>
-            <div className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+            <div className="mt-2 text-4xl font-extrabold tracking-tight text-ink tabular-nums">
               <CountUp value={12480} prefix="$" decimals={2} />
             </div>
             <div className="text-xs text-slate-400">USD available · settle any time</div>
@@ -242,7 +284,8 @@ function Hero() {
               ].map((r) => (
                 <div
                   key={r.id}
-                  className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2.5 text-sm"
+                  className="flex items-center justify-between rounded-md px-3 py-2.5 text-sm"
+                  style={{ background: 'color-mix(in srgb, var(--color-ink) 3.5%, transparent)' }}
                 >
                   <span className="font-mono text-xs text-slate-500">{r.id}</span>
                   <span className="tabular-nums text-slate-500">{r.bdt}</span>
@@ -295,7 +338,7 @@ function Home() {
 
       {/* how it works — animated flow */}
       <Section
-        className="bg-slate-50"
+        className="band"
         eyebrow="How it works"
         title="One payment, three moves"
         lede="Create it, the customer pays it, the swap settles it — follow the money through each move."
@@ -312,7 +355,7 @@ function Home() {
       <SettleSection />
 
       {/* pricing — count-up example */}
-      <Section className="bg-slate-50" eyebrow="Pricing" title="A spread on the rate. Nothing else.">
+      <Section className="band" eyebrow="Pricing" title="A spread on the rate. Nothing else.">
         <div className="grid gap-8 md:grid-cols-2 md:items-center">
           <Reveal>
             <p className="text-lg leading-relaxed text-slate-600">
@@ -338,9 +381,9 @@ function Home() {
                     <span className="font-semibold tabular-nums text-slate-800">{v}</span>
                   </div>
                 ))}
-                <div className="flex items-baseline justify-between border-t border-slate-200 pt-2">
-                  <span className="font-bold text-slate-900">You're credited</span>
-                  <span className="text-lg font-extrabold tabular-nums text-slate-900">
+                <div className="flex items-baseline justify-between border-t border-ink/10 pt-2">
+                  <span className="font-bold text-ink">You're credited</span>
+                  <span className="text-lg font-extrabold tabular-nums text-ink">
                     <CountUp value={24.95} prefix="$" decimals={2} />
                   </span>
                 </div>
@@ -358,7 +401,7 @@ function Home() {
         <div className="section grid gap-12 lg:grid-cols-[1fr_0.9fr] lg:items-center">
           <Reveal>
             <span className="eyebrow text-primary-soft">Integrity</span>
-            <h2 className="mt-4 text-3xl md:text-4xl text-white text-balance">
+            <h2 className="mt-4 text-4xl md:text-5xl text-white text-balance">
               Built so money is never lost or double-counted
             </h2>
             <p className="mt-4 max-w-xl leading-relaxed text-slate-300">

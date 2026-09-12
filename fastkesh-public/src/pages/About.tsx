@@ -53,7 +53,7 @@ export default function About() {
         </div>
       </Section>
 
-      <Section className="bg-slate-50" eyebrow="How we build" title="What we hold ourselves to">
+      <Section className="band" eyebrow="How we build" title="What we hold ourselves to">
         <Stagger className="grid gap-4 md:grid-cols-3">
           {PRINCIPLES.map((c) => (
             <Item key={c.t}>
@@ -61,7 +61,7 @@ export default function About() {
                 <span className="grid h-12 w-12 place-items-center rounded-xl bg-white ring-1 ring-slate-100">
                   <c.Glyph className="h-8 w-8" />
                 </span>
-                <div className="mt-4 text-sm font-bold text-slate-900">{c.t}</div>
+                <div className="mt-4 text-sm font-bold text-ink">{c.t}</div>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{c.d}</p>
               </div>
             </Item>
@@ -84,7 +84,7 @@ export default function About() {
         </div>
       </Section>
 
-      <Section className="bg-slate-50" center title="Get in touch">
+      <Section className="band" center title="Get in touch">
         <p className="mx-auto max-w-xl leading-relaxed text-slate-600">
           The fastest way to start a conversation is the application form — it goes straight to the
           team. For anything else, reach us at{' '}

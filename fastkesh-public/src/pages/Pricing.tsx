@@ -79,7 +79,7 @@ export default function Pricing() {
 
         {/* worked example table */}
         <Reveal className="mt-8">
-          <div className="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-6">
+          <div className="mx-auto max-w-2xl rounded-xl border border-ink/10 bg-white p-6">
             <div className="text-xs font-bold uppercase tracking-widest text-slate-400">
               Worked example
             </div>
@@ -90,9 +90,9 @@ export default function Pricing() {
                   <span className="shrink-0 font-semibold tabular-nums text-slate-800">{v}</span>
                 </div>
               ))}
-              <div className="flex items-baseline justify-between border-t border-slate-200 pt-2.5">
-                <span className="font-bold text-slate-900">You’re credited</span>
-                <span className="text-lg font-extrabold tabular-nums text-slate-900">
+              <div className="flex items-baseline justify-between border-t border-ink/10 pt-2.5">
+                <span className="font-bold text-ink">You’re credited</span>
+                <span className="text-lg font-extrabold tabular-nums text-ink">
                   <CountUp value={24.95} prefix="$" decimals={2} />
                 </span>
               </div>
@@ -105,7 +105,7 @@ export default function Pricing() {
       </Section>
 
       <Section
-        className="bg-slate-50"
+        className="band"
         eyebrow="What that covers"
         title="One line, not a page of line items"
         lede="Compare it to a card-first gateway’s pricing sheet."
@@ -119,7 +119,7 @@ export default function Pricing() {
             <div className="card h-full">
               <div className="flex items-center gap-2.5">
                 <IncludedGlyph className="h-7 w-7" />
-                <div className="text-sm font-bold text-slate-900">Included</div>
+                <div className="text-sm font-bold text-ink">Included</div>
               </div>
               <Stagger className="mt-3 space-y-2">
                 {INCLUDED.map((x) => (
@@ -137,7 +137,7 @@ export default function Pricing() {
             <div className="card h-full">
               <div className="flex items-center gap-2.5">
                 <NotChargedGlyph className="h-7 w-7" />
-                <div className="text-sm font-bold text-slate-900">Not charged</div>
+                <div className="text-sm font-bold text-ink">Not charged</div>
               </div>
               <Stagger className="mt-3 space-y-2">
                 {NOT.map((x) => (

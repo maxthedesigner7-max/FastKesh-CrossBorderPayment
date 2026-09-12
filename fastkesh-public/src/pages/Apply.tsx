@@ -11,7 +11,7 @@ const VOLUME_OPTIONS: Record<string, string> = {
 };
 
 const FIELD =
-  'w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 ' +
+  'w-full rounded-lg border border-ink/10 bg-white px-3.5 py-2.5 text-sm text-ink ' +
   'placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition';
 
 export default function Apply() {
@@ -64,7 +64,7 @@ export default function Apply() {
       <div className="section grid gap-14 pt-36 pb-24 md:pt-40 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
         <Reveal>
           <span className="eyebrow">Apply</span>
-          <h1 className="mt-4 text-3xl md:text-4xl leading-tight text-slate-900 text-balance">
+          <h1 className="mt-4 text-4xl md:text-5xl leading-tight text-ink text-balance">
             Tell us about your business
           </h1>
           <p className="mt-4 leading-relaxed text-slate-600">
@@ -82,13 +82,13 @@ export default function Apply() {
         </Reveal>
 
         <Reveal delay={0.05}>
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm md:p-8">
+          <div className="rounded-2xl border border-ink/10 bg-white p-7 shadow-sm md:p-8">
             {success ? (
               <div className="py-8 text-center">
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success/10 text-success">
                   <CheckCircle2 size={32} />
                 </div>
-                <h2 className="mt-5 text-xl font-bold text-slate-900">Application received</h2>
+                <h2 className="mt-5 text-xl font-bold text-ink">Application received</h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">
                   Thanks — we review every application and will be in touch by email.
                 </p>

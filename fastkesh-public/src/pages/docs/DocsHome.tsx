@@ -27,12 +27,12 @@ export default function DocsHome() {
   return (
     <div className="pb-8">
       {/* hero */}
-      <section className="relative overflow-hidden border-b border-slate-100 bg-wash">
+      <section className="relative overflow-hidden border-b border-ink/10 bg-wash">
         <div className="bg-dots absolute inset-0 opacity-70" aria-hidden="true" />
         <div className="section relative grid gap-10 pt-36 pb-16 md:pt-40 lg:grid-cols-[1fr_0.95fr] lg:items-center">
           <Appear>
             <span className="eyebrow">Documentation</span>
-            <h1 className="mt-4 text-4xl md:text-5xl leading-[1.1] text-slate-900 text-balance">
+            <h1 className="mt-4 text-4xl md:text-5xl leading-[1.1] text-ink text-balance">
               Understand FastKesh in one sitting
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
@@ -68,7 +68,7 @@ export default function DocsHome() {
             </span>
             <span>
               <span className="text-xs font-bold uppercase tracking-widest text-primary">Start here</span>
-              <span className="mt-1 block text-lg font-bold text-slate-900">{start.title}</span>
+              <span className="mt-1 block text-lg font-bold text-ink">{start.title}</span>
               <span className="mt-1 block text-sm text-slate-600">{start.blurb}</span>
             </span>
             <ArrowRight size={20} className="text-primary transition-transform group-hover:translate-x-1" />
@@ -95,7 +95,7 @@ export default function DocsHome() {
                         <span className="icon-tile">
                           <Icon size={18} />
                         </span>
-                        <div className="mt-4 flex items-center gap-1.5 font-bold text-slate-900">
+                        <div className="mt-4 flex items-center gap-1.5 font-bold text-ink">
                           {d.title}
                           <ArrowRight size={14} className="text-primary opacity-0 transition-opacity group-hover:opacity-100" />
                         </div>
@@ -111,7 +111,7 @@ export default function DocsHome() {
       </section>
 
       {/* by role */}
-      <section className="bg-slate-50 py-14">
+      <section className="band py-14">
         <div className="section">
           <h2 className="mb-6 text-sm font-bold uppercase tracking-widest text-slate-400">
             Jump in by role
@@ -124,7 +124,7 @@ export default function DocsHome() {
                     <r.icon size={18} />
                   </span>
                   <span>
-                    <span className="block font-bold text-slate-900">{r.t}</span>
+                    <span className="block font-bold text-ink">{r.t}</span>
                     <span className="mt-0.5 block text-sm text-slate-600">{r.d}</span>
                   </span>
                 </Link>
