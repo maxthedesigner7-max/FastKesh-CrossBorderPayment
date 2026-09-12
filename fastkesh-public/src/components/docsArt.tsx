@@ -47,7 +47,7 @@ export function PlatformMapArt() {
       </defs>
 
       {!reduce && (
-        <motion.circle r="5" fill={BLUE} initial={{ cx: 362, cy: 232 }} animate={{ cx: [362, 286], cy: [232, 178] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeIn', repeatDelay: 0.8 }} />
+        <motion.circle cx={362} cy={232} r="5" fill={BLUE} initial={{ cx: 362, cy: 232 }} animate={{ cx: [362, 286], cy: [232, 178] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeIn', repeatDelay: 0.8 }} />
       )}
     </svg>
   );
@@ -60,7 +60,7 @@ export function AgentFlowArt() {
     <svg viewBox="0 0 480 220" role="img" aria-label="An agent's float covers a customer payment; the agent confirms and earns commission" className="mx-auto block h-auto w-full max-w-[480px]">
       <text x="20" y="30" fontSize="10" fontWeight="700" fill={SLATE}>USD float</text>
       <rect x="20" y="38" width="180" height="14" rx="7" fill={WASH} />
-      <motion.rect x="20" y="38" height="14" rx="7" fill={BLUE}
+      <motion.rect width={150} x="20" y="38" height="14" rx="7" fill={BLUE}
         initial={{ width: 150 }} animate={reduce ? { width: 150 } : { width: [150, 116, 116] }}
         transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 1 }} />
       <text x="20" y="74" fontSize="15" fontWeight="800" fill={INK}>$8,240</text>
@@ -144,7 +144,7 @@ export function SmsForwardArt() {
         </g>
       ))}
       {!reduce && (
-        <motion.circle cy="70" r="5" fill={BLUE} initial={{ cx: 40 }} animate={{ cx: [40, 170, 310, 440, 440] }} transition={{ duration: 3, repeat: Infinity, times: [0, 0.3, 0.6, 0.85, 1] }} />
+        <motion.circle cx={40} cy="70" r="5" fill={BLUE} initial={{ cx: 40 }} animate={{ cx: [40, 170, 310, 440, 440] }} transition={{ duration: 3, repeat: Infinity, times: [0, 0.3, 0.6, 0.85, 1] }} />
       )}
       <text x="240" y="150" fontSize="9" fill={SLATE} textAnchor="middle">No third-party merchant account — works the day an agent installs the app.</text>
     </svg>

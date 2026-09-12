@@ -45,7 +45,7 @@ export function PrepositionArt() {
       {reduce ? (
         <circle cx="240" cy="130" r="7" fill={BLUE} />
       ) : (
-        <motion.circle
+        <motion.circle cx={170}
           cy="130" r="7" fill={BLUE}
           initial={{ cx: 170 }}
           animate={{ cx: [170, 310, 310, 170] }}

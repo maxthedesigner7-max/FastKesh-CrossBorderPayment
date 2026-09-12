@@ -26,7 +26,7 @@ export function IntegrationMapArt() {
 
       <path d="M134 113 H196" stroke={BLUE} strokeWidth="2.5" />
       {!reduce && (
-        <motion.circle cy="113" r="4.5" fill={BLUE} initial={{ cx: 138 }} animate={{ cx: [138, 192] }} transition={{ duration: 1.3, repeat: Infinity, ease: 'easeIn', repeatDelay: 0.7 }} />
+        <motion.circle cx={138} cy="113" r="4.5" fill={BLUE} initial={{ cx: 138 }} animate={{ cx: [138, 192] }} transition={{ duration: 1.3, repeat: Infinity, ease: 'easeIn', repeatDelay: 0.7 }} />
       )}
 
       {/* API core */}
@@ -41,7 +41,7 @@ export function IntegrationMapArt() {
           <circle cx="378" cy={s.y + 15} r="4" fill={BLUE} />
           <text x="390" y={s.y + 19} fontSize="9" fontWeight="600" fill={INK}>{s.label}</text>
           {!reduce && (
-            <motion.circle
+            <motion.circle cx={292} cy={113}
               r="3.5" fill={BLUE}
               initial={{ cx: 292, cy: 113 }}
               animate={{ cx: [292, 330, 360], cy: [113, s.y + 15, s.y + 15] }}
@@ -77,7 +77,7 @@ export function PaymentStatesArt() {
         );
       })}
       {!reduce && (
-        <motion.circle cy="60" r="6" fill={BLUE} initial={{ cx: 46 }} animate={{ cx: [46, 175, 304, 433, 433] }} transition={{ duration: 3.4, repeat: Infinity, times: [0, 0.28, 0.56, 0.82, 1] }} />
+        <motion.circle cx={46} cy="60" r="6" fill={BLUE} initial={{ cx: 46 }} animate={{ cx: [46, 175, 304, 433, 433] }} transition={{ duration: 3.4, repeat: Infinity, times: [0, 0.28, 0.56, 0.82, 1] }} />
       )}
       <path d="M175 78 C 200 130, 280 130, 305 80" stroke={LINE} strokeWidth="2" strokeDasharray="4 4" fill="none" />
       <rect x="196" y="128" width="88" height="26" rx="8" fill="#fff" stroke="#fca5a5" />
@@ -119,7 +119,7 @@ export function WebhookFlowArt() {
       <text x="395" y="169" fontSize="8.5" fontWeight="600" fill={BLUE} textAnchor="middle">GET /payments/events</text>
 
       {!reduce && (
-        <motion.circle cy="102" r="4" fill={BLUE} initial={{ cx: 20 }} animate={{ cx: [20, 108] }} transition={{ duration: 1.2, repeat: Infinity, ease: 'easeIn', repeatDelay: 1 }} />
+        <motion.circle cx={20} cy="102" r="4" fill={BLUE} initial={{ cx: 20 }} animate={{ cx: [20, 108] }} transition={{ duration: 1.2, repeat: Infinity, ease: 'easeIn', repeatDelay: 1 }} />
       )}
     </svg>
   );

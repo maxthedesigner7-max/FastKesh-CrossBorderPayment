@@ -106,7 +106,7 @@ export function CurrencyLoopArt() {
       <text x="405" y="118" fontSize="18" fontWeight="800" fill={INK} textAnchor="middle">৳ BDT</text>
 
       {!reduce && (
-        <motion.circle
+        <motion.circle cx={132}
           cy="100" r="5" fill={BLUE}
           initial={{ cx: 132 }}
           animate={{ cx: [132, 194] }}
@@ -146,8 +146,8 @@ export function SettlePathsArt() {
 
       {!reduce && (
         <>
-          <motion.circle r="4" fill={BLUE} initial={{ cx: 150, cy: 108 }} animate={{ cx: [150, 300], cy: [108, 52] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.6 }} />
-          <motion.circle r="4" fill={BLUE} initial={{ cx: 150, cy: 122 }} animate={{ cx: [150, 300], cy: [122, 176] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.6, delay: 0.9 }} />
+          <motion.circle cx={150} cy={108} r="4" fill={BLUE} initial={{ cx: 150, cy: 108 }} animate={{ cx: [150, 300], cy: [108, 52] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.6 }} />
+          <motion.circle cx={150} cy={122} r="4" fill={BLUE} initial={{ cx: 150, cy: 122 }} animate={{ cx: [150, 300], cy: [122, 176] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.6, delay: 0.9 }} />
         </>
       )}
     </svg>

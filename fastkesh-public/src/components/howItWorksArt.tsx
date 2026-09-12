@@ -36,7 +36,7 @@ export function SpeedCompareArt() {
       {reduce ? (
         <circle cx="150" cy="79" r="8" fill={AMBER} />
       ) : (
-        <motion.circle
+        <motion.circle cx={28}
           cy="79" r="8" fill={AMBER}
           initial={{ cx: 28 }}
           animate={{ cx: [28, 452] }}
@@ -47,7 +47,7 @@ export function SpeedCompareArt() {
       {/* FastKesh track */}
       <text x="20" y="176" fontSize="11" fontWeight="700" fill={INK}>FastKesh</text>
       <rect x="20" y="188" width="440" height="14" rx="7" fill={WASH} />
-      <motion.rect
+      <motion.rect width={0}
         x="20" y="188" height="14" rx="7" fill="url(#hiw-green)"
         initial={{ width: 0 }}
         animate={reduce ? { width: 440 } : { width: [0, 440, 440] }}
@@ -227,7 +227,7 @@ export function SettlementMachine() {
         );
       })}
       {!reduce && (
-        <motion.circle
+        <motion.circle cx={60}
           cy="70" r="6" fill={BLUE}
           initial={{ cx: 60 }}
           animate={{ cx: [60, 180, 300, 420, 420] }}
