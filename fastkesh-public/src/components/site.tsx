@@ -154,12 +154,13 @@ export function CTA({
                 <h2 className="text-4xl md:text-5xl text-white text-balance">{title}</h2>
                 <p className="mt-4 max-w-md leading-relaxed text-slate-300">{body}</p>
                 <div className="mt-7 flex flex-wrap gap-3">
-                  <Link to="/apply" className="btn-primary">
+                  {/* accent, not ink — an ink button on this ink panel would vanish */}
+                  <Link to="/apply" className="btn-accent">
                     Apply <ArrowRight size={16} />
                   </Link>
                   <Link
                     to="/how-it-works"
-                    className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-2.5 font-semibold text-white transition-colors hover:bg-white/10"
+                    className="inline-flex items-center gap-2 rounded-md border-2 border-white/25 px-5 py-2.5 font-semibold text-white transition-colors hover:border-white hover:bg-white/10"
                   >
                     How it works
                   </Link>

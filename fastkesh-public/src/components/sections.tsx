@@ -66,16 +66,20 @@ const FEATURES = [
 export function FeatureGrid() {
   return (
     <Section eyebrow="What you get" title="Everything to take a payment and get the money out">
-      <Stagger className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {/* Ruled, not boxed: each entry hangs off a hairline that picks up the
+          accent on hover. No index numbers — these are a set, not a sequence. */}
+      <Stagger className="grid gap-x-12 md:grid-cols-2 lg:grid-cols-3">
         {FEATURES.map((f) => (
           <Item key={f.title}>
-            <div className="card card-lift h-full">
-              <span className="grid h-12 w-12 place-items-center rounded-xl bg-primary-soft">
-                <f.Glyph className="h-8 w-8" />
-              </span>
-              <h3 className="mt-4 text-lg font-bold text-ink">{f.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{f.body}</p>
-              <p className="mt-3 font-mono text-[11px] text-slate-400">{f.meta}</p>
+            <div className="group h-full border-t-2 border-ink/10 pt-5 pb-9 transition-colors duration-300 hover:border-primary">
+              <div className="flex items-center gap-3">
+                <f.Glyph className="h-7 w-7" />
+                <h3 className="font-display text-lg font-extrabold tracking-tight text-ink">
+                  {f.title}
+                </h3>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">{f.body}</p>
+              <p className="mt-4 font-mono text-[11px] text-slate-400">{f.meta}</p>
             </div>
           </Item>
         ))}

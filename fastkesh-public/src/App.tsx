@@ -132,8 +132,19 @@ function Footer() {
     },
   ];
   return (
-    <footer className="border-t border-ink/10 band">
-      <div className="section grid gap-10 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="border-t-2 border-ink band">
+      {/* An editorial sign-off, not just a link dump */}
+      <div className="section grid gap-8 py-16 md:grid-cols-[1.1fr_auto] md:items-end">
+        <h2 className="max-w-xl text-3xl leading-[1.05] md:text-4xl">
+          Collect in Bangladesh.<br />
+          <span className="text-primary">Settle anywhere you bank.</span>
+        </h2>
+        <Link to="/apply" className="btn-primary w-fit">
+          Apply <ArrowRight size={16} />
+        </Link>
+      </div>
+
+      <div className="section grid gap-10 border-t border-ink/10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Wordmark />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-500">
@@ -143,11 +154,17 @@ function Footer() {
         </div>
         {cols.map((c) => (
           <div key={c.title}>
-            <div className="text-xs font-bold uppercase tracking-widest text-slate-400">{c.title}</div>
+            <div className="rule mb-4" aria-hidden="true" />
+            <div className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+              {c.title}
+            </div>
             <ul className="mt-4 space-y-3">
               {c.links.map((l) => (
                 <li key={l.name}>
-                  <Link to={l.to} className="text-sm font-medium text-slate-600 hover:text-primary">
+                  <Link
+                    to={l.to}
+                    className="text-sm font-medium text-slate-600 transition-colors hover:text-ink"
+                  >
                     {l.name}
                   </Link>
                 </li>
@@ -156,7 +173,7 @@ function Footer() {
           </div>
         ))}
       </div>
-      <div className="section flex flex-col items-center justify-between gap-3 border-t border-ink/10 py-6 text-xs text-slate-400 md:flex-row">
+      <div className="section flex flex-col items-center justify-between gap-3 border-t border-ink/10 py-6 font-mono text-[11px] text-slate-400 md:flex-row">
         <span>© {new Date().getFullYear()} FastKesh Ltd.</span>
         <span>Bangladesh · bKash · Nagad · Rocket</span>
       </div>
@@ -220,13 +237,31 @@ function Hero() {
                 See how it works
               </Link>
             </div>
-            <p className="mt-6 text-sm text-slate-500">
-              One REST API · hosted checkout · signed webhooks · sandbox from day one.
-            </p>
+          </Appear>
+
+          {/* What the product actually is, counted. These are facts about the
+              build — not performance numbers, which this site doesn't invent. */}
+          <Appear delay={0.26}>
+            <div className="rule mt-10" aria-hidden="true" />
+            <dl className="mt-6 grid max-w-lg grid-cols-3 gap-6">
+              {[
+                { n: '3', label: 'payment rails', meta: 'bKash · Nagad · Rocket' },
+                { n: '2', label: 'settlement routes', meta: 'USDT (TRON) · BDT bank' },
+                { n: '1', label: 'REST API', meta: 'idempotent · sandbox' },
+              ].map((s) => (
+                <div key={s.label}>
+                  <dt className="font-display text-4xl font-extrabold leading-none tracking-tight text-primary tabular-nums">
+                    {s.n}
+                  </dt>
+                  <dd className="mt-2 text-sm font-bold text-ink">{s.label}</dd>
+                  <dd className="mt-1 font-mono text-[11px] leading-relaxed text-slate-400">{s.meta}</dd>
+                </div>
+              ))}
+            </dl>
           </Appear>
         </div>
 
-        <Appear delay={0.2} className="fk-float-slow">
+        <Appear delay={0.22} className="fk-float-slow">
           <div className="rounded-xl border border-ink/10 bg-white p-5 shadow-[0_1px_2px_rgba(12,13,14,0.04),0_30px_60px_-24px_rgba(15,169,104,0.28)]">
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs font-bold uppercase tracking-widest text-slate-400">

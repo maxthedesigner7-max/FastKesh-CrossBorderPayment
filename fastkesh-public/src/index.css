@@ -61,6 +61,13 @@
            text-white font-semibold px-5 py-2.5 rounded-md transition-colors;
   }
 
+  /* The accent CTA — carries the primary action on ink grounds, where an
+     ink button would be invisible. */
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark
+           text-white font-semibold px-5 py-2.5 rounded-md transition-colors;
+  }
+
   .btn-outline {
     @apply inline-flex items-center justify-center gap-2 border-2 border-ink/15
            hover:border-ink hover:bg-ink hover:text-white text-ink font-semibold
