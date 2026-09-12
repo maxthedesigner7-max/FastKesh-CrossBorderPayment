@@ -8,11 +8,11 @@ import { motion, useReducedMotion } from 'framer-motion';
  */
 
 const INK = '#0f172a';
-const BLUE = '#2457d6';
-const BLUE_D = '#1b47b5';
+const BLUE = '#0fa968';
+const BLUE_D = '#0b8a54';
 const SLATE = '#94a3b8';
 const LINE = '#e2e8f0';
-const WASH = '#eef2fe';
+const WASH = '#e7f6ee';
 const OK = '#16a34a';
 
 function Frame({ children, label }: { children: ReactNode; label: string }) {

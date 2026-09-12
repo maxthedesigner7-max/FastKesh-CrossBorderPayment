@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
-const BLUE = '#2457d6';
+const BLUE = '#0fa968';
 const INK = '#0f172a';
 const SLATE = '#94a3b8';
 const LINE = '#e2e8f0';
-const WASH = '#eef2fe';
+const WASH = '#e7f6ee';
 const OK = '#16a34a';
 const RED = '#dc2626';
 
@@ -113,7 +113,7 @@ export default function HowItWorksFlow() {
           <div className="h-full w-full rounded bg-slate-200" />
           {!reduce && (
             <motion.div
-              className="absolute -top-2 grid h-4 w-4 place-items-center rounded-full bg-primary text-white shadow-[0_0_0_4px_rgba(36,87,214,0.15)]"
+              className="absolute -top-2 grid h-4 w-4 place-items-center rounded-full bg-primary text-white shadow-[0_0_0_4px_rgba(15,169,104,0.15)]"
               initial={false}
               animate={{ left: `${step * 50}%` }}
               transition={{ type: 'spring', stiffness: 90, damping: 16 }}
@@ -131,7 +131,7 @@ export default function HowItWorksFlow() {
                 key={s.n}
                 className={`relative overflow-hidden rounded-xl border bg-white p-4 transition-all duration-500 ${
                   active
-                    ? 'border-primary shadow-[0_18px_40px_-20px_rgba(36,87,214,0.35)]'
+                    ? 'border-primary shadow-[0_18px_40px_-20px_rgba(15,169,104,0.35)]'
                     : 'border-slate-200'
                 }`}
                 initial={reduce ? false : { opacity: 0, y: 16 }}

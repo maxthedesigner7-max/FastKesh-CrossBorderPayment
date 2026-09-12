@@ -42,7 +42,7 @@ function Wordmark({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
 function Navbar() {
   const [open, setOpen] = React.useState(false);
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-100 bg-white/85 backdrop-blur">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-ink/10 bg-paper/80 backdrop-blur">
       <div className="section flex h-16 items-center justify-between">
         <Wordmark />
         <nav className="hidden items-center gap-8 lg:flex">
@@ -52,11 +52,18 @@ function Navbar() {
               to={n.to}
               className={({ isActive }) =>
                 `text-sm font-semibold transition-colors ${
-                  isActive ? 'text-primary' : 'text-slate-600 hover:text-slate-900'
+                  isActive ? 'text-ink' : 'text-slate-500 hover:text-ink'
                 }`
               }
             >
-              {n.label}
+              {({ isActive }) => (
+                <span className="relative">
+                  {n.label}
+                  {isActive && (
+                    <span className="absolute -bottom-1.5 left-0 h-0.5 w-full rounded bg-primary" />
+                  )}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -183,8 +190,8 @@ function Hero() {
     <section className="relative overflow-hidden border-b border-slate-100 bg-wash">
       <div className="bg-dots absolute inset-0 opacity-70" aria-hidden="true" />
       <div
-        className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full opacity-40 blur-3xl fk-float"
-        style={{ background: 'radial-gradient(circle, rgba(36,87,214,0.25), transparent 70%)' }}
+        className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full opacity-50 blur-3xl fk-float"
+        style={{ background: 'radial-gradient(circle, rgba(15,169,104,0.28), transparent 70%)' }}
         aria-hidden="true"
       />
       <div className="section relative grid gap-14 pt-36 pb-20 md:pt-44 md:pb-28 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
@@ -193,7 +200,7 @@ function Hero() {
             <span className="eyebrow">Cross-border payments · Bangladesh</span>
           </Appear>
           <Appear delay={0.06}>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 text-balance md:text-6xl">
+            <h1 className="mt-6 text-5xl font-extrabold leading-[0.98] tracking-[-0.03em] text-ink text-balance md:text-7xl">
               Collect payments in Bangladesh.<br />
               <span className="text-gradient">Settle in USD.</span>
             </h1>
@@ -220,16 +227,16 @@ function Hero() {
         </div>
 
         <Appear delay={0.2} className="fk-float-slow">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_30px_60px_-24px_rgba(36,87,214,0.25)]">
+          <div className="rounded-xl border border-ink/10 bg-white p-5 shadow-[0_1px_2px_rgba(12,13,14,0.04),0_30px_60px_-24px_rgba(15,169,104,0.28)]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
+              <span className="font-mono text-xs font-bold uppercase tracking-widest text-slate-400">
                 Merchant balance
               </span>
-              <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+              <span className="rounded-full bg-primary-soft px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary-dark">
                 Illustrative
               </span>
             </div>
-            <div className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+            <div className="mt-2 text-4xl font-extrabold tracking-tight text-ink tabular-nums">
               <CountUp value={12480} prefix="$" decimals={2} />
             </div>
             <div className="text-xs text-slate-400">USD available · settle any time</div>
@@ -242,7 +249,8 @@ function Hero() {
               ].map((r) => (
                 <div
                   key={r.id}
-                  className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2.5 text-sm"
+                  className="flex items-center justify-between rounded-md px-3 py-2.5 text-sm"
+                  style={{ background: 'color-mix(in srgb, var(--color-ink) 3.5%, transparent)' }}
                 >
                   <span className="font-mono text-xs text-slate-500">{r.id}</span>
                   <span className="tabular-nums text-slate-500">{r.bdt}</span>

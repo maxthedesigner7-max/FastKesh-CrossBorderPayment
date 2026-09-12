@@ -136,7 +136,7 @@ export function CTA({
           <div className="relative overflow-hidden rounded-2xl bg-ink px-8 py-12 md:px-12 md:py-14">
             <div
               className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full opacity-40 blur-3xl"
-              style={{ background: 'radial-gradient(circle, #3b6be0, transparent 70%)' }}
+              style={{ background: 'radial-gradient(circle, #0fa968, transparent 70%)' }}
               aria-hidden="true"
             />
             <div

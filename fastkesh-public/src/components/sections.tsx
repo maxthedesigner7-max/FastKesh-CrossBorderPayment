@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Section, Reveal, Stagger, Item } from './site';
 import { RailsArt, SettlementArt } from './illustrations';
 
-const BLUE = '#2457d6';
+const BLUE = '#0fa968';
 const SOFT = '#c9d8ff';
 const OK = '#16a34a';
 
@@ -114,7 +114,7 @@ function Pipeline() {
               <motion.span
                 className="grid h-6 w-6 place-items-center rounded-full text-[11px] font-black"
                 animate={{
-                  backgroundColor: done || live ? BLUE : '#eef2fe',
+                  backgroundColor: done || live ? BLUE : '#e7f6ee',
                   color: done || live ? '#fff' : BLUE,
                   scale: live ? 1.12 : 1,
                 }}
@@ -191,7 +191,7 @@ function StepChips({ steps }: { steps: string[] }) {
           key={s}
           className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
           animate={{
-            backgroundColor: idx <= i ? '#eef2fe' : '#f1f5f9',
+            backgroundColor: idx <= i ? '#e7f6ee' : '#f1f5f9',
             color: idx <= i ? BLUE : '#94a3b8',
           }}
           transition={{ duration: 0.25 }}

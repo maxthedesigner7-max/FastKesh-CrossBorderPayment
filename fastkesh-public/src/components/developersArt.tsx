@@ -1,10 +1,10 @@
 import { motion, useReducedMotion } from 'framer-motion';
 
-const BLUE = '#2457d6';
+const BLUE = '#0fa968';
 const INK = '#0f172a';
 const SLATE = '#94a3b8';
 const LINE = '#e2e8f0';
-const WASH = '#eef2fe';
+const WASH = '#e7f6ee';
 const OK = '#16a34a';
 const AMBER = '#d97706';
 const RED = '#dc2626';

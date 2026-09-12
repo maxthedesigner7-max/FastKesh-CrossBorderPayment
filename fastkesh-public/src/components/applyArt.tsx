@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { KeyRound, Shield, FlaskConical, LayoutDashboard } from 'lucide-react';
 
-const BLUE = '#2457d6';
+const BLUE = '#0fa968';
 const INK = '#0f172a';
 const SLATE = '#94a3b8';
 const OK = '#16a34a';

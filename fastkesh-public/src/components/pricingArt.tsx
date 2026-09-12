@@ -3,11 +3,11 @@ import { motion, useReducedMotion } from 'framer-motion';
 /* Pricing-page illustrations. Numbers are illustrative and match the
    worked example on the page (a $25 payment, 2% spread, 90 / 3 / 7 split). */
 
-const BLUE = '#2457d6';
+const BLUE = '#0fa968';
 const INK = '#0f172a';
 const SLATE = '#94a3b8';
 const LINE = '#e2e8f0';
-const WASH = '#eef2fe';
+const WASH = '#e7f6ee';
 const OK = '#16a34a';
 const GREEN = '#8fd14f';
 const AMBER = '#d97706';
