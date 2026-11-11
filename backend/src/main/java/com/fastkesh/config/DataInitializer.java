@@ -7,6 +7,7 @@ import com.fastkesh.entity.AgentStatus;
 import com.fastkesh.repository.SystemUserRepository;
 import com.fastkesh.repository.MerchantRepository;
 import com.fastkesh.repository.AgentProfileRepository;
+import com.fastkesh.repository.UserSessionRepository;
 import com.fastkesh.service.ApiKeyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,19 +20,43 @@ import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
+/**
+ * Seeds the three portal accounts ({@code admin@}, {@code merchant@},
+ * {@code agent@fastkesh.com}) on boot with the {@code seed} profile.
+ *
+ * <p>An account that is new — or still holds a password published in the source
+ * tree (see {@code V38__revoke_published_credentials.sql}) — gets a random
+ * temporary password, printed once to the log. That log line is how a fresh
+ * install signs in for the first time; the portals refuse everything but
+ * "set a new password" until it is changed.
+ */
 @Component
 @Profile("seed")
 @RequiredArgsConstructor
 @Slf4j
 public class DataInitializer implements CommandLineRunner {
 
+    /**
+     * Bcrypt hashes earlier migrations committed to the repository (all
+     * "admin123"), and the marker V38 writes over them. An account holding one of
+     * these has no secret password at all.
+     */
+    static final Set<String> PUBLISHED_PASSWORD_HASHES = Set.of(
+            "$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uKCQqO",
+            "$2a$10$wI5f6Q8i3G0Zz.Tj/q9Vme0Tf1vW1nE6j6Z2Y1h/t6y1l1j1u1j1u",
+            "$2a$10$Y50UaEVPxy9uK8/b.H.2/e3fHlA.eNqZ.pYV8X6j1u6L3M7N6q3C.",
+            "$2a$10$bS/QNmKzAveMoAxWmr5BkOtRecNVfxvPidTCOmZ06456e9g4DheYW",
+            "{revoked}published-default-credential");
+
     private final SystemUserRepository userRepo;
     private final MerchantRepository merchantRepo;
     private final AgentProfileRepository agentRepo;
     private final PasswordEncoder passwordEncoder;
     private final ApiKeyService apiKeyService;
+    private final UserSessionRepository sessionRepo;
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
@@ -58,21 +83,24 @@ public class DataInitializer implements CommandLineRunner {
 
         SystemUser user;
         if (existing.isEmpty()) {
-            String tempPassword = generateSecurePassword();
-            log.info("[Security] Creating new {} account: {} — temporary password issued (change immediately)", role, email);
             user = new SystemUser();
             user.setEmail(email);
             user.setFullName(name);
-            user.setPasswordHash(passwordEncoder.encode(tempPassword));
             user.setRole(role);
-            user.setMustChangePassword(true);
+            String tempPassword = issueTemporaryPassword(user);
             userRepo.save(user);
-            log.warn("[SEED] Account created: {}  — temporary password issued (store securely and change immediately via the portal)", email);
+            announce(email, tempPassword, "account created");
         } else {
-            log.info("[Security] Account already exists: {} — skipping password reset.", email);
             user = existing.get();
-            // Only update role, never reset an existing password
             user.setRole(role);
+            if (PUBLISHED_PASSWORD_HASHES.contains(user.getPasswordHash())) {
+                // Still on a password anyone can read in the repository: replace it.
+                String tempPassword = issueTemporaryPassword(user);
+                sessionRepo.revokeAllForUser(email);
+                announce(email, tempPassword, "its published default password was replaced");
+            } else {
+                log.info("[Security] Account already exists: {} — password left as is.", email);
+            }
             userRepo.save(user);
         }
 
@@ -82,6 +110,22 @@ public class DataInitializer implements CommandLineRunner {
         } else if ("AGENT".equals(role)) {
             ensureAgentProfile(email, name);
         }
+    }
+
+    private String issueTemporaryPassword(SystemUser user) {
+        String tempPassword = generateSecurePassword();
+        user.setPasswordHash(passwordEncoder.encode(tempPassword));
+        user.setMustChangePassword(true);
+        return tempPassword;
+    }
+
+    /**
+     * The one channel a fresh install has for its first sign-in (SETUP.md). The
+     * password is temporary: the API refuses everything but changing it.
+     */
+    private static void announce(String email, String tempPassword, String why) {
+        log.warn("[SEED] {} — {}. Temporary password (shown once, must be changed at first sign-in): {}",
+                email, why, tempPassword);
     }
 
     private void ensureMerchantProfile(String email, String name) {

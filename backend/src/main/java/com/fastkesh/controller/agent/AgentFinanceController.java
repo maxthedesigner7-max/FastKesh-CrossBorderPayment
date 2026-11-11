@@ -26,19 +26,22 @@ public class AgentFinanceController {
     private final AgentWithdrawalRepository withdrawalRepo;
     private final LedgerService ledgerService;
     private final NotificationService notificationService;
+    private final com.fastkesh.service.AgentMatchingService matchingService;
 
     public AgentFinanceController(SystemUserRepository userRepo,
                                   AgentProfileRepository agentRepo,
                                   BankDepositRepository depositRepo,
                                   AgentWithdrawalRepository withdrawalRepo,
                                   LedgerService ledgerService,
-                                  NotificationService notificationService) {
+                                  NotificationService notificationService,
+                                  com.fastkesh.service.AgentMatchingService matchingService) {
         this.userRepo = userRepo;
         this.agentRepo = agentRepo;
         this.depositRepo = depositRepo;
         this.withdrawalRepo = withdrawalRepo;
         this.ledgerService = ledgerService;
         this.notificationService = notificationService;
+        this.matchingService = matchingService;
     }
 
     /** This agent's float top-ups, newest first. */
@@ -108,10 +111,16 @@ public class AgentFinanceController {
         AgentProfile agent = getAuthenticatedAgent();
 
         BigDecimal amount = new BigDecimal(body.get("amount").toString());
-        BigDecimal balance = ledgerService.getCurrentBalance(agent.getId().toString(), "USD");
-
-        if (amount.compareTo(balance) > 0) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Insufficient balance"));
+        if (amount.signum() <= 0) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Amount must be greater than zero"));
+        }
+        // Float backing the agent's open payments can't be withdrawn. Approval
+        // re-checks this against the ledger; this is the early answer.
+        BigDecimal available = matchingService.availableFloat(agent.getId());
+        if (amount.compareTo(available) > 0) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Insufficient balance: "
+                    + available.max(BigDecimal.ZERO).setScale(2, java.math.RoundingMode.DOWN)
+                    + " USD can be withdrawn (the rest backs your open payments)."));
         }
 
         AgentWithdrawal withdrawal = new AgentWithdrawal();

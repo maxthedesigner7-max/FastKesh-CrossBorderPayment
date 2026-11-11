@@ -1,12 +1,11 @@
 /*
- * FastKesh wordmark — the real brand asset (black "FastKesh" with a green
- * gradient circle for the "a"). Source PNG is shared with the three portals
- * (admin/merchant/agent all ship the same file).
- *
- * The asset is a dark wordmark on transparency, so `tone="light"` is rendered
- * by inverting it to white (see .fk-logo-img[data-tone="light"] in index.css).
+ * FastKesh wordmark — the real brand asset (the "a" is a lime gradient circle).
+ * `logo.png` is the original dark artwork; `logo-light.png` is the same file
+ * with the black letters turned white and the lime circle kept, for the
+ * site's dark ground. The portals ship the dark original.
  */
-import logo from '../assets/logo.png';
+import logoDark from '../assets/logo.png';
+import logoLight from '../assets/logo-light.png';
 
 export default function Logo({
   tone = 'dark',
@@ -17,10 +16,9 @@ export default function Logo({
 }) {
   return (
     <img
-      src={logo}
+      src={tone === 'light' ? logoLight : logoDark}
       alt="FastKesh"
       className={`fk-logo-img ${className}`}
-      data-tone={tone}
       width={1000}
       height={194}
     />

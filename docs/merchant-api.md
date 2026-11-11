@@ -23,6 +23,12 @@ Authorization: Bearer sk_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 - Keys are issued when your account is approved. The key is shown **once** — store
   it in a secret manager, never in source control or the browser.
+- **Scope:** a key authenticates `/api/v1/**` and nothing else. It is not a merchant
+  portal credential: changing your settlement wallet, IP allowlist, webhook or the
+  key itself takes a portal sign-in.
+- **Account status:** the API answers only while your account is **active**. Before
+  FastKesh has verified and activated it, or while it is suspended, every call gets
+  `403` with an `{"error": …}` saying which.
 - **IP allowlist:** if you set `allowedIps` on your account, requests from any
   other source get `403` with `{"error":"Forbidden: Unauthorized IP address (…)"}`.
 - **Rate limit:** roughly one request per second per key. Over that you get
@@ -65,7 +71,7 @@ present. Today the only supported value is `BDT`.
 
 | field         | type    | required | notes |
 |---------------|---------|----------|-------|
-| `externalId`  | string  | yes      | Your own id for this payment. `^[a-zA-Z0-9_\-]+$`, ≤ 128 chars. Used as the idempotency handle and echoed on every webhook. |
+| `externalId`  | string  | yes      | Your own id for this payment. `^[a-zA-Z0-9_\-]+$`, ≤ 128 chars. Unique among **your** payments (other merchants' ids never collide with yours). Used as the idempotency handle and echoed on every webhook. |
 | `amount`      | decimal | yes      | Amount in USD, ≥ 0.01. FastKesh converts to BDT at the current rate. |
 | `targetCurrency` | string | yes*   | ISO-4217, uppercase. `BDT`. Not required if given in the path. |
 | `metadata`    | string  | no       | Free-form, ≤ 500 chars. Returned as-is on reads and webhooks. |
@@ -120,9 +126,9 @@ GET /api/v1/payments/{paymentId}
 GET /api/v1/payments/by-external/{externalId}
 ```
 
-Use `by-external` for reconciliation when you only kept your own id. Both return
-`403` if the payment belongs to another merchant, `404` if `externalId` is
-unknown.
+Use `by-external` for reconciliation when you only kept your own id. It looks only
+among your payments: `404` if you have none with that `externalId`. By
+`paymentId`, a payment that belongs to another merchant answers `403`.
 
 **Response `200`**
 
@@ -323,7 +329,7 @@ REQUESTED ──approve──▶ APPROVED ──broadcast──▶ SUBMITTED ─
 
 | status      | meaning |
 |-------------|---------|
-| `REQUESTED` | Created, USD reserved, awaiting approval. Amounts below the auto-approve threshold skip straight to `APPROVED` (`approvedBy: "auto"`). |
+| `REQUESTED` | Created, USD reserved, awaiting approval. Amounts below the auto-approve threshold skip straight to `APPROVED` (`approvedBy: "auto"`) — up to a daily allowance of auto-approved settlements per merchant; past it, requests wait for approval whatever their size. |
 | `APPROVED`  | Cleared for broadcast. A background job picks it up within ~15s. |
 | `SUBMITTED` | Broadcast on-chain (`txHash` set); waiting for confirmations. |
 | `CONFIRMED` | Enough confirmations — funds have left the platform. Terminal. Fires `payout.completed`. |
@@ -471,7 +477,7 @@ balance.
 |--------|------|---------|
 | `400`  | `{"error":"…"}` | Validation failed. Message is human-readable. |
 | `401`  | —              | Missing / unknown API key. |
-| `403`  | `{"error":"…"}` or empty | IP not allowlisted, or the resource belongs to another merchant. |
+| `403`  | `{"error":"…"}` or empty | Account not active (pending verification or suspended), IP not allowlisted, or the resource belongs to another merchant. |
 | `404`  | `{"error":"…"}` | Unknown id / token. |
 | `422`  | `{"error":"…","category":"…"}` | Onboarding only — prohibited business category. |
 | `429`  | `{"error":"Rate limit exceeded…"}` | Slow down. |
@@ -496,7 +502,11 @@ accounts:
   end. Set `=live` with a funded hot wallet (`TRON_HOT_KEY`, `TRON_HOT_ADDRESS`,
   `TRON_USDT_CONTRACT`) for real transfers.
 - **`app.crypto.settlement.auto-approve-below-usd`** (default `200`) — requests at
-  or above this stay `REQUESTED` for manual approval; below it auto-approve.
+  or above this stay `REQUESTED` for manual approval; below it auto-approve…
+- **`app.crypto.settlement.auto-approve-daily-usd`** (default `200`) — …until the
+  merchant's auto-approved settlements in the last 24 hours (this one included)
+  would exceed this. Then they wait for approval too, so splitting a large
+  settlement into small ones doesn't skip review.
 
 To exercise a payment without a real customer: create it, then post a matching
 sighting through the SMS gateway or drive the bKash mock callback.

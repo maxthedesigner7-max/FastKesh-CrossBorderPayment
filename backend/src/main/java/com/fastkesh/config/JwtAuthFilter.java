@@ -59,7 +59,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
             if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
-                
+
+                // A deactivated account is signed out at its next request — a token it
+                // was issued earlier is worth nothing once an admin switches it off.
+                if (userDetails instanceof FkUserDetails fk && !fk.isActive()) {
+                    filterChain.doFilter(request, response);
+                    return;
+                }
+
                 // Session Revocation Check
                 String sessionId = jwtService.extractSessionId(jwt);
                 if (sessionId != null) {

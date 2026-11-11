@@ -123,6 +123,10 @@ app:
     settlement:
       min-usd: ${SETTLEMENT_MIN_USD:10}
       auto-approve-below-usd: ${SETTLEMENT_AUTO_APPROVE_BELOW_USD:200}
+      # The most a merchant can have auto-approved in any 24 hours (its auto-approved
+      # settlements, the new one included). Past it, even small requests wait for
+      # review — so a large settlement can't skip review by being split up.
+      auto-approve-daily-usd: ${SETTLEMENT_AUTO_APPROVE_DAILY_USD:200}
       # auto   = PayoutJobs broadcasts APPROVED payouts on-chain via the Tron client
       # manual = the operator sends USDT from their own wallet, then records the
       #          tx hash in the admin panel (POST /api/admin/settlements/{id}/mark-paid).

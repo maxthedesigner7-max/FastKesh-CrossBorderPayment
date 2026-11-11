@@ -41,8 +41,8 @@ public class MockBkashClient implements BkashClient {
     public CreateResult createPayment(BigDecimal amount, String currency, String merchantInvoiceNumber, String callbackUrl) {
         String paymentId = "MOCK-" + hex(12);
         pending.put(paymentId, new Pending(merchantInvoiceNumber, amount));
-        String url = baseUrl + "/api/pay/bkash/mock/" + paymentId
-                + "?callback=" + java.net.URLEncoder.encode(callbackUrl, java.nio.charset.StandardCharsets.UTF_8);
+        // The mock page always calls back to FastKesh's own bKash callback.
+        String url = baseUrl + "/api/pay/bkash/mock/" + paymentId;
         log.info("[MockBkash] create paymentId={} invoice={} amount={}", paymentId, merchantInvoiceNumber, amount);
         return new CreateResult(paymentId, url);
     }

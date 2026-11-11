@@ -47,9 +47,11 @@ public class AdminFinanceController {
     private final com.fastkesh.repository.AgentProfileRepository agentRepo;
     private final com.fastkesh.service.AuditService auditService;
     private final FxRateRepository fxRateRepo;
+    private final com.fastkesh.repository.TransactionRepository txnRepo;
+    private final com.fastkesh.service.LedgerLocks ledgerLocks;
 
-    public AdminFinanceController(BankDepositRepository depositRepo, 
-                                  MerchantWithdrawalRepository withdrawalRepo, 
+    public AdminFinanceController(BankDepositRepository depositRepo,
+                                  MerchantWithdrawalRepository withdrawalRepo,
                                   AgentWithdrawalRepository agentWithdrawalRepo,
                                   com.fastkesh.repository.DisputeRepository disputeRepo,
                                   com.fastkesh.service.DisputeService disputeService,
@@ -58,7 +60,11 @@ public class AdminFinanceController {
                                   MerchantRepository merchantRepo,
                                   com.fastkesh.repository.AgentProfileRepository agentRepo,
                                   com.fastkesh.service.AuditService auditService,
-                                  FxRateRepository fxRateRepo) {
+                                  FxRateRepository fxRateRepo,
+                                  com.fastkesh.repository.TransactionRepository txnRepo,
+                                  com.fastkesh.service.LedgerLocks ledgerLocks) {
+        this.txnRepo = txnRepo;
+        this.ledgerLocks = ledgerLocks;
         this.depositRepo = depositRepo;
         this.withdrawalRepo = withdrawalRepo;
         this.agentWithdrawalRepo = agentWithdrawalRepo;
@@ -215,16 +221,9 @@ public class AdminFinanceController {
         
         BigDecimal usdNet     = usdGross.subtract(platformFee);
 
-        // ── 2. Check merchant USD balance ────────────────────────────────────
         String merchantId = w.getMerchantId().toString();
-        BigDecimal merchantUsd = ledgerService.getCurrentBalance(merchantId, "USD");
-        if (merchantUsd.compareTo(usdGross) < 0) {
-            return ResponseEntity.badRequest().body(Map.of(
-                "error", "Insufficient merchant USD balance. Required: $" + usdGross.setScale(2, RoundingMode.HALF_UP)
-                    + ", Available: $" + merchantUsd.setScale(2, RoundingMode.HALF_UP)));
-        }
 
-        // ── 3. Match available agent with sufficient BDT float ───────────────
+        // ── 2. Match available agent with sufficient BDT float ───────────────
         // One query picks the active agent with the most BDT float that covers this
         // payout (was: load every agent, then a balance read per agent).
         AgentProfile selectedAgent = agentRepo.findActiveWithFloat("BDT", bdtAmount, 1).stream()
@@ -241,14 +240,23 @@ public class AdminFinanceController {
         // reverse exactly these four (see rejectWithdrawal).
         String ref = merchantWithdrawalRef(w.getId());
 
-        // Entry 1: DEBIT Merchant USD (merchant funds the payout)
-        ledgerService.postManualEntry(merchantId, "USD", usdGross,
-            LedgerEntryType.DEBIT, AccountType.MERCHANT,
-            "Customer payout: " + w.getAccountName() + " via " + w.getBankName(), ref);
+        // Entry 1: DEBIT Merchant USD (merchant funds the payout). Checked against
+        // the ledger under the merchant lock — two approvals for one merchant can't
+        // both spend the same balance. Nothing has been posted yet, so a refusal can
+        // be answered here.
+        try {
+            ledgerService.debitIfFunded(AccountType.MERCHANT, merchantId, "USD", usdGross, BigDecimal.ZERO,
+                "Customer payout: " + w.getAccountName() + " via " + w.getBankName(), ref);
+        } catch (com.fastkesh.exception.InsufficientFundsException e) {
+            return ResponseEntity.badRequest().body(Map.of(
+                "error", "Insufficient merchant USD balance. Required: $" + usdGross.setScale(2, RoundingMode.HALF_UP)
+                    + ", Available: $" + e.getAvailable().setScale(2, RoundingMode.DOWN)));
+        }
 
-        // Entry 2: DEBIT Agent BDT (agent delivers BDT cash to end-customer)
-        ledgerService.postManualEntry(agentId, "BDT", bdtAmount,
-            LedgerEntryType.DEBIT, AccountType.AGENT,
+        // Entry 2: DEBIT Agent BDT (agent delivers BDT cash to end-customer). If a
+        // concurrent payout took this agent's BDT meanwhile, this refuses and the
+        // whole approval rolls back — entry 1 included.
+        ledgerService.debitIfFunded(AccountType.AGENT, agentId, "BDT", bdtAmount, BigDecimal.ZERO,
             "Cash delivered to customer: " + w.getAccountName() + " (" + w.getAccountNumber() + ")", ref);
 
         // Entry 3: CREDIT Agent USD (agent's float replenished in USD)
@@ -350,22 +358,23 @@ public class AdminFinanceController {
             return ResponseEntity.badRequest().body("Withdrawal is not pending");
         }
 
-        // Check balance
-        java.math.BigDecimal balance = ledgerService.getCurrentBalance(w.getAgentId().toString(), w.getCurrency());
-        if (balance.compareTo(w.getAmount()) < 0) {
-            return ResponseEntity.badRequest().body("Insufficient agent balance for withdrawal");
+        // USD float promised to the agent's open payments can't be withdrawn: those
+        // payments complete against it. Take the float-allocation lock so no payment
+        // can be assigned this float while the withdrawal spends it, then debit under
+        // the agent lock against the ledger balance less those promises.
+        BigDecimal committed = BigDecimal.ZERO;
+        if ("USD".equalsIgnoreCase(w.getCurrency())) {
+            ledgerLocks.lockAgentFloatAllocation();
+            committed = txnRepo.floatHeldByAgent(w.getAgentId());
         }
-
-        // Post DEBIT to ledger
-        ledgerService.postManualEntry(
-            w.getAgentId().toString(),
-            w.getCurrency(),
-            w.getAmount(),
-            LedgerEntryType.DEBIT,
-            AccountType.AGENT,
-            "Withdrawal approved: " + w.getAccountDetails(),
-            agentWithdrawalRef(w.getId())
-        );
+        try {
+            ledgerService.debitIfFunded(AccountType.AGENT, w.getAgentId().toString(), w.getCurrency(), w.getAmount(),
+                committed, "Withdrawal approved: " + w.getAccountDetails(), agentWithdrawalRef(w.getId()));
+        } catch (com.fastkesh.exception.InsufficientFundsException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Insufficient agent balance for withdrawal: "
+                    + e.getAvailable().setScale(2, RoundingMode.DOWN) + " " + w.getCurrency() + " can be withdrawn"
+                    + (committed.signum() > 0 ? " (the rest backs the agent's open payments)" : "") + "."));
+        }
 
         w.setStatus(WithdrawalStatus.APPROVED);
         w.setProcessedAt(LocalDateTime.now());

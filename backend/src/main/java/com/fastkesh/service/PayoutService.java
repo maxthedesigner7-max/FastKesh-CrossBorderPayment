@@ -3,6 +3,7 @@ package com.fastkesh.service;
 import com.fastkesh.crypto.TronClient;
 import com.fastkesh.entity.AccountType;
 import com.fastkesh.entity.LedgerEntryType;
+import com.fastkesh.entity.Merchant;
 import com.fastkesh.entity.MerchantSettlementConfig;
 import com.fastkesh.entity.Notification;
 import com.fastkesh.entity.PayoutRequest;
@@ -15,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +36,10 @@ import java.util.UUID;
  *
  * The merchant's USD ledger is debited when a request is created (a reserve) and
  * credited back on FAILED / REJECTED. On CONFIRMED the debit stands.
+ *
+ * <p>Concurrency: a merchant's requests are serialised on the merchant row (the
+ * reserve can't overdraw the balance), and every status change takes the payout
+ * row lock (an admin reject and the broadcast job can't both act on one payout).
  */
 @Service
 @RequiredArgsConstructor
@@ -71,6 +75,9 @@ public class PayoutService {
     @Value("${app.crypto.settlement.auto-approve-below-usd:200}")
     private BigDecimal autoApproveBelow;
 
+    @Value("${app.crypto.settlement.auto-approve-daily-usd:200}")
+    private BigDecimal autoApproveDailyLimit;
+
     @Value("${app.crypto.settlement.mode:auto}")
     private String settlementMode;
 
@@ -83,13 +90,26 @@ public class PayoutService {
 
     @Transactional
     public PayoutRequest request(UUID merchantId, BigDecimal amountUsd, String toAddressOverride, String idempotencyKey) {
-        if (idempotencyKey != null && !idempotencyKey.isBlank()) {
-            var existing = payoutRepo.findByMerchantIdAndIdempotencyKey(merchantId, idempotencyKey);
+        String idemKey = (idempotencyKey != null && !idempotencyKey.isBlank()) ? idempotencyKey : null;
+        if (idemKey != null) {
+            var existing = payoutRepo.findByMerchantIdAndIdempotencyKey(merchantId, idemKey);
             if (existing.isPresent()) return existing.get();
         }
 
         if (amountUsd == null || amountUsd.signum() <= 0) {
             throw new IllegalArgumentException("amount must be positive");
+        }
+
+        // One settlement request per merchant at a time: the status check, the
+        // idempotency re-check, the balance check + reserve and the auto-approval
+        // allowance below all run under the merchant row lock, so concurrent
+        // requests queue up and each one sees the requests before it.
+        Merchant merchant = merchantRepo.findAndLockById(merchantId)
+                .orElseThrow(() -> new NoSuchElementException("merchant not found: " + merchantId));
+        MerchantService.requireActive(merchant);
+        if (idemKey != null) {
+            var existing = payoutRepo.findByMerchantIdAndIdempotencyKey(merchantId, idemKey);
+            if (existing.isPresent()) return existing.get();
         }
 
         MerchantSettlementConfig cfg = configRepo.findById(merchantId).orElse(null);
@@ -108,14 +128,11 @@ public class PayoutService {
             throw new IllegalArgumentException("address does not look like a TRON (TRC20) address");
         }
 
-        BigDecimal available = ledgerService.getCurrentBalance(merchantId.toString(), "USD");
-        if (amountUsd.compareTo(available) > 0) {
-            throw new IllegalArgumentException("insufficient balance: available " + available + " USD, requested " + amountUsd);
-        }
-
-        // Reserve — debit the merchant USD ledger now so the balance can't be double-spent.
-        ledgerService.postManualEntry(merchantId.toString(), "USD", amountUsd,
-                LedgerEntryType.DEBIT, AccountType.MERCHANT, "Settlement reserve");
+        // Reserve — debit the merchant's USD now, checked against the ledger (never the
+        // cache) under the merchant lock, so the same balance can't be spent twice.
+        // Refuses with "insufficient balance" (400).
+        ledgerService.debitIfFunded(AccountType.MERCHANT, merchantId.toString(), "USD", amountUsd,
+                BigDecimal.ZERO, "Settlement reserve", null);
 
         PayoutRequest pr = new PayoutRequest();
         pr.setMerchantId(merchantId);
@@ -123,23 +140,16 @@ public class PayoutService {
         pr.setAmountToken(amountUsd); // USDT ~ USD, 1:1
         pr.setToAddress(toAddress);
         pr.setNetwork("TRON");
-        pr.setIdempotencyKey((idempotencyKey != null && !idempotencyKey.isBlank()) ? idempotencyKey : null);
+        pr.setIdempotencyKey(idemKey);
         pr.setStatus(PayoutStatus.REQUESTED);
 
-        if (amountUsd.compareTo(autoApproveBelow) < 0) {
+        if (qualifiesForAutoApproval(merchantId, amountUsd)) {
             pr.setStatus(PayoutStatus.APPROVED);
             pr.setApprovedBy("auto");
             pr.setApprovedAt(LocalDateTime.now());
         }
 
-        try {
-            pr = payoutRepo.save(pr);
-        } catch (DataIntegrityViolationException race) {
-            // Concurrent insert with the same idempotency key — return the winner, undo our reserve.
-            ledgerService.postManualEntry(merchantId.toString(), "USD", amountUsd,
-                    LedgerEntryType.CREDIT, AccountType.MERCHANT, "Settlement reserve reversal (dup)");
-            return payoutRepo.findByMerchantIdAndIdempotencyKey(merchantId, idempotencyKey).orElseThrow(() -> race);
-        }
+        pr = payoutRepo.save(pr);
         log.info("[Payout] {} created: {} USD -> {} ({})", pr.getId(), amountUsd, toAddress, pr.getStatus());
 
         if (pr.getStatus() == PayoutStatus.REQUESTED) {
@@ -155,11 +165,23 @@ public class PayoutService {
         return pr;
     }
 
+    /**
+     * Small settlements skip review — but splitting a large one into small ones must
+     * not: the merchant's auto-approved total over the last 24 hours, this request
+     * included, must stay within the daily allowance. Runs under the merchant lock.
+     */
+    private boolean qualifiesForAutoApproval(UUID merchantId, BigDecimal amountUsd) {
+        if (amountUsd.compareTo(autoApproveBelow) >= 0) return false;
+        BigDecimal recent = payoutRepo.sumAutoApprovedSince(merchantId, LocalDateTime.now().minusHours(24));
+        BigDecimal soFar = recent != null ? recent : BigDecimal.ZERO;
+        return soFar.add(amountUsd).compareTo(autoApproveDailyLimit) <= 0;
+    }
+
     // ── Admin: approve / reject ──────────────────────────────────────────────
 
     @Transactional
     public PayoutRequest approve(UUID id, String adminEmail) {
-        PayoutRequest pr = load(id);
+        PayoutRequest pr = lockPayout(id);
         if (pr.getStatus() != PayoutStatus.REQUESTED) {
             throw new IllegalStateException("payout is " + pr.getStatus() + ", cannot approve");
         }
@@ -175,7 +197,7 @@ public class PayoutService {
 
     @Transactional
     public PayoutRequest reject(UUID id, String adminEmail, String reason) {
-        PayoutRequest pr = load(id);
+        PayoutRequest pr = lockPayout(id);
         if (pr.getStatus() != PayoutStatus.REQUESTED && pr.getStatus() != PayoutStatus.APPROVED) {
             throw new IllegalStateException("payout is " + pr.getStatus() + ", cannot reject");
         }
@@ -192,7 +214,7 @@ public class PayoutService {
      */
     @Transactional
     public PayoutRequest markPaid(UUID id, String txHash, String adminEmail) {
-        PayoutRequest pr = load(id);
+        PayoutRequest pr = lockPayout(id);
         if (pr.getStatus() != PayoutStatus.APPROVED && pr.getStatus() != PayoutStatus.SUBMITTED) {
             throw new IllegalStateException(
                     "payout is " + pr.getStatus() + " — only an APPROVED or SUBMITTED payout can be marked paid");
@@ -222,7 +244,7 @@ public class PayoutService {
 
     @Transactional
     public void broadcast(UUID id) {
-        PayoutRequest pr = load(id);
+        PayoutRequest pr = lockPayout(id);
         if (pr.getStatus() != PayoutStatus.APPROVED) return;
         try {
             String txHash = tron.submitUsdtTransfer(pr.getToAddress(), pr.getAmountToken());
@@ -239,7 +261,7 @@ public class PayoutService {
 
     @Transactional
     public void confirm(UUID id) {
-        PayoutRequest pr = load(id);
+        PayoutRequest pr = lockPayout(id);
         if (pr.getStatus() != PayoutStatus.SUBMITTED || pr.getTxHash() == null) return;
 
         TronClient.TxStatus st = tron.getStatus(pr.getTxHash());
@@ -285,6 +307,11 @@ public class PayoutService {
 
     public PayoutRequest load(UUID id) {
         return payoutRepo.findById(id).orElseThrow(() -> new NoSuchElementException("payout not found: " + id));
+    }
+
+    /** Row-locked read for a status change — held until the caller's transaction ends. */
+    private PayoutRequest lockPayout(UUID id) {
+        return payoutRepo.findAndLockById(id).orElseThrow(() -> new NoSuchElementException("payout not found: " + id));
     }
 
     // ── internals ───────────────────────────────────────────────────────────

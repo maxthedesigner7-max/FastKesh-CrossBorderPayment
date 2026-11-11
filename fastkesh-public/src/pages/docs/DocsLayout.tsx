@@ -13,7 +13,7 @@ const GROUPS: { name: DocMeta['group']; icon: ComponentType<{ size?: number }> }
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return [
     'block rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors',
-    isActive ? 'bg-primary/10 text-primary' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900',
+    isActive ? 'bg-primary/10 text-primary' : 'text-slate-500 hover:bg-mist hover:text-ink',
   ].join(' ');
 }
 
@@ -25,7 +25,7 @@ function SidebarNav() {
         if (docs.length === 0) return null;
         return (
           <div key={name}>
-            <p className="mb-2 flex items-center gap-1.5 px-3 text-[10px] font-black uppercase tracking-widest text-slate-400">
+            <p className="mb-2 flex items-center gap-1.5 px-3 text-[10px] font-black uppercase tracking-widest text-slate-500">
               <Icon size={12} />
               {name}
             </p>
@@ -62,8 +62,8 @@ export default function DocsLayout() {
             </div>
           </aside>
 
-          <details className="mb-8 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 lg:hidden">
-            <summary className="cursor-pointer text-sm font-black text-slate-900">
+          <details className="mb-8 rounded-2xl border border-line bg-mist px-4 py-3 lg:hidden">
+            <summary className="cursor-pointer text-sm font-black text-ink">
               Browse documentation
             </summary>
             <div className="pt-4">

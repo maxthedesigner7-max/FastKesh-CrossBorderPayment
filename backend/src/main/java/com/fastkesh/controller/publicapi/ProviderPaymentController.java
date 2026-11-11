@@ -14,9 +14,13 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.view.RedirectView;
+import org.springframework.web.util.HtmlUtils;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * Official-rail (bKash PGW / Nagad PG / Rocket) checkout endpoints. Public, like
@@ -25,8 +29,12 @@ import java.util.Optional;
  * create -> customer is redirected to the provider (or the mock page) -> pays ->
  * the provider calls /callback -> we execute/verify -> record a
  * {BKASH,NAGAD,ROCKET}_API sighting -> the MatchingEngine matches it by the
- * echoed invoice/order id (== externalId) and completes the swap -> customer is
- * bounced back to /pay/{token}.
+ * echoed invoice/order id and completes the swap -> customer is bounced back to
+ * /pay/{token}.
+ *
+ * <p>The invoice/order id sent to the provider is the payment's own id, which is
+ * unique across the platform — not the merchant's externalId, which is unique per
+ * merchant only and so could name another merchant's payment.
  */
 @RestController
 @RequestMapping("/api/pay")
@@ -60,19 +68,44 @@ public class ProviderPaymentController {
                 || txn.getState() == TransactionState.PENDING_MATCH;
     }
 
-    /** Shared markup for the three mock "pay now" pages. */
-    private static ResponseEntity<String> mockPayPage(String label, String brand, String refParam, String ref, String callback) {
-        String ok = callback + "?" + refParam + "=" + ref + "&status=success";
-        String no = callback + "?" + refParam + "=" + ref + "&status=failure";
+    /** What the mock clients mint as a payment reference (e.g. MOCK-1a2b…, MOCKNGD-…). */
+    private static final Pattern MOCK_REF = Pattern.compile("[A-Za-z0-9-]{1,64}");
+
+    /** Nothing on a mock page loads or runs anything: inline styles and plain links only. */
+    private static final String MOCK_PAGE_CSP =
+            "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
+    /**
+     * Shared markup for the three mock "pay now" pages. Served only in mock mode and
+     * only for a rail that is switched on. Its links always lead back to our own
+     * callback for that rail: nothing in the request decides where they point, and
+     * the reference is checked and escaped before it is shown.
+     */
+    private ResponseEntity<String> mockPayPage(boolean mockMode, boolean railEnabled, String provider, String label,
+                                               String brand, String refParam, String ref) {
+        if (!mockMode || !railEnabled || ref == null || !MOCK_REF.matcher(ref).matches()) {
+            return ResponseEntity.notFound().build();
+        }
+        String back = origin() + "/api/pay/" + provider + "/callback?" + refParam + "="
+                + URLEncoder.encode(ref, StandardCharsets.UTF_8);
+        String ok = HtmlUtils.htmlEscape(back + "&status=success");
+        String no = HtmlUtils.htmlEscape(back + "&status=failure");
         String html = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>"
                 + "<body style=\"font-family:system-ui;background:" + brand + ";color:#fff;display:grid;place-items:center;height:100vh;margin:0\">"
                 + "<div style=\"text-align:center;max-width:340px;padding:24px\">"
                 + "<div style=\"font-size:22px;font-weight:800;margin-bottom:8px\">" + label + " (mock)</div>"
-                + "<div style=\"opacity:.85;margin-bottom:24px\">ref " + ref + "</div>"
+                + "<div style=\"opacity:.85;margin-bottom:24px\">ref " + HtmlUtils.htmlEscape(ref) + "</div>"
                 + "<a href=\"" + ok + "\" style=\"display:block;background:#fff;color:" + brand + ";padding:14px;border-radius:10px;font-weight:800;text-decoration:none;margin-bottom:12px\">Approve payment</a>"
                 + "<a href=\"" + no + "\" style=\"display:block;border:1px solid rgba(255,255,255,.5);color:#fff;padding:14px;border-radius:10px;font-weight:700;text-decoration:none\">Decline</a>"
                 + "</div></body>";
-        return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body(html);
+        return ResponseEntity.ok().contentType(MediaType.TEXT_HTML)
+                .header("Content-Security-Policy", MOCK_PAGE_CSP)
+                .body(html);
+    }
+
+    /** The invoice / order id a rail echoes back: the payment's own, platform-unique id. */
+    private static String providerInvoice(Transaction txn) {
+        return txn.getId().toString();
     }
 
     @PostMapping("/{token}/bkash/create")
@@ -87,7 +120,7 @@ public class ProviderPaymentController {
         }
 
         var res = bkash.createPayment(txn.getLocalAmount(), txn.getTargetCurrency(),
-                txn.getExternalId(), origin() + "/api/pay/bkash/callback");
+                providerInvoice(txn), origin() + "/api/pay/bkash/callback");
         txn.setProviderReference(res.paymentId());
         txnRepo.save(txn);
         return ResponseEntity.ok(Map.of("bkashUrl", res.bkashUrl(), "paymentId", res.paymentId()));
@@ -114,12 +147,12 @@ public class ProviderPaymentController {
         }
     }
 
-    /** Mock "pay now" page — only served when app.provider.bkash.mode=mock. */
+    /** Mock "pay now" page — only served when app.provider.bkash.mode=mock and bKash is enabled. */
     @GetMapping(value = "/bkash/mock/{paymentId}", produces = MediaType.TEXT_HTML_VALUE)
     @ResponseBody
-    public ResponseEntity<String> mockPay(@PathVariable String paymentId, @RequestParam String callback) {
-        if (!"mock".equalsIgnoreCase(bkashMode)) return ResponseEntity.notFound().build();
-        return mockPayPage("bKash", "#e2136e", "paymentID", paymentId, callback);
+    public ResponseEntity<String> mockPay(@PathVariable String paymentId) {
+        return mockPayPage("mock".equalsIgnoreCase(bkashMode), bkash.isEnabled(),
+                "bkash", "bKash", "#e2136e", "paymentID", paymentId);
     }
 
     // ── Nagad PG ──────────────────────────────────────────────────────────
@@ -136,7 +169,7 @@ public class ProviderPaymentController {
         }
 
         var res = nagad.createPayment(txn.getLocalAmount(), txn.getTargetCurrency(),
-                txn.getExternalId(), origin() + "/api/pay/nagad/callback");
+                providerInvoice(txn), origin() + "/api/pay/nagad/callback");
         txn.setProviderReference(res.paymentReferenceId());
         txnRepo.save(txn);
         return ResponseEntity.ok(Map.of("nagadUrl", res.nagadUrl(), "paymentRefId", res.paymentReferenceId()));
@@ -163,12 +196,12 @@ public class ProviderPaymentController {
         }
     }
 
-    /** Mock "pay now" page — only served when app.provider.nagad.mode=mock. */
+    /** Mock "pay now" page — only served when app.provider.nagad.mode=mock and Nagad is enabled. */
     @GetMapping(value = "/nagad/mock/{paymentRefId}", produces = MediaType.TEXT_HTML_VALUE)
     @ResponseBody
-    public ResponseEntity<String> nagadMockPay(@PathVariable String paymentRefId, @RequestParam String callback) {
-        if (!"mock".equalsIgnoreCase(nagadMode)) return ResponseEntity.notFound().build();
-        return mockPayPage("Nagad", "#ec1c24", "payment_ref_id", paymentRefId, callback);
+    public ResponseEntity<String> nagadMockPay(@PathVariable String paymentRefId) {
+        return mockPayPage("mock".equalsIgnoreCase(nagadMode), nagad.isEnabled(),
+                "nagad", "Nagad", "#ec1c24", "payment_ref_id", paymentRefId);
     }
 
     // ── Rocket (DBBL) ─────────────────────────────────────────────────────
@@ -185,7 +218,7 @@ public class ProviderPaymentController {
         }
 
         var res = rocket.createPayment(txn.getLocalAmount(), txn.getTargetCurrency(),
-                txn.getExternalId(), origin() + "/api/pay/rocket/callback");
+                providerInvoice(txn), origin() + "/api/pay/rocket/callback");
         txn.setProviderReference(res.reference());
         txnRepo.save(txn);
         return ResponseEntity.ok(Map.of("rocketUrl", res.rocketUrl(), "reference", res.reference()));
@@ -212,18 +245,18 @@ public class ProviderPaymentController {
         }
     }
 
-    /** Mock "pay now" page — only served when app.provider.rocket.mode=mock. */
+    /** Mock "pay now" page — only served when app.provider.rocket.mode=mock and Rocket is enabled. */
     @GetMapping(value = "/rocket/mock/{reference}", produces = MediaType.TEXT_HTML_VALUE)
     @ResponseBody
-    public ResponseEntity<String> rocketMockPay(@PathVariable String reference, @RequestParam String callback) {
-        if (!"mock".equalsIgnoreCase(rocketMode)) return ResponseEntity.notFound().build();
-        return mockPayPage("Rocket", "#8c3494", "reference", reference, callback);
+    public ResponseEntity<String> rocketMockPay(@PathVariable String reference) {
+        return mockPayPage("mock".equalsIgnoreCase(rocketMode), rocket.isEnabled(),
+                "rocket", "Rocket", "#8c3494", "reference", reference);
     }
 
     private RedirectView backTo(String invoiceOrPaymentId, String provider, String result) {
         String token = null;
         if (invoiceOrPaymentId != null) {
-            Optional<Transaction> t = txnRepo.findByExternalId(invoiceOrPaymentId);
+            Optional<Transaction> t = txnRepo.findByProviderInvoice(invoiceOrPaymentId);
             if (t.isEmpty()) t = txnRepo.findByProviderReference(invoiceOrPaymentId);
             token = t.map(Transaction::getPaymentPageToken).orElse(null);
         }

@@ -109,4 +109,4 @@ curl -X POST http://localhost:8080/api/internal/reconcile/bank-statement \
 - **Atomic swaps**: 5 ledger entries in one `@Transactional` block — zero money lost
 - **Cache-first**: Redis float reads happen in <1ms before every transaction
 - **BigDecimal everywhere**: No floating-point on currency, ever
-- **Idempotent**: Duplicate `externalId` returns the existing transaction
+- **Idempotent**: A merchant repeating an `externalId` gets its existing transaction back

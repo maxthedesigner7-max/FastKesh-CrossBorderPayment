@@ -40,8 +40,8 @@ public class MockNagadClient implements NagadClient {
     public CreateResult createPayment(BigDecimal amount, String currency, String orderId, String callbackUrl) {
         String ref = "MOCKNGD-" + hex(12);
         pending.put(ref, new Pending(orderId, amount));
-        String url = baseUrl + "/api/pay/nagad/mock/" + ref
-                + "?callback=" + java.net.URLEncoder.encode(callbackUrl, java.nio.charset.StandardCharsets.UTF_8);
+        // The mock page always calls back to FastKesh's own Nagad callback.
+        String url = baseUrl + "/api/pay/nagad/mock/" + ref;
         log.info("[MockNagad] create ref={} order={} amount={}", ref, orderId, amount);
         return new CreateResult(ref, url);
     }

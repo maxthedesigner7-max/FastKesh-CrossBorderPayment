@@ -16,8 +16,9 @@ import java.math.BigDecimal;
  *       verify flow against the Nagad sandbox or production, once keys are set.</li>
  * </ul>
  *
- * FastKesh passes the transaction's {@code externalId} as the Nagad {@code orderId};
- * Nagad echoes it back on verify, which is how the sighting is matched.
+ * FastKesh passes the transaction's own id (platform-unique; a merchant's externalId
+ * is unique per merchant only) as the Nagad {@code orderId}; Nagad echoes it back on
+ * verify, which is how the sighting is matched.
  */
 public interface NagadClient {
 

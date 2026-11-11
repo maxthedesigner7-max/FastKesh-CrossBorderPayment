@@ -125,7 +125,8 @@ pay.
 | **`GET /api/v1/payments/events?since=…`** | Catch-up feed of every payment that changed state since a timestamp. Your safety net for missed webhooks. |
 
 Creating a payment with an `externalId` you have used before returns the
-**existing** payment — retries are safe.
+**existing** payment — retries are safe. Your ids are yours alone: another
+merchant using the same order id never touches your payments.
 
 ---
 
@@ -167,7 +168,8 @@ control** (self-custody).
 | `FAILED` / `REJECTED` | Did not go through. Your USD reserve is credited back. Fires `payout.failed`. |
 
 Requests at or above a configurable threshold wait for Operations approval;
-below it they auto-approve. FastKesh may run settlement in a **manual mode**
+below it they auto-approve, up to a daily allowance — after that, further
+requests that day wait for approval too. FastKesh may run settlement in a **manual mode**
 where Operations sends the USDT from a treasury wallet and records the hash —
 from your side the states and webhooks are the same.
 
