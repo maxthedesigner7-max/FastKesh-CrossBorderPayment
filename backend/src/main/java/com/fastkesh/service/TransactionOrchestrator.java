@@ -45,6 +45,7 @@ public class TransactionOrchestrator {
     private final AgentProfileRepository agentRepo;
     private final NotificationService notificationService;
     private final WebhookUrlPolicy webhookUrlPolicy;
+    private final LedgerLocks ledgerLocks;
 
     @Value("${app.payment-page.base-url:http://localhost:8080/pay}")
     private String paymentPageBaseUrl;
@@ -58,13 +59,17 @@ public class TransactionOrchestrator {
         log.info("[Orchestrator] INIT externalId={} merchant={} amount={} {}",
                 externalId, merchantId, usdAmount, targetCurrency);
 
+        // Money moves only for an ACTIVE merchant — not before KYB approval, not while suspended.
+        MerchantService.requireActive(merchantService.findById(merchantId));
+
         // callbackUrl is a webhook target chosen per payment — same rules as the merchant's webhook.
         String callback = callbackUrl == null || callbackUrl.isBlank() ? null : callbackUrl.trim();
         String redirect = redirectUrl == null || redirectUrl.isBlank() ? null : redirectUrl.trim();
         webhookUrlPolicy.validate(callback);
 
-        // Idempotent: a repeated externalId returns the existing transaction.
-        return txnRepo.findByExternalId(externalId).orElseGet(() -> {
+        // Idempotent per merchant: repeating an externalId returns that merchant's
+        // existing payment. Another merchant's identical reference is a separate payment.
+        return txnRepo.findByMerchantIdAndExternalId(merchantId, externalId).orElseGet(() -> {
             BigDecimal localAmount = uniqueLocalAmount(
                     fxService.calculateLocalAmount(usdAmount, targetCurrency), externalId);
             BigDecimal spread = fxService.getSpreadUsd(usdAmount, targetCurrency);
@@ -98,6 +103,10 @@ public class TransactionOrchestrator {
 
     // ── Step 2: ASSIGNED — match an agent to the transaction ────────────────
 
+    /**
+     * Assigning the payment is what reserves its share of the agent's float: from
+     * here until it completes or expires, the matcher counts it against that agent.
+     */
     @Transactional
     public Transaction assignAgent(UUID transactionId) {
         Transaction txn = getTransaction(transactionId);
@@ -106,7 +115,7 @@ public class TransactionOrchestrator {
         if (txn.getState() == TransactionState.ASSIGNED) return txn;
 
         AgentProfile agent = matchingService
-                .findBestAgent(txn.getTargetCurrency(), txn.getUsdAmount())
+                .reserveAgent(txn.getTargetCurrency(), txn.getUsdAmount())
                 .orElseThrow(() -> new IllegalStateException(
                         "No available agent for " + txn.getUsdAmount() + " USD in " + txn.getTargetCurrency()));
 
@@ -131,6 +140,12 @@ public class TransactionOrchestrator {
         Transaction txn = lockTransaction(transactionId);
         assertState(txn, TransactionState.ASSIGNED, TransactionState.PENDING_MATCH,
                 TransactionState.VERIFIED, TransactionState.EXPIRED);
+
+        if (txn.getState() == TransactionState.EXPIRED) {
+            // Admin override of an expired payment: it holds no float any more, and
+            // re-opening it must not race an assignment promising that float elsewhere.
+            ledgerLocks.lockAgentFloatAllocation();
+        }
 
         txn.setProviderReference(providerReference);
         txn.setProvider(provider);
@@ -157,6 +172,11 @@ public class TransactionOrchestrator {
         }
         if (txn.getState() == TransactionState.EXPIRED) {
             log.info("[Orchestrator] admin override: manually completing EXPIRED txn={}", transactionId);
+            // An expired payment no longer holds float, so completing it spends float
+            // that may since have been promised to another payment. Take the allocation
+            // lock so no assignment can promise it concurrently; the swap then refuses
+            // if the agent's uncommitted float can't cover this payment.
+            ledgerLocks.lockAgentFloatAllocation();
         } else {
             assertState(txn, TransactionState.VERIFIED);
         }

@@ -49,7 +49,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/login").permitAll()
                 .requestMatchers("/api/auth/**").authenticated()
                 .requestMatchers("/pay/**", "/api/pay/**").permitAll()
-                .requestMatchers("/api/v1/**").authenticated()
+                // The merchant REST API: API keys only (ApiKeyAuthFilter). A portal
+                // session is not an API credential, and a key is nothing else.
+                .requestMatchers("/api/v1/**").hasAuthority(ApiKeyAuthFilter.API_AUTHORITY)
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/api/user/**").authenticated()
                 .requestMatchers("/api/admin/**").hasAnyAuthority("ROLE_SUPER_ADMIN", "ROLE_ADMIN")

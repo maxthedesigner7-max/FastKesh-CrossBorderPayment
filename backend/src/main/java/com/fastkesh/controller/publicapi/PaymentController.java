@@ -132,12 +132,10 @@ public class PaymentController {
     /** Look a payment up by the merchant's own id — for reconciliation after a missed webhook. */
     @GetMapping("/by-external/{externalId}")
     public ResponseEntity<?> getByExternalId(@PathVariable String externalId, HttpServletRequest httpRequest) {
-        String merchantIdStr = (String) httpRequest.getAttribute("merchantId");
-        Transaction txn = txnRepo.findByExternalId(externalId)
+        // externalId is the caller's own reference, unique per merchant: look only among theirs.
+        UUID merchantId = UUID.fromString((String) httpRequest.getAttribute("merchantId"));
+        Transaction txn = txnRepo.findByMerchantIdAndExternalId(merchantId, externalId)
                 .orElseThrow(() -> new EntityNotFoundException("No payment with externalId " + externalId));
-        if (!txn.getMerchantId().toString().equals(merchantIdStr)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
         return ResponseEntity.ok(view(txn));
     }
 

@@ -130,6 +130,18 @@ public class MerchantService {
                 .orElseThrow(() -> new java.util.NoSuchElementException("Merchant not found: " + id));
     }
 
+    /**
+     * Money moves only for an ACTIVE merchant: not before FastKesh has verified and
+     * activated it (KYB), and not while it is suspended. Answered as 403.
+     */
+    public static void requireActive(Merchant m) {
+        if (m.getStatus() == MerchantStatus.ACTIVE) return;
+        throw new org.springframework.security.access.AccessDeniedException(m.getStatus() == MerchantStatus.SUSPENDED
+                ? "This merchant account is suspended. Contact FastKesh support."
+                : "This merchant account is not active yet. Payments and settlements open once FastKesh "
+                        + "has verified and activated it.");
+    }
+
     public BigDecimal getMerchantBalance(UUID merchantId) {
         return ledgerService.getCurrentBalance(merchantId.toString(), "USD");
     }
@@ -179,8 +191,23 @@ public class MerchantService {
         Merchant m = findById(merchantId);
         String oldEmail = m.getContactEmail();
 
+        if (updates.getContactEmail() != null) {
+            String newEmail = updates.getContactEmail().trim().toLowerCase();
+            // The contact email names the merchant's portal login (reset-password,
+            // suspend and sign-in all find it by this email). Pointing it at an email
+            // another login already uses would hand that login — a staff account,
+            // say — to whoever can reset this merchant's password.
+            if (!newEmail.equalsIgnoreCase(oldEmail)) {
+                if (adminUserRepo.findByEmailIgnoreCase(newEmail).isPresent()) {
+                    throw new IllegalStateException("That email already belongs to another FastKesh login.");
+                }
+                if (merchantRepo.findByContactEmailIgnoreCase(newEmail).isPresent()) {
+                    throw new IllegalStateException("Another merchant already uses that email.");
+                }
+            }
+            m.setContactEmail(newEmail);
+        }
         if (updates.getBusinessName() != null)   m.setBusinessName(updates.getBusinessName());
-        if (updates.getContactEmail() != null)   m.setContactEmail(updates.getContactEmail().trim().toLowerCase());
         if (updates.getContactPhone() != null)   m.setContactPhone(updates.getContactPhone());
         if (updates.getWebsite() != null)        m.setWebsite(updates.getWebsite());
         if (updates.getCountryCode() != null)    m.setCountryCode(updates.getCountryCode());
@@ -238,10 +265,18 @@ public class MerchantService {
         Merchant m = findById(merchantId);
         SystemUser login = adminUserRepo.findByEmail(m.getContactEmail())
                 .orElseThrow(() -> new IllegalStateException("No portal login exists for " + m.getContactEmail()));
+        // Only ever a merchant login: never let a merchant's contact email reach a
+        // staff (or agent) account through this endpoint.
+        if (!"MERCHANT".equals(login.getRole())) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "The login for " + m.getContactEmail() + " is not a merchant login; it can't be reset from here.");
+        }
         String tempPassword = generateSecurePassword();
         login.setPasswordHash(passwordEncoder.encode(tempPassword));
         login.setMustChangePassword(true);
         adminUserRepo.save(login);
+        // A reset is how a compromised login is recovered — end its live sessions too.
+        sessionRepo.revokeAllForUser(login.getEmail());
         auditService.log("MERCHANT_PASSWORD_RESET", "MERCHANT", merchantId.toString(),
                 "Admin reset portal password for " + m.getContactEmail());
         return tempPassword;
@@ -284,7 +319,8 @@ public class MerchantService {
                 .map(com.fastkesh.dto.BulkPayoutRequest.PayoutItem::amount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        BigDecimal currentBalance = getMerchantBalance(merchantId);
+        // The ledger, not the cache: this decides whether money may leave.
+        BigDecimal currentBalance = ledgerService.getLedgerBalance(merchantId.toString(), "USD");
         if (currentBalance.compareTo(totalAmount) < 0) {
             throw new IllegalStateException("Insufficient balance for bulk payout. Required: " + totalAmount + ", Available: " + currentBalance);
         }

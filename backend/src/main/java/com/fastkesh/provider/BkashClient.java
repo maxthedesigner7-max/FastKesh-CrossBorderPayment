@@ -9,8 +9,9 @@ import java.math.BigDecimal;
  *  - {@code HttpBkashClient} — the real grant-token / create / execute flow against
  *    the bKash sandbox or production, once credentials are set.
  *
- * FastKesh passes the transaction's {@code externalId} as {@code merchantInvoiceNumber};
- * bKash echoes it back on execute, which is how the sighting is matched.
+ * FastKesh passes the transaction's own id (platform-unique; a merchant's externalId
+ * is unique per merchant only) as {@code merchantInvoiceNumber}; bKash echoes it back
+ * on execute, which is how the sighting is matched.
  */
 public interface BkashClient {
 

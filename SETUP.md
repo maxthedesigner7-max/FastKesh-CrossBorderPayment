@@ -38,9 +38,19 @@ When it's up, the API docs are at http://localhost:8080/swagger-ui/index.html
 
 The backend runs with the `seed` profile, which creates three login accounts on
 first boot — `admin@fastkesh.com`, `merchant@fastkesh.com`, `agent@fastkesh.com`.
-If an account did not already exist, a random temporary password is printed to the
-backend log (`docker compose logs backend`); change it from the portal on first
-sign-in.
+Each gets a random temporary password, printed once to the backend log
+(`docker compose logs backend | grep SEED`); the portal makes you change it at
+first sign-in.
+
+**Upgrading an existing install:** early migrations gave these three accounts the
+password `admin123`, which is public in this repository. Migration V38 revokes it,
+so after the upgrade `admin123` no longer works — the next boot prints a fresh
+temporary password for each affected account in the same log line. (Without the
+`seed` profile, a `SUPER_ADMIN` resets them from Team & Roles.)
+
+The seeded `merchant@` account starts **pending**: activate it in the admin
+portal (Merchants) before it can take payments — no merchant moves money until
+it has been verified and activated.
 
 ## 2. Install frontend dependencies
 

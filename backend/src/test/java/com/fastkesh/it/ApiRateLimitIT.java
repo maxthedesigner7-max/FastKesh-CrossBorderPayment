@@ -26,7 +26,10 @@ class ApiRateLimitIT extends AbstractPipelineIT {
         List<Integer> statuses = new ArrayList<>();
         ResponseEntity<String> throttled = null;
 
-        for (int i = 0; i < LIMIT + 4; i++) {
+        // The window is the wall-clock second, and a short burst can straddle two of
+        // them (LIMIT + 4 calls could split 7/7 and never trip it). 2·LIMIT + 2 calls
+        // over at most two windows put more than LIMIT in one of them, every time.
+        for (int i = 0; i < 2 * LIMIT + 2; i++) {
             ResponseEntity<String> res = rest.exchange(base() + "/api/v1/balance", HttpMethod.GET,
                     new HttpEntity<>(apiKeyAuth(merchant.apiKey())), String.class);
             statuses.add(res.getStatusCode().value());

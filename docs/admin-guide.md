@@ -32,7 +32,7 @@ Everything here is done from the **admin portal**.
 | | Disputes | Merchant disputes — investigate, resolve, or refund. |
 | | Risk radar | Automated risk alerts (velocity, large amount, corridor spike). |
 | | Reports | Downloadable activity summaries. |
-| **Settings** | Team & Roles | Admin accounts and roles (`ADMIN` / `SUPER_ADMIN`). |
+| **Settings** | Team & Roles | Admin accounts and roles (`ADMIN` / `SUPER_ADMIN`). Administrator accounts and roles are managed by a `SUPER_ADMIN` only. |
 | | API keys / Webhook logs | Platform-level API keys and outbound platform webhooks. |
 | | Support | Support ticket queue. |
 | | Audit log | Every admin action, immutable. |
@@ -147,7 +147,7 @@ The merchant requests USDT (TRON) to an address they control.
 
 | Status | Meaning / your action |
 |--------|----------------------|
-| `REQUESTED` | USD reserved, awaiting approval. Requests **below the auto-approve threshold** (default **$200**) skip straight to `APPROVED`. |
+| `REQUESTED` | USD reserved, awaiting approval. Requests **below the auto-approve threshold** (default **$200**) skip straight to `APPROVED` — until the merchant's auto-approved total for the last 24 hours would pass the **daily allowance** (default **$200**); after that every request waits here, so a large settlement split into small ones still reaches you. |
 | `APPROVED` | Cleared to send. |
 | `SUBMITTED` | Broadcast on-chain (tx hash set). |
 | `CONFIRMED` | Done. Fires `payout.completed`. |
@@ -283,6 +283,10 @@ Risk scoring flags for review; it does not block settlement on its own.
 
 - **Team & Roles** — admin accounts. `SUPER_ADMIN` can do everything including
   the second half of a maker-checker approval; `ADMIN` is day-to-day operations.
+  Only a `SUPER_ADMIN` changes roles or edits, deactivates or resets the password
+  of an administrator account; an `ADMIN` manages merchant and agent logins.
+  Deactivating an account or resetting its password signs it out everywhere at
+  once. A merchant's or agent's email can't be changed to one another login uses.
 - **Webhook logs → Platform webhooks** — outbound webhooks FastKesh itself
   sends (separate from a merchant's own webhook). Add, toggle active, delete;
   the signing secret is shown once.
@@ -299,6 +303,7 @@ Set in the backend environment, not the portal.
 |------|---------|--------|
 | `SETTLEMENT_MODE` | `manual` | `manual` = you send USDT and record the hash; otherwise settlements broadcast automatically. |
 | `app.crypto.settlement.auto-approve-below-usd` | `200` | Settlement requests at/above this wait for admin approval. |
+| `app.crypto.settlement.auto-approve-daily-usd` | `200` | Most a merchant can have auto-approved in any 24 hours; beyond it, every request waits for approval. |
 | `app.provider.{bkash,nagad,rocket}.mode` | `mock` | `mock` / `sandbox` / `live` per official rail. |
 | `app.compliance.prohibited-categories` | (list) | Business categories refused at application time. |
 | `app.agents.heartbeat-stale-minutes` | `10` | How long since a forwarder's last ping before the agent is treated as "not live" for routing. |

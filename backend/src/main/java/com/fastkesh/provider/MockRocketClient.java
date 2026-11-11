@@ -40,8 +40,8 @@ public class MockRocketClient implements RocketClient {
     public CreateResult createPayment(BigDecimal amount, String currency, String orderId, String callbackUrl) {
         String ref = "MOCKRKT-" + hex(12);
         pending.put(ref, new Pending(orderId, amount));
-        String url = baseUrl + "/api/pay/rocket/mock/" + ref
-                + "?callback=" + java.net.URLEncoder.encode(callbackUrl, java.nio.charset.StandardCharsets.UTF_8);
+        // The mock page always calls back to FastKesh's own Rocket callback.
+        String url = baseUrl + "/api/pay/rocket/mock/" + ref;
         log.info("[MockRocket] create ref={} order={} amount={}", ref, orderId, amount);
         return new CreateResult(ref, url);
     }

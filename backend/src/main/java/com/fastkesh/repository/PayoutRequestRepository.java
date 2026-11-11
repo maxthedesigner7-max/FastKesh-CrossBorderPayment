@@ -15,7 +15,23 @@ import java.util.UUID;
 @Repository
 public interface PayoutRequestRepository extends JpaRepository<PayoutRequest, UUID>, JpaSpecificationExecutor<PayoutRequest> {
 
+    /**
+     * SELECT ... FOR UPDATE. Every status change goes through this, so an admin
+     * reject and the broadcast job (or two app instances' jobs) queue up on the row
+     * and the second one sees what the first did — a payout is never both sent and
+     * refunded, or sent twice.
+     */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select p from PayoutRequest p where p.id = :id")
+    Optional<PayoutRequest> findAndLockById(UUID id);
+
     Optional<PayoutRequest> findByMerchantIdAndIdempotencyKey(UUID merchantId, String idempotencyKey);
+
+    /** USD auto-approved for a merchant since {@code since} and not undone (rejected / failed). */
+    @org.springframework.data.jpa.repository.Query(
+        "SELECT COALESCE(SUM(p.amountUsd), 0) FROM PayoutRequest p WHERE p.merchantId = :merchantId " +
+        "AND p.approvedBy = 'auto' AND p.status IN ('APPROVED','SUBMITTED','CONFIRMED') AND p.createdAt > :since")
+    BigDecimal sumAutoApprovedSince(UUID merchantId, java.time.LocalDateTime since);
 
     List<PayoutRequest> findByMerchantIdOrderByCreatedAtDesc(UUID merchantId);
 

@@ -119,12 +119,13 @@ public class MatchingEngine {
             return false;
         }
 
-        // Official-API rail: the provider echoed our merchantInvoiceNumber (== externalId).
-        // The reference is authoritative for *which* transaction, but the amount the
-        // provider actually processed must still match what we asked for — a partial
-        // payment or a mis-set amount must not credit the merchant in full.
+        // Official-API rail: the provider echoed the invoice / order id we sent — the
+        // payment's own id (see ProviderPaymentController). The reference is
+        // authoritative for *which* transaction, but the amount the provider actually
+        // processed must still match what we asked for — a partial payment or a
+        // mis-set amount must not credit the merchant in full.
         if (s.getReference() != null && !s.getReference().isBlank()) {
-            Transaction t = txnRepo.findByExternalId(s.getReference()).orElse(null);
+            Transaction t = txnRepo.findByProviderInvoice(s.getReference()).orElse(null);
             if (t == null || !isOpen(t)) {
                 log.info("[Matching] API sighting {} reference={} has no open transaction", s.getId(), s.getReference());
                 return false;

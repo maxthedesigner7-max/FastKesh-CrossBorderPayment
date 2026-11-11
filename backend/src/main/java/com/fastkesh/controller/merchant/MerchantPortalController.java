@@ -353,7 +353,11 @@ public class MerchantPortalController {
     @PostMapping("/withdrawals")
     public ResponseEntity<?> requestWithdrawal(@RequestBody Map<String, Object> body) {
         Merchant merchant = getAuthenticatedMerchant();
+        MerchantService.requireActive(merchant);
         BigDecimal amount = new BigDecimal(body.get("amount").toString());
+        if (amount.signum() <= 0) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Amount must be greater than zero"));
+        }
 
         MerchantWithdrawal withdrawal = new MerchantWithdrawal();
         withdrawal.setMerchantId(merchant.getId());

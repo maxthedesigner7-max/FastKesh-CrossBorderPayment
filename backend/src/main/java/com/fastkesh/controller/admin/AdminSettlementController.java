@@ -40,6 +40,9 @@ public class AdminSettlementController {
     @Value("${app.crypto.settlement.auto-approve-below-usd:200}")
     private BigDecimal autoApproveBelow;
 
+    @Value("${app.crypto.settlement.auto-approve-daily-usd:200}")
+    private BigDecimal autoApproveDaily;
+
     private static String admin() {
         var a = SecurityContextHolder.getContext().getAuthentication();
         return a != null ? a.getName() : "unknown";
@@ -51,7 +54,8 @@ public class AdminSettlementController {
         return Map.of(
                 "mode", payoutService.isManualSettlement() ? "manual" : "auto",
                 "minUsd", minUsd,
-                "autoApproveBelowUsd", autoApproveBelow);
+                "autoApproveBelowUsd", autoApproveBelow,
+                "autoApproveDailyUsd", autoApproveDaily);
     }
 
     /**

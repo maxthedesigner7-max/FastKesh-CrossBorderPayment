@@ -32,7 +32,7 @@ public class ApplicationConfig {
                     String role = user.getRole();
                     if (!role.startsWith("ROLE_")) role = "ROLE_" + role;
                     return new FkUserDetails(user.getEmail(), user.getPasswordHash(),
-                            List.of(new SimpleGrantedAuthority(role)), user.isMustChangePassword());
+                            List.of(new SimpleGrantedAuthority(role)), user.isMustChangePassword(), user.isActive());
                 })
                 .orElseThrow(() -> new UsernameNotFoundException("Admin not found: " + username));
     }

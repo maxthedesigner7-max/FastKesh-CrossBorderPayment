@@ -126,7 +126,21 @@ public class AgentService {
         String oldEmail = agent.getEmail();
 
         if (updates.getFullName() != null) agent.setFullName(updates.getFullName());
-        if (updates.getEmail() != null) agent.setEmail(updates.getEmail().trim().toLowerCase());
+        if (updates.getEmail() != null) {
+            String newEmail = updates.getEmail().trim().toLowerCase();
+            // The email names the agent's portal login (reset-password and suspend find
+            // it by this email). Pointing it at another login's email would hand that
+            // login — a staff account, say — to whoever can reset this agent's password.
+            if (!newEmail.equalsIgnoreCase(oldEmail)) {
+                if (adminRepo.findByEmailIgnoreCase(newEmail).isPresent()) {
+                    throw new IllegalStateException("That email already belongs to another FastKesh login.");
+                }
+                if (agentRepo.findByEmailIgnoreCase(newEmail).isPresent()) {
+                    throw new IllegalStateException("Another agent already uses that email.");
+                }
+            }
+            agent.setEmail(newEmail);
+        }
         if (updates.getPhone() != null) agent.setPhone(updates.getPhone());
         if (updates.getCountryCode() != null) agent.setCountryCode(updates.getCountryCode());
         if (updates.getSupportedCurrency() != null) agent.setSupportedCurrency(updates.getSupportedCurrency());
@@ -158,10 +172,18 @@ public class AgentService {
         AgentProfile agent = findById(agentId);
         SystemUser login = adminRepo.findByEmail(agent.getEmail())
                 .orElseThrow(() -> new IllegalStateException("No portal login exists for " + agent.getEmail()));
+        // Only ever an agent login: never let an agent's email reach a staff (or
+        // merchant) account through this endpoint.
+        if (!"AGENT".equals(login.getRole())) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "The login for " + agent.getEmail() + " is not an agent login; it can't be reset from here.");
+        }
         String tempPassword = generateTempPassword();
         login.setPasswordHash(passwordEncoder.encode(tempPassword));
         login.setMustChangePassword(true);
         adminRepo.save(login);
+        // A reset is how a compromised login is recovered — end its live sessions too.
+        sessionRepo.revokeAllForUser(login.getEmail());
         return tempPassword;
     }
 

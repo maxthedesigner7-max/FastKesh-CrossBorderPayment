@@ -22,6 +22,9 @@ import java.util.UUID;
 @Table(name = "transactions", indexes = {
     @Index(name = "idx_txn_created_at", columnList = "created_at"),
     @Index(name = "idx_txn_state", columnList = "state")
+}, uniqueConstraints = {
+    // A merchant's own reference: unique per merchant, not across merchants (V39).
+    @UniqueConstraint(name = "ux_transactions_merchant_external", columnNames = {"merchant_id", "external_id"})
 })
 @Getter
 @Setter
@@ -32,7 +35,7 @@ public class Transaction {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "external_id", nullable = false, unique = true, length = 255)
+    @Column(name = "external_id", nullable = false, length = 255)
     private String externalId;
 
     @Column(name = "merchant_id", nullable = false)

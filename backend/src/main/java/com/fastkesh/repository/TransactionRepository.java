@@ -27,7 +27,69 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID>,
     @Query("select t from Transaction t where t.id = :id")
     Optional<Transaction> findAndLockById(UUID id);
 
+    /** A merchant's payment by its own reference — {@code externalId} is unique per merchant only. */
+    Optional<Transaction> findByMerchantIdAndExternalId(UUID merchantId, String externalId);
+
+    /**
+     * Only where the externalId is known to be unique (tests, tools): two merchants
+     * may use the same one. Production code uses {@link #findByMerchantIdAndExternalId}.
+     */
     Optional<Transaction> findByExternalId(String externalId);
+
+    List<Transaction> findAllByExternalId(String externalId);
+
+    /**
+     * The payment an official rail (bKash / Nagad / Rocket) refers to by the invoice
+     * or order id it echoes back. Payments send their own id, which is unique across
+     * the platform. Payments started before that sent the merchant's externalId,
+     * which is unique per merchant only — such a reference resolves only when exactly
+     * one payment carries it, never by guessing between merchants.
+     */
+    default Optional<Transaction> findByProviderInvoice(String invoice) {
+        if (invoice == null || invoice.isBlank()) return Optional.empty();
+        String ref = invoice.trim();
+        try {
+            Optional<Transaction> byId = findById(UUID.fromString(ref));
+            if (byId.isPresent()) return byId;
+        } catch (IllegalArgumentException notAPaymentId) {
+            // a legacy externalId reference
+        }
+        List<Transaction> legacy = findAllByExternalId(ref);
+        return legacy.size() == 1 ? Optional.of(legacy.get(0)) : Optional.empty();
+    }
+
+    // ── Agent float held by open payments ────────────────────────────────────
+
+    /**
+     * States in which a payment holds its USD amount of the assigned agent's float:
+     * from assignment until it completes, expires or is otherwise closed.
+     */
+    List<TransactionState> FLOAT_HOLDING_STATES =
+            List.of(TransactionState.ASSIGNED, TransactionState.PENDING_MATCH, TransactionState.VERIFIED);
+
+    @Query("select coalesce(sum(t.usdAmount), 0) from Transaction t "
+            + "where t.assignedAgentId = :agentId and t.state in :states")
+    java.math.BigDecimal sumUsdByAgentAndStateIn(UUID agentId, Collection<TransactionState> states);
+
+    @Query("select coalesce(sum(t.usdAmount), 0) from Transaction t "
+            + "where t.assignedAgentId = :agentId and t.state in :states and t.id <> :excludeId")
+    java.math.BigDecimal sumUsdByAgentAndStateInExcluding(UUID agentId, Collection<TransactionState> states,
+                                                          UUID excludeId);
+
+    /** Rows: [agentId, sum(usd)] for those of {@code agentIds} that hold anything. */
+    @Query("select t.assignedAgentId, coalesce(sum(t.usdAmount), 0) from Transaction t "
+            + "where t.assignedAgentId in :agentIds and t.state in :states group by t.assignedAgentId")
+    List<Object[]> sumUsdByAgentsAndStateIn(Collection<UUID> agentIds, Collection<TransactionState> states);
+
+    /** USD of this agent's float held by its open payments. */
+    default java.math.BigDecimal floatHeldByAgent(UUID agentId) {
+        return sumUsdByAgentAndStateIn(agentId, FLOAT_HOLDING_STATES);
+    }
+
+    /** As {@link #floatHeldByAgent}, leaving out one payment (the one being completed). */
+    default java.math.BigDecimal floatHeldByAgentExcluding(UUID agentId, UUID transactionId) {
+        return sumUsdByAgentAndStateInExcluding(agentId, FLOAT_HOLDING_STATES, transactionId);
+    }
 
     Optional<Transaction> findByPaymentPageToken(String token);
 
