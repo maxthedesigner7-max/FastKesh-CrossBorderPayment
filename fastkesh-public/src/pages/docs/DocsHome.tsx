@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Store, Terminal, Users, Smartphone, Settings2 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { Appear, Reveal, Stagger, Item } from '../../components/site';
-import { PlatformMapArt } from '../../components/docsArt';
+import { PlatformMapArt } from '../../components/art/docs';
 import { DOC_ORDER } from '../../lib/docs';
 
 const ICONS: Record<string, ComponentType<{ size?: number }>> = {
@@ -27,12 +27,12 @@ export default function DocsHome() {
   return (
     <div className="pb-8">
       {/* hero */}
-      <section className="relative overflow-hidden border-b border-slate-100 bg-wash">
+      <section className="relative overflow-hidden border-b border-line bg-wash">
         <div className="bg-dots absolute inset-0 opacity-70" aria-hidden="true" />
         <div className="section relative grid gap-10 pt-36 pb-16 md:pt-40 lg:grid-cols-[1fr_0.95fr] lg:items-center">
           <Appear>
             <span className="eyebrow">Documentation</span>
-            <h1 className="mt-4 text-4xl md:text-5xl leading-[1.1] text-slate-900 text-balance">
+            <h1 className="mt-4 text-4xl md:text-5xl leading-[1.1] text-ink text-balance">
               Understand FastKesh in one sitting
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
@@ -48,8 +48,8 @@ export default function DocsHome() {
               </Link>
             </div>
           </Appear>
-          <Appear className="fk-float-slow">
-            <div className="rounded-2xl bg-white/70 p-3 ring-1 ring-slate-100">
+          <Appear delay={0.15}>
+            <div className="rounded-2xl bg-mist p-3 ring-1 ring-line">
               <PlatformMapArt />
             </div>
           </Appear>
@@ -63,12 +63,12 @@ export default function DocsHome() {
             to={`/docs/${start.slug}`}
             className="group grid gap-4 rounded-2xl border border-primary/30 bg-primary-soft/50 p-6 transition-colors hover:border-primary/60 sm:grid-cols-[auto_1fr_auto] sm:items-center"
           >
-            <span className="grid h-12 w-12 place-items-center rounded-xl bg-white text-primary ring-1 ring-primary/20">
+            <span className="icon-tile !h-12 !w-12">
               <BookOpen size={22} />
             </span>
             <span>
               <span className="text-xs font-bold uppercase tracking-widest text-primary">Start here</span>
-              <span className="mt-1 block text-lg font-bold text-slate-900">{start.title}</span>
+              <span className="mt-1 block text-lg font-bold text-ink">{start.title}</span>
               <span className="mt-1 block text-sm text-slate-600">{start.blurb}</span>
             </span>
             <ArrowRight size={20} className="text-primary transition-transform group-hover:translate-x-1" />
@@ -83,7 +83,7 @@ export default function DocsHome() {
           if (!docs.length) return null;
           return (
             <div key={group} className="mb-10">
-              <h2 className="mb-4 text-sm font-bold uppercase tracking-widest text-slate-400">
+              <h2 className="mb-4 text-sm font-bold uppercase tracking-widest text-slate-500">
                 {group}
               </h2>
               <Stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -95,7 +95,7 @@ export default function DocsHome() {
                         <span className="icon-tile">
                           <Icon size={18} />
                         </span>
-                        <div className="mt-4 flex items-center gap-1.5 font-bold text-slate-900">
+                        <div className="mt-4 flex items-center gap-1.5 font-bold text-ink">
                           {d.title}
                           <ArrowRight size={14} className="text-primary opacity-0 transition-opacity group-hover:opacity-100" />
                         </div>
@@ -111,20 +111,20 @@ export default function DocsHome() {
       </section>
 
       {/* by role */}
-      <section className="bg-slate-50 py-14">
+      <section className="bg-mist py-14">
         <div className="section">
-          <h2 className="mb-6 text-sm font-bold uppercase tracking-widest text-slate-400">
+          <h2 className="mb-6 text-sm font-bold uppercase tracking-widest text-slate-500">
             Jump in by role
           </h2>
           <div className="grid gap-4 md:grid-cols-3">
             {BY_ROLE.map((r) => (
               <Reveal key={r.t}>
                 <Link to={r.to} className="card card-lift group flex h-full items-start gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
+                  <span className="icon-tile-sm !h-10 !w-10">
                     <r.icon size={18} />
                   </span>
                   <span>
-                    <span className="block font-bold text-slate-900">{r.t}</span>
+                    <span className="block font-bold text-ink">{r.t}</span>
                     <span className="mt-0.5 block text-sm text-slate-600">{r.d}</span>
                   </span>
                 </Link>

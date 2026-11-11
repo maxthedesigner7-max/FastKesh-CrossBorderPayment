@@ -82,16 +82,16 @@ export default function DocPage() {
         <DocHero slug={slug} />
         <DocMarkdown content={content} />
 
-        <div className="mt-16 pt-8 border-t border-slate-100 grid sm:grid-cols-2 gap-4">
+        <div className="mt-16 pt-8 border-t border-line grid sm:grid-cols-2 gap-4">
           {prev ? (
             <Link
               to={`/docs/${prev.slug}`}
-              className="group rounded-2xl border border-slate-100 p-5 hover:border-primary/40 transition-colors"
+              className="group rounded-2xl border border-line p-5 hover:border-primary/40 transition-colors"
             >
-              <span className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <span className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-slate-500">
                 <ArrowLeft size={12} /> Previous
               </span>
-              <span className="mt-1 block font-black text-slate-900 group-hover:text-primary transition-colors">
+              <span className="mt-1 block font-black text-ink group-hover:text-primary transition-colors">
                 {prev.title}
               </span>
             </Link>
@@ -101,12 +101,12 @@ export default function DocPage() {
           {next && (
             <Link
               to={`/docs/${next.slug}`}
-              className="group rounded-2xl border border-slate-100 p-5 text-right hover:border-primary/40 transition-colors sm:col-start-2"
+              className="group rounded-2xl border border-line p-5 text-right hover:border-primary/40 transition-colors sm:col-start-2"
             >
-              <span className="flex items-center justify-end gap-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <span className="flex items-center justify-end gap-1 text-[10px] font-black uppercase tracking-widest text-slate-500">
                 Next <ArrowRight size={12} />
               </span>
-              <span className="mt-1 block font-black text-slate-900 group-hover:text-primary transition-colors">
+              <span className="mt-1 block font-black text-ink group-hover:text-primary transition-colors">
                 {next.title}
               </span>
             </Link>
@@ -118,10 +118,10 @@ export default function DocPage() {
         <div className="sticky top-28">
           {toc.length > 0 && (
             <>
-              <p className="mb-3 text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <p className="mb-3 text-[10px] font-black uppercase tracking-widest text-slate-500">
                 On this page
               </p>
-              <ul className="space-y-1.5 border-l border-slate-100">
+              <ul className="space-y-1.5 border-l border-line">
                 {toc.map((item) => {
                   const active = item.id === activeId;
                   return (
@@ -142,7 +142,7 @@ export default function DocPage() {
               </ul>
             </>
           )}
-          <p className="mt-6 pl-3 text-[11px] text-slate-400 leading-relaxed">
+          <p className="mt-6 pl-3 text-[11px] text-slate-500 leading-relaxed">
             Source:&nbsp;
             <code className="text-slate-500">docs/{slug}.md</code>
           </p>

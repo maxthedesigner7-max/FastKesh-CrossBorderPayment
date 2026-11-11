@@ -1,13 +1,12 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { PageHero, Section, Reveal, Stagger, Item, CountUp } from '../components/site';
+import { PageHero, Section, Heading, Reveal, Stagger, Item, CountUp, CTA } from '../components/site';
+import Calculator from '../components/home/Calculator';
 import {
-  SpreadBarArt,
+  RateBoardArt,
   WaterfallArt,
   FeeStackArt,
   IncludedGlyph,
   NotChargedGlyph,
-} from '../components/pricingArt';
+} from '../components/art/pricing';
 
 const EXAMPLE = [
   ['You create a payment', '$25.00'],
@@ -15,6 +14,12 @@ const EXAMPLE = [
   ['Customer pays', '৳2,856.47'],
   ['Platform margin (2% of $25)', '$0.50'],
   ['Rebated to you at settlement', '+$0.45'],
+];
+
+const STATS = [
+  { v: '2%', l: 'Example spread', d: 'on the base rate' },
+  { v: '90%', l: 'Rebated to you', d: 'with the standard split' },
+  { v: '$0.05', l: 'Net cost on $25', d: 'about a tenth of the spread' },
 ];
 
 const INCLUDED = [
@@ -38,74 +43,70 @@ export default function Pricing() {
     <>
       <PageHero
         eyebrow="Pricing"
-        title="A spread on the FX rate. Nothing else."
-        lede="FastKesh makes its margin the same way a currency exchange does — a small spread on the rate. Most of it comes back to you at settlement."
-        art={<SpreadBarArt />}
+        title={<>A spread on the rate. <span className="text-gradient">Nothing else.</span></>}
+        lede="No setup fee, no monthly fee, no card fees. A small spread on the exchange rate — mostly rebated to you."
+        art={<RateBoardArt />}
       />
 
-      <Section eyebrow="How it works" title="One number, mostly rebated">
-        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+      <section id="calculator" className="scroll-mt-24 py-16 md:py-24">
+        <div className="section grid gap-12 lg:grid-cols-[1fr_0.9fr] lg:items-center">
+          <Heading
+            eyebrow="Calculator"
+            title={<>See exactly what <span className="text-gradient">you’d receive</span></>}
+            lede="Type a USD price. You’ll see the taka your customer pays and the USD credited to you."
+          />
+          <Reveal delay={0.05}>
+            <Calculator tone="light" />
+          </Reveal>
+        </div>
+      </section>
+
+      <Section className="bg-mist" eyebrow="How it works" title="One number, mostly rebated" lede="The customer is quoted the base rate plus a spread. Most of that spread comes back to you.">
+        <Stagger className="grid gap-4 sm:grid-cols-3">
+          {STATS.map((x) => (
+            <Item key={x.l}>
+              <div className="card h-full">
+                <div className="font-display text-4xl font-extrabold text-ink">{x.v}</div>
+                <div className="mt-2 text-sm font-semibold text-slate-700">{x.l}</div>
+                <div className="text-xs text-slate-500">{x.d}</div>
+              </div>
+            </Item>
+          ))}
+        </Stagger>
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <Reveal>
-            <div className="space-y-4 leading-relaxed text-slate-600">
-              <p>
-                When you create a payment, the customer is quoted the base rate plus a spread. That
-                spread — a percentage of the amount — is FastKesh’s gross margin on the transaction.
-              </p>
-              <p>
-                At settlement,{' '}
-                <span className="font-semibold text-slate-800">most of the spread is rebated to your
-                balance</span>. What remains is shared between the local agent who provided the
-                liquidity and FastKesh. With the standard split your net cost is around a tenth of
-                the spread.
-              </p>
-              <p>
-                Your exact spread and rebate share are set when your account is activated and can be
-                tuned by corridor. Withdrawing to a Bangladeshi bank carries a separate payout fee
-                (zero by default); USDT settlement does not.
-              </p>
+            <div className="art-frame h-full">
+              <WaterfallArt />
             </div>
           </Reveal>
           <Reveal delay={0.05}>
-            <div className="card-soft">
-              <div className="text-xs font-bold uppercase tracking-widest text-slate-400">
-                The maths
-              </div>
-              <div className="mt-2">
-                <WaterfallArt />
+            <div className="card h-full">
+              <div className="text-xs font-bold uppercase tracking-widest text-slate-500">Worked example</div>
+              <div className="mt-4 space-y-3 text-sm">
+                {EXAMPLE.map(([k, v]) => (
+                  <div key={k} className="flex items-baseline justify-between gap-4">
+                    <span className="text-slate-600">{k}</span>
+                    <span className="shrink-0 font-mono font-semibold tabular-nums text-ink">{v}</span>
+                  </div>
+                ))}
+                <div className="flex items-baseline justify-between border-t border-line pt-3">
+                  <span className="font-bold text-ink">You’re credited</span>
+                  <span className="font-display text-2xl font-extrabold tabular-nums text-primary-dark">
+                    <CountUp value={24.95} prefix="$" decimals={2} />
+                  </span>
+                </div>
               </div>
             </div>
           </Reveal>
         </div>
-
-        {/* worked example table */}
-        <Reveal className="mt-8">
-          <div className="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-6">
-            <div className="text-xs font-bold uppercase tracking-widest text-slate-400">
-              Worked example
-            </div>
-            <div className="mt-4 space-y-2.5 text-sm">
-              {EXAMPLE.map(([k, v]) => (
-                <div key={k} className="flex items-baseline justify-between gap-4">
-                  <span className="text-slate-500">{k}</span>
-                  <span className="shrink-0 font-semibold tabular-nums text-slate-800">{v}</span>
-                </div>
-              ))}
-              <div className="flex items-baseline justify-between border-t border-slate-200 pt-2.5">
-                <span className="font-bold text-slate-900">You’re credited</span>
-                <span className="text-lg font-extrabold tabular-nums text-slate-900">
-                  <CountUp value={24.95} prefix="$" decimals={2} />
-                </span>
-              </div>
-            </div>
-            <p className="mt-3 text-[11px] text-slate-400">
-              Base rate and spread shown are illustrative; the live figures are set by FastKesh.
-            </p>
-          </div>
-        </Reveal>
+        <p className="mt-5 text-xs text-slate-500">
+          Figures are illustrative. Your spread and rebate are set when your account goes live. Bank
+          withdrawals can carry a payout fee (zero by default); USDT settlement doesn’t.
+        </p>
       </Section>
 
       <Section
-        className="bg-slate-50"
         eyebrow="What that covers"
         title="One line, not a page of line items"
         lede="Compare it to a card-first gateway’s pricing sheet."
@@ -119,7 +120,7 @@ export default function Pricing() {
             <div className="card h-full">
               <div className="flex items-center gap-2.5">
                 <IncludedGlyph className="h-7 w-7" />
-                <div className="text-sm font-bold text-slate-900">Included</div>
+                <div className="text-sm font-bold text-ink">Included</div>
               </div>
               <Stagger className="mt-3 space-y-2">
                 {INCLUDED.map((x) => (
@@ -137,7 +138,7 @@ export default function Pricing() {
             <div className="card h-full">
               <div className="flex items-center gap-2.5">
                 <NotChargedGlyph className="h-7 w-7" />
-                <div className="text-sm font-bold text-slate-900">Not charged</div>
+                <div className="text-sm font-bold text-ink">Not charged</div>
               </div>
               <Stagger className="mt-3 space-y-2">
                 {NOT.map((x) => (
@@ -154,20 +155,10 @@ export default function Pricing() {
         </div>
       </Section>
 
-      <Section center title="Volume terms are a conversation">
-        <p className="mx-auto max-w-xl leading-relaxed text-slate-600">
-          There are no published tiers. Tell us your expected volume in the application and we’ll
-          come back with a spread.
-        </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link to="/apply" className="btn-primary">
-            Apply <ArrowRight size={16} />
-          </Link>
-          <Link to="/how-it-works" className="btn-outline">
-            How it works
-          </Link>
-        </div>
-      </Section>
+      <CTA
+        title="Volume terms are a conversation"
+        body="No published tiers. Tell us your expected volume when you apply and we’ll come back with a spread."
+      />
     </>
   );
 }

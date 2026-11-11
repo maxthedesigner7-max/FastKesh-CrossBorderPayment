@@ -21,7 +21,7 @@ export default function BrandMark({
     return (
       <>
         {fallback ?? (
-          <span className="rounded-full border border-slate-200 px-3 py-1 text-xs font-bold text-slate-500">
+          <span className="rounded-full border border-line px-3 py-1 text-xs font-bold text-slate-500">
             {name}
           </span>
         )}
